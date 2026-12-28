@@ -1591,7 +1591,7 @@
     {
       "function": 10,
       "does": "The crane's two legs fold down from its base to stand on the ground, and lock there.",
-      "verdict": "not decided",
+      "verdict": "shown",
       "fps": {
         "window": 2,
         "median": 27,
@@ -1905,12 +1905,15 @@
           "why": "a travel of 0.2 rad or less each way, stopped at 6.51 degrees by hand (1733/1776, ground: p1771)"
         }
       ],
-      "stopVerdict": "not decided",
+      "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "why": "not decided: p1765 32524: a travel of 0.2 rad or less each way, stopped at 6.24 degrees by hand (1729/1765, ground: p1763); p1776 32524: a travel of 0.2 rad or less each way, stopped at 6.51 degrees by hand (1733/1776, ground: p1771)",
-      "seconds": 32
+      "seconds": 32,
+      "byHand": {
+        "stop": "shown",
+        "why": "the control beam turns 6 degrees and the legs 61, down to the ground, as page 332 shows"
+      }
     },
     {
       "function": 13,

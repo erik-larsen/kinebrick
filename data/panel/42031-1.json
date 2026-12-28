@@ -1,7 +1,7 @@
 {
   "set": "42031-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T05:37:44.731Z",
+  "commit": "036ca8725",
+  "date": "2026-12-28T14:03:13.467Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
@@ -9,76 +9,106 @@
       "function": 1,
       "model": "omr/42031-1 Cherry Picker.mpd",
       "verdict": "plays",
-      "freezeMs": 70,
-      "load": 4.3,
+      "freezeMs": 69,
+      "load": 4.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 12,
+        "pressMs": 16,
         "stallMs": 17,
-        "stallAt": 10,
+        "stallAt": 13,
         "gaps200": 0,
-        "steps": 495,
+        "steps": 494,
         "frames": 313,
         "seconds": 5.2,
-        "calib": 1.03,
+        "calib": 1,
+        "load": 4.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:01:47.259Z",
+          "to": "2026-12-28T14:01:52.508Z",
+          "load": [
+            4.9,
+            4.9
+          ],
+          "jobs": [
+            "42100-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 16.2,
+          "othersCores": 3.1
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 4,
+        "stallMs": 17,
+        "stallAt": 2,
+        "gaps200": 0,
+        "steps": 548,
+        "frames": 334,
+        "seconds": 5.6,
+        "calib": 1,
         "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:37:01.699Z",
-          "to": "2026-12-28T05:37:06.947Z",
+          "from": "2026-12-28T14:02:03.503Z",
+          "to": "2026-12-28T14:02:09.091Z",
           "load": [
             4.4,
             4.3
           ],
           "jobs": [
-            "9395-1 function 2 at step 0.00875, closing 1",
-            "second worker: what every set stands on (reading only)",
-            "42052-1 function 3 at step 0.035, closing 0"
+            "42100-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
           ],
-          "othersSeconds": 18.5,
-          "othersCores": 3.5
+          "othersSeconds": 18.2,
+          "othersCores": 3.2
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 10,
+        "stallAt": 13,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:37:01.699Z",
-          "to": "2026-12-28T05:37:06.947Z",
+          "from": "2026-12-28T14:01:47.259Z",
+          "to": "2026-12-28T14:01:52.508Z",
           "load": [
-            4.4,
-            4.3
+            4.9,
+            4.9
           ],
           "jobs": [
-            "9395-1 function 2 at step 0.00875, closing 1",
-            "second worker: what every set stands on (reading only)",
-            "42052-1 function 3 at step 0.035, closing 0"
+            "42100-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
           ],
-          "othersSeconds": 18.5,
-          "othersCores": 3.5
+          "othersSeconds": 16.2,
+          "othersCores": 3.1
         }
       },
-      "seconds": 14,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 175.3,
+          "controlMoved": 175.8,
           "moves": [
             [
               120,
-              175.3
+              175.8
             ],
             [
               133,
-              50.1
+              50.3
             ],
             [
               122,
-              50.1
+              50.3
             ]
           ],
           "stays": [
@@ -98,56 +128,55 @@
               0
             ]
           ],
-          "freezeMs": 70,
-          "load": 4.3,
+          "freezeMs": 69,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 10,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 495,
+            "steps": 494,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1.03,
-            "load": 4.3,
+            "calib": 1,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:01.699Z",
-              "to": "2026-12-28T05:37:06.947Z",
+              "from": "2026-12-28T14:01:47.259Z",
+              "to": "2026-12-28T14:01:52.508Z",
               "load": [
-                4.4,
-                4.3
+                4.9,
+                4.9
               ],
               "jobs": [
-                "9395-1 function 2 at step 0.00875, closing 1",
-                "second worker: what every set stands on (reading only)",
-                "42052-1 function 3 at step 0.035, closing 0"
+                "42100-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
               ],
-              "othersSeconds": 18.5,
-              "othersCores": 3.5
+              "othersSeconds": 16.2,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 170.6,
+          "controlMoved": 179,
           "moves": [
             [
               120,
-              170.6
+              179
             ],
             [
               133,
-              48.7
+              50.2
             ],
             [
               122,
-              48.7
+              50.2
             ]
           ],
           "stays": [
@@ -167,37 +196,300 @@
               0
             ]
           ],
-          "freezeMs": 37,
+          "freezeMs": 29,
+          "load": 4.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 13,
+            "gaps200": 0,
+            "steps": 490,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:01:54.476Z",
+              "to": "2026-12-28T14:01:59.724Z",
+              "load": [
+                4.7,
+                4.4
+              ],
+              "jobs": [
+                "42100-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 17,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.5,
+          "moves": [
+            [
+              120,
+              179.5
+            ],
+            [
+              133,
+              47.5
+            ],
+            [
+              122,
+              47.5
+            ]
+          ],
+          "stays": [
+            [
+              101,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              101,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              101,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 30,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 548,
+            "frames": 334,
+            "seconds": 5.6,
+            "calib": 1,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:02:03.503Z",
+              "to": "2026-12-28T14:02:09.091Z",
+              "load": [
+                4.4,
+                4.3
+              ],
+              "jobs": [
+                "42100-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 18.2,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null,
+          "after": 2
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42031-1 Cherry Picker.mpd",
+      "verdict": "plays",
+      "freezeMs": 38,
+      "load": 4.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 534,
+        "frames": 334,
+        "seconds": 5.6,
+        "calib": 1,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:02:11.065Z",
+          "to": "2026-12-28T14:02:16.658Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "42100-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 16.4,
+          "othersCores": 2.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:02:11.065Z",
+          "to": "2026-12-28T14:02:16.658Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "42100-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 16.4,
+          "othersCores": 2.9
+        }
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 123.6,
+          "moves": [
+            [
+              101,
+              123.6
+            ],
+            [
+              122,
+              125.5
+            ]
+          ],
+          "stays": [
+            [
+              122,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              122,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 29,
           "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 491,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1.03,
+            "steps": 534,
+            "frames": 334,
+            "seconds": 5.6,
+            "calib": 1,
             "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:08.933Z",
-              "to": "2026-12-28T05:37:14.176Z",
+              "from": "2026-12-28T14:02:11.065Z",
+              "to": "2026-12-28T14:02:16.658Z",
               "load": [
                 4.3,
                 4.2
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, closing 0",
-                "second worker: what every set stands on (reading only)"
+                "42100-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
               ],
-              "othersSeconds": 20.1,
-              "othersCores": 3.8
+              "othersSeconds": 16.4,
+              "othersCores": 2.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 121,
+          "moves": [
+            [
+              101,
+              121
+            ],
+            [
+              122,
+              123
+            ]
+          ],
+          "stays": [
+            [
+              122,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              122,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 38,
+          "load": 4.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 522,
+            "frames": 334,
+            "seconds": 5.6,
+            "calib": 1,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:02:18.644Z",
+              "to": "2026-12-28T14:02:24.237Z",
+              "load": [
+                4.2,
+                4.2
+              ],
+              "jobs": [
+                "42100-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 16.4,
+              "othersCores": 2.9
             }
           },
           "reason": null
@@ -208,105 +500,181 @@
       "function": 3,
       "model": "omr/42031-1 Cherry Picker.mpd",
       "verdict": "plays",
-      "freezeMs": 42,
-      "load": 4.1,
+      "freezeMs": 37,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
+        "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 13,
         "gaps200": 0,
-        "steps": 498,
+        "steps": 473,
         "frames": 311,
         "seconds": 5.2,
-        "calib": 1.03,
-        "load": 4.1,
+        "calib": 1,
+        "load": 4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:37:16.166Z",
-          "to": "2026-12-28T05:37:21.383Z",
+          "from": "2026-12-28T14:02:26.208Z",
+          "to": "2026-12-28T14:02:31.420Z",
           "load": [
             4.2,
-            4.1
+            4
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, closing 0",
-            "second worker: what every set stands on (reading only)"
+            "42114-1 fn 2 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.5
+          "othersSeconds": 17.4,
+          "othersCores": 3.3
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 5,
+        "gaps200": 0,
+        "steps": 553,
+        "frames": 332,
+        "seconds": 5.5,
+        "calib": 1,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:02:42.399Z",
+          "to": "2026-12-28T14:02:47.961Z",
+          "load": [
+            3.9,
+            3.8
+          ],
+          "jobs": [
+            "42114-1 fn 2 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint",
+            "42120-1 fn 2 step 0.035, switch 0.003"
+          ],
+          "othersSeconds": 15.1,
+          "othersCores": 2.7
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 13,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:37:16.166Z",
-          "to": "2026-12-28T05:37:21.383Z",
+          "from": "2026-12-28T14:02:26.208Z",
+          "to": "2026-12-28T14:02:31.420Z",
           "load": [
             4.2,
-            4.1
+            4
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, closing 0",
-            "second worker: what every set stands on (reading only)"
+            "42114-1 fn 2 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.5
+          "othersSeconds": 17.4,
+          "othersCores": 3.3
         }
       },
-      "seconds": 14,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 175,
+          "controlMoved": 178.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 42,
-          "load": 4.1,
+          "freezeMs": 29,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 498,
+            "steps": 473,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 1.03,
-            "load": 4.1,
+            "calib": 1,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:16.166Z",
-              "to": "2026-12-28T05:37:21.383Z",
+              "from": "2026-12-28T14:02:26.208Z",
+              "to": "2026-12-28T14:02:31.420Z",
               "load": [
                 4.2,
-                4.1
+                4
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, closing 0",
-                "second worker: what every set stands on (reading only)"
+                "42114-1 fn 2 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
               ],
-              "othersSeconds": 18.3,
-              "othersCores": 3.5
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 176.2,
+          "controlMoved": 172.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 35,
+          "load": 3.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 478,
+            "frames": 311,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:02:33.397Z",
+              "to": "2026-12-28T14:02:38.613Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "42114-1 fn 2 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 14.7,
+              "othersCores": 2.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -319,35 +687,36 @@
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
+            "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 13,
+            "stallAt": 5,
             "gaps200": 0,
-            "steps": 484,
-            "frames": 311,
-            "seconds": 5.2,
-            "calib": 1.03,
-            "load": 4,
+            "steps": 553,
+            "frames": 332,
+            "seconds": 5.5,
+            "calib": 1,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:23.361Z",
-              "to": "2026-12-28T05:37:28.585Z",
+              "from": "2026-12-28T14:02:42.399Z",
+              "to": "2026-12-28T14:02:47.961Z",
               "load": [
-                4.1,
-                4
+                3.9,
+                3.8
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, closing 0",
-                "second worker: what every set stands on (reading only)",
-                "42052-1 function 3 at step 0.035, closing 1"
+                "42114-1 fn 2 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint",
+                "42120-1 fn 2 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 18,
-              "othersCores": 3.4
+              "othersSeconds": 15.1,
+              "othersCores": 2.7
             }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -355,62 +724,94 @@
       "function": 4,
       "model": "omr/42031-1 Cherry Picker.mpd",
       "verdict": "plays",
-      "freezeMs": 41,
-      "load": 3.6,
+      "freezeMs": 37,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 4,
+        "pressMs": 14,
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
+        "steps": 314,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1.03,
+        "calib": 1,
         "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:37:30.571Z",
-          "to": "2026-12-28T05:37:35.847Z",
+          "from": "2026-12-28T14:02:49.942Z",
+          "to": "2026-12-28T14:02:55.201Z",
           "load": [
             4,
             3.9
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, closing 1",
-            "second worker: what every set stands on (reading only)"
+            "third worker: the motor's tests, the 42024's joint",
+            "42123-1 fn 2 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 19.1,
-          "othersCores": 3.6
+          "othersSeconds": 20.3,
+          "othersCores": 3.9
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "steps": 379,
+        "frames": 335,
+        "seconds": 5.6,
+        "calib": 1,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:03:06.232Z",
+          "to": "2026-12-28T14:03:11.837Z",
+          "load": [
+            3.9,
+            3.9
+          ],
+          "jobs": [
+            "42131-1 fn 5 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.8,
+          "othersCores": 2.8
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 12,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:37:30.571Z",
-          "to": "2026-12-28T05:37:35.847Z",
+          "from": "2026-12-28T14:02:49.942Z",
+          "to": "2026-12-28T14:02:55.201Z",
           "load": [
             4,
             3.9
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, closing 1",
-            "second worker: what every set stands on (reading only)"
+            "third worker: the motor's tests, the 42024's joint",
+            "42123-1 fn 2 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 19.1,
-          "othersCores": 3.6
+          "othersSeconds": 20.3,
+          "othersCores": 3.9
         }
       },
-      "seconds": 15,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 164.9,
+          "controlMoved": 166.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -432,43 +833,101 @@
             ],
             "all": true
           },
-          "freezeMs": 39,
-          "load": 3.7,
+          "freezeMs": 37,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
+            "pressMs": 14,
             "stallMs": 17,
-            "stallAt": 3,
+            "stallAt": 12,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1.03,
+            "calib": 1,
             "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:30.571Z",
-              "to": "2026-12-28T05:37:35.847Z",
+              "from": "2026-12-28T14:02:49.942Z",
+              "to": "2026-12-28T14:02:55.201Z",
               "load": [
                 4,
                 3.9
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, closing 1",
-                "second worker: what every set stands on (reading only)"
+                "third worker: the motor's tests, the 42024's joint",
+                "42123-1 fn 2 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 19.1,
-              "othersCores": 3.6
+              "othersSeconds": 20.3,
+              "othersCores": 3.9
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 166.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 93,
+                "moved": 179.3,
+                "shows": [
+                  [
+                    93,
+                    179.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 34,
+          "load": 3.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:02:57.177Z",
+              "to": "2026-12-28T14:03:02.450Z",
+              "load": [
+                3.9,
+                3.7
+              ],
+              "jobs": [
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 17,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -490,40 +949,41 @@
             ],
             "all": true
           },
-          "freezeMs": 41,
-          "load": 3.6,
+          "freezeMs": 34,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 7,
+            "stallAt": 4,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.03,
-            "load": 3.6,
+            "steps": 379,
+            "frames": 335,
+            "seconds": 5.6,
+            "calib": 1,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:37:37.833Z",
-              "to": "2026-12-28T05:37:43.097Z",
+              "from": "2026-12-28T14:03:06.232Z",
+              "to": "2026-12-28T14:03:11.837Z",
               "load": [
-                3.7,
-                3.6
+                3.9,
+                3.9
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, closing 1",
-                "second worker: what every set stands on (reading only)"
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
               ],
-              "othersSeconds": 18.8,
-              "othersCores": 3.6
+              "othersSeconds": 15.8,
+              "othersCores": 2.8
             }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     }

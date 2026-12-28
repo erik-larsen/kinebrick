@@ -1,7 +1,7 @@
 {
   "set": "42115-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T08:37:32.965Z",
+  "commit": "036ca8725",
+  "date": "2026-12-28T14:22:01.938Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
@@ -9,59 +9,61 @@
       "function": 1,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 1759,
-      "load": 5.1,
+      "freezeMs": 1784,
+      "load": 5.3,
       "fps": {
         "median": 8,
-        "worst": 6,
-        "longestMs": 400,
-        "pressMs": 9,
-        "stallMs": 400,
-        "stallAt": 931,
-        "gaps200": 2,
-        "steps": 157,
+        "worst": 8,
+        "longestMs": 383,
+        "pressMs": 17,
+        "stallMs": 383,
+        "stallAt": 972,
+        "gaps200": 3,
+        "steps": 156,
         "frames": 152,
-        "seconds": 16.2,
-        "calib": 1.09,
-        "load": 5.1,
+        "seconds": 16.3,
+        "calib": 1.04,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:32:04.395Z",
-          "to": "2026-12-28T08:32:20.891Z",
+          "from": "2026-12-28T14:14:44.454Z",
+          "to": "2026-12-28T14:15:01.042Z",
           "load": [
             4.9,
-            5.1
+            5.3
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 fn 8 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests",
+            "8466-1 fn 7 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 45.1,
-          "othersCores": 2.7
+          "othersSeconds": 53.1,
+          "othersCores": 3.2
         }
       },
       "stall": {
-        "stallMs": 1150,
-        "stallAt": 638,
-        "gaps200": 3,
+        "stallMs": 1167,
+        "stallAt": 599,
+        "gaps200": 4,
         "beside": {
-          "from": "2026-12-28T08:31:41.722Z",
-          "to": "2026-12-28T08:31:59.746Z",
+          "from": "2026-12-28T14:14:21.686Z",
+          "to": "2026-12-28T14:14:39.755Z",
           "load": [
-            4.9,
-            5
+            5,
+            5.1
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests",
+            "42131-1 fn 8 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 53.9,
+          "othersSeconds": 54.8,
           "othersCores": 3
         }
       },
-      "seconds": 43,
+      "seconds": 44,
       "runs": [
         {
           "controlMoved": 165.4,
@@ -92,43 +94,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1419,
-          "load": 5,
+          "freezeMs": 1440,
+          "load": 4.9,
           "fps": {
             "median": 8,
             "worst": 2,
-            "longestMs": 1150,
-            "pressMs": 17,
-            "stallMs": 1150,
-            "stallAt": 638,
-            "gaps200": 3,
+            "longestMs": 1167,
+            "pressMs": 10,
+            "stallMs": 1167,
+            "stallAt": 599,
+            "gaps200": 4,
             "steps": 157,
-            "frames": 145,
-            "seconds": 17.7,
-            "calib": 1.09,
-            "load": 5,
+            "frames": 146,
+            "seconds": 17.8,
+            "calib": 1.04,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:31:41.722Z",
-              "to": "2026-12-28T08:31:59.746Z",
+              "from": "2026-12-28T14:14:21.686Z",
+              "to": "2026-12-28T14:14:39.755Z",
               "load": [
-                4.9,
-                5
+                5,
+                5.1
               ],
               "jobs": [
-                "42056-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests",
+                "42131-1 fn 8 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 53.9,
+              "othersSeconds": 54.8,
               "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.4,
+          "controlMoved": 170,
           "moves": [
             [
               38,
@@ -136,19 +139,19 @@
             ],
             [
               797,
-              165
+              168.9
             ],
             [
               681,
-              178.3
+              174.7
             ],
             [
               702,
-              17.5
+              18.5
             ],
             [
               708,
-              17.6
+              17.3
             ]
           ],
           "stays": [],
@@ -156,37 +159,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1759,
-          "load": 5.1,
+          "freezeMs": 1784,
+          "load": 5.3,
           "fps": {
             "median": 8,
-            "worst": 6,
-            "longestMs": 400,
-            "pressMs": 9,
-            "stallMs": 400,
-            "stallAt": 931,
-            "gaps200": 2,
-            "steps": 157,
+            "worst": 8,
+            "longestMs": 383,
+            "pressMs": 17,
+            "stallMs": 383,
+            "stallAt": 972,
+            "gaps200": 3,
+            "steps": 156,
             "frames": 152,
-            "seconds": 16.2,
-            "calib": 1.09,
-            "load": 5.1,
+            "seconds": 16.3,
+            "calib": 1.04,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:32:04.395Z",
-              "to": "2026-12-28T08:32:20.891Z",
+              "from": "2026-12-28T14:14:44.454Z",
+              "to": "2026-12-28T14:15:01.042Z",
               "load": [
                 4.9,
-                5.1
+                5.3
               ],
               "jobs": [
-                "42056-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "42131-1 fn 8 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests",
+                "8466-1 fn 7 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 45.1,
-              "othersCores": 2.7
+              "othersSeconds": 53.1,
+              "othersCores": 3.2
             }
           },
           "reason": null
@@ -199,55 +203,56 @@
       "verdict": "does not play",
       "reason": "a listed part did not move (p579, p439, p441, p323, p329)",
       "freezeMs": 968,
-      "load": 5.1,
+      "load": 5.7,
       "fps": {
-        "median": 41,
+        "median": 42,
         "worst": 5,
         "longestMs": 800,
-        "pressMs": 57,
+        "pressMs": 54,
         "stallMs": 800,
         "stallAt": 5,
         "gaps200": 2,
-        "steps": 573,
-        "frames": 274,
-        "seconds": 7.8,
-        "calib": 1.09,
-        "load": 4.9,
+        "steps": 566,
+        "frames": 282,
+        "seconds": 7.9,
+        "calib": 1.04,
+        "load": 5.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:32:36.086Z",
-          "to": "2026-12-28T08:32:43.998Z",
+          "from": "2026-12-28T14:15:16.269Z",
+          "to": "2026-12-28T14:15:24.211Z",
           "load": [
-            5.1,
-            4.9
+            5.7,
+            5.5
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "8865-1 fn 4 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 24.5,
-          "othersCores": 3.1
+          "othersSeconds": 22.8,
+          "othersCores": 2.9
         }
       },
       "stall": {
-        "stallMs": 1000,
+        "stallMs": 1067,
         "stallAt": 0,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-28T08:32:24.547Z",
-          "to": "2026-12-28T08:32:32.703Z",
+          "from": "2026-12-28T14:15:04.745Z",
+          "to": "2026-12-28T14:15:12.903Z",
           "load": [
-            5,
-            4.9
+            5.3,
+            5.5
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "8466-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests",
+            "8865-1 fn 4 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 22.5,
-          "othersCores": 2.8
+          "othersSeconds": 26.2,
+          "othersCores": 3.2
         }
       },
       "seconds": 22,
@@ -282,36 +287,37 @@
           "alone": true,
           "notes": [],
           "freezeMs": 968,
-          "load": 5.1,
+          "load": 5.7,
           "fps": {
-            "median": 42,
+            "median": 43,
             "worst": 3,
-            "longestMs": 1000,
+            "longestMs": 1067,
             "pressMs": 102,
-            "stallMs": 1000,
+            "stallMs": 1067,
             "stallAt": 0,
             "gaps200": 2,
-            "steps": 565,
-            "frames": 285,
+            "steps": 571,
+            "frames": 288,
             "seconds": 8.1,
-            "calib": 1.09,
-            "load": 4.9,
+            "calib": 1.04,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:32:24.547Z",
-              "to": "2026-12-28T08:32:32.703Z",
+              "from": "2026-12-28T14:15:04.745Z",
+              "to": "2026-12-28T14:15:12.903Z",
               "load": [
-                5,
-                4.9
+                5.3,
+                5.5
               ],
               "jobs": [
-                "42056-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "8466-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests",
+                "8865-1 fn 4 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 22.5,
-              "othersCores": 2.8
+              "othersSeconds": 26.2,
+              "othersCores": 3.2
             }
           },
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
@@ -345,37 +351,37 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 382,
-          "load": 4.9,
+          "freezeMs": 384,
+          "load": 5.5,
           "fps": {
-            "median": 41,
+            "median": 42,
             "worst": 5,
             "longestMs": 800,
-            "pressMs": 57,
+            "pressMs": 54,
             "stallMs": 800,
             "stallAt": 5,
             "gaps200": 2,
-            "steps": 573,
-            "frames": 274,
-            "seconds": 7.8,
-            "calib": 1.09,
-            "load": 4.9,
+            "steps": 566,
+            "frames": 282,
+            "seconds": 7.9,
+            "calib": 1.04,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:32:36.086Z",
-              "to": "2026-12-28T08:32:43.998Z",
+              "from": "2026-12-28T14:15:16.269Z",
+              "to": "2026-12-28T14:15:24.211Z",
               "load": [
-                5.1,
-                4.9
+                5.7,
+                5.5
               ],
               "jobs": [
-                "42056-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "8865-1 fn 4 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 24.5,
-              "othersCores": 3.1
+              "othersSeconds": 22.8,
+              "othersCores": 2.9
             }
           },
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
@@ -386,97 +392,96 @@
       "function": 3,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 2002,
-      "load": 5.2,
+      "freezeMs": 2789,
+      "load": 5.6,
       "fps": {
-        "median": 5,
+        "median": 6,
         "worst": 2,
-        "longestMs": 683,
-        "pressMs": 56,
-        "stallMs": 683,
-        "stallAt": 490,
-        "gaps200": 35,
-        "steps": 171,
-        "frames": 73,
-        "seconds": 13.7,
-        "calib": 1.09,
-        "load": 5.5,
+        "longestMs": 667,
+        "pressMs": 74,
+        "stallMs": 667,
+        "stallAt": 15078,
+        "gaps200": 38,
+        "steps": 185,
+        "frames": 85,
+        "seconds": 15.9,
+        "calib": 1.04,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:32:47.421Z",
-          "to": "2026-12-28T08:33:01.196Z",
+          "from": "2026-12-28T14:15:29.219Z",
+          "to": "2026-12-28T14:15:45.211Z",
           "load": [
-            4.9,
-            5.5
+            5.5,
+            5.6
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another",
-            "42062-1 all, new closing with smaller steps on play and the ends mend"
+            "8865-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests",
+            "8880-1 fn 6 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 45.7,
-          "othersCores": 3.3
+          "othersSeconds": 47.7,
+          "othersCores": 3
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 7,
+        "median": 6,
         "worst": 2,
-        "longestMs": 550,
+        "longestMs": 633,
         "pressMs": 9,
-        "stallMs": 550,
-        "stallAt": 9839,
+        "stallMs": 633,
+        "stallAt": 11723,
         "gaps200": 39,
-        "steps": 209,
-        "frames": 103,
-        "seconds": 16.7,
-        "calib": 1.09,
-        "load": 5.4,
+        "steps": 205,
+        "frames": 97,
+        "seconds": 16.8,
+        "calib": 1.04,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:33:27.819Z",
-          "to": "2026-12-28T08:33:44.813Z",
+          "from": "2026-12-28T14:16:11.331Z",
+          "to": "2026-12-28T14:16:28.196Z",
           "load": [
-            5.1,
-            5.4
+            5.2,
+            5.6
           ],
           "jobs": [
-            "42063-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another",
-            "42093-1 all, new closing with smaller steps on play and the ends mend"
+            "8880-1 fn 9 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 50.7,
-          "othersCores": 3
+          "othersSeconds": 38.3,
+          "othersCores": 2.3
         }
       },
       "stall": {
-        "stallMs": 683,
-        "stallAt": 490,
-        "gaps200": 35,
+        "stallMs": 667,
+        "stallAt": 15078,
+        "gaps200": 38,
         "beside": {
-          "from": "2026-12-28T08:32:47.421Z",
-          "to": "2026-12-28T08:33:01.196Z",
+          "from": "2026-12-28T14:15:29.219Z",
+          "to": "2026-12-28T14:15:45.211Z",
           "load": [
-            4.9,
-            5.5
+            5.5,
+            5.6
           ],
           "jobs": [
-            "42056-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another",
-            "42062-1 all, new closing with smaller steps on play and the ends mend"
+            "8865-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests",
+            "8880-1 fn 6 step 0.035, switch 0.003"
           ],
-          "othersSeconds": 45.7,
-          "othersCores": 3.3
+          "othersSeconds": 47.7,
+          "othersCores": 3
         }
       },
-      "seconds": 61,
+      "seconds": 65,
       "runs": [
         {
-          "controlMoved": 29.3,
+          "controlMoved": 29.4,
           "moves": [
             [
               1081,
@@ -492,38 +497,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1289,
-          "load": 5.5,
+          "freezeMs": 2789,
+          "load": 5.6,
           "fps": {
-            "median": 5,
+            "median": 6,
             "worst": 2,
-            "longestMs": 683,
-            "pressMs": 56,
-            "stallMs": 683,
-            "stallAt": 490,
-            "gaps200": 35,
-            "steps": 171,
-            "frames": 73,
-            "seconds": 13.7,
-            "calib": 1.09,
-            "load": 5.5,
+            "longestMs": 667,
+            "pressMs": 74,
+            "stallMs": 667,
+            "stallAt": 15078,
+            "gaps200": 38,
+            "steps": 185,
+            "frames": 85,
+            "seconds": 15.9,
+            "calib": 1.04,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:32:47.421Z",
-              "to": "2026-12-28T08:33:01.196Z",
+              "from": "2026-12-28T14:15:29.219Z",
+              "to": "2026-12-28T14:15:45.211Z",
               "load": [
-                4.9,
-                5.5
+                5.5,
+                5.6
               ],
               "jobs": [
-                "42056-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another",
-                "42062-1 all, new closing with smaller steps on play and the ends mend"
+                "8865-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests",
+                "8880-1 fn 6 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 45.7,
-              "othersCores": 3.3
+              "othersSeconds": 47.7,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -533,7 +538,7 @@
           "moves": [
             [
               1081,
-              28.6
+              29.3
             ],
             [
               549,
@@ -545,47 +550,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2002,
-          "load": 5.2,
+          "freezeMs": 1923,
+          "load": 5.3,
           "fps": {
-            "median": 6,
+            "median": 5,
             "worst": 2,
             "longestMs": 583,
-            "pressMs": 56,
+            "pressMs": 52,
             "stallMs": 583,
-            "stallAt": 2428,
-            "gaps200": 33,
-            "steps": 185,
-            "frames": 81,
-            "seconds": 14.5,
-            "calib": 1.09,
-            "load": 5.2,
+            "stallAt": 2381,
+            "gaps200": 35,
+            "steps": 177,
+            "frames": 74,
+            "seconds": 14.2,
+            "calib": 1.04,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:33:06.174Z",
-              "to": "2026-12-28T08:33:20.711Z",
+              "from": "2026-12-28T14:15:49.998Z",
+              "to": "2026-12-28T14:16:04.310Z",
               "load": [
-                5.5,
-                5.2
+                5.6,
+                5.5
               ],
               "jobs": [
-                "42062-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "8880-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests",
+                "8880-1 fn 8 step 0.035, switch 0.003"
               ],
-              "othersSeconds": 41.4,
-              "othersCores": 2.8
+              "othersSeconds": 46.2,
+              "othersCores": 3.2
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 35.8,
+          "controlMoved": 30.2,
           "moves": [
             [
               1081,
-              41.6
+              39.4
             ],
             [
               549,
@@ -597,38 +603,37 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1899,
-          "load": 5.4,
+          "freezeMs": 1951,
+          "load": 5.5,
           "fps": {
-            "median": 7,
+            "median": 6,
             "worst": 2,
-            "longestMs": 550,
+            "longestMs": 633,
             "pressMs": 9,
-            "stallMs": 550,
-            "stallAt": 9839,
+            "stallMs": 633,
+            "stallAt": 11723,
             "gaps200": 39,
-            "steps": 209,
-            "frames": 103,
-            "seconds": 16.7,
-            "calib": 1.09,
-            "load": 5.4,
+            "steps": 205,
+            "frames": 97,
+            "seconds": 16.8,
+            "calib": 1.04,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:33:27.819Z",
-              "to": "2026-12-28T08:33:44.813Z",
+              "from": "2026-12-28T14:16:11.331Z",
+              "to": "2026-12-28T14:16:28.196Z",
               "load": [
-                5.1,
-                5.4
+                5.2,
+                5.6
               ],
               "jobs": [
-                "42063-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another",
-                "42093-1 all, new closing with smaller steps on play and the ends mend"
+                "8880-1 fn 9 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 50.7,
-              "othersCores": 3
+              "othersSeconds": 38.3,
+              "othersCores": 2.3
             }
           },
           "reason": null,
@@ -640,92 +645,88 @@
       "function": 4,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 3306,
-      "load": 5.2,
+      "freezeMs": 3209,
+      "load": 4.5,
       "fps": {
         "median": 12,
-        "worst": 2,
-        "longestMs": 1133,
-        "pressMs": 133,
-        "stallMs": 1133,
-        "stallAt": 3766,
-        "gaps200": 4,
-        "steps": 131,
-        "frames": 143,
-        "seconds": 13.1,
-        "calib": 1.09,
-        "load": 5.2,
+        "worst": 3,
+        "longestMs": 950,
+        "pressMs": 137,
+        "stallMs": 950,
+        "stallAt": 3623,
+        "gaps200": 5,
+        "steps": 144,
+        "frames": 141,
+        "seconds": 13.8,
+        "calib": 1.04,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:33:48.632Z",
-          "to": "2026-12-28T08:34:01.979Z",
+          "from": "2026-12-28T14:16:52.982Z",
+          "to": "2026-12-28T14:17:06.986Z",
           "load": [
-            5.4,
-            5.2
+            4.9,
+            4.5
           ],
           "jobs": [
-            "42093-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another",
-            "42099-1 all, new closing with smaller steps on play and the ends mend"
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 40.4,
-          "othersCores": 3
+          "othersSeconds": 22.2,
+          "othersCores": 1.6
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 11,
-        "worst": 2,
-        "longestMs": 1167,
+        "median": 8,
+        "worst": 3,
+        "longestMs": 1133,
         "pressMs": 1,
-        "stallMs": 1167,
-        "stallAt": 1137,
-        "gaps200": 7,
-        "steps": 167,
-        "frames": 157,
-        "seconds": 17.8,
-        "calib": 1.09,
-        "load": 5.2,
+        "stallMs": 1133,
+        "stallAt": 935,
+        "gaps200": 9,
+        "steps": 149,
+        "frames": 139,
+        "seconds": 20.2,
+        "calib": 1.04,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:34:31.883Z",
-          "to": "2026-12-28T08:34:49.958Z",
+          "from": "2026-12-28T14:17:16.283Z",
+          "to": "2026-12-28T14:17:36.822Z",
           "load": [
-            5.2,
-            5.2
+            4.3,
+            4.4
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 58.4,
-          "othersCores": 3.2
+          "othersSeconds": 32.2,
+          "othersCores": 1.6
         }
       },
       "stall": {
-        "stallMs": 1167,
-        "stallAt": 1137,
-        "gaps200": 7,
+        "stallMs": 1133,
+        "stallAt": 935,
+        "gaps200": 9,
         "beside": {
-          "from": "2026-12-28T08:34:31.883Z",
-          "to": "2026-12-28T08:34:49.958Z",
+          "from": "2026-12-28T14:17:16.283Z",
+          "to": "2026-12-28T14:17:36.822Z",
           "load": [
-            5.2,
-            5.2
+            4.3,
+            4.4
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 58.4,
-          "othersCores": 3.2
+          "othersSeconds": 32.2,
+          "othersCores": 1.6
         }
       },
-      "seconds": 66,
+      "seconds": 70,
       "runs": [
         {
           "controlMoved": 35.8,
@@ -736,7 +737,83 @@
             ],
             [
               886,
-              14
+              13.9
+            ],
+            [
+              894,
+              13.5
+            ]
+          ],
+          "stays": [
+            [
+              97,
+              0
+            ],
+            [
+              105,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              97,
+              0,
+              0
+            ],
+            [
+              105,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 1793,
+          "load": 5,
+          "fps": {
+            "median": 13,
+            "worst": 2,
+            "longestMs": 850,
+            "pressMs": 128,
+            "stallMs": 850,
+            "stallAt": 3765,
+            "gaps200": 4,
+            "steps": 139,
+            "frames": 137,
+            "seconds": 12.9,
+            "calib": 1.04,
+            "load": 5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:16:32.818Z",
+              "to": "2026-12-28T14:16:45.885Z",
+              "load": [
+                5.5,
+                5
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, tests"
+              ],
+              "othersSeconds": 18.5,
+              "othersCores": 1.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 35.8,
+          "moves": [
+            [
+              1017,
+              9.4
+            ],
+            [
+              886,
+              13.7
             ],
             [
               894,
@@ -769,133 +846,54 @@
               0
             ]
           ],
-          "freezeMs": 1314,
-          "load": 5.1,
+          "freezeMs": 3209,
+          "load": 4.5,
           "fps": {
             "median": 12,
-            "worst": 2,
-            "longestMs": 1133,
-            "pressMs": 133,
-            "stallMs": 1133,
-            "stallAt": 3766,
-            "gaps200": 4,
-            "steps": 131,
-            "frames": 143,
-            "seconds": 13.1,
-            "calib": 1.09,
-            "load": 5.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T08:33:48.632Z",
-              "to": "2026-12-28T08:34:01.979Z",
-              "load": [
-                5.4,
-                5.2
-              ],
-              "jobs": [
-                "42093-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another",
-                "42099-1 all, new closing with smaller steps on play and the ends mend"
-              ],
-              "othersSeconds": 40.4,
-              "othersCores": 3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 35.8,
-          "moves": [
-            [
-              1017,
-              9.4
-            ],
-            [
-              886,
-              14
-            ],
-            [
-              894,
-              14
-            ]
-          ],
-          "stays": [
-            [
-              97,
-              0
-            ],
-            [
-              105,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              97,
-              0,
-              0
-            ],
-            [
-              105,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 3306,
-          "load": 5.2,
-          "fps": {
-            "median": 12,
-            "worst": 2,
-            "longestMs": 1133,
-            "pressMs": 140,
-            "stallMs": 1133,
-            "stallAt": 3606,
-            "gaps200": 4,
-            "steps": 131,
+            "worst": 3,
+            "longestMs": 950,
+            "pressMs": 137,
+            "stallMs": 950,
+            "stallAt": 3623,
+            "gaps200": 5,
+            "steps": 144,
             "frames": 141,
-            "seconds": 13.1,
-            "calib": 1.09,
-            "load": 5.3,
+            "seconds": 13.8,
+            "calib": 1.04,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:34:09.264Z",
-              "to": "2026-12-28T08:34:22.508Z",
+              "from": "2026-12-28T14:16:52.982Z",
+              "to": "2026-12-28T14:17:06.986Z",
               "load": [
-                5.1,
-                5.3
+                4.9,
+                4.5
               ],
               "jobs": [
-                "42099-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 43.3,
-              "othersCores": 3.3
+              "othersSeconds": 22.2,
+              "othersCores": 1.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 54.3,
+          "controlMoved": 54.2,
           "moves": [
             [
               1017,
-              15.8
+              15.4
             ],
             [
               886,
-              23.4
+              23.1
             ],
             [
               894,
-              23.4
+              23.1
             ]
           ],
           "stays": [
@@ -934,37 +932,36 @@
               0
             ]
           ],
-          "freezeMs": 3212,
-          "load": 5.2,
+          "freezeMs": 3130,
+          "load": 4.9,
           "fps": {
-            "median": 11,
-            "worst": 2,
-            "longestMs": 1167,
+            "median": 8,
+            "worst": 3,
+            "longestMs": 1133,
             "pressMs": 1,
-            "stallMs": 1167,
-            "stallAt": 1137,
-            "gaps200": 7,
-            "steps": 167,
-            "frames": 157,
-            "seconds": 17.8,
-            "calib": 1.09,
-            "load": 5.2,
+            "stallMs": 1133,
+            "stallAt": 935,
+            "gaps200": 9,
+            "steps": 149,
+            "frames": 139,
+            "seconds": 20.2,
+            "calib": 1.04,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:34:31.883Z",
-              "to": "2026-12-28T08:34:49.958Z",
+              "from": "2026-12-28T14:17:16.283Z",
+              "to": "2026-12-28T14:17:36.822Z",
               "load": [
-                5.2,
-                5.2
+                4.3,
+                4.4
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 58.4,
-              "othersCores": 3.2
+              "othersSeconds": 32.2,
+              "othersCores": 1.6
             }
           },
           "reason": null,
@@ -976,78 +973,76 @@
       "function": 5,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 3532,
-      "load": 5.1,
+      "freezeMs": 3376,
+      "load": 3.9,
       "fps": {
         "median": 6,
         "worst": 1,
         "longestMs": 1950,
-        "pressMs": 1131,
+        "pressMs": 1144,
         "stallMs": 1950,
         "stallAt": 0,
-        "gaps200": 69,
-        "steps": 430,
+        "gaps200": 58,
+        "steps": 439,
         "frames": 428,
-        "seconds": 52.4,
-        "calib": 1.09,
-        "load": 4.8,
+        "seconds": 51.8,
+        "calib": 1.04,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:35:53.629Z",
-          "to": "2026-12-28T08:36:46.232Z",
+          "from": "2026-12-28T14:17:44.305Z",
+          "to": "2026-12-28T14:18:36.195Z",
           "load": [
-            5.1,
-            4.8
+            4.9,
+            3.9
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 156.8,
-          "othersCores": 3
+          "othersSeconds": 83.4,
+          "othersCores": 1.6
         }
       },
       "stall": {
-        "stallMs": 1983,
+        "stallMs": 1967,
         "stallAt": 0,
-        "gaps200": 61,
+        "gaps200": 66,
         "beside": {
-          "from": "2026-12-28T08:34:57.497Z",
-          "to": "2026-12-28T08:35:48.001Z",
+          "from": "2026-12-28T14:18:40.613Z",
+          "to": "2026-12-28T14:19:32.956Z",
           "load": [
-            5.2,
-            5.2
+            4,
+            4.6
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 150.8,
-          "othersCores": 3
+          "othersSeconds": 84.5,
+          "othersCores": 1.6
         }
       },
-      "seconds": 116,
+      "seconds": 115,
       "runs": [
         {
-          "controlMoved": 11.3,
+          "controlMoved": 13.4,
           "moves": [
             [
               97,
-              23
+              24.7
             ],
             [
               73,
-              14.3
+              15.3
             ],
             [
               177,
-              12.6
+              11.1
             ],
             [
               179,
-              12
+              11.5
             ]
           ],
           "stays": [],
@@ -1055,7 +1050,7 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "2 of 4"
+            "4 of 4"
           ],
           "controls": {
             "played": [
@@ -1154,37 +1149,36 @@
             ],
             "all": true
           },
-          "freezeMs": 3532,
-          "load": 5.1,
+          "freezeMs": 3376,
+          "load": 3.9,
           "fps": {
             "median": 6,
-            "worst": 0,
-            "longestMs": 1983,
-            "pressMs": 1161,
-            "stallMs": 1983,
+            "worst": 1,
+            "longestMs": 1950,
+            "pressMs": 1144,
+            "stallMs": 1950,
             "stallAt": 0,
-            "gaps200": 61,
-            "steps": 442,
-            "frames": 438,
-            "seconds": 50.3,
-            "calib": 1.09,
-            "load": 5.2,
+            "gaps200": 58,
+            "steps": 439,
+            "frames": 428,
+            "seconds": 51.8,
+            "calib": 1.04,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:34:57.497Z",
-              "to": "2026-12-28T08:35:48.001Z",
+              "from": "2026-12-28T14:17:44.305Z",
+              "to": "2026-12-28T14:18:36.195Z",
               "load": [
-                5.2,
-                5.2
+                4.9,
+                3.9
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 150.8,
-              "othersCores": 3
+              "othersSeconds": 83.4,
+              "othersCores": 1.6
             }
           },
           "reason": null
@@ -1194,19 +1188,19 @@
           "moves": [
             [
               97,
-              19.3
+              15.2
             ],
             [
               73,
-              12.1
+              8.2
             ],
             [
               177,
-              8.8
+              6
             ],
             [
               179,
-              9.1
+              7.6
             ]
           ],
           "stays": [],
@@ -1214,7 +1208,7 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "2 of 4"
+            "1 of 4"
           ],
           "controls": {
             "played": [
@@ -1313,37 +1307,36 @@
             ],
             "all": true
           },
-          "freezeMs": 1613,
-          "load": 4.7,
+          "freezeMs": 1520,
+          "load": 4.6,
           "fps": {
             "median": 6,
-            "worst": 1,
-            "longestMs": 1950,
-            "pressMs": 1131,
-            "stallMs": 1950,
+            "worst": 0,
+            "longestMs": 1966,
+            "pressMs": 1154,
+            "stallMs": 1967,
             "stallAt": 0,
-            "gaps200": 69,
-            "steps": 430,
-            "frames": 428,
-            "seconds": 52.4,
-            "calib": 1.09,
-            "load": 4.8,
+            "gaps200": 66,
+            "steps": 455,
+            "frames": 444,
+            "seconds": 52.3,
+            "calib": 1.04,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:35:53.629Z",
-              "to": "2026-12-28T08:36:46.232Z",
+              "from": "2026-12-28T14:18:40.613Z",
+              "to": "2026-12-28T14:19:32.956Z",
               "load": [
-                5.1,
-                4.8
+                4,
+                4.6
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 156.8,
-              "othersCores": 3
+              "othersSeconds": 84.5,
+              "othersCores": 1.6
             }
           },
           "reason": null
@@ -1351,101 +1344,112 @@
       ]
     },
     {
-      "function": 9,
+      "function": 7,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 1443,
-      "load": 4.8,
+      "freezeMs": 1510,
+      "load": 4.6,
       "fps": {
-        "median": 22,
-        "worst": 1,
-        "longestMs": 1900,
-        "pressMs": 1194,
-        "stallMs": 1900,
-        "stallAt": 0,
+        "median": 24,
+        "worst": 8,
+        "longestMs": 667,
+        "pressMs": 127,
+        "stallMs": 667,
+        "stallAt": 1158,
         "gaps200": 3,
-        "steps": 238,
-        "frames": 122,
-        "seconds": 8.1,
-        "calib": 1.09,
-        "load": 4.9,
+        "steps": 392,
+        "frames": 196,
+        "seconds": 9.4,
+        "calib": 1.04,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:37:03.877Z",
-          "to": "2026-12-28T08:37:12.085Z",
+          "from": "2026-12-28T14:19:50.406Z",
+          "to": "2026-12-28T14:19:59.962Z",
           "load": [
-            4.8,
-            4.9
+            4.6,
+            4.3
           ],
-          "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
-          ],
-          "othersSeconds": 24.3,
-          "othersCores": 3
+          "jobs": [],
+          "othersSeconds": 2,
+          "othersCores": 0.2
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 9,
-        "worst": 0,
-        "longestMs": 1833,
+        "median": 17,
+        "worst": 2,
+        "longestMs": 967,
         "pressMs": 1,
-        "stallMs": 1833,
-        "stallAt": 2362,
-        "gaps200": 6,
-        "steps": 227,
-        "frames": 123,
-        "seconds": 11.6,
-        "calib": 1.09,
-        "load": 4.8,
+        "stallMs": 967,
+        "stallAt": 795,
+        "gaps200": 5,
+        "steps": 322,
+        "frames": 184,
+        "seconds": 13.4,
+        "calib": 1.04,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:37:18.751Z",
-          "to": "2026-12-28T08:37:30.617Z",
+          "from": "2026-12-28T14:20:06.235Z",
+          "to": "2026-12-28T14:20:19.889Z",
           "load": [
-            4.9,
-            4.8
+            3.8,
+            3.9
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, how many tries"
           ],
-          "othersSeconds": 36.1,
-          "othersCores": 3
+          "othersSeconds": 17.1,
+          "othersCores": 1.3
         }
       },
       "stall": {
-        "stallMs": 2017,
-        "stallAt": 5,
-        "gaps200": 3,
+        "stallMs": 967,
+        "stallAt": 795,
+        "gaps200": 5,
         "beside": {
-          "from": "2026-12-28T08:36:51.802Z",
-          "to": "2026-12-28T08:37:00.091Z",
+          "from": "2026-12-28T14:20:06.235Z",
+          "to": "2026-12-28T14:20:19.889Z",
           "load": [
-            4.7,
-            4.8
+            3.8,
+            3.9
           ],
           "jobs": [
-            "42100-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: the motor's false ends, how many tries"
           ],
-          "othersSeconds": 27,
-          "othersCores": 3.3
+          "othersSeconds": 17.1,
+          "othersCores": 1.3
         }
       },
-      "seconds": 43,
+      "seconds": 46,
       "runs": [
         {
-          "controlMoved": 396.4,
+          "controlMoved": 28.7,
           "moves": [
             [
-              3361,
-              393.9
+              1996,
+              34.8
+            ],
+            [
+              1988,
+              39.7
+            ],
+            [
+              2631,
+              39.7
+            ],
+            [
+              2673,
+              38.3
+            ],
+            [
+              2678,
+              36.9
             ]
           ],
           "stays": [],
@@ -1453,47 +1457,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1443,
-          "load": 4.8,
+          "freezeMs": 1510,
+          "load": 4.6,
           "fps": {
-            "median": 20,
-            "worst": 0,
-            "longestMs": 2017,
-            "pressMs": 1310,
-            "stallMs": 2017,
-            "stallAt": 5,
+            "median": 22,
+            "worst": 5,
+            "longestMs": 550,
+            "pressMs": 134,
+            "stallMs": 550,
+            "stallAt": 1349,
             "gaps200": 3,
-            "steps": 227,
-            "frames": 117,
-            "seconds": 8.2,
-            "calib": 1.09,
-            "load": 4.8,
+            "steps": 371,
+            "frames": 186,
+            "seconds": 9.6,
+            "calib": 1.04,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:36:51.802Z",
-              "to": "2026-12-28T08:37:00.091Z",
+              "from": "2026-12-28T14:19:37.157Z",
+              "to": "2026-12-28T14:19:46.888Z",
               "load": [
-                4.7,
-                4.8
+                4.5,
+                4.6
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 27,
-              "othersCores": 3.3
+              "othersSeconds": 9.8,
+              "othersCores": 1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 396.3,
+          "controlMoved": 27.6,
           "moves": [
             [
-              3361,
-              393.9
+              1996,
+              38.2
+            ],
+            [
+              1988,
+              38.2
+            ],
+            [
+              2631,
+              38.2
+            ],
+            [
+              2673,
+              38.2
+            ],
+            [
+              2678,
+              38.2
             ]
           ],
           "stays": [],
@@ -1501,37 +1520,599 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1220,
-          "load": 4.9,
+          "freezeMs": 1373,
+          "load": 4.1,
           "fps": {
-            "median": 22,
-            "worst": 1,
-            "longestMs": 1900,
-            "pressMs": 1194,
-            "stallMs": 1900,
-            "stallAt": 0,
+            "median": 24,
+            "worst": 8,
+            "longestMs": 667,
+            "pressMs": 127,
+            "stallMs": 667,
+            "stallAt": 1158,
             "gaps200": 3,
-            "steps": 238,
-            "frames": 122,
-            "seconds": 8.1,
-            "calib": 1.09,
-            "load": 4.9,
+            "steps": 392,
+            "frames": 196,
+            "seconds": 9.4,
+            "calib": 1.04,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:37:03.877Z",
-              "to": "2026-12-28T08:37:12.085Z",
+              "from": "2026-12-28T14:19:50.406Z",
+              "to": "2026-12-28T14:19:59.962Z",
               "load": [
-                4.8,
-                4.9
+                4.6,
+                4.3
+              ],
+              "jobs": [],
+              "othersSeconds": 2,
+              "othersCores": 0.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 22,
+          "moves": [
+            [
+              1996,
+              22.5
+            ],
+            [
+              1988,
+              22.5
+            ],
+            [
+              2631,
+              22.5
+            ],
+            [
+              2673,
+              22.5
+            ],
+            [
+              2678,
+              14.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1470,
+          "load": 3.6,
+          "fps": {
+            "median": 17,
+            "worst": 2,
+            "longestMs": 967,
+            "pressMs": 1,
+            "stallMs": 967,
+            "stallAt": 795,
+            "gaps200": 5,
+            "steps": 322,
+            "frames": 184,
+            "seconds": 13.4,
+            "calib": 1.04,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:20:06.235Z",
+              "to": "2026-12-28T14:20:19.889Z",
+              "load": [
+                3.8,
+                3.9
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, how many tries"
               ],
-              "othersSeconds": 24.3,
-              "othersCores": 3
+              "othersSeconds": 17.1,
+              "othersCores": 1.3
+            }
+          },
+          "reason": null,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
+      "verdict": "plays",
+      "freezeMs": 1866,
+      "load": 3.6,
+      "fps": {
+        "median": 18,
+        "worst": 4,
+        "longestMs": 850,
+        "pressMs": 142,
+        "stallMs": 850,
+        "stallAt": 1508,
+        "gaps200": 9,
+        "steps": 219,
+        "frames": 215,
+        "seconds": 13.2,
+        "calib": 1.04,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:20:40.785Z",
+          "to": "2026-12-28T14:20:54.303Z",
+          "load": [
+            3.4,
+            3.2
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 21,
+          "othersCores": 1.6
+        }
+      },
+      "afterAnother": {
+        "after": 1,
+        "median": 16,
+        "worst": 0,
+        "longestMs": 1017,
+        "pressMs": 1,
+        "stallMs": 1017,
+        "stallAt": 645,
+        "gaps200": 11,
+        "steps": 232,
+        "frames": 228,
+        "seconds": 15,
+        "calib": 1.04,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:21:02.278Z",
+          "to": "2026-12-28T14:21:17.456Z",
+          "load": [
+            3.3,
+            3.2
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 23.6,
+          "othersCores": 1.6
+        }
+      },
+      "stall": {
+        "stallMs": 1017,
+        "stallAt": 645,
+        "gaps200": 11,
+        "beside": {
+          "from": "2026-12-28T14:21:02.278Z",
+          "to": "2026-12-28T14:21:17.456Z",
+          "load": [
+            3.3,
+            3.2
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 23.6,
+          "othersCores": 1.6
+        }
+      },
+      "seconds": 59,
+      "runs": [
+        {
+          "controlMoved": 143.4,
+          "moves": [
+            [
+              3452,
+              156.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 3449,
+                "moved": 145.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3452,
+                    157.8
+                  ]
+                ]
+              },
+              {
+                "part": 3541,
+                "moved": 145.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3544,
+                    157.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1866,
+          "load": 3.6,
+          "fps": {
+            "median": 22,
+            "worst": 3,
+            "longestMs": 767,
+            "pressMs": 141,
+            "stallMs": 767,
+            "stallAt": 4333,
+            "gaps200": 7,
+            "steps": 213,
+            "frames": 210,
+            "seconds": 11.7,
+            "calib": 1.04,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:20:23.989Z",
+              "to": "2026-12-28T14:20:35.780Z",
+              "load": [
+                3.6,
+                3.6
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, how many tries"
+              ],
+              "othersSeconds": 18.2,
+              "othersCores": 1.5
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 142.6,
+          "moves": [
+            [
+              3452,
+              154.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 3449,
+                "moved": 145.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3452,
+                    157.9
+                  ]
+                ]
+              },
+              {
+                "part": 3541,
+                "moved": 145.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3544,
+                    157.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1348,
+          "load": 3.2,
+          "fps": {
+            "median": 18,
+            "worst": 4,
+            "longestMs": 850,
+            "pressMs": 142,
+            "stallMs": 850,
+            "stallAt": 1508,
+            "gaps200": 9,
+            "steps": 219,
+            "frames": 215,
+            "seconds": 13.2,
+            "calib": 1.04,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:20:40.785Z",
+              "to": "2026-12-28T14:20:54.303Z",
+              "load": [
+                3.4,
+                3.2
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, how many tries"
+              ],
+              "othersSeconds": 21,
+              "othersCores": 1.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 141.1,
+          "moves": [
+            [
+              3452,
+              148.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 3449,
+                "moved": 145.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3452,
+                    157.6
+                  ]
+                ]
+              },
+              {
+                "part": 3541,
+                "moved": 145.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    3544,
+                    157.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1383,
+          "load": 3.2,
+          "fps": {
+            "median": 16,
+            "worst": 0,
+            "longestMs": 1017,
+            "pressMs": 1,
+            "stallMs": 1017,
+            "stallAt": 645,
+            "gaps200": 11,
+            "steps": 232,
+            "frames": 228,
+            "seconds": 15,
+            "calib": 1.04,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:21:02.278Z",
+              "to": "2026-12-28T14:21:17.456Z",
+              "load": [
+                3.3,
+                3.2
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, how many tries"
+              ],
+              "othersSeconds": 23.6,
+              "othersCores": 1.6
+            }
+          },
+          "reason": null,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "function": 9,
+      "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
+      "verdict": "plays",
+      "freezeMs": 1342,
+      "load": 3.1,
+      "fps": {
+        "median": 15,
+        "worst": 1,
+        "longestMs": 1950,
+        "pressMs": 1155,
+        "stallMs": 1950,
+        "stallAt": 1,
+        "gaps200": 3,
+        "steps": 238,
+        "frames": 122,
+        "seconds": 7.9,
+        "calib": 1.04,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:21:22.404Z",
+          "to": "2026-12-28T14:21:30.405Z",
+          "load": [
+            3.2,
+            3.2
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 12.7,
+          "othersCores": 1.6
+        }
+      },
+      "afterAnother": {
+        "after": 1,
+        "median": 15,
+        "worst": 0,
+        "longestMs": 1783,
+        "pressMs": 1,
+        "stallMs": 1783,
+        "stallAt": 1890,
+        "gaps200": 6,
+        "steps": 241,
+        "frames": 135,
+        "seconds": 10.9,
+        "calib": 1.04,
+        "load": 3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:21:48.496Z",
+          "to": "2026-12-28T14:21:59.657Z",
+          "load": [
+            3.1,
+            3
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 1.5
+        }
+      },
+      "stall": {
+        "stallMs": 1950,
+        "stallAt": 1,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T14:21:22.404Z",
+          "to": "2026-12-28T14:21:30.405Z",
+          "load": [
+            3.2,
+            3.2
+          ],
+          "jobs": [
+            "third worker: the motor's false ends, how many tries"
+          ],
+          "othersSeconds": 12.7,
+          "othersCores": 1.6
+        }
+      },
+      "seconds": 41,
+      "runs": [
+        {
+          "controlMoved": 396,
+          "moves": [
+            [
+              3361,
+              393.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1342,
+          "load": 3.1,
+          "fps": {
+            "median": 15,
+            "worst": 1,
+            "longestMs": 1950,
+            "pressMs": 1155,
+            "stallMs": 1950,
+            "stallAt": 1,
+            "gaps200": 3,
+            "steps": 238,
+            "frames": 122,
+            "seconds": 7.9,
+            "calib": 1.04,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:21:22.404Z",
+              "to": "2026-12-28T14:21:30.405Z",
+              "load": [
+                3.2,
+                3.2
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, how many tries"
+              ],
+              "othersSeconds": 12.7,
+              "othersCores": 1.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 396.1,
+          "moves": [
+            [
+              3361,
+              393.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1258,
+          "load": 3.2,
+          "fps": {
+            "median": 17,
+            "worst": 1,
+            "longestMs": 1850,
+            "pressMs": 1154,
+            "stallMs": 1850,
+            "stallAt": 0,
+            "gaps200": 3,
+            "steps": 233,
+            "frames": 119,
+            "seconds": 7.7,
+            "calib": 1.04,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:21:34.187Z",
+              "to": "2026-12-28T14:21:41.983Z",
+              "load": [
+                3.1,
+                3.2
+              ],
+              "jobs": [
+                "third worker: the motor's false ends, how many tries"
+              ],
+              "othersSeconds": 11.5,
+              "othersCores": 1.5
             }
           },
           "reason": null
@@ -1549,37 +2130,36 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1217,
-          "load": 4.8,
+          "freezeMs": 1131,
+          "load": 3,
           "fps": {
-            "median": 9,
+            "median": 15,
             "worst": 0,
-            "longestMs": 1833,
+            "longestMs": 1783,
             "pressMs": 1,
-            "stallMs": 1833,
-            "stallAt": 2362,
+            "stallMs": 1783,
+            "stallAt": 1890,
             "gaps200": 6,
-            "steps": 227,
-            "frames": 123,
-            "seconds": 11.6,
-            "calib": 1.09,
-            "load": 4.8,
+            "steps": 241,
+            "frames": 135,
+            "seconds": 10.9,
+            "calib": 1.04,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:37:18.751Z",
-              "to": "2026-12-28T08:37:30.617Z",
+              "from": "2026-12-28T14:21:48.496Z",
+              "to": "2026-12-28T14:21:59.657Z",
               "load": [
-                4.9,
-                4.8
+                3.1,
+                3
               ],
               "jobs": [
-                "42100-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: the motor's false ends, how many tries"
               ],
-              "othersSeconds": 36.1,
-              "othersCores": 3
+              "othersSeconds": 17.1,
+              "othersCores": 1.5
             }
           },
           "reason": null,

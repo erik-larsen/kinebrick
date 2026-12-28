@@ -1,98 +1,95 @@
 {
   "set": "42105-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T08:04:33.092Z",
+  "commit": "036ca8725",
+  "date": "2026-12-28T14:14:16.058Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
-      "function": 2,
+      "function": 1,
       "model": "omr/42105-1 Catamaran.mpd",
       "verdict": "plays",
-      "freezeMs": 99,
-      "load": 5.7,
+      "freezeMs": 95,
+      "load": 3.8,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 67,
-        "pressMs": 5,
-        "stallMs": 67,
-        "stallAt": 5334,
+        "worst": 51,
+        "longestMs": 83,
+        "pressMs": 7,
+        "stallMs": 83,
+        "stallAt": 371,
         "gaps200": 0,
-        "steps": 342,
-        "frames": 327,
-        "seconds": 5.6,
+        "steps": 481,
+        "frames": 313,
+        "seconds": 5.4,
         "calib": 1,
-        "load": 6.2,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:03:55.785Z",
-          "to": "2026-12-28T08:04:01.535Z",
+          "from": "2026-12-28T14:13:24.282Z",
+          "to": "2026-12-28T14:13:29.677Z",
           "load": [
-            5.7,
-            6.2
+            4,
+            3.8
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42113-1, slides held only where they stood at their end",
-            "second worker: slides on stubs in every set, reading only",
-            "8285-1, slides held only where they stood at their end"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 30.5,
-          "othersCores": 5.3
+          "othersSeconds": 17.4,
+          "othersCores": 3.2
         }
       },
       "stall": {
         "stallMs": 100,
-        "stallAt": 5357,
+        "stallAt": 174,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:03:47.896Z",
-          "to": "2026-12-28T08:03:53.699Z",
+          "from": "2026-12-28T14:13:17.012Z",
+          "to": "2026-12-28T14:13:22.285Z",
           "load": [
-            5.7,
-            5.7
+            3.7,
+            4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42113-1, slides held only where they stood at their end",
-            "second worker: slides on stubs in every set, reading only"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 26,
-          "othersCores": 4.5
+          "othersSeconds": 15.9,
+          "othersCores": 3
         }
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.6,
+          "controlMoved": 16.5,
           "moves": [
             [
-              184,
-              179.6
+              60,
+              11.4
             ],
             [
-              155,
-              95.6
+              293,
+              19
             ],
             [
-              161,
-              24.9
-            ],
-            [
-              213,
-              24.7
+              316,
+              18.9
             ]
           ],
           "stays": [
+            [
+              161,
+              0
+            ],
             [
               236,
               0
             ],
             [
-              59,
+              128,
               0
             ]
           ],
@@ -102,70 +99,220 @@
           "notes": [],
           "eachFrame": [
             [
+              161,
+              0,
+              0
+            ],
+            [
               236,
               0,
               0
             ],
             [
-              59,
+              128,
               0,
               0
             ]
           ],
-          "freezeMs": 99,
-          "load": 5.7,
+          "freezeMs": 93,
+          "load": 4,
           "fps": {
             "median": 60,
-            "worst": 58,
+            "worst": 45,
             "longestMs": 100,
-            "pressMs": 13,
+            "pressMs": 14,
             "stallMs": 100,
-            "stallAt": 5357,
+            "stallAt": 174,
             "gaps200": 0,
-            "steps": 342,
-            "frames": 327,
-            "seconds": 5.7,
+            "steps": 436,
+            "frames": 300,
+            "seconds": 5.2,
             "calib": 1,
-            "load": 5.7,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:03:47.896Z",
-              "to": "2026-12-28T08:03:53.699Z",
+              "from": "2026-12-28T14:13:17.012Z",
+              "to": "2026-12-28T14:13:22.285Z",
               "load": [
-                5.7,
-                5.7
+                3.7,
+                4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42113-1, slides held only where they stood at their end",
-                "second worker: slides on stubs in every set, reading only"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 26,
-              "othersCores": 4.5
+              "othersSeconds": 15.9,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 16.2,
+          "moves": [
+            [
+              60,
+              11.2
+            ],
+            [
+              293,
+              17.7
+            ],
+            [
+              316,
+              15.5
+            ]
+          ],
+          "stays": [
+            [
+              161,
+              0
+            ],
+            [
+              236,
+              0
+            ],
+            [
+              128,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              161,
+              0,
+              0
+            ],
+            [
+              236,
+              0,
+              0
+            ],
+            [
+              128,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 95,
+          "load": 3.8,
+          "fps": {
+            "median": 60,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 7,
+            "stallMs": 83,
+            "stallAt": 371,
+            "gaps200": 0,
+            "steps": 481,
+            "frames": 313,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:13:24.282Z",
+              "to": "2026-12-28T14:13:29.677Z",
+              "load": [
+                4,
+                3.8
+              ],
+              "jobs": [
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42105-1 Catamaran.mpd",
+      "verdict": "plays",
+      "freezeMs": 73,
+      "load": 4.3,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 70,
+        "pressMs": 9,
+        "stallMs": 70,
+        "stallAt": 5340,
+        "gaps200": 0,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.4,
+        "calib": 1,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:13:31.680Z",
+          "to": "2026-12-28T14:13:37.171Z",
+          "load": [
+            3.8,
+            3.8
+          ],
+          "jobs": [
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 70,
+        "stallAt": 5340,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:13:31.680Z",
+          "to": "2026-12-28T14:13:37.171Z",
+          "load": [
+            3.8,
+            3.8
+          ],
+          "jobs": [
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 169.1,
           "moves": [
             [
               184,
-              180
+              169.1
             ],
             [
               155,
-              95.7
+              96
             ],
             [
               161,
-              24.9
+              25.1
             ],
             [
               213,
-              24.8
+              25.1
             ]
           ],
           "stays": [
@@ -194,39 +341,118 @@
               0
             ]
           ],
-          "freezeMs": 82,
-          "load": 6.2,
+          "freezeMs": 49,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 67,
-            "pressMs": 5,
-            "stallMs": 67,
-            "stallAt": 5334,
+            "longestMs": 70,
+            "pressMs": 9,
+            "stallMs": 70,
+            "stallAt": 5340,
             "gaps200": 0,
-            "steps": 342,
-            "frames": 327,
-            "seconds": 5.6,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
             "calib": 1,
-            "load": 6.2,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:03:55.785Z",
-              "to": "2026-12-28T08:04:01.535Z",
+              "from": "2026-12-28T14:13:31.680Z",
+              "to": "2026-12-28T14:13:37.171Z",
               "load": [
-                5.7,
-                6.2
+                3.8,
+                3.8
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42113-1, slides held only where they stood at their end",
-                "second worker: slides on stubs in every set, reading only",
-                "8285-1, slides held only where they stood at their end"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 30.5,
-              "othersCores": 5.3
+              "othersSeconds": 17.1,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.7,
+          "moves": [
+            [
+              184,
+              179.7
+            ],
+            [
+              155,
+              96
+            ],
+            [
+              161,
+              25.1
+            ],
+            [
+              213,
+              25.1
+            ]
+          ],
+          "stays": [
+            [
+              236,
+              0
+            ],
+            [
+              59,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              236,
+              0,
+              0
+            ],
+            [
+              59,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 73,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 67,
+            "pressMs": 4,
+            "stallMs": 67,
+            "stallAt": 5334,
+            "gaps200": 0,
+            "steps": 324,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:13:39.218Z",
+              "to": "2026-12-28T14:13:44.755Z",
+              "load": [
+                3.8,
+                4.1
+              ],
+              "jobs": [
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
+              ],
+              "othersSeconds": 16.8,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -237,68 +463,66 @@
       "function": 3,
       "model": "omr/42105-1 Catamaran.mpd",
       "verdict": "plays",
-      "freezeMs": 66,
-      "load": 6.1,
+      "freezeMs": 91,
+      "load": 4.6,
       "fps": {
         "median": 60,
         "worst": 59,
-        "longestMs": 52,
-        "pressMs": 17,
-        "stallMs": 52,
-        "stallAt": 5464,
+        "longestMs": 33,
+        "pressMs": 9,
+        "stallMs": 33,
+        "stallAt": 24,
         "gaps200": 0,
-        "steps": 330,
-        "frames": 324,
-        "seconds": 5.5,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
         "calib": 1,
-        "load": 6.1,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:04:03.603Z",
-          "to": "2026-12-28T08:04:09.214Z",
+          "from": "2026-12-28T14:13:46.795Z",
+          "to": "2026-12-28T14:13:52.146Z",
           "load": [
-            6.2,
-            6.1
+            4.3,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "second worker: slides on stubs in every set, reading only",
-            "8285-1, slides held only where they stood at their end"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 29.1,
-          "othersCores": 5.2
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 83,
-        "stallAt": 5344,
+        "stallMs": 33,
+        "stallAt": 24,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:04:11.241Z",
-          "to": "2026-12-28T08:04:16.884Z",
+          "from": "2026-12-28T14:13:46.795Z",
+          "to": "2026-12-28T14:13:52.146Z",
           "load": [
-            6.1,
-            6.3
+            4.3,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "second worker: slides on stubs in every set, reading only",
-            "8285-1, slides held only where they stood at their end"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 29.2,
-          "othersCores": 5.2
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 173.5,
           "moves": [
             [
               259,
-              179.8
+              173.5
             ],
             [
               230,
@@ -335,56 +559,55 @@
               0
             ]
           ],
-          "freezeMs": 66,
-          "load": 6.1,
+          "freezeMs": 65,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 52,
-            "pressMs": 17,
-            "stallMs": 52,
-            "stallAt": 5464,
+            "longestMs": 33,
+            "pressMs": 9,
+            "stallMs": 33,
+            "stallAt": 24,
             "gaps200": 0,
-            "steps": 330,
-            "frames": 324,
-            "seconds": 5.5,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 6.1,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:04:03.603Z",
-              "to": "2026-12-28T08:04:09.214Z",
+              "from": "2026-12-28T14:13:46.795Z",
+              "to": "2026-12-28T14:13:52.146Z",
               "load": [
-                6.2,
-                6.1
+                4.3,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "second worker: slides on stubs in every set, reading only",
-                "8285-1, slides held only where they stood at their end"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 29.1,
-              "othersCores": 5.2
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.5,
+          "controlMoved": 176.6,
           "moves": [
             [
               259,
-              173.7
+              176.6
             ],
             [
               230,
-              95.9
+              95.6
             ],
             [
               236,
-              25.1
+              25
             ]
           ],
           "stays": [
@@ -413,38 +636,37 @@
               0
             ]
           ],
-          "freezeMs": 61,
-          "load": 6.3,
+          "freezeMs": 91,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 83,
+            "longestMs": 33,
             "pressMs": 13,
-            "stallMs": 83,
-            "stallAt": 5344,
+            "stallMs": 33,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 332,
-            "frames": 326,
-            "seconds": 5.6,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 6.3,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:04:11.241Z",
-              "to": "2026-12-28T08:04:16.884Z",
+              "from": "2026-12-28T14:13:54.223Z",
+              "to": "2026-12-28T14:13:59.578Z",
               "load": [
-                6.1,
-                6.3
+                4.4,
+                4.6
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "second worker: slides on stubs in every set, reading only",
-                "8285-1, slides held only where they stood at their end"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 29.2,
-              "othersCores": 5.2
+              "othersSeconds": 18.6,
+              "othersCores": 3.5
             }
           },
           "reason": null
@@ -455,56 +677,56 @@
       "function": 4,
       "model": "omr/42105-1 Catamaran.mpd",
       "verdict": "plays",
-      "freezeMs": 47,
-      "load": 6,
+      "freezeMs": 122,
+      "load": 4.4,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 9,
-        "stallMs": 17,
-        "stallAt": 7,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 3,
+        "stallMs": 33,
+        "stallAt": 4418,
         "gaps200": 0,
-        "steps": 505,
-        "frames": 313,
-        "seconds": 5.2,
+        "steps": 501,
+        "frames": 317,
+        "seconds": 5.3,
         "calib": 1,
-        "load": 5.6,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:04:26.195Z",
-          "to": "2026-12-28T08:04:31.437Z",
+          "from": "2026-12-28T14:14:01.684Z",
+          "to": "2026-12-28T14:14:07.005Z",
           "load": [
-            6,
-            5.6
+            4.6,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "8285-1, slides held only where they stood at their end"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 18.4,
-          "othersCores": 3.5
+          "othersSeconds": 16.2,
+          "othersCores": 3.1
         }
       },
       "stall": {
         "stallMs": 33,
-        "stallAt": 3512,
+        "stallAt": 4418,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:04:18.921Z",
-          "to": "2026-12-28T08:04:24.194Z",
+          "from": "2026-12-28T14:14:01.684Z",
+          "to": "2026-12-28T14:14:07.005Z",
           "load": [
-            6.3,
-            6
+            4.6,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "8285-1, slides held only where they stood at their end"
+            "42131-1 fn 7 step 0.035, switch 0.003",
+            "third worker: the motor's false ends, tests"
           ],
-          "othersSeconds": 17.5,
-          "othersCores": 3.3
+          "othersSeconds": 16.2,
+          "othersCores": 3.1
         }
       },
       "seconds": 15,
@@ -514,7 +736,7 @@
           "moves": [
             [
               128,
-              82.9
+              83
             ],
             [
               100,
@@ -547,47 +769,47 @@
               0
             ]
           ],
-          "freezeMs": 47,
-          "load": 6,
+          "freezeMs": 122,
+          "load": 4.4,
           "fps": {
             "median": 60,
-            "worst": 58,
+            "worst": 59,
             "longestMs": 33,
-            "pressMs": 14,
+            "pressMs": 3,
             "stallMs": 33,
-            "stallAt": 3512,
+            "stallAt": 4418,
             "gaps200": 0,
-            "steps": 519,
-            "frames": 311,
-            "seconds": 5.2,
+            "steps": 501,
+            "frames": 317,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 6,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:04:18.921Z",
-              "to": "2026-12-28T08:04:24.194Z",
+              "from": "2026-12-28T14:14:01.684Z",
+              "to": "2026-12-28T14:14:07.005Z",
               "load": [
-                6.3,
-                6
+                4.6,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "8285-1, slides held only where they stood at their end"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 17.5,
-              "othersCores": 3.3
+              "othersSeconds": 16.2,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 85.1,
+          "controlMoved": 85.2,
           "moves": [
             [
               128,
-              79.6
+              82.6
             ],
             [
               100,
@@ -620,37 +842,37 @@
               0
             ]
           ],
-          "freezeMs": 47,
-          "load": 5.6,
+          "freezeMs": 59,
+          "load": 4.4,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 9,
-            "stallMs": 17,
-            "stallAt": 7,
+            "median": 58,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 3,
+            "stallMs": 33,
+            "stallAt": 17,
             "gaps200": 0,
-            "steps": 505,
-            "frames": 313,
-            "seconds": 5.2,
+            "steps": 485,
+            "frames": 309,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 5.6,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:04:26.195Z",
-              "to": "2026-12-28T08:04:31.437Z",
+              "from": "2026-12-28T14:14:09.134Z",
+              "to": "2026-12-28T14:14:14.416Z",
               "load": [
-                6,
-                5.6
+                4.4,
+                4.6
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "8285-1, slides held only where they stood at their end"
+                "42131-1 fn 7 step 0.035, switch 0.003",
+                "third worker: the motor's false ends, tests"
               ],
-              "othersSeconds": 18.4,
-              "othersCores": 3.5
+              "othersSeconds": 16,
+              "othersCores": 3
             }
           },
           "reason": null
