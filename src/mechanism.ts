@@ -46,7 +46,7 @@ import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.t
 import { slidesAsked } from './inference/slideOnDemand.ts';
 import { findLooseParts, worldCylinders } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
-import { findStrings, hangingParts, letGoOnStrings } from './inference/strings.ts';
+import { findStrings, hangingParts, letGoOnStrings, stringsWithSlides } from './inference/strings.ts';
 import { drumAt, type Rope, ropesOf } from './inference/ropes.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
 import { onTiles } from './inference/tiles.ts';
@@ -1166,7 +1166,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const detached = detachedParts(parts, connections, loose, touching ? touching(parts.map((p) => p.matrix), loose, true) : null);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
-  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
+  const strings = stringsWithSlides(joints, (read) => findStrings(parts, roles, bodyOf, read, paths, hanging, loose, ropes, cyls, shapes));
   const cables = bentCables(parts, paths, cyls, bodyOf);
   letGoOnStrings(strings, clasps, bodyOf, joints);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
