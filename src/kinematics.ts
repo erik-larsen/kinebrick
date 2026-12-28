@@ -152,6 +152,9 @@ const PARKED_REACH = 30;
 // fraction of the step's largest joint turn, before the step counts as past a dead point (see
 // turnJoint). Steps short of one need a few percent at most.
 const DEAD_POINT = 0.25;
+// A turn (rad) that is nothing but rounding: a push along a slide turns no joint, and what its joints turned by then,
+// 1e-15, is no way they strayed from (the 42036 Street Motorcycle's fork, stuck after 3.5 LDU in steps of 0.25).
+const NO_TURN = 1e-9;
 // How many times faster than in the step before the fastest joint may turn (for each turn of
 // the joint being turned) before a dead point counts as just ahead (see turnJoint). Gears
 // keep it steady, and linkages change it gently, except close to a dead point.
@@ -7831,7 +7834,22 @@ export class Kinematics {
       return false;
     };
     const tries = this.triesLeft;
-    let turned = this.turnJointAsked(joint, angle, asked, maxStep);
+    // Refused its very first step though nothing gave way: closed on by halves as a later step is, and never past the
+    // step that was refused, before it is asked whether that is a contact the turn only brushes, which can be told
+    // only from right beside it. So too the first step of a turn that goes on from the last, where a turn on the
+    // working set fell back to the full one and gave nothing. (A motor's frame looks for its end in its own way.)
+    const goOn = (far: number) => {
+      refused = false;
+      const went = this.turnJointAsked(joint, far, asked, maxStep);
+      if (went !== 0 || !refused || this.triesLeft !== null) return went;
+      this.closesFirst = true;
+      try {
+        return this.turnJointAsked(joint, far / Math.ceil(Math.abs(far) / maxStep), asked, maxStep);
+      } finally {
+        this.closesFirst = false;
+      }
+    };
+    let turned = goOn(angle);
     // A motor's frame out of its tries (see triesLeft) may have ended further from the contact than the look's first
     // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks.
     const near = () => this.triesLeft === null || this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP;
@@ -7839,25 +7857,16 @@ export class Kinematics {
       stop = null;
       this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
       this.grazesPast++;
-      turned += this.turnJointAsked(joint, angle - turned, asked, maxStep);
-    }
-    // Refused its very first step, nothing giving way and no graze: closed on by halves as a later
-    // step is, and never past the step that was refused. So too the first step of a turn that goes on from the last,
-    // where a turn on the working set fell back to the full one and gave nothing. (A motor's frame looks for its end in its own way.)
-    if (turned === 0 && refused && this.triesLeft === null) {
-      this.closesFirst = true;
-      try {
-        turned = this.turnJointAsked(joint, angle / Math.ceil(Math.abs(angle) / maxStep), asked, maxStep);
-      } finally {
-        this.closesFirst = false;
-      }
+      turned += goOn(angle - turned);
     }
     this.grazes?.forgetClear();
     return turned;
   }
 
-  // Whether a turn's first step, refused, is closed on by halves (see turnPastGrazes).
+  // Whether a turn's first step, refused, is closed on by halves (see turnPastGrazes and turnJointGivingWay), and
+  // whether a turn is only a look past a contact (see brushesPast), which asks nothing of the kind.
   private closesFirst = false;
+  private looksPast = false;
 
   // Whether the contact that stopped a turn is one it only brushes: turned on, neither part goes more than
   // GRAZE_DEEP into the other, and within GRAZE_REACH they are clear of each other again (Erik's rule for the
@@ -7874,6 +7883,7 @@ export class Kinematics {
     const held = this.contactsHeld.get(key);
     if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
     let clear = false;
+    const looked: string[] = []; // for the trace
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
     if (!grazes.isLet(a, b)) {
       const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
@@ -7883,6 +7893,7 @@ export class Kinematics {
       this.noWay = null; // what could not give way here may, with these two let by
       this.triesLeft = null; // judged as the function check does, in a motor's frame too
       this.stepping++;
+      this.looksPast = true;
       try {
         // A real stop most often shows without the look, whose first step may cost all of the mechanism's work anew
         // (half a second on the 42115, 1.8 s on the 9396's fifth function): moved on by the motion that ran
@@ -7891,13 +7902,16 @@ export class Kinematics {
         if (last?.joint === joint && last.way === way) this.move(last.motion, way * GRAZE_STEP);
         const deep = last !== null && grazes.deeper(PLAINLY_DEEP, a, b);
         this.restoreStepState(before);
+        looked.push(deep ? 'deep' : 'not deep');
         for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
           if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
           clear = !grazes.overlap(a, b);
+          looked.push(clear ? 'clear' : 'in');
         }
       } finally {
         this.stepping--;
+        this.looksPast = false;
         Object.assign(this.drag, drag);
         this.restoreStepState(before);
         this.syncHeldColumns();
@@ -7905,6 +7919,7 @@ export class Kinematics {
         this.lastSearch = null;
       }
     }
+    if (TRACE) trace({ event: clear ? 'brushed' : 'not brushed', joint, at, a, b, let: grazes.isLet(a, b), looked });
     if (clear) return true;
     grazes.hold(a, b);
     this.contactsHeld.set(key, at);
@@ -8291,7 +8306,16 @@ export class Kinematics {
     // Asked by the length of its steps: where a whole one finds no way, a shorter one may (the 8012's function 3).
     const inSteps = (angle - turned) / Math.ceil(Math.abs(angle - turned) / maxStep);
     if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [inSteps])) {
-      const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+      // Closed on by halves too, or how far it goes hung on whether a whole step finds a way (the 42079's
+      // function 2: 0.10 radian, and 0.13 in steps half as long).
+      const closes = this.closesFirst;
+      this.closesFirst = !this.looksPast && this.triesLeft === null;
+      let more = 0;
+      try {
+        more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+      } finally {
+        this.closesFirst = closes;
+      }
       if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [inSteps]);
       turned += more;
     }
@@ -9473,7 +9497,7 @@ export class Kinematics {
         // 9 tries of about 1.3 s each).
         const moved = Math.abs(turned) > 1e-12 || underWay;
         if ((moved || this.closesFirst) && most > LEAST_TURN_STEP * (1 + 1e-6) && !this.outOfTries(step)) {
-          if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
+          if (TRACE) trace({ event: 'undone', joint, turned, step, why: 'not allowed', met: this.met?.() ?? this.atLimit() });
           this.restore(before);
           this.refusedAt = Math.abs(step);
           ahead = motion;
@@ -9502,7 +9526,7 @@ export class Kinematics {
           if (this.piece) this.piece.most = most;
           continue;
         }
-        if (TRACE) trace({ event: 'stopped', joint, turned, why: 'not allowed' });
+        if (TRACE) trace({ event: 'stopped', joint, turned, step, why: 'not allowed', met: this.met?.() ?? this.atLimit() });
         this.restore(before);
         break;
       }
@@ -10049,7 +10073,7 @@ export class Kinematics {
     const gap = played ? this.advance(motion, step, joint) : this.advanceOnMoved(motion, step, joint);
     this.pushed = played ? null : { motion, gap };
     if (this.options.loopPlay && played) this.closeFirmRows(joint);
-    const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
+    const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > Math.max(DEAD_POINT * largest, NO_TURN) ? [k] : []));
     // A step on play must still move the point pushed at least half the step the way pushed, as a
     // turn's must turn its joint (see turnJoint): closing the loops can undo it, and then nothing
     // the hand pushed moved (the 42055 Bucket Wheel Excavator's battery switch, whose pushes on
