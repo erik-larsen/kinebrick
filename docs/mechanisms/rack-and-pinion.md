@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 | boom extension | 2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler) | 4 |
 | rack | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 1 |
 | counterweight | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
-| daggerboard | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
+| daggerboard | 2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran) | 1 |
 
 ## Sets
 
@@ -87,7 +87,7 @@ Each detail by the set it first appears in.
 
 - *mast:* The crank at the back raises and lowers the forks: through a 20- and a 12-tooth double bevel gear and a pair of 16-tooth gears it turns a long shaft forward under the cab, then bevel gears and two universal joints carry the drive up the mast to a worm, which turns a 24-tooth crown gear on a cross axle whose two 16-tooth gears climb the racks on the inner mast. The inner mast rises, and strings over the pulleys at its top lift the fork carriage up it at the same time. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *boom:* The knob on the crane base's right side extends and retracts the boom's inner section: bevel gears turn the boom's pivot axle, a shaft up the boom carries the drive to the tip, and an 8-tooth pinion there runs on the racks under the inner section. (works)
 
@@ -131,7 +131,7 @@ Each detail by the set it first appears in.
 
 - *boom extension:* The motor extends and retracts the boom: with the red lever on the boom side and the gate knob in the middle (telescoping) column, pushed fore or aft, a shaft runs through the boom's pivot and up the boom to a gear at the outer section's tip, which drives the racks under the grey inner section. (works)
 
-**2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
+**2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran)**
 
 - *daggerboard:* The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull. (works)
 - *daggerboard:* The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack. (works)

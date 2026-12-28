@@ -4,7 +4,7 @@ A part slides by hand, or under its own weight. (Simple motions.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The four outriggers slide out on tiles and stand on their feet.
 
-Used in 8 of the 186 surveyed sets, by 9 functions. Kinebrick: 6 works, 1 no, 1 skipped, 1 not checked.
+Used in 8 of the 186 surveyed sets, by 9 functions. Kinebrick: 5 works, 1 partly, 1 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -53,7 +53,7 @@ Each detail by the set it first appears in.
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
-- *tray:* The rear door, with the spare wheel on it, swings open, and the white tray inside slides out. (works)
+- *tray:* The rear door, with the spare wheel on it, swings open, and the white tray inside slides out. (partly)
 
 **2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 

@@ -1,33 +1,108 @@
 {
   "set": "42082-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T17:46:54.991Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T07:40:20.406Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 3856,
-      "load": 7.9,
+      "freezeMs": 3498,
+      "load": 5.4,
       "fps": {
-        "median": 3,
+        "median": 4,
         "worst": 0,
-        "longestMs": 2700,
-        "pressMs": 9,
-        "steps": 142,
-        "frames": 167,
-        "seconds": 33.8,
+        "longestMs": 3583,
+        "pressMs": 337,
+        "stallMs": 3583,
+        "stallAt": 14828,
+        "gaps200": 71,
+        "steps": 140,
+        "frames": 179,
+        "seconds": 34.4,
         "calib": 1.05,
-        "load": 4.5,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:30:41.545Z",
+          "to": "2026-12-28T07:31:16.623Z",
+          "load": [
+            3.8,
+            5.6
+          ],
+          "jobs": [
+            "8466-1",
+            "42033-1, slides held only where they stood at their end",
+            "42044-1, slides held only where they stood at their end",
+            "42112-1"
+          ],
+          "othersSeconds": 106.6,
+          "othersCores": 3
+        }
       },
-      "seconds": 140,
+      "afterAnother": {
+        "after": 2,
+        "median": 3,
+        "worst": 0,
+        "longestMs": 3200,
+        "pressMs": 3,
+        "stallMs": 3200,
+        "stallAt": 20766,
+        "gaps200": 99,
+        "steps": 182,
+        "frames": 199,
+        "seconds": 43.9,
+        "calib": 1.05,
+        "load": 6.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:32:02.012Z",
+          "to": "2026-12-28T07:32:47.497Z",
+          "load": [
+            5.1,
+            6.5
+          ],
+          "jobs": [
+            "42116-1, slides held only where they stood at their end",
+            "42112-1",
+            "42114-1",
+            "8849-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 138.9,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 3583,
+        "stallAt": 14828,
+        "gaps200": 71,
+        "beside": {
+          "from": "2026-12-28T07:30:41.545Z",
+          "to": "2026-12-28T07:31:16.623Z",
+          "load": [
+            3.8,
+            5.6
+          ],
+          "jobs": [
+            "8466-1",
+            "42033-1, slides held only where they stood at their end",
+            "42044-1, slides held only where they stood at their end",
+            "42112-1"
+          ],
+          "othersSeconds": 106.6,
+          "othersCores": 3
+        }
+      },
+      "seconds": 131,
       "runs": [
         {
-          "controlMoved": 65.5,
+          "controlMoved": 67.1,
           "moves": [
             [
               743,
@@ -71,30 +146,49 @@
               0
             ]
           ],
-          "freezeMs": 2706,
-          "load": 4.5,
+          "freezeMs": 3498,
+          "load": 5.4,
           "fps": {
-            "median": 3,
+            "median": 4,
             "worst": 0,
-            "longestMs": 2700,
-            "pressMs": 9,
-            "steps": 142,
-            "frames": 167,
-            "seconds": 33.8,
+            "longestMs": 3583,
+            "pressMs": 337,
+            "stallMs": 3583,
+            "stallAt": 14828,
+            "gaps200": 71,
+            "steps": 140,
+            "frames": 179,
+            "seconds": 34.4,
             "calib": 1.05,
-            "load": 4.5,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:30:41.545Z",
+              "to": "2026-12-28T07:31:16.623Z",
+              "load": [
+                3.8,
+                5.6
+              ],
+              "jobs": [
+                "8466-1",
+                "42033-1, slides held only where they stood at their end",
+                "42044-1, slides held only where they stood at their end",
+                "42112-1"
+              ],
+              "othersSeconds": 106.6,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 64,
+          "controlMoved": 67,
           "moves": [
             [
               743,
-              10.4
+              10.5
             ],
             [
               569,
@@ -134,34 +228,52 @@
               0
             ]
           ],
-          "freezeMs": 2652,
-          "load": 6,
+          "freezeMs": 2713,
+          "load": 5.3,
           "fps": {
-            "median": 3,
+            "median": 4,
             "worst": 0,
-            "longestMs": 2650,
-            "pressMs": 1,
-            "steps": 141,
-            "frames": 143,
-            "seconds": 37.1,
+            "longestMs": 2717,
+            "pressMs": 237,
+            "stallMs": 2717,
+            "stallAt": 13174,
+            "gaps200": 90,
+            "steps": 137,
+            "frames": 153,
+            "seconds": 34.1,
             "calib": 1.05,
-            "load": 5.8,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:31:19.985Z",
+              "to": "2026-12-28T07:31:54.621Z",
+              "load": [
+                5.4,
+                5.3
+              ],
+              "jobs": [
+                "8002-1, slides held only where they stood at their end",
+                "42112-1",
+                "42021-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 102.9,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 64.3,
+          "controlMoved": 76.1,
           "moves": [
             [
               743,
-              10
+              12
             ],
             [
               569,
-              10.8
+              11.9
             ],
             [
               679,
@@ -169,15 +281,15 @@
             ],
             [
               706,
-              9.1
+              8.5
             ],
             [
               505,
-              9.1
+              8.7
             ],
             [
               532,
-              9
+              8.8
             ]
           ],
           "stays": [
@@ -203,23 +315,43 @@
               0
             ]
           ],
-          "freezeMs": 3856,
-          "load": 7.9,
+          "freezeMs": 3192,
+          "load": 6.3,
           "fps": {
             "median": 3,
             "worst": 0,
-            "longestMs": 2800,
-            "pressMs": 4,
-            "steps": 180,
-            "frames": 204,
-            "seconds": 45.1,
+            "longestMs": 3200,
+            "pressMs": 3,
+            "stallMs": 3200,
+            "stallAt": 20766,
+            "gaps200": 99,
+            "steps": 182,
+            "frames": 199,
+            "seconds": 43.9,
             "calib": 1.05,
-            "load": 7.9,
+            "load": 6.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:32:02.012Z",
+              "to": "2026-12-28T07:32:47.497Z",
+              "load": [
+                5.1,
+                6.5
+              ],
+              "jobs": [
+                "42116-1, slides held only where they stood at their end",
+                "42112-1",
+                "42114-1",
+                "8849-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 138.9,
+              "othersCores": 3.1
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -227,112 +359,74 @@
       "function": 2,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 10318,
-      "load": 7.6,
+      "freezeMs": 9085,
+      "load": 5.8,
       "fps": {
-        "median": 10,
+        "median": 11,
         "worst": 0,
-        "longestMs": 10316,
-        "pressMs": 5,
-        "steps": 692,
-        "frames": 702,
-        "seconds": 79.5,
+        "longestMs": 9083,
+        "pressMs": 6,
+        "stallMs": 9083,
+        "stallAt": 15520,
+        "gaps200": 11,
+        "steps": 703,
+        "frames": 713,
+        "seconds": 69,
         "calib": 1.05,
-        "load": 7.6,
+        "load": 6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:32:52.432Z",
+          "to": "2026-12-28T07:34:01.696Z",
+          "load": [
+            6.3,
+            6
+          ],
+          "jobs": [
+            "42114-1",
+            "42084-1, slides held only where they stood at their end",
+            "42068-1",
+            "8820-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 219.7,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 168,
+      "stall": {
+        "stallMs": 9083,
+        "stallAt": 15520,
+        "gaps200": 11,
+        "beside": {
+          "from": "2026-12-28T07:32:52.432Z",
+          "to": "2026-12-28T07:34:01.696Z",
+          "load": [
+            6.3,
+            6
+          ],
+          "jobs": [
+            "42114-1",
+            "42084-1, slides held only where they stood at their end",
+            "42068-1",
+            "8820-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 219.7,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 145,
       "runs": [
         {
-          "controlMoved": 172.7,
+          "controlMoved": 174,
           "moves": [
             [
               1223,
-              151.5
+              180
             ],
             [
               1235,
-              17.9
-            ],
-            [
-              1238,
-              17.4
-            ],
-            [
-              1286,
-              173.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 2290,
-                "moved": 179.8,
-                "shows": [
-                  [
-                    1223,
-                    179.9
-                  ],
-                  [
-                    1235,
-                    18.5
-                  ],
-                  [
-                    1236,
-                    17.5
-                  ],
-                  [
-                    1237,
-                    18.5
-                  ],
-                  [
-                    1238,
-                    17.5
-                  ],
-                  [
-                    1286,
-                    179.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 10318,
-          "load": 7.6,
-          "fps": {
-            "median": 10,
-            "worst": 0,
-            "longestMs": 10316,
-            "pressMs": 5,
-            "steps": 692,
-            "frames": 702,
-            "seconds": 79.5,
-            "calib": 1.05,
-            "load": 7.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 176.3,
-          "moves": [
-            [
-              1223,
-              139.8
-            ],
-            [
-              1235,
-              18.5
+              18.3
             ],
             [
               1238,
@@ -340,7 +434,7 @@
             ],
             [
               1286,
-              170.2
+              177.6
             ]
           ],
           "stays": [],
@@ -352,7 +446,104 @@
             "played": [
               {
                 "part": 2290,
-                "moved": 179.9,
+                "moved": 180,
+                "shows": [
+                  [
+                    1223,
+                    180
+                  ],
+                  [
+                    1235,
+                    18.5
+                  ],
+                  [
+                    1236,
+                    17.5
+                  ],
+                  [
+                    1237,
+                    18.5
+                  ],
+                  [
+                    1238,
+                    17.5
+                  ],
+                  [
+                    1286,
+                    180
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 9085,
+          "load": 5.8,
+          "fps": {
+            "median": 11,
+            "worst": 0,
+            "longestMs": 9083,
+            "pressMs": 6,
+            "stallMs": 9083,
+            "stallAt": 15520,
+            "gaps200": 11,
+            "steps": 703,
+            "frames": 713,
+            "seconds": 69,
+            "calib": 1.05,
+            "load": 6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:32:52.432Z",
+              "to": "2026-12-28T07:34:01.696Z",
+              "load": [
+                6.3,
+                6
+              ],
+              "jobs": [
+                "42114-1",
+                "42084-1, slides held only where they stood at their end",
+                "42068-1",
+                "8820-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 219.7,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.7,
+          "moves": [
+            [
+              1223,
+              175.8
+            ],
+            [
+              1235,
+              16.7
+            ],
+            [
+              1238,
+              17.5
+            ],
+            [
+              1286,
+              165.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 2290,
+                "moved": 179.7,
                 "shows": [
                   [
                     1223,
@@ -383,21 +574,40 @@
             ],
             "all": true
           },
-          "freezeMs": 9851,
-          "load": 7.6,
+          "freezeMs": 5981,
+          "load": 5.9,
           "fps": {
-            "median": 10,
+            "median": 11,
             "worst": 0,
-            "longestMs": 9850,
-            "pressMs": 5,
-            "steps": 694,
-            "frames": 703,
-            "seconds": 76.3,
+            "longestMs": 5983,
+            "pressMs": 2,
+            "stallMs": 5983,
+            "stallAt": 15233,
+            "gaps200": 10,
+            "steps": 665,
+            "frames": 686,
+            "seconds": 65.7,
             "calib": 1.05,
-            "load": 7.8,
+            "load": 6.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:34:07.336Z",
+              "to": "2026-12-28T07:35:13.291Z",
+              "load": [
+                5.8,
+                6.2
+              ],
+              "jobs": [
+                "42068-1",
+                "8256-1, slides held only where they stood at their end",
+                "8448-1",
+                "42061-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 201.2,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -407,30 +617,69 @@
       "function": 3,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 5549,
-      "load": 7.1,
+      "freezeMs": 4908,
+      "load": 5.8,
       "fps": {
-        "median": 34,
-        "worst": 11,
-        "longestMs": 650,
-        "pressMs": 1,
-        "steps": 202,
-        "frames": 203,
-        "seconds": 6.7,
+        "median": 37,
+        "worst": 23,
+        "longestMs": 383,
+        "pressMs": 225,
+        "stallMs": 383,
+        "stallAt": 5,
+        "gaps200": 1,
+        "steps": 222,
+        "frames": 222,
+        "seconds": 6.4,
         "calib": 1.05,
-        "load": 6.7,
+        "load": 5.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:35:19.003Z",
+          "to": "2026-12-28T07:35:25.474Z",
+          "load": [
+            5.9,
+            5.7
+          ],
+          "jobs": [
+            "8448-1",
+            "42124-1, slides held only where they stood at their end",
+            "42075-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 19.8,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 30,
+      "stall": {
+        "stallMs": 400,
+        "stallAt": 5,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T07:35:32.657Z",
+          "to": "2026-12-28T07:35:39.231Z",
+          "load": [
+            5.5,
+            5.8
+          ],
+          "jobs": [
+            "8448-1",
+            "42004-1, slides held only where they stood at their end",
+            "42006-1",
+            "9392-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 20.9,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 174.9,
+          "controlMoved": 179.3,
           "moves": [
             [
               2284,
-              175
+              172.3
             ]
           ],
           "stays": [
@@ -450,30 +699,48 @@
               0
             ]
           ],
-          "freezeMs": 5549,
-          "load": 7.1,
+          "freezeMs": 3459,
+          "load": 5.7,
           "fps": {
-            "median": 33,
-            "worst": 9,
-            "longestMs": 683,
-            "pressMs": 322,
-            "steps": 197,
-            "frames": 197,
-            "seconds": 6.7,
+            "median": 37,
+            "worst": 23,
+            "longestMs": 383,
+            "pressMs": 225,
+            "stallMs": 383,
+            "stallAt": 5,
+            "gaps200": 1,
+            "steps": 222,
+            "frames": 222,
+            "seconds": 6.4,
             "calib": 1.05,
-            "load": 7.2,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:35:19.003Z",
+              "to": "2026-12-28T07:35:25.474Z",
+              "load": [
+                5.9,
+                5.7
+              ],
+              "jobs": [
+                "8448-1",
+                "42124-1, slides held only where they stood at their end",
+                "42075-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 19.8,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.8,
+          "controlMoved": 171.9,
           "moves": [
             [
               2284,
-              170.4
+              178.8
             ]
           ],
           "stays": [
@@ -493,21 +760,40 @@
               0
             ]
           ],
-          "freezeMs": 5248,
-          "load": 6.4,
+          "freezeMs": 4908,
+          "load": 5.8,
           "fps": {
-            "median": 34,
-            "worst": 11,
-            "longestMs": 650,
-            "pressMs": 1,
-            "steps": 202,
-            "frames": 203,
-            "seconds": 6.7,
+            "median": 37,
+            "worst": 18,
+            "longestMs": 400,
+            "pressMs": 222,
+            "stallMs": 400,
+            "stallAt": 5,
+            "gaps200": 1,
+            "steps": 219,
+            "frames": 219,
+            "seconds": 6.5,
             "calib": 1.05,
-            "load": 6.7,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:35:32.657Z",
+              "to": "2026-12-28T07:35:39.231Z",
+              "load": [
+                5.5,
+                5.8
+              ],
+              "jobs": [
+                "8448-1",
+                "42004-1, slides held only where they stood at their end",
+                "42006-1",
+                "9392-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 20.9,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -517,26 +803,65 @@
       "function": 4,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 2356,
-      "load": 7.1,
+      "freezeMs": 1519,
+      "load": 5.8,
       "fps": {
-        "median": 13,
-        "worst": 0,
-        "longestMs": 2833,
-        "pressMs": 8,
-        "steps": 306,
-        "frames": 245,
-        "seconds": 23.2,
+        "median": 15,
+        "worst": 6,
+        "longestMs": 833,
+        "pressMs": 7,
+        "stallMs": 833,
+        "stallAt": 822,
+        "gaps200": 6,
+        "steps": 310,
+        "frames": 248,
+        "seconds": 17.9,
         "calib": 1.05,
-        "load": 7.2,
+        "load": 5.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:36:07.436Z",
+          "to": "2026-12-28T07:36:25.455Z",
+          "load": [
+            5.8,
+            5.7
+          ],
+          "jobs": [
+            "42029-1",
+            "8464-1, slides held only where they stood at their end",
+            "8868-1",
+            "42048-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 58.3,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 53,
+      "stall": {
+        "stallMs": 3517,
+        "stallAt": 2540,
+        "gaps200": 6,
+        "beside": {
+          "from": "2026-12-28T07:35:43.034Z",
+          "to": "2026-12-28T07:36:04.355Z",
+          "load": [
+            5.8,
+            5.8
+          ],
+          "jobs": [
+            "42006-1",
+            "42029-1",
+            "8464-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 68.3,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 46,
       "runs": [
         {
-          "controlMoved": 175.5,
+          "controlMoved": 174.5,
           "moves": [
             [
               827,
@@ -588,26 +913,44 @@
               0
             ]
           ],
-          "freezeMs": 2356,
-          "load": 7.1,
+          "freezeMs": 1519,
+          "load": 5.8,
           "fps": {
-            "median": 13,
+            "median": 15,
             "worst": 0,
-            "longestMs": 2833,
+            "longestMs": 3517,
             "pressMs": 8,
-            "steps": 306,
-            "frames": 245,
-            "seconds": 23.2,
+            "stallMs": 3517,
+            "stallAt": 2540,
+            "gaps200": 6,
+            "steps": 310,
+            "frames": 249,
+            "seconds": 21.1,
             "calib": 1.05,
-            "load": 7.2,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:35:43.034Z",
+              "to": "2026-12-28T07:36:04.355Z",
+              "load": [
+                5.8,
+                5.8
+              ],
+              "jobs": [
+                "42006-1",
+                "42029-1",
+                "8464-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 68.3,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.5,
+          "controlMoved": 176.5,
           "moves": [
             [
               827,
@@ -627,7 +970,7 @@
             ],
             [
               824,
-              2
+              2.1
             ],
             [
               856,
@@ -659,21 +1002,40 @@
               0
             ]
           ],
-          "freezeMs": 1322,
-          "load": 7.4,
+          "freezeMs": 997,
+          "load": 5.7,
           "fps": {
-            "median": 14,
-            "worst": 0,
-            "longestMs": 1667,
-            "pressMs": 8,
-            "steps": 306,
-            "frames": 245,
-            "seconds": 20.9,
+            "median": 15,
+            "worst": 6,
+            "longestMs": 833,
+            "pressMs": 7,
+            "stallMs": 833,
+            "stallAt": 822,
+            "gaps200": 6,
+            "steps": 310,
+            "frames": 248,
+            "seconds": 17.9,
             "calib": 1.05,
-            "load": 7.4,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:36:07.436Z",
+              "to": "2026-12-28T07:36:25.455Z",
+              "load": [
+                5.8,
+                5.7
+              ],
+              "jobs": [
+                "42029-1",
+                "8464-1, slides held only where they stood at their end",
+                "8868-1",
+                "42048-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 58.3,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -683,34 +1045,71 @@
       "function": 5,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 1648,
-      "load": 6.3,
+      "freezeMs": 1389,
+      "load": 5.6,
       "fps": {
-        "median": 12,
-        "worst": 0,
-        "longestMs": 2667,
-        "pressMs": 0,
-        "steps": 192,
-        "frames": 155,
-        "seconds": 18.7,
+        "median": 13,
+        "worst": 7,
+        "longestMs": 833,
+        "pressMs": 4,
+        "stallMs": 833,
+        "stallAt": 851,
+        "gaps200": 6,
+        "steps": 205,
+        "frames": 169,
+        "seconds": 13.7,
         "calib": 1.05,
-        "load": 6.9,
+        "load": 5.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:36:49.529Z",
+          "to": "2026-12-28T07:37:03.381Z",
+          "load": [
+            5.7,
+            5.5
+          ],
+          "jobs": [
+            "42080-1",
+            "8245-1, slides held only where they stood at their end",
+            "42036-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 41.8,
+          "othersCores": 3
+        }
       },
-      "seconds": 44,
+      "stall": {
+        "stallMs": 3567,
+        "stallAt": 2423,
+        "gaps200": 7,
+        "beside": {
+          "from": "2026-12-28T07:36:28.470Z",
+          "to": "2026-12-28T07:36:45.790Z",
+          "load": [
+            5.7,
+            5.5
+          ],
+          "jobs": [
+            "8868-1",
+            "8245-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 52,
+          "othersCores": 3
+        }
+      },
+      "seconds": 38,
       "runs": [
         {
-          "controlMoved": 175.7,
+          "controlMoved": 179.3,
           "moves": [
             [
               2649,
-              69.9
+              67.5
             ],
             [
               2941,
-              212.1
+              204.4
             ]
           ],
           "stays": [
@@ -739,34 +1138,51 @@
               0
             ]
           ],
-          "freezeMs": 1365,
-          "load": 6.9,
+          "freezeMs": 951,
+          "load": 5.5,
           "fps": {
-            "median": 12,
+            "median": 13,
             "worst": 0,
-            "longestMs": 2667,
-            "pressMs": 0,
-            "steps": 192,
-            "frames": 155,
-            "seconds": 18.7,
+            "longestMs": 3567,
+            "pressMs": 9,
+            "stallMs": 3567,
+            "stallAt": 2423,
+            "gaps200": 7,
+            "steps": 205,
+            "frames": 169,
+            "seconds": 17.1,
             "calib": 1.05,
-            "load": 6.9,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:36:28.470Z",
+              "to": "2026-12-28T07:36:45.790Z",
+              "load": [
+                5.7,
+                5.5
+              ],
+              "jobs": [
+                "8868-1",
+                "8245-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 52,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 168.8,
+          "controlMoved": 151.5,
           "moves": [
             [
               2649,
-              70.7
+              67.2
             ],
             [
               2941,
-              214.1
+              203.4
             ]
           ],
           "stays": [
@@ -795,21 +1211,39 @@
               0
             ]
           ],
-          "freezeMs": 1648,
-          "load": 6.3,
+          "freezeMs": 1389,
+          "load": 5.6,
           "fps": {
-            "median": 12,
-            "worst": 0,
-            "longestMs": 1950,
-            "pressMs": 0,
-            "steps": 196,
-            "frames": 161,
-            "seconds": 16.7,
+            "median": 13,
+            "worst": 7,
+            "longestMs": 833,
+            "pressMs": 4,
+            "stallMs": 833,
+            "stallAt": 851,
+            "gaps200": 6,
+            "steps": 205,
+            "frames": 169,
+            "seconds": 13.7,
             "calib": 1.05,
-            "load": 6.3,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:36:49.529Z",
+              "to": "2026-12-28T07:37:03.381Z",
+              "load": [
+                5.7,
+                5.5
+              ],
+              "jobs": [
+                "42080-1",
+                "8245-1, slides held only where they stood at their end",
+                "42036-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 41.8,
+              "othersCores": 3
+            }
           },
           "reason": null
         }
@@ -819,38 +1253,78 @@
       "function": 6,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 4095,
-      "load": 6.1,
+      "freezeMs": 4374,
+      "load": 5.3,
       "fps": {
-        "median": 7,
+        "median": 9,
         "worst": 0,
-        "longestMs": 5417,
-        "pressMs": 9,
-        "steps": 187,
-        "frames": 209,
-        "seconds": 33.7,
+        "longestMs": 5733,
+        "pressMs": 0,
+        "stallMs": 5733,
+        "stallAt": 848,
+        "gaps200": 10,
+        "steps": 202,
+        "frames": 224,
+        "seconds": 29.9,
         "calib": 1.05,
-        "load": 6.2,
+        "load": 5.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:37:06.906Z",
+          "to": "2026-12-28T07:37:37.038Z",
+          "load": [
+            5.6,
+            5.9
+          ],
+          "jobs": [
+            "42080-1",
+            "42036-1, slides held only where they stood at their end",
+            "42041-1, slides held only where they stood at their end",
+            "42066-1"
+          ],
+          "othersSeconds": 91.5,
+          "othersCores": 3
+        }
       },
-      "seconds": 84,
+      "stall": {
+        "stallMs": 5733,
+        "stallAt": 848,
+        "gaps200": 10,
+        "beside": {
+          "from": "2026-12-28T07:37:06.906Z",
+          "to": "2026-12-28T07:37:37.038Z",
+          "load": [
+            5.6,
+            5.9
+          ],
+          "jobs": [
+            "42080-1",
+            "42036-1, slides held only where they stood at their end",
+            "42041-1, slides held only where they stood at their end",
+            "42066-1"
+          ],
+          "othersSeconds": 91.5,
+          "othersCores": 3
+        }
+      },
+      "seconds": 73,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 171.5,
           "moves": [
             [
               2941,
-              13.8
+              16
             ],
             [
               2383,
-              1.3
+              1.5
             ],
             [
               2386,
-              1.3
+              1.5
             ]
           ],
           "stays": [
@@ -879,38 +1353,57 @@
               0
             ]
           ],
-          "freezeMs": 3212,
-          "load": 5.9,
+          "freezeMs": 1679,
+          "load": 5.6,
           "fps": {
-            "median": 7,
+            "median": 9,
             "worst": 0,
-            "longestMs": 5417,
-            "pressMs": 9,
-            "steps": 187,
-            "frames": 209,
-            "seconds": 33.7,
+            "longestMs": 5733,
+            "pressMs": 0,
+            "stallMs": 5733,
+            "stallAt": 848,
+            "gaps200": 10,
+            "steps": 202,
+            "frames": 224,
+            "seconds": 29.9,
             "calib": 1.05,
-            "load": 6.2,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:37:06.906Z",
+              "to": "2026-12-28T07:37:37.038Z",
+              "load": [
+                5.6,
+                5.9
+              ],
+              "jobs": [
+                "42080-1",
+                "42036-1, slides held only where they stood at their end",
+                "42041-1, slides held only where they stood at their end",
+                "42066-1"
+              ],
+              "othersSeconds": 91.5,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 162,
+          "controlMoved": 179.5,
           "moves": [
             [
               2941,
-              13.6
+              16
             ],
             [
               2383,
-              1.3
+              1.5
             ],
             [
               2386,
-              1.3
+              1.5
             ]
           ],
           "stays": [
@@ -939,21 +1432,40 @@
               0
             ]
           ],
-          "freezeMs": 4095,
-          "load": 6.1,
+          "freezeMs": 4374,
+          "load": 5.3,
           "fps": {
-            "median": 7,
+            "median": 9,
             "worst": 0,
-            "longestMs": 5516,
-            "pressMs": 8,
-            "steps": 186,
-            "frames": 209,
-            "seconds": 33.1,
+            "longestMs": 5717,
+            "pressMs": 7,
+            "stallMs": 5717,
+            "stallAt": 889,
+            "gaps200": 8,
+            "steps": 202,
+            "frames": 227,
+            "seconds": 29.3,
             "calib": 1.05,
-            "load": 6,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:37:45.253Z",
+              "to": "2026-12-28T07:38:14.744Z",
+              "load": [
+                6.2,
+                5.3
+              ],
+              "jobs": [
+                "42066-1",
+                "8844-1, slides held only where they stood at their end",
+                "9395-1",
+                "8416-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 90.1,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -963,34 +1475,74 @@
       "function": 7,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 7688,
-      "load": 6,
+      "freezeMs": 7988,
+      "load": 4.6,
       "fps": {
-        "median": 8,
+        "median": 13,
         "worst": 0,
-        "longestMs": 4083,
-        "pressMs": 0,
-        "steps": 221,
-        "frames": 198,
-        "seconds": 19.8,
+        "longestMs": 4017,
+        "pressMs": 4,
+        "stallMs": 4017,
+        "stallAt": 869,
+        "gaps200": 5,
+        "steps": 229,
+        "frames": 204,
+        "seconds": 18.3,
         "calib": 1.05,
-        "load": 5.8,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:38:22.898Z",
+          "to": "2026-12-28T07:38:41.360Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "9395-1",
+            "8416-1, slides held only where they stood at their end",
+            "855-1, slides held only where they stood at their end",
+            "8289-1"
+          ],
+          "othersSeconds": 53.8,
+          "othersCores": 2.9
+        }
       },
-      "seconds": 57,
+      "stall": {
+        "stallMs": 4183,
+        "stallAt": 839,
+        "gaps200": 5,
+        "beside": {
+          "from": "2026-12-28T07:38:51.690Z",
+          "to": "2026-12-28T07:39:10.033Z",
+          "load": [
+            4.7,
+            4.6
+          ],
+          "jobs": [
+            "855-1, slides held only where they stood at their end",
+            "8289-1",
+            "8848-1, slides held only where they stood at their end",
+            "42038-1"
+          ],
+          "othersSeconds": 56.6,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 54,
       "runs": [
         {
-          "controlMoved": 180,
+          "controlMoved": 176.8,
           "moves": [
             [
               3076,
-              115.9
+              116.3
             ],
             [
               3268,
-              169.1
+              166.8
             ]
           ],
           "stays": [
@@ -1019,34 +1571,53 @@
               0
             ]
           ],
-          "freezeMs": 3941,
-          "load": 5.8,
+          "freezeMs": 4335,
+          "load": 5,
           "fps": {
-            "median": 8,
+            "median": 13,
             "worst": 0,
-            "longestMs": 4083,
-            "pressMs": 0,
-            "steps": 221,
-            "frames": 198,
-            "seconds": 19.8,
+            "longestMs": 4017,
+            "pressMs": 4,
+            "stallMs": 4017,
+            "stallAt": 869,
+            "gaps200": 5,
+            "steps": 229,
+            "frames": 204,
+            "seconds": 18.3,
             "calib": 1.05,
-            "load": 5.8,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:38:22.898Z",
+              "to": "2026-12-28T07:38:41.360Z",
+              "load": [
+                5.2,
+                5
+              ],
+              "jobs": [
+                "9395-1",
+                "8416-1, slides held only where they stood at their end",
+                "855-1, slides held only where they stood at their end",
+                "8289-1"
+              ],
+              "othersSeconds": 53.8,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 178.7,
+          "controlMoved": 170.7,
           "moves": [
             [
               3076,
-              115.3
+              115.2
             ],
             [
               3268,
-              168.9
+              166.1
             ]
           ],
           "stays": [
@@ -1075,21 +1646,40 @@
               0
             ]
           ],
-          "freezeMs": 7688,
-          "load": 6,
+          "freezeMs": 7988,
+          "load": 4.6,
           "fps": {
             "median": 11,
             "worst": 0,
-            "longestMs": 3900,
-            "pressMs": 0,
-            "steps": 220,
-            "frames": 199,
-            "seconds": 19.2,
+            "longestMs": 4183,
+            "pressMs": 6,
+            "stallMs": 4183,
+            "stallAt": 839,
+            "gaps200": 5,
+            "steps": 227,
+            "frames": 196,
+            "seconds": 18.2,
             "calib": 1.05,
-            "load": 6,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:38:51.690Z",
+              "to": "2026-12-28T07:39:10.033Z",
+              "load": [
+                4.7,
+                4.6
+              ],
+              "jobs": [
+                "855-1, slides held only where they stood at their end",
+                "8289-1",
+                "8848-1, slides held only where they stood at their end",
+                "42038-1"
+              ],
+              "othersSeconds": 56.6,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -1099,34 +1689,74 @@
       "function": 8,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 12495,
-      "load": 7.2,
+      "freezeMs": 14407,
+      "load": 4.9,
       "fps": {
-        "median": 6,
+        "median": 11,
         "worst": 0,
-        "longestMs": 5466,
-        "pressMs": 0,
-        "steps": 234,
-        "frames": 241,
-        "seconds": 25,
+        "longestMs": 5550,
+        "pressMs": 8,
+        "stallMs": 5550,
+        "stallAt": 856,
+        "gaps200": 7,
+        "steps": 243,
+        "frames": 259,
+        "seconds": 24.4,
         "calib": 1.05,
-        "load": 5.9,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:39:12.854Z",
+          "to": "2026-12-28T07:39:37.344Z",
+          "load": [
+            4.6,
+            4.7
+          ],
+          "jobs": [
+            "42121-1, slides held only where they stood at their end",
+            "42038-1",
+            "8049-1, slides held only where they stood at their end",
+            "42077-1"
+          ],
+          "othersSeconds": 70.3,
+          "othersCores": 2.9
+        }
       },
-      "seconds": 76,
+      "stall": {
+        "stallMs": 5633,
+        "stallAt": 855,
+        "gaps200": 7,
+        "beside": {
+          "from": "2026-12-28T07:39:54.031Z",
+          "to": "2026-12-28T07:40:18.329Z",
+          "load": [
+            4.9,
+            5
+          ],
+          "jobs": [
+            "42076-1, slides held only where they stood at their end",
+            "42076-1",
+            "8274-1, slides held only where they stood at their end",
+            "8049-1"
+          ],
+          "othersSeconds": 69.9,
+          "othersCores": 2.9
+        }
+      },
+      "seconds": 68,
       "runs": [
         {
-          "controlMoved": 174.3,
+          "controlMoved": 169.2,
           "moves": [
             [
               2870,
-              179.5
+              176.3
             ],
             [
               3371,
-              103.4
+              96.4
             ]
           ],
           "stays": [
@@ -1155,34 +1785,53 @@
               0
             ]
           ],
-          "freezeMs": 7585,
-          "load": 5.9,
+          "freezeMs": 497,
+          "load": 4.6,
           "fps": {
-            "median": 6,
+            "median": 11,
             "worst": 0,
-            "longestMs": 5466,
-            "pressMs": 0,
-            "steps": 234,
-            "frames": 241,
-            "seconds": 25,
+            "longestMs": 5550,
+            "pressMs": 8,
+            "stallMs": 5550,
+            "stallAt": 856,
+            "gaps200": 7,
+            "steps": 243,
+            "frames": 259,
+            "seconds": 24.4,
             "calib": 1.05,
-            "load": 5.9,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:39:12.854Z",
+              "to": "2026-12-28T07:39:37.344Z",
+              "load": [
+                4.6,
+                4.7
+              ],
+              "jobs": [
+                "42121-1, slides held only where they stood at their end",
+                "42038-1",
+                "8049-1, slides held only where they stood at their end",
+                "42077-1"
+              ],
+              "othersSeconds": 70.3,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 168.8,
+          "controlMoved": 169.2,
           "moves": [
             [
               2870,
-              175
+              178.9
             ],
             [
               3371,
-              101.7
+              97.1
             ]
           ],
           "stays": [
@@ -1211,21 +1860,40 @@
               0
             ]
           ],
-          "freezeMs": 12495,
-          "load": 7.2,
+          "freezeMs": 14407,
+          "load": 4.9,
           "fps": {
-            "median": 6,
+            "median": 10,
             "worst": 0,
-            "longestMs": 5433,
-            "pressMs": 1,
-            "steps": 234,
-            "frames": 241,
-            "seconds": 25.8,
+            "longestMs": 5633,
+            "pressMs": 5,
+            "stallMs": 5633,
+            "stallAt": 855,
+            "gaps200": 7,
+            "steps": 242,
+            "frames": 255,
+            "seconds": 24.2,
             "calib": 1.05,
-            "load": 7.2,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:39:54.031Z",
+              "to": "2026-12-28T07:40:18.329Z",
+              "load": [
+                4.9,
+                5
+              ],
+              "jobs": [
+                "42076-1, slides held only where they stood at their end",
+                "42076-1",
+                "8274-1, slides held only where they stood at their end",
+                "8049-1"
+              ],
+              "othersSeconds": 69.9,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }

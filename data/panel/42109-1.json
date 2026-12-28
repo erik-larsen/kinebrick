@@ -1,49 +1,120 @@
 {
   "set": "42109-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T18:18:02.516Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T08:12:37.707Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 139,
-      "load": 8.9,
+      "freezeMs": 123,
+      "load": 4.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
-        "steps": 316,
-        "frames": 316,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 8.9,
+        "calib": 1.01,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:10:55.657Z",
+          "to": "2026-12-28T08:11:00.937Z",
+          "load": [
+            4.8,
+            4.7
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering, rule new 0.03",
+            "42122 steering, clear old 0.02"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 15,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 4.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:11:04.742Z",
+          "to": "2026-12-28T08:11:10.011Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering, clear new 0.02"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 0,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:10:48.356Z",
+          "to": "2026-12-28T08:10:53.642Z",
+          "load": [
+            5.1,
+            4.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering, rule old 0.03",
+            "42122 steering, rule new 0.02"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 179,
+          "controlMoved": 171.4,
           "moves": [
             [
               351,
-              158.3
+              168.7
             ],
             [
               16,
-              158.4
+              165.5
             ],
             [
               969,
-              158.4
+              165.5
             ],
             [
               971,
-              158.4
+              165.5
             ]
           ],
           "stays": [
@@ -63,42 +134,60 @@
               0
             ]
           ],
-          "freezeMs": 139,
-          "load": 8.9,
+          "freezeMs": 123,
+          "load": 4.8,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 16,
-            "steps": 316,
-            "frames": 316,
+            "worst": 59,
+            "longestMs": 32,
+            "pressMs": 10,
+            "stallMs": 33,
+            "stallAt": 0,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 8.9,
+            "calib": 1.01,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:10:48.356Z",
+              "to": "2026-12-28T08:10:53.642Z",
+              "load": [
+                5.1,
+                4.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering, rule old 0.03",
+                "42122 steering, rule new 0.02"
+              ],
+              "othersSeconds": 18,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 175,
+          "controlMoved": 178.8,
           "moves": [
             [
               351,
-              154.9
+              167.8
             ],
             [
               16,
-              163.2
+              164.3
             ],
             [
               969,
-              163.2
+              164.3
             ],
             [
               971,
-              163.2
+              164.3
             ]
           ],
           "stays": [
@@ -118,42 +207,60 @@
               0
             ]
           ],
-          "freezeMs": 52,
-          "load": 8.5,
+          "freezeMs": 57,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 316,
-            "frames": 316,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 8.6,
+            "calib": 1.01,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:10:55.657Z",
+              "to": "2026-12-28T08:11:00.937Z",
+              "load": [
+                4.8,
+                4.7
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering, rule new 0.03",
+                "42122 steering, clear old 0.02"
+              ],
+              "othersSeconds": 18,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 173.3,
+          "controlMoved": 173.4,
           "moves": [
             [
               351,
-              160.3
+              159.9
             ],
             [
               16,
-              163.1
+              163.3
             ],
             [
               969,
-              163.1
+              163.3
             ],
             [
               971,
-              163.1
+              163.3
             ]
           ],
           "stays": [
@@ -179,23 +286,41 @@
               0
             ]
           ],
-          "freezeMs": 62,
-          "load": 8.3,
+          "freezeMs": 53,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 8.2,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:04.742Z",
+              "to": "2026-12-28T08:11:10.011Z",
+              "load": [
+                4.6,
+                4.5
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering, clear new 0.02"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -203,23 +328,57 @@
       "function": 2,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 56,
-      "load": 8.6,
+      "freezeMs": 58,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 14,
-        "steps": 314,
-        "frames": 314,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 312,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 8.6,
+        "calib": 1.01,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:11:12.008Z",
+          "to": "2026-12-28T08:11:17.243Z",
+          "load": [
+            4.2,
+            4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 9.1,
+          "othersCores": 1.7
+        }
       },
-      "seconds": 14,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:11:12.008Z",
+          "to": "2026-12-28T08:11:17.243Z",
+          "load": [
+            4.2,
+            4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 9.1,
+          "othersCores": 1.7
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 167.4,
@@ -263,38 +422,54 @@
               0
             ]
           ],
-          "freezeMs": 56,
-          "load": 8.6,
+          "freezeMs": 58,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 14,
-            "steps": 314,
-            "frames": 314,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 8.6,
+            "calib": 1.01,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:12.008Z",
+              "to": "2026-12-28T08:11:17.243Z",
+              "load": [
+                4.2,
+                4
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 9.1,
+              "othersCores": 1.7
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.2,
+          "controlMoved": 166.8,
           "moves": [
             [
               15,
-              167.2
+              166.8
             ],
             [
               27,
-              167.2
+              166.8
             ],
             [
               969,
-              167.2
+              166.8
             ]
           ],
           "stays": [
@@ -324,20 +499,36 @@
             ]
           ],
           "freezeMs": 53,
-          "load": 8.4,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 313,
-            "frames": 313,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 8.4,
+            "calib": 1.01,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:19.241Z",
+              "to": "2026-12-28T08:11:24.504Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 17.1,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -348,20 +539,91 @@
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
       "freezeMs": 60,
-      "load": 8.1,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 496,
-        "frames": 315,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 5,
+        "gaps200": 0,
+        "steps": 503,
+        "frames": 316,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 8,
+        "calib": 1.01,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:11:26.515Z",
+          "to": "2026-12-28T08:11:31.810Z",
+          "load": [
+            3.9,
+            3.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, today old 0.00875",
+            "42122 steering far, today old 0.02"
+          ],
+          "othersSeconds": 17.9,
+          "othersCores": 3.4
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 499,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:11:42.946Z",
+          "to": "2026-12-28T08:11:48.262Z",
+          "load": [
+            3.8,
+            3.7
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, today new 0.005",
+            "42122 steering far, today new 0.00875"
+          ],
+          "othersSeconds": 18.1,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 5,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:11:26.515Z",
+          "to": "2026-12-28T08:11:31.810Z",
+          "load": [
+            3.9,
+            3.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, today old 0.00875",
+            "42122 steering far, today old 0.02"
+          ],
+          "othersSeconds": 17.9,
+          "othersCores": 3.4
+        }
       },
       "seconds": 24,
       "runs": [
@@ -370,99 +632,27 @@
           "moves": [
             [
               692,
-              59.3
+              63.5
             ],
             [
               686,
-              15.5
+              16.6
             ],
             [
               670,
-              22.7
+              24.8
             ],
             [
               674,
-              23.1
-            ],
-            [
-              965,
-              28.5
-            ],
-            [
-              967,
-              28.6
-            ]
-          ],
-          "stays": [
-            [
-              969,
-              0
-            ],
-            [
-              40,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              969,
-              0,
-              0
-            ],
-            [
-              40,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 50,
-          "load": 8,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 496,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 73.2,
-          "moves": [
-            [
-              692,
-              55.9
-            ],
-            [
-              686,
-              13.6
-            ],
-            [
-              670,
-              20
-            ],
-            [
-              674,
-              19.8
-            ],
-            [
-              965,
-              24.9
-            ],
-            [
-              967,
               24.6
+            ],
+            [
+              965,
+              30.8
+            ],
+            [
+              967,
+              30.5
             ]
           ],
           "stays": [
@@ -492,49 +682,157 @@
             ]
           ],
           "freezeMs": 60,
-          "load": 8.1,
+          "load": 3.8,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 1,
-            "steps": 498,
-            "frames": 319,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "stallMs": 17,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 503,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 8.1,
+            "calib": 1.01,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:26.515Z",
+              "to": "2026-12-28T08:11:31.810Z",
+              "load": [
+                3.9,
+                3.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, today old 0.00875",
+                "42122 steering far, today old 0.02"
+              ],
+              "othersSeconds": 17.9,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 38.4,
+          "controlMoved": 62.8,
           "moves": [
             [
               692,
-              41.7
+              48
             ],
             [
               686,
-              10.9
+              12.6
             ],
             [
               670,
-              15.8
+              18.4
             ],
             [
               674,
-              15.7
+              18.2
             ],
             [
               965,
-              19.6
+              22.9
             ],
             [
               967,
-              19.6
+              22.7
+            ]
+          ],
+          "stays": [
+            [
+              969,
+              0
+            ],
+            [
+              40,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              969,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 3.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 502,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:33.816Z",
+              "to": "2026-12-28T08:11:39.125Z",
+              "load": [
+                3.8,
+                3.7
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, today old 0.03",
+                "42122 steering far, today old 0.1"
+              ],
+              "othersSeconds": 17.3,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 59,
+          "moves": [
+            [
+              692,
+              63.4
+            ],
+            [
+              686,
+              16.6
+            ],
+            [
+              670,
+              24.5
+            ],
+            [
+              674,
+              24.2
+            ],
+            [
+              965,
+              30.4
+            ],
+            [
+              967,
+              30
             ]
           ],
           "stays": [
@@ -573,23 +871,42 @@
               0
             ]
           ],
-          "freezeMs": 57,
-          "load": 7.6,
+          "freezeMs": 53,
+          "load": 3.7,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 5,
-            "steps": 507,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 499,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 7.6,
+            "calib": 1.01,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:42.946Z",
+              "to": "2026-12-28T08:11:48.262Z",
+              "load": [
+                3.8,
+                3.7
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, today new 0.005",
+                "42122 steering far, today new 0.00875"
+              ],
+              "othersSeconds": 18.1,
+              "othersCores": 3.4
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -597,26 +914,155 @@
       "function": 4,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 99,
-      "load": 7.3,
+      "freezeMs": 92,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 4,
+        "pressMs": 10,
+        "stallMs": 17,
+        "stallAt": 8,
+        "gaps200": 0,
         "steps": 315,
         "frames": 315,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 7.7,
+        "calib": 1.01,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:11:50.260Z",
+          "to": "2026-12-28T08:11:55.543Z",
+          "load": [
+            3.7,
+            3.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, today new 0.00875",
+            "42122 steering far, today new 0.02"
+          ],
+          "othersSeconds": 18.2,
+          "othersCores": 3.4
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:12:06.838Z",
+          "to": "2026-12-28T08:12:12.107Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, rule old 0.00875"
+          ],
+          "othersSeconds": 18.1,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 8,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:11:50.260Z",
+          "to": "2026-12-28T08:11:55.543Z",
+          "load": [
+            3.7,
+            3.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, today new 0.00875",
+            "42122 steering far, today new 0.02"
+          ],
+          "othersSeconds": 18.2,
+          "othersCores": 3.4
+        }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 165,
+          "controlMoved": 165.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 965,
+                "moved": 179.4,
+                "shows": [
+                  [
+                    965,
+                    179.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 92,
+          "load": 4.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "stallMs": 17,
+            "stallAt": 8,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:50.260Z",
+              "to": "2026-12-28T08:11:55.543Z",
+              "load": [
+                3.7,
+                3.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, today new 0.00875",
+                "42122 steering far, today new 0.02"
+              ],
+              "othersSeconds": 18.2,
+              "othersCores": 3.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -638,26 +1084,43 @@
             ],
             "all": true
           },
-          "freezeMs": 91,
-          "load": 7.6,
+          "freezeMs": 89,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 4,
+            "stallMs": 17,
+            "stallAt": 0,
+            "gaps200": 0,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 7.7,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:11:57.669Z",
+              "to": "2026-12-28T08:12:02.946Z",
+              "load": [
+                4.1,
+                4.3
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, today new 0.035"
+              ],
+              "othersSeconds": 19.3,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.7,
+          "controlMoved": 165.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -679,64 +1142,41 @@
             ],
             "all": true
           },
-          "freezeMs": 99,
-          "load": 7.3,
+          "freezeMs": 88,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 7.3,
+            "calib": 1.01,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:12:06.838Z",
+              "to": "2026-12-28T08:12:12.107Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, rule old 0.00875"
+              ],
+              "othersSeconds": 18.1,
+              "othersCores": 3.4
+            }
           },
-          "reason": null
-        },
-        {
-          "controlMoved": 165,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 965,
-                "moved": 179.4,
-                "shows": [
-                  [
-                    965,
-                    179.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 94,
-          "load": 7.3,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 11,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 7.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -744,104 +1184,104 @@
       "function": 6,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 112,
-      "load": 7.5,
+      "freezeMs": 97,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 56,
-        "steps": 491,
-        "frames": 313,
+        "pressMs": 54,
+        "stallMs": 67,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 497,
+        "frames": 312,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 7.6,
+        "calib": 1.01,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:12:14.188Z",
+          "to": "2026-12-28T08:12:19.468Z",
+          "load": [
+            4.2,
+            3.9
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, rule old 0.00875"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 3.2
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 60,
+        "worst": 54,
+        "longestMs": 117,
+        "pressMs": 96,
+        "stallMs": 117,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 497,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:12:30.677Z",
+          "to": "2026-12-28T08:12:36.042Z",
+          "load": [
+            3.8,
+            4.2
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, rule new 0.005",
+            "42122 steering far, rule new 0.00875"
+          ],
+          "othersSeconds": 17.8,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 117,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:12:30.677Z",
+          "to": "2026-12-28T08:12:36.042Z",
+          "load": [
+            3.8,
+            4.2
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122 steering far, rule new 0.005",
+            "42122 steering far, rule new 0.00875"
+          ],
+          "othersSeconds": 17.8,
+          "othersCores": 3.3
+        }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 128.4,
+          "controlMoved": 113.5,
           "moves": [
             [
               893,
-              128.4
+              113.5
             ],
             [
               890,
-              148.6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 89,
-          "load": 7.6,
-          "fps": {
-            "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 56,
-            "steps": 491,
-            "frames": 313,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 7.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 123.1,
-          "moves": [
-            [
-              893,
-              123.1
-            ],
-            [
-              890,
-              145.1
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 112,
-          "load": 7.5,
-          "fps": {
-            "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 60,
-            "steps": 488,
-            "frames": 312,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 7.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 123.7,
-          "moves": [
-            [
-              893,
-              123.7
-            ],
-            [
-              890,
-              145.6
+              138.1
             ]
           ],
           "stays": [],
@@ -850,22 +1290,145 @@
           "alone": true,
           "notes": [],
           "freezeMs": 88,
-          "load": 7.3,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 58,
-            "steps": 501,
-            "frames": 314,
+            "pressMs": 54,
+            "stallMs": 67,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 497,
+            "frames": 312,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 7.3,
+            "calib": 1.01,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:12:14.188Z",
+              "to": "2026-12-28T08:12:19.468Z",
+              "load": [
+                4.2,
+                3.9
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, rule old 0.00875"
+              ],
+              "othersSeconds": 17.1,
+              "othersCores": 3.2
+            }
           },
           "reason": null
+        },
+        {
+          "controlMoved": 124.6,
+          "moves": [
+            [
+              893,
+              124.6
+            ],
+            [
+              890,
+              146.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 94,
+          "load": 3.8,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 57,
+            "stallMs": 67,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 493,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:12:21.529Z",
+              "to": "2026-12-28T08:12:26.817Z",
+              "load": [
+                3.9,
+                4
+              ],
+              "jobs": [
+                "42122 steering far, rule old 0.03",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 18.6,
+              "othersCores": 3.5
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 125.6,
+          "moves": [
+            [
+              893,
+              125.6
+            ],
+            [
+              890,
+              146.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 97,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 96,
+            "stallMs": 117,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 497,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:12:30.677Z",
+              "to": "2026-12-28T08:12:36.042Z",
+              "load": [
+                3.8,
+                4.2
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122 steering far, rule new 0.005",
+                "42122 steering far, rule new 0.00875"
+              ],
+              "othersSeconds": 17.8,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null,
+          "after": 2
         }
       ]
     }
