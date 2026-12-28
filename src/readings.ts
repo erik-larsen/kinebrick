@@ -28,7 +28,7 @@ const n = (x: number) => (Math.round(x * SCALE) || 0).toString(36);
 export function readingKey(placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>): string {
   const out: string[] = [];
   for (const p of placed) out.push(p.matrix.elements.map(n).join(','));
-  for (const path of paths) for (const q of path.points) out.push(`${q.circle ? 'c' : 'p'}${[...q.center.toArray(), ...q.axis.toArray(), q.radius, q.turn].map(n).join(',')}`);
+  for (const path of paths) for (const q of path.points) out.push(`${q.circle ? 'c' : 'p'}${[...q.center.toArray(), ...q.axis.toArray(), q.radius, q.turn, ...(q.along?.toArray() ?? [])].map(n).join(',')}`);
   out.push(`f${[...freed].sort((a, b) => a - b).join(',')}`, `s${[...slid].sort((a, b) => a - b).join(',')}`);
   return out.join(';');
 }
@@ -73,7 +73,7 @@ export class KeptReadings {
 // What the page sends: plain data only.
 export interface ReadingAsked {
   matrices: number[][]; // each part's place
-  points: { center: number[]; axis: number[] }[][]; // each path's points, which move (see movePaths)
+  points: { center: number[]; axis: number[]; along?: number[] }[][]; // each path's points, which move (see movePaths)
   freed: number[];
   slid: number[];
   kept: number[] | null; // the kept pins the page would read with
@@ -82,7 +82,7 @@ export interface ReadingAsked {
 export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | null): ReadingAsked {
   return {
     matrices: parts.map((p) => p.matrix.toArray()),
-    points: paths.map((path) => path.points.map((q) => ({ center: q.center.toArray(), axis: q.axis.toArray() }))),
+    points: paths.map((path) => path.points.map((q) => ({ center: q.center.toArray(), axis: q.axis.toArray(), ...(q.along ? { along: q.along.toArray() } : {}) }))),
     freed: [...freed],
     slid: [...slid],
     kept,
@@ -102,7 +102,10 @@ export interface ModelAside {
 export function readAside(asked: ReadingAsked, model: ModelAside, touching: Touching | null): { mech: Mechanism; paths: PlacedPath[] } | null {
   const paths = model.paths.map((path, i) => ({
     ...path,
-    points: path.points.map((q, k): PathPoint => ({ ...q, center: new Vector3().fromArray(asked.points[i][k].center), axis: new Vector3().fromArray(asked.points[i][k].axis) })),
+    points: path.points.map((q, k): PathPoint => {
+      const { center, axis, along } = asked.points[i][k];
+      return { ...q, center: new Vector3().fromArray(center), axis: new Vector3().fromArray(axis), ...(along ? { along: new Vector3().fromArray(along) } : {}) };
+    }),
   }));
   const parts = model.parts.map((p, i) => ({ ...p, matrix: p.matrix.clone().fromArray(asked.matrices[i]), ...(p.path ? { path: paths[model.paths.indexOf(p.path)] } : {}) }));
   const mech = inferMechanism(parts, model.table, model.roles, paths, new Set(asked.freed), false, asked.kept, new Set(asked.slid), touching);
@@ -132,6 +135,7 @@ export function readingBack(answer: { mech: Mechanism; paths: PlacedPath[] }, pa
       own.set(q, paths[i].points[k]);
       own.set(q.center, paths[i].points[k].center);
       own.set(q.axis, paths[i].points[k].axis);
+      if (q.along) own.set(q.along, paths[i].points[k].along);
     });
   });
   const back = (x: any): any => {

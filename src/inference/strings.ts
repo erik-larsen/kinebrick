@@ -1,7 +1,7 @@
 // Strings: a crane's rope wound on a drum, over pulleys, and what hangs on it.
 
 import { Vector3 } from 'three';
-import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
+import { backwards, type PathPoint, type PlacedPart, type PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
 import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope, wayRound } from './ropes.ts';
@@ -77,10 +77,10 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
         if (!guides) return [];
         const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
-        const ordered = ends[0] ? pts : [...pts].reverse();
+        const ordered = ends[0] ? pts : backwards(pts);
         // It leaves the drum from its last turn, not from the knot at its end: that says which side of
-        // the drum it hangs from, so which way the hook goes, and how far out (the 42038's, the
-        // 42052's and the 8285's hooks went the wrong way until 24 December 2026).
+        // the drum it hangs from, so which way the hook goes, and how far out (the 42038's and
+        // the 42052's hooks went the wrong way until 24 December 2026, the 8285's until 27 December).
         const { turns, circle } = leavesDrum(ordered, drum);
         const points = [circle, ...ordered.slice(turns)];
         // Each guide a point the string runs through, on its part's body (joint -1).
@@ -135,7 +135,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           if (!ends[0] !== !ends[1]) {
             const end = (ends[0] ?? ends[1])!;
             // Taken from its other end, the rope goes round each of its circles the other way.
-            const ordered = ends[0] ? [...pts] : [...pts].reverse().map((q) => (q.circle ? { ...q, turn: -q.turn } : q));
+            const ordered = ends[0] ? [...pts] : backwards(pts);
             const { turns, circle } = leavesDrum(ordered, end);
             // A rope wound on its drum is drawn at least once round it. The 42079 Forklift's rope only ends
             // at such a part: two points where it is tied to the mast's beam, which turns on a pin 14 LDU
@@ -344,7 +344,7 @@ function pulleyOn(body: number, circle: PathPoint, joints: Joint[], point: numbe
 // Its limit: a real rope only pulls. The solver keeps the rope's length, so read this way it also
 // pushes: the hook goes down with the rope even where something would hold it up.
 function loopedRope(drawn: Rope, drum: Drum, reversed: boolean, far: number, parts: PlacedPart[], bodyOf: number[], joints: Joint[], loose: Set<number>, hanging: Set<number>, cyls: WorldCylinder[], shapes: PartShapes): StringLine[] | null {
-  const pts = reversed ? [...drawn.path.points].reverse() : drawn.path.points;
+  const pts = reversed ? backwards(drawn.path.points) : drawn.path.points;
   const rope: Rope = { ...drawn, path: { ...drawn.path, points: pts }, joins: reversed ? drawn.joins.map((k) => pts.length - 1 - k) : drawn.joins };
   const { turns, circle: wound } = leavesDrum(pts, drum);
   const rims = rimsOf(rope, parts, cyls, shapes, (part) => bodyOf[part] !== drum.body && (hanging.has(part) || !loose.has(part)), GUIDE_REACH);
@@ -441,7 +441,7 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
         const drum = atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope);
         if (drum === null) continue;
         if (!isLoose.has(hook)) {
-          const { turns } = leavesDrum(drumEnd ? [...pts].reverse() : pts, drum);
+          const { turns } = leavesDrum(drumEnd ? backwards(pts) : pts, drum);
           const block = [...rimsOf(rope, parts, cyls, shapes, (part) => isLoose.has(part), GUIDE_REACH)].filter(([k]) => (drumEnd ? pts.length - 1 - k : k) >= turns);
           if (!block.length) continue;
           const [first, last] = [block[0][0], block[block.length - 1][0]];
