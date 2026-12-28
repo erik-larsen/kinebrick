@@ -7875,7 +7875,9 @@ export class Kinematics {
   // undone: brushed, the two are let by until they are clear, and the turn goes on as it was asked to. A
   // contact at the end of the travel never comes clear: it gets deeper, or the turn ends before it does. A
   // look at one costs a step or two, as most are deeper by the first, and is not repeated until the control
-  // is let go.
+  // is let go. Other contacts met on the look are let by for the look alone, as far as they are no deeper than that
+  // either, and all must be clear together: the 42077 Rally Car's function 7 meets the next pair of the same two gears
+  // before the first is clear, and ended there or went on by where its steps fell.
   private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number]): boolean {
     if (a === b || this.mech.joints[joint].kind !== 'revolute') return false;
     const key = [joint, way, a, b].join();
@@ -7884,6 +7886,7 @@ export class Kinematics {
     if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
     let clear = false;
     const looked: string[] = []; // for the trace
+    const others: [number, number][] = [];
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
     if (!grazes.isLet(a, b)) {
       const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
@@ -7903,13 +7906,27 @@ export class Kinematics {
         const deep = last !== null && grazes.deeper(PLAINLY_DEEP, a, b);
         this.restoreStepState(before);
         looked.push(deep ? 'deep' : 'not deep');
-        for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
+        look: for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
-          if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
-          clear = !grazes.overlap(a, b);
+          let refused = false;
+          const stands = () => {
+            const stood = grazes.stands();
+            refused ||= !stood;
+            return stood;
+          };
+          while (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, stands)) < GRAZE_STEP - 1e-9) {
+            const other = refused ? this.met?.() ?? null : null;
+            if (!other || other[0] === other[1] || grazes.isLet(...other)) break look;
+            grazes.let(...other);
+            others.push(other);
+            looked.push(`and ${other.join()}`);
+            [refused, this.moving, this.noWay] = [false, null, null];
+          }
+          clear = [[a, b], ...others].every(([p, q]) => !grazes.overlap(p, q));
           looked.push(clear ? 'clear' : 'in');
         }
       } finally {
+        for (const other of others) grazes.hold(...other);
         this.stepping--;
         this.looksPast = false;
         Object.assign(this.drag, drag);
