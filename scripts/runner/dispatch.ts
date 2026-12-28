@@ -18,6 +18,7 @@
 //       checkout, and nothing runs here.
 //       --base <commit> compare with the runner's records of this commit (default: the nearest earlier one)
 //       --with KINEBRICK_A=1   with these settings; the report names them
+//       --limit <n>     stop a process of the check after so many minutes (the check's own --limit)
 //       --replace       with settings: may take the place of records that are kept of this commit already
 //   npx tsx scripts/runner/dispatch.ts compare <branch or commit>  the same report again, from the records kept
 //   npx tsx scripts/runner/dispatch.ts times <branch or commit> 42115-1:2 …    times single functions, one by one
@@ -556,7 +557,7 @@ export function proofOf(o: { checkout: string; commit: string; sets: string[]; r
   return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || differAlone(alone) || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
 }
 
-export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; base?: string; settings?: Record<string, string>; replace?: boolean; say: Say }): Promise<Proof> {
+export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; limit?: number; base?: string; settings?: Record<string, string>; replace?: boolean; say: Say }): Promise<Proof> {
   const { checkout, commit, machine, out } = o;
   const folder = join(o.kept, machine.name, commit);
   // Other branches are compared with these records, and a setting can change results.
@@ -566,7 +567,7 @@ export async function checkBranch(o: { checkout: string; commit: string; sets: s
   // The slowest set first, so that none is left alone at the end.
   const sets = [...stored].sort((a, b) => seconds(b[1]) - seconds(a[1])).map(([set]) => set);
   o.say(`${machine.name}: ${sets.length} sets at ${commit.slice(0, 9)}`);
-  const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes, ...(o.settings ? { ways: [o.settings] } : {}) }, out, o.say);
+  const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}), ...(o.settings ? { ways: [o.settings] } : {}) }, out, o.say);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, 'libraries.txt'), `parts library ${o.libraries.ldraw}, model files ${o.libraries.omr}${o.settings ? `, settings ${Object.entries(o.settings).map((s) => s.join('=')).join(',')}` : ''}\n`);
   for (const [set, text] of share.records) writeFileSync(join(folder, `${set}.json`), text);
@@ -869,7 +870,7 @@ async function main() {
   const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
   if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const bare = args.includes('--without-models');
@@ -944,7 +945,7 @@ async function main() {
     if (what === 'times') {
       return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
     }
-    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null, bare, kept: join(dirname(kept), 'tests') }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
+    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null, bare, kept: join(dirname(kept), 'tests') }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(value('--limit') ? { limit: Number(value('--limit')) } : {}), ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
   }
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
