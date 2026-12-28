@@ -82,7 +82,7 @@ import { runSteps, turnFar } from '../src/pieces.ts';
 import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
-import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, meshNames, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, libraryName, Mechanism, meshedOtherwise, meshesChanged, meshNames, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -522,6 +522,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // The model as it's being worked: as loaded, or worked out afresh after a shift (see shiftTo).
   let { parts, mech, kin } = loaded;
   let asLoadedRef: unknown = null;
+  // Since the collision test (see stopWatch) last found out what to watch: the parts a shift or a slide moved
+  // on their own, and the meshes that came or went (see Collisions.watch).
+  let shifted = new Set<number>();
+  let geared: [number, Set<number>][] = [];
   let sliders: Slider[] = [];
   let catches: Catch[] = [];
   let at: Vector3[] = [];
@@ -533,6 +537,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // (see Kinematics.steeringParts): the one as loaded finds its own.
     const steering = now !== asLoadedRef && kin ? kin.steeringParts() : null;
     ({ parts, mech, kin } = now);
+    if (now === asLoadedRef) [shifted, geared] = [new Set(), []];
     if (steering) kin.keepSteeringParts(steering);
     // The model lifted, or set down again: a solver made so, as the viewer's option makes one.
     if (kin.options.lifted !== lifted) {
@@ -568,6 +573,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const poses = kin.unsettledPoses();
     const now = parts.map((p, i) => ({ ...p, matrix: poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
     lastingAt.set(now, lastingNow());
+    geared.push(...meshedOtherwise(mech, kin.poses, lastingNow()));
     return now;
   };
   // The meshes that last where the model now is, as on the page (`lasting` in main.ts): those it had as built
@@ -587,6 +593,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // of the mechanism as it now is, placed as it now is (as the viewer does after a rebuild): pairs
   // that touch there aren't watched. Null if the model's part shapes aren't known.
   let stopWatch: Collisions | null = null;
+  // Whether the model stands as loaded.
+  const standsAsLoaded = () => parts === asLoaded.parts && kin.poses.every((pose, b) => pose.equals(kin.startPoses[b]));
   // The collision test for the way being worked (see collide), and the first pair it stopped there
   // with how far the control had turned (set by mayGo, read by the way).
   let stopping: Collisions | null = null;
@@ -668,7 +676,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     } else if (!stopWatch) {
       stopWatch = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, matrices, false, inTheWay);
       stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
-    } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
+    } else {
+      // Where a first step or a control has moved the model, a pair tested until now that touches is a part at
+      // its stop, and stays tested, as on the page (see readWhereItIs in main.ts); left out as near, the next
+      // turn went on through it. What touched as loaded is left out wherever it now is.
+      const moved = !standsAsLoaded();
+      stopWatch.keepNearAsLoaded = moved;
+      stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices, mech.bodyOf, null, moved ? shifted : null, geared);
+    }
+    [shifted, geared] = [new Set(), []];
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
     stopWatch.ignored = neverStops(mech);
     stopWatch.turning = turnsWithAWheel(mech, parts.map((p) => p.matrix));
@@ -682,6 +698,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     for (const [ring, to] of shifts) {
       const slider = sliders.find((s) => s.part === ring)!;
       const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
+      for (const i of slider.riders ?? [ring]) shifted.add(i);
       for (const i of slider.riders ?? [ring]) now[i] = { ...now[i], matrix: by.clone().multiply(now[i].matrix) };
     }
     use(readAt(now, freed));
@@ -694,7 +711,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // longer holds what it held). What went short or wrong, if anything, else ''.
   const slideFirst = (p: number, by: number): string => {
     slid.add(p);
+    // What slid with it, once it is read as sliding.
+    const slidParts = () => {
+      if (mech.slid?.includes(p)) for (const i of mech.bodies[mech.bodyOf[p]].parts) shifted.add(i);
+    };
     const reread = () => {
+      slidParts();
       use(readAt(readNow(), freed));
       [stopping, stoppedBy] = [collide ? collisionsNow() : null, null];
     };
@@ -710,6 +732,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const { went, halt } = slidePart(() => ({ kin, mech, place }), reread, p, by, mayGo);
     const met = stoppedBy;
     stopping = null;
+    slidParts();
     use(readAt(readNow(), freed));
     if (went >= 0.9 * Math.abs(by)) return '';
     return `went ${round(went)} of ${Math.abs(by)} LDU, ${halt === 'met' && met ? `stopped where p${met[0]} meets p${met[1]}` : halt || 'stuck'}`;
