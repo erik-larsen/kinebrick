@@ -78,7 +78,7 @@
           "p177 64178"
         ],
         "lifted": true,
-        "note": "lifted: an axle that rocks or swings on a flat floor would push one wheel into the floor, so it is worked as a hand works it, with the model off the floor (decision 36)"
+        "note": "lifted: an axle that rocks or swings on a flat floor would push one wheel into the floor, so it is worked as a hand works it, with the model off the floor (decision 36). Why the check says no: the side links p381 and p384, as the file draws them, pass 3 LDU beside the axis of the axle's ball p110. The real plastic takes that up; the play the check allows does not, and the shock absorbers already stand at their full length, so the axle rises only 4.2 LDU on play. Traced on this axle, not on the other. No part is known to be misplaced, and nothing is mended (traced 26 December 2026)"
       },
       {
         "does": "The shock absorbers' springs hold the chassis up on its axles.",
@@ -149,13 +149,13 @@
     ]
   },
   "generated": {
-    "commit": "1ed09f290",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 36,
+    "date": "2026-12-28",
+    "seconds": 27,
     "counts": {
-      "works": 3,
-      "partly": 1,
+      "works": 4,
+      "pivoted": 1,
       "no": 2,
       "skipped": 2
     },
@@ -337,81 +337,74 @@
             "p1545 44772"
           ]
         ],
-        "seconds": 16.2
+        "seconds": 8.8
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check, but in the viewer the sweep could not see the control, so the steering by the servo is not shown (gate 759's sweep). Held until the row is shown.",
-          "date": "2026-12-24"
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p299 87761": [
+              0,
+              15.2
+            ],
+            "p316 87761": [
+              2.81e-8,
+              15.2
+            ],
+            "p151 92909": [
+              0.229,
+              15.2
+            ],
+            "p164 92909": [
+              0.229,
+              15.2
+            ],
+            "p249 92909": [
+              0.229,
+              15.2
+            ],
+            "p262 92909": [
+              0.229,
+              15.2
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "pivoted": {
+          "slide": 2.47,
+          "rise": 2.16,
+          "tyre": "p1546 54120"
         },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
-            ]
-          ],
-          "rates": [
-            {
-              "p299 87761": [
-                2.81e-8,
-                15.2
-              ],
-              "p316 87761": [
-                2.81e-8,
-                15.2
-              ],
-              "p151 92909": [
-                0.229,
-                15.2
-              ],
-              "p164 92909": [
-                0.229,
-                15.2
-              ],
-              "p249 92909": [
-                0.229,
-                15.2
-              ],
-              "p262 92909": [
-                0.229,
-                15.2
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "pivoted": {
-            "slide": 2.47,
-            "rise": 2.16,
-            "tyre": "p1544 54120"
-          },
-          "seconds": 7
-        }
+        "seconds": 5.6
       },
       {
         "result": "no",
@@ -552,7 +545,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -684,7 +677,7 @@
             0
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.3
       },
       {
         "result": "no",
@@ -779,13 +772,13 @@
         "seconds": 0
       }
     ],
-    "peak": 1178,
+    "peak": 1136,
     "replay": {
-      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0f3b4eccd74a08b8bfa58a7745448078e9c5d7fad7da8b2e31184d95d9c7fca",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "961dbf82871c43b8de5a0395a7a0a9f1f82b240904cd2ee6c9615a63818c48b5"
+      "readings": "f31f559f61a50b475613e84d91910f034e8d75cb37f773f0f136334ac0fcf064"
     }
   }
 }

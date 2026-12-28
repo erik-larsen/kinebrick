@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 60 works, 16 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 65 works, 11 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -27,27 +27,27 @@ Each detail by the set it first appears in.
 | mast tilt | 1989, [8835 Forklift](https://erik-larsen.github.io/kinebrick/?model=8835-Forklift) | 3 |
 | stabiliser legs | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 1 |
 | loader bucket | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 2 |
-| forearm level | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
+| forearm level | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | jib | 1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) | 2 |
-| hoist arm | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
+| hoist arm | 1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue) | 1 |
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
-| boom | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 6 |
-| stick | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 1 |
+| boom | 2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator) | 6 |
+| stick | 2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator) | 1 |
 | inner boom | 2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)) | 1 |
-| outriggers | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 2 |
-| ladder | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 2 |
+| outriggers | 2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck) | 2 |
+| ladder | 2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck) | 2 |
 | bed | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 1 |
 | blade | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 2 |
 | ripper | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 1 |
 | canopy | 2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) | 1 |
-| ramp | 2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1) | 2 |
+| ramp | 2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter) | 2 |
 | body panels | 2014, [42022 Hot Rod](https://erik-larsen.github.io/kinebrick/?model=42022-1%20Hot%20Rod) | 1 |
 | fork | 2015, [42032 Compact Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42032-1%20Compact%20Tracked%20Loader) | 1 |
 | dump body | 2015, [42035 Mining Truck](https://erik-larsen.github.io/kinebrick/?model=42035-1%20Mining%20Truck) | 2 |
 | doors | 2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car) | 2 |
 | landing gear | 2016, [42044 Display Team Jet](https://erik-larsen.github.io/kinebrick/?model=42044-1%20Display%20Team%20Jet) | 4 |
-| arm | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 2 |
-| body lift | 2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1) | 1 |
+| arm | 2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader) | 2 |
+| body lift | 2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer) | 1 |
 | cab | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 1 |
 | motor switch | 2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) | 1 |
 | tipper | 2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1) | 1 |
@@ -57,8 +57,8 @@ Each detail by the set it first appears in.
 | bonnet flick | 2018, [42072 WHACK!](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42072-1) | 2 |
 | cab door | 2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1) | 1 |
 | rear wing | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
-| sails | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
-| legs | 2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1) | 1 |
+| sails | 2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran) | 1 |
+| legs | 2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike) | 1 |
 | hub switch | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 2 |
 | spoiler | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | loader arm | 2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader) | 1 |
@@ -82,7 +82,7 @@ Each detail by the set it first appears in.
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
-- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (works)
+- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (partly)
 
 **1989, [8835 Forklift](https://erik-larsen.github.io/kinebrick/?model=8835-Forklift)**
 
@@ -98,7 +98,7 @@ Each detail by the set it first appears in.
 - *loader bucket:* The handwheel low on the left, in front of the cab, tips the loader bucket: a bevel pair and a worm turn a crown gear on a second cross-shaft, whose cranks work rods along the arms to a three-armed rocker on each arm and on to the bucket. (works)
 - *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (works)
 
-**1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
+**1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center)**
 
 - *forearm level:* As the arm rises and falls, the grey links and support rod on its far side keep the forearm hanging the same way, so the gripper stays level. (not checked)
 
@@ -106,10 +106,10 @@ Each detail by the set it first appears in.
 
 - *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (works)
-- Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
+- Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (works)
 - Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 
 **1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
@@ -133,11 +133,11 @@ Each detail by the set it first appears in.
 
 - Two upright axles with grey bushes on top, either side of the knob at the back of the roof, are pushed down (the book draws red arrows down on them), working toggle joints and levers inside the roof frame. (no)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
-- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (partly)
+- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (works)
 
-**2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
+**2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
 - *boom:* The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams. (works)
 - *stick:* The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip. (works)
@@ -146,20 +146,20 @@ Each detail by the set it first appears in.
 
 - *inner boom:* The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *outriggers:* The knob on top of the sleeper box lowers and raises the two outriggers at the back: a worm on its shaft turns a 24-tooth gear, a long shaft runs back under the deck, and bevel gears turn a cross shaft whose links swing the two black legs down until their feet stand on the ground. (works)
 - *boom:* The rear knob on the crane base's left side raises and lowers the boom: a worm turns a 24-tooth gear in a hinged bracket, and the gear's two arms push the long black strut up under the boom. (works)
 
-**2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
+**2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - *outriggers:* The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground. (works)
 - *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
 - *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
-- *boom:* The gear knob at the back raises and lowers the boom: its long axle turns a worm, which turns an 8-tooth gear on a cross axle, whose two grey arms lift the boom about its pivot at the back upright. (partly)
+- *boom:* The gear knob at the back raises and lowers the boom: its long axle turns a worm, which turns an 8-tooth gear on a cross axle, whose two grey arms lift the boom about its pivot at the back upright. (works)
 
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
@@ -179,7 +179,7 @@ Each detail by the set it first appears in.
 
 - *canopy:* The black gear on the spine behind the cockpit opens the canopy: it turns a worm, which turns a small gear whose two arms push a long beam forward, tilting the canopy up on its hinge at the back of the cockpit. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - *ramp:* With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (works)
 
@@ -209,13 +209,13 @@ Each detail by the set it first appears in.
 
 - *landing gear:* The 12-tooth bevel gear on the fuselage's right side is a knob that raises and lowers the landing gear: it turns the nose gear's leg up into the fuselage, and a steering link from the nose gear swings the main gear's axle, so the two main wheels fold up too. (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
-- *arm:* The tall yellow lever standing on the front half raises and lowers the arm: pulling it back lifts the two lifting arms and the gripper head on their parallel links, which keep the claw level. (partly)
+- *arm:* The tall yellow lever standing on the front half raises and lowers the arm: pulling it back lifts the two lifting arms and the gripper head on their parallel links, which keep the claw level. (works)
 
-**2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
+**2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
-- *body lift:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (partly)
+- *body lift:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (works)
 
 **2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1)**
 
@@ -256,7 +256,7 @@ Each detail by the set it first appears in.
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
-- *side steps:* Each front door swings open, and a steering link from the door lowers the side step under it. (partly)
+- *side steps:* Each front door swings open, and a steering link from the door lowers the side step under it. (works)
 
 **2018, [42071 Dozer Compactor](https://erik-larsen.github.io/kinebrick/?model=42071-1%20Dozer%20Compactor)**
 
@@ -284,17 +284,17 @@ Each detail by the set it first appears in.
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- *cab door:* The cab door on the superstructure slides open: it hangs on two parallel links, each turning on its own upright pin in the cab, so it moves out from the doorway and back along the cab's side without turning. (works)
+- *cab door:* The cab door on the superstructure slides open: it hangs on two parallel links, each turning on its own upright pin in the cab, so it moves out from the doorway and back along the cab's side without turning. (partly)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
 - *rear wing:* The speed key raises and lowers the rear wing: its long axle goes into a hole behind the left rear wheel, into the shaft under the wing, and turning the key swings the wing up on its arms or folds it down flat. (partly)
 
-**2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
+**2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran)**
 
 - *sails:* The sails swing from side to side: a crank on the deck turns, and a black link rod from it slides an axle fore and aft below the deck, whose ball end swings the boom of the front sail, so the sail can be set to the wind. (works)
 
-**2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
+**2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike)**
 
 - *legs:* The 12 tooth gear on the trailer's side swings the blue legs at its front down, so the unhitched trailer stands as a launch ramp sloping down to its back end. (works)
 
@@ -308,7 +308,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (partly)
+- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (works)
 
 **2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 

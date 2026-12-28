@@ -111,14 +111,21 @@
         "mechanisms": [
           "hinge: unloading auger"
         ],
-        "source": "book: 1 page 3 (curved arrow at the auger); book 2 steps 50-51 (the auger and its pivot)",
-        "control": "p919 32278",
+        "source": "book: 1 page 3 (curved arrow at the auger); book 2 steps 50-51 (the auger and its pivot); book 1, step 23 (page 34 of its second file, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4518937.pdf#page=34), the red joiner pushed on the shaft's end outside the beams",
+        "control": "p329 6538b",
         "moves": [
+          "p919 32278",
           "p938 43857"
         ],
         "stays": [
           "p964 56145"
-        ]
+        ],
+        "note": "The control is the red knob p329 on the worm's shaft: the worm holds the auger, so it can't be pulled round by hand. About 14 rad of the knob swing the auger from straight out to folded.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "page 34's step 23 pushes the red joiner onto the shaft's end outside the beams, and a worm is not turned from its gear's side: that red knob is the control, and the auger is what moves; the hold stays until a sweep shows the auger swing"
+        }
       },
       {
         "does": "The four wheels roll freely; only the front pair drives anything.",
@@ -149,14 +156,13 @@
     ]
   },
   "generated": {
-    "commit": "f07d02665",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 34,
+    "date": "2026-12-28",
+    "seconds": 24,
     "counts": {
-      "works": 5,
+      "works": 6,
       "pivoted": 1,
-      "partly": 1,
       "not checked": 1
     },
     "loose": [
@@ -174,8 +180,6 @@
       "p795 8274 - ls51",
       "p796 8274 - ls51",
       "p887 8274 - ls50",
-      "p1084 59895",
-      "p1085 59895",
       "p1123 8274 - ls50",
       "p1124 8274 - ls50",
       "p1125 8274 - ls50",
@@ -197,6 +201,23 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "auger-arm-half-beams-one-hole-p394",
+        "auger-arm-half-beams-one-hole-p395",
+        "auger-arm-half-beams-one-hole-p396",
+        "auger-arm-half-beams-one-hole-p397",
+        "auger-arm-coupler-p393",
+        "auger-crank-turned-p307",
+        "auger-crank-turned-p316",
+        "auger-crank-turned-p317",
+        "auger-crank-turned-p318",
+        "auger-crank-turned-p321",
+        "header-wheel-tyre-one-side-turned",
+        "header-wheel-tyre-other-side-turned"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -210,22 +231,22 @@
           {
             "p257 32072": [
               1,
-              7.58e-14
+              1.14e-13
             ],
             "p260 32072": [
               1,
-              8.08e-14
+              1.11e-13
             ],
             "p261 3647": [
               1,
-              8.08e-14
+              1.11e-13
             ],
             "p237 3743": [
               0,
               10.3
             ],
             "p964 56145": [
-              0.335,
+              0.336,
               15.4
             ],
             "p966 56145": [
@@ -275,9 +296,9 @@
         "pivoted": {
           "slide": 0.35,
           "rise": 0.29,
-          "tyre": "p967 55976"
+          "tyre": "p965 55976"
         },
-        "seconds": 2.8
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -291,19 +312,19 @@
           {
             "p141 32072": [
               1,
-              1.88e-12
+              1.59e-12
             ],
             "p31 32072": [
               1,
-              1.79e-13
+              1.26e-13
             ],
             "p34 4716": [
               1,
-              1.8e-13
+              1.28e-13
             ],
             "p45 3648b": [
               0.0417,
-              9.77e-14
+              1.1e-13
             ],
             "p1045 3708": [
               0.0351,
@@ -311,7 +332,7 @@
             ],
             "p968 41896": [
               0.00000506,
-              1.95e-14
+              3.01e-14
             ],
             "p970 41896": [
               0.00000143,
@@ -375,7 +396,7 @@
           }
         ],
         "onPlay": 5.93,
-        "seconds": 14.1
+        "seconds": 8.8
       },
       {
         "result": "works",
@@ -389,43 +410,43 @@
           {
             "p18 6573": [
               1,
-              2.46e-13
+              2.59e-13
             ],
             "p123 3648b": [
               1,
-              4.68e-13
+              4.43e-13
             ],
             "p122 32072": [
               1,
-              4.68e-13
+              4.43e-13
             ],
             "p99 32072": [
               1,
-              8.11e-14
+              9.53e-14
             ],
             "p90 32072": [
               1,
-              1.19e-13
+              1.33e-13
             ],
             "p1002 32072": [
               1,
-              9.59e-13
+              7.54e-13
             ],
             "p1064 3648b": [
               1,
-              9.59e-13
+              7.54e-13
             ],
             "p1060 3648b": [
               1,
-              8.35e-13
+              7.21e-13
             ],
             "p1030 44374": [
               1,
-              8.35e-13
+              7.21e-13
             ],
             "p1045 3708": [
               0,
-              2.66e-15
+              5.63e-15
             ]
           }
         ],
@@ -453,7 +474,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -503,94 +524,73 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The auger does not turn in the viewer: it shifts 6 to 14 LDU and stops at once at p395/p694 and p397/p701, at the built position; the check turns 0 and 0.1 rad and judges it by its rates.",
-          "date": "2026-11-19"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -0.6
+          ]
+        ],
+        "rates": [
+          {
+            "p919 32278": [
+              0.149,
+              59.6
+            ],
+            "p938 43857": [
+              0.149,
+              78.7
+            ],
+            "p964 56145": [
               0,
-              -0.12
+              3.79e-14
             ]
-          ],
-          "rates": [
-            {
-              "p938 43857": [
-                1,
-                528
-              ],
-              "p964 56145": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "ownBack": [
-            [
-              null,
-              [
-                0,
-                0.01
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              395,
-              694,
               0,
               0
             ],
             [
               0,
-              -1,
-              397,
-              701,
-              0.13,
-              0.12
+              0
             ]
-          ],
-          "onPlay": 0.25,
-          "seconds": 0.9
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            390,
+            927,
+            0.6,
+            0.6
+          ]
+        ],
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -708,20 +708,20 @@
           [],
           []
         ],
-        "seconds": 9.7
+        "seconds": 7.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 988,
+    "peak": 945,
     "replay": {
-      "code": "e7742ff4233d48acd5da4dd1fdef6be3fc0b4bcb7a04d35cc9a359d45166d6ea",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "0751de27cbb48f2ebf6928e20f4ccc7a27ec0b6b191e94ca9134de3f9600423d",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "53ff81429117264ed0915fa05a3daaf4d8c5a0816315e20cdfaa6a771dd8d6e6"
+      "readings": "5fe4d03e1bd2a47d3c00f67f673270ab15bff2412e7cab52c2e0f6d6b02508a8"
     }
   }
 }

@@ -139,6 +139,7 @@
         ]
       },
       {
+        "name": "Linear actuator: crane arms, large ones",
         "does": "One of the two black gears at the trailer's rear works both cranes' large linear actuators together, swinging each crane's green arm up on its pivot, and back down: a shaft runs forward under the deck through constant velocity joints from the rear crane to the front one.",
         "mechanisms": [
           "linear-actuator: crane arms"
@@ -157,6 +158,7 @@
         "note": "which of the two rear gears works which crane function is inferred from the model's shafts"
       },
       {
+        "name": "Linear actuator: crane arms, small ones",
         "does": "The other black gear at the trailer's rear works both cranes' small linear actuators together, tipping the outer end of each green arm, from which the container hangs on its chains, up and down: a row of five 16 tooth gears under the deck passes the turn across to a second shaft that runs to both cranes, where bevel gears and universal joints take it up to each actuator.",
         "mechanisms": [
           "linear-actuator: crane arms"
@@ -173,7 +175,7 @@
         "stays": [
           "p2084 18575"
         ],
-        "note": "which of the two rear gears works which crane function is inferred from the model's shafts"
+        "note": "which of the two rear gears works which crane function is inferred from the model's shafts The check says \"1 ways not back\": the bearing p1979 of the small actuator's gear shaft ends 2 degrees and 0.06 LDU from where it began. It turns stiffly on two friction pins, rocks a little as the arm rises, and stays as its friction leaves it; the arms themselves come back."
       },
       {
         "does": "Each crane leg is a rack in a housing that telescopes, so the leg can reach the ground as it swings out.",
@@ -240,14 +242,16 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 315,
+    "date": "2026-12-28",
+    "seconds": 460,
     "counts": {
-      "works": 10,
-      "partly": 2,
-      "no": 1
+      "works": 11,
+      "partly": 1,
+      "no": 1,
+      "not back": 1,
+      "moved whole": 1
     },
     "loose": [
       "p1258 3710",
@@ -312,7 +316,7 @@
           {
             "p537 3648b": [
               0.333,
-              8.79e-14
+              7.85e-14
             ],
             "p502 56145": [
               0.419,
@@ -380,8 +384,8 @@
             "for": "p1146 18575"
           }
         ],
-        "seconds": 13.5,
-        "peak": 1092
+        "seconds": 18,
+        "peak": 1197
       },
       {
         "result": "works",
@@ -395,15 +399,15 @@
           {
             "p36 62821": [
               1,
-              5.25e-13
+              7.48e-13
             ],
             "p42 62821": [
               1,
-              3.46e-13
+              3.59e-13
             ],
             "p324 3708": [
               1.4,
-              1.23e-13
+              9.47e-14
             ],
             "p405 4519": [
               0,
@@ -450,8 +454,8 @@
             ]
           ]
         ],
-        "seconds": 7.1,
-        "peak": 993
+        "seconds": 13,
+        "peak": 881
       },
       {
         "result": "works",
@@ -517,14 +521,14 @@
           [],
           []
         ],
-        "seconds": 17.5,
-        "peak": 941
+        "seconds": 25.2,
+        "peak": 955
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The booklet tips the bonnet forward about a quarter turn (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=249), but the check itself turns it only 0.02 and 0.03 rad before a collision (parts 362/1383 and 1423/1467), and in the viewer neither a turn nor the pointer moves it. Second viewer sweep, decision 327.",
-          "date": "2026-11-21"
+          "reason": "The booklet tips the bonnet forward about a quarter turn (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=420). The check turns it 0.02 and 0.03 rad before a collision (parts 362 and 1383, 1423 and 1467); in the viewer a turn does not move it, and a drag moves it 0.6 degrees. Gate 762's sweep calls that shown, but half a degree does not show a bonnet that opens. Held until it opens as the page shows.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -601,8 +605,8 @@
               0.03
             ]
           ],
-          "seconds": 1.6,
-          "peak": 842
+          "seconds": 2.8,
+          "peak": 905
         }
       },
       {
@@ -762,8 +766,8 @@
             "for": "p922 88930"
           }
         ],
-        "seconds": 22.7,
-        "peak": 1298
+        "seconds": 36.3,
+        "peak": 1584
       },
       {
         "result": "no",
@@ -838,8 +842,8 @@
             "for": "p136 4519"
           }
         ],
-        "seconds": 59.4,
-        "peak": 873
+        "seconds": 89.1,
+        "peak": 930
       },
       {
         "result": "works",
@@ -909,8 +913,8 @@
             0.63
           ]
         ],
-        "seconds": 3.8,
-        "peak": 979
+        "seconds": 5.1,
+        "peak": 1049
       },
       {
         "result": "works",
@@ -980,8 +984,8 @@
             0.63
           ]
         ],
-        "seconds": 3.6,
-        "peak": 1031
+        "seconds": 5.3,
+        "peak": 1021
       },
       {
         "result": "works",
@@ -1010,8 +1014,8 @@
               0.599
             ],
             "p2083 18575": [
-              0.00000913,
-              0
+              0,
+              4.18e-15
             ]
           }
         ],
@@ -1045,104 +1049,98 @@
             "limit"
           ]
         ],
-        "plungedPast": {
-          "p1933 62520": 0.44,
-          "p2161 62520": 0.44
-        },
-        "seconds": 6,
-        "peak": 1082
+        "seconds": 9.1,
+        "peak": 1227
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            1.8,
+            0
           ]
-        ],
-        "still": [
-          "p1980 92696",
-          "p2144 92696",
-          "p2087 32271",
-          "p2299 32271"
         ],
         "rates": [
           {
             "p1640 94925": [
               1,
-              7.58e-14
+              6.97e-14
             ],
             "p1980 92696": [
-              0,
-              0
+              0.00251,
+              0.569
             ],
             "p2144 92696": [
-              0,
-              0
+              0.00248,
+              0.562
             ],
             "p2087 32271": [
-              0,
-              0
+              0.00722,
+              1.06
             ],
             "p2299 32271": [
-              0,
-              0
+              0.00712,
+              1.05
             ],
             "p2084 18575": [
               0,
-              0
+              7.89e-14
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0.01
+              0.06,
+              1.99
             ],
             [
               0,
-              0.02
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0.01
+              0.06,
+              1.99
             ],
             [
               0,
-              0.02
+              0
             ]
           ]
         ],
-        "judged": [
-          0
+        "strayed": [
+          "p1979 92695"
         ],
-        "cause": "not-driven",
-        "detail": "p1980 92696",
-        "seconds": 4.4,
-        "peak": 1042
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "seconds": 15.1,
+        "peak": 1192
       },
       {
         "result": "works",
         "turned": [
           [
             0.11,
-            -1.05
+            -1.08
           ],
           [
-            1.05,
+            1.08,
             -0.11
           ]
         ],
         "rates": [
           {
             "p2068 40490": [
-              1.52,
-              122
+              1.5,
+              120
             ],
             "p2287 40490": [
               0,
@@ -1155,8 +1153,8 @@
               0
             ],
             "p2287 40490": [
-              1.52,
-              122
+              1.5,
+              120
             ]
           }
         ],
@@ -1207,10 +1205,10 @@
         "stop": [
           [
             "limit",
-            "stuck"
+            "limit"
           ],
           [
-            "stuck",
+            "limit",
             "limit"
           ]
         ],
@@ -1242,7 +1240,7 @@
             2060,
             2060,
             1.02,
-            1.05
+            1.08
           ],
           [
             1,
@@ -1250,7 +1248,7 @@
             2279,
             2279,
             1.02,
-            1.05
+            1.08
           ],
           [
             1,
@@ -1271,8 +1269,8 @@
             "for": "p2051 18942"
           }
         ],
-        "seconds": 19.1,
-        "peak": 1648
+        "seconds": 33.7,
+        "peak": 1582
       },
       {
         "result": "works",
@@ -1294,7 +1292,7 @@
             ],
             "p2665 64782 against p2620 32184": [
               0,
-              5.77e-15
+              1.16e-15
             ]
           },
           {
@@ -1433,8 +1431,8 @@
             "for": "p2665 64782"
           }
         ],
-        "seconds": 94.2,
-        "peak": 2014
+        "seconds": 113,
+        "peak": 1783
       },
       {
         "result": "works",
@@ -1552,16 +1550,16 @@
           [],
           []
         ],
-        "seconds": 32.9,
-        "peak": 995
+        "seconds": 46.4,
+        "peak": 1536
       }
     ],
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "5fac441c3864d51f87591317e375651fdaa9bfa4d9729f2f481d38c819118f73",
+      "holds": "5ab4fc62abeb61b6360cf2bcff2ebad3db65b9a7b19387d66b962fe11f0e565b",
       "plan": "functions",
-      "readings": "44c5c67e9dba8bf003209f21da0fdde5f0f03bd510dfeabc886831ca8a5ba140"
+      "readings": "26e9c9a12951c5944788ed9f53d930f85ef85fd7c78b158a0c031d9f6fca36a7"
     }
   }
 }

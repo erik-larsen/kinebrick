@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { Object3D } from 'three';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
-import { partMeshes, PartMesh } from '../src/collisions.ts';
+import { packedFileName, partMeshes, PartMesh } from '../src/collisions.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { packModel, REMOVED_FILE } from '../src/pack.ts';
 
@@ -38,7 +38,8 @@ export async function partShapes(file: string, modelText?: string, parts?: { nam
   let text: string;
   // The files neither the model nor the library has, packed empty (known where packed here).
   let absent = new Set<string>();
-  if (existsSync(join('packed', `${base}.mpd`))) text = readFileSync(join('packed', `${base}.mpd`), 'utf-8');
+  const packedFile = join('packed', `${packedFileName(base)}.mpd`);
+  if (existsSync(packedFile)) text = readFileSync(packedFile, 'utf-8');
   else {
     const colours = readFileSync(join(LDRAW_DIR, 'LDConfig.ldr'), 'utf-8')
       .split(/\r?\n/)

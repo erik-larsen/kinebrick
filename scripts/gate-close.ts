@@ -15,8 +15,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { BAR, MOST_LOAD, menuFaults, noProof, statusOf } from './green.ts';
+import { BAR, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, rowsNotPlaying, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -28,11 +29,14 @@ export interface Records {
   locomotion: Map<string, any>;
   pairs: Map<string, any>;
   holds: Hold[];
+  // The rows the Play test misjudges (data/play-misjudged.json) that still stand, and those that have lapsed.
+  misjudged?: Misjudged[];
+  lapsed?: Misjudged[];
 }
 const KINDS = ['sets', 'viewer', 'panel', 'menu', 'locomotion', 'pairs'] as const;
 
-// The records in a folder that has data/ in it.
-export function readRecords(folder: string): Records {
+// The records in a folder that has data/ in it, as they stand at the commit `at`.
+export function readRecords(folder: string, at = 'HEAD'): Records {
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
   const of = (kind: string) => {
     const dir = join(folder, 'data', kind);
@@ -41,19 +45,22 @@ export function readRecords(folder: string): Records {
     return new Map<string, any>(files.map((f) => [f.replace('.json', ''), read(join(dir, f))]));
   };
   const holds = join(folder, 'data', 'holds.json');
-  return { sets: of('sets'), viewer: of('viewer'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [] };
+  const file = join(folder, 'data', 'play-misjudged.json');
+  const all: Misjudged[] = existsSync(file) ? read(file) : [];
+  const misjudged = misjudgedAt(all, at);
+  return { sets: of('sets'), viewer: of('viewer'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
 function recordsAt(ref: string): Records {
   const folder = mkdtempSync(join(tmpdir(), 'gate-close-'));
   try {
-    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json'];
+    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json', 'data/play-misjudged.json'];
     const there = execFileSync('git', ['ls-tree', '--name-only', ref, ...wanted], { encoding: 'utf-8' }).split('\n').filter(Boolean);
     const tar = join(folder, 'records.tar');
     execFileSync('git', ['archive', '-o', tar, ref, ...there]);
     execFileSync('tar', ['-xf', tar, '-C', folder]);
-    return readRecords(folder);
+    return readRecords(folder, ref);
   } finally {
     rmSync(folder, { recursive: true });
   }
@@ -69,6 +76,8 @@ const listed = (title: string, lines: string[]) => [`${title}: ${lines.length}`,
 
 const resultsOf = (r: Records, set: string): any[] => r.sets.get(set)?.generated?.functions ?? [];
 const listOf = (r: Records, set: string): any[] => r.sets.get(set)?.curated?.functions ?? [];
+// The Play record as the rule for green reads it (see markMisjudged in green.ts).
+const playedOf = (r: Records, set: string) => markMisjudged(set, r.panel.get(set) ?? null, r.misjudged ?? []);
 const doesOf = (r: Records, set: string, n: number) => short(listOf(r, set)[n - 1]?.does, 70);
 const isSpring = (r: Records, set: string, n: number) => listOf(r, set)[n - 1]?.springBack === true;
 const holdOf = (r: Records, set: string, n: number) => r.holds.find((h) => h.set === set && h.function === n);
@@ -151,15 +160,21 @@ interface Figure {
   worst: number;
   median: number;
   load: number;
+  after?: number; // played after another row, this function's (see AfterAnother in green.ts), "fn 5 after fn 2"
+  twice?: true;
+  beside?: Beside; // what else ran meanwhile, where the record says it (scripts/beside.ts)
 }
 function figuresOf(r: Records, set: string): Figure[] {
   const out: Figure[] = [];
   const add = (what: string, by: Figure['by'], fps: any) => {
-    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0 });
+    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0, beside: fps.beside, after: fps.after, twice: fps.twice });
   };
   for (const f of r.viewer.get(set)?.functions ?? []) add(`fn ${f.function}`, 'the sweep', f.fps);
   add('roll', 'the sweep', r.viewer.get(set)?.roll);
-  for (const f of r.panel.get(set)?.functions ?? []) if (f.verdict?.startsWith('plays')) add(`fn ${f.function}`, 'the Play test', f.fps);
+  for (const f of r.panel.get(set)?.functions ?? []) if (f.verdict?.startsWith('plays')) {
+    add(`fn ${f.function}`, 'the Play test', f.fps);
+    if (f.afterAnother) add(`fn ${f.function} after fn ${f.afterAnother.after}`, 'the Play test', f.afterAnother);
+  }
   return out;
 }
 
@@ -181,7 +196,7 @@ export function framesSection(now: Records, then: Records): string[] {
       if (f.worst >= BAR) continue;
       if (noProof(f) && f.by === 'the sweep') again.add(set);
       const was = figuresOf(then, set).find((x) => x.what === f.what && x.by === f.by);
-      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}; at the ref ${was ? was.worst : 'no figure'}`;
+      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}${f.beside ? `, ${f.beside.othersCores} cores busy with other work` : ''}; at the ref ${was ? was.worst : 'no figure'}`;
       if (noProof(f)) doubtful.push(line);
       else if (!was || was.worst >= BAR) fell.push(line);
       else still.push(`${f.what} at ${f.worst}${f.by === 'the Play test' ? ' by Play' : ''}`);
@@ -192,7 +207,7 @@ export function framesSection(now: Records, then: Records): string[] {
     `Functions and rolls under ${BAR} frames a second in the worst second: ${under(now).size} now, ${under(then).size} at the ref.`,
     ...listed(`Under ${BAR} at a load of ${MOST_LOAD} or less, and not so at the ref`, fell),
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
-    ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, which is no proof`, doubtful),
+    ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
     `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
   ];
 }
@@ -288,6 +303,12 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     return `${all.filter((f) => f.verdict === 'plays').length} of ${all.length}`;
   };
   const failed: string[] = [];
+  // Rows played after another row and under BAR, not yet twice (noProof in green.ts). They are played again only
+  // where that decides green, in a set that has nothing else against it (the orchestrator, 27 December 2026).
+  // That a set was not tested from the menu, or its pairs of rows not, is nothing against it: only sets packed
+  // for the site are.
+  const third: string[] = [];
+  const left: string[] = [];
   const again = new Set<string>();
   for (const [set, record] of now.panel) {
     for (const f of record.functions) {
@@ -295,7 +316,11 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
       failed.push(`${set} fn ${f.function}, at load ${f.load}: ${short(f.reason ?? '')}`);
       again.add(set);
     }
-    if (figuresOf(now, set).some((f) => f.by === 'the Play test' && noProof(f))) again.add(set);
+    const doubtful = figuresOf(now, set).filter((f) => f.by === 'the Play test' && noProof(f));
+    const lacks = lacksOf(now, set);
+    const decides = !!lacks && lacks.functions.size === 0 && lacks.set.every((x) => x === NO_MENU || x === NO_PAIRS);
+    if (doubtful.some((f) => f.after === undefined || decides)) again.add(set);
+    (decides ? third : left).push(...doubtful.filter((f) => f.after !== undefined).map((f) => `${set} ${f.what}: ${f.worst} frames in the worst second at load ${f.load}`));
   }
   return [
     `Rows with a Play button on the cards: ${totals.now} now, ${totals.then} at the ref.`,
@@ -303,7 +328,9 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     ...listed('Rows lost', lost),
     ...listed('Rows gained', gained),
     ...listed(`Rows that failed at a load over ${MOST_LOAD}, which is no proof`, failed),
-    `Sets to play again on a quiet machine, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
+    ...listed(`Rows under ${BAR} after another row, to be played twice more after it (KB_PANEL_REPLAY=1)`, third),
+    ...listed(`Rows under ${BAR} after another row, not replayed: the set is not green for other reasons`, left),
+    `Sets to play again on a quiet machine, with KB_PANEL_REPLAY=1, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
   ];
 }
 
@@ -325,9 +352,13 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
   ];
 }
 
+const NO_MENU = 'menu: not tested from the menu';
+const NO_PAIRS = 'pairs: pairs of rows not tested';
+const NO_PLAY = 'its row does not play: ';
+
 // What keeps a set from green, by function number, and for the set as a whole; `again` its figures under
 // BAR that are no proof, to be measured again on a quiet machine. By every rule: each checked function
-// works and is shown, nothing of it is under BAR, its tracks are read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
+// works and is shown, its row on the card plays, nothing of it is under BAR, its tracks are read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
 // don't count (Erik, 21 December 2026: not until the springs stage is finished); its frames do, as in
 // green.ts. Null where the set has no checked function that counts.
 export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; again: string[] } | null {
@@ -344,8 +375,9 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
     else if (verdictOf(r, set, i + 1) !== 'shown') add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
   });
   if (!counted) return null;
-  const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
-  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(Number(what.replace('fn ', '')), text));
+  for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short(NO_PLAY + f.reason));
+  const status = statusOf(record, r.viewer.get(set) ?? null, playedOf(r, set), r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
+  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : text));
   // A figure in words, with the load it was measured at.
   const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
   for (const [what, worst] of status.slow.below) slow(what, told(what, worst, true));
@@ -355,7 +387,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   for (const why of status.menu ?? []) whole.push(short(`menu: ${why}`));
   for (const why of status.locomotion ?? []) whole.push(short(why));
   for (const why of status.pairs ?? []) whole.push(short(`pairs: ${why}`));
-  return { functions, set: whole, again };
+  return { functions: new Map([...functions].sort(([a], [b]) => a - b)), set: whole, again };
 }
 
 // 7. The green sets.
@@ -372,6 +404,10 @@ export function greenSection(now: Records, then: Records): string[] {
     return l ? [...[...l.functions].map(([n, what]) => `fn ${n} ${what.join(' and ')}`), ...l.set, ...l.again.map((x) => `${x}, no proof`)].join('; ') : 'nothing of it is checked';
   };
   const again = [...is.keys()].filter((set) => isRight(is.get(set)) && !isGreen(is.get(set)));
+  // Those that only a row that does not play keeps from green: by the rule before gate 762 they were green.
+  const onlyRows = (l: Lacks) => !!l && l.functions.size > 0 && l.set.length === 0 && l.again.length === 0 && [...l.functions.values()].flat().every((what) => what.startsWith(NO_PLAY));
+  const hidden = [...is.keys()].filter((set) => onlyRows(is.get(set)));
+  const row = (m: Misjudged) => `${m.set} fn ${m.function}: ${m.why} (the test is mended by ${m.mend})`;
   const springs = [...green, ...again].flatMap((set) => listOf(now, set).flatMap((_, i) => (isSpring(now, set, i + 1) ? [`${set} fn ${i + 1}: ${resultsOf(now, set)[i]?.result} by the check, ${verdictOf(now, set, i + 1)}`] : [])));
   const near: string[] = [];
   const held: string[] = [];
@@ -379,18 +415,21 @@ export function greenSection(now: Records, then: Records): string[] {
     if (!l || isRight(l)) continue;
     if (l.functions.size === 1) {
       const [[n, what]] = [...l.functions];
-      const besides = l.set.filter((x) => x !== 'menu: not tested from the menu');
+      const besides = l.set.filter((x) => x !== NO_MENU);
       near.push(`${set} fn ${n}: ${what.join(' and ')}: ${doesOf(now, set, n)}${besides.length ? `; and for the set: ${besides.join('; ')}` : ''}${l.again.length ? `; and to measure again: ${l.again.join('; ')}` : ''}`);
     } else if (l.functions.size === 0) held.push(`${set}: ${told(set)}`);
   }
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
-  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, now.panel.get(set) ?? null, now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null).bucket === 4);
+  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, playedOf(now, set), now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null).bucket === 4);
   const differ = [...page.filter((set) => !green.includes(set)).map((set) => `${set}: green on the status page, not here: ${told(set)}`), ...green.filter((set) => !page.includes(set)).map((set) => `${set}: green here, not on the status page`)];
   return [
     `Green by every rule: ${green.length} now, ${before.length} at the ref.`,
     `Green now: ${green.join(' ')}`,
     ...listed('Green but for figures without proof, to be measured again on a quiet machine', again.map((set) => `${set}: ${told(set)}`)),
     ...listed('No longer green, and not only for such figures', before.filter((set) => !green.includes(set) && !again.includes(set)).map((set) => `${set}: ${told(set)}`)),
+    ...listed('Not green only because a row of the card does not play (green by the rule before gate 762)', hidden.map((set) => `${set}: ${told(set)}`)),
+    ...listed('Rows that the Play test misjudges, not counted (data/play-misjudged.json)', (now.misjudged ?? []).map(row)),
+    ...listed('Of that file, lapsed, as the mend is in: play the set again and take the entry out', (now.lapsed ?? []).map(row)),
     ...listed('Newly green, or green but for such figures', [...green, ...again].filter((set) => !before.includes(set))),
     ...listed('Spring functions of these sets (shown here, not counted)', springs),
     ...listed('One function short of green (only sets packed for the site are tested from the menu; that others are not is left out here)', near),
