@@ -108,7 +108,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 15 works, 1 partly |
+| [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 16 works |
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
 | [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 26 works, 1 skipped |
 | [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 4 works |
