@@ -95,6 +95,7 @@ export interface Share {
   seconds: number;
   problem?: string;
   took?: Took;
+  alone: string[]; // what the check said of functions compared with themselves alone (see aloneReport)
 }
 
 type Time = Extract<Message, { type: 'time' }>;
@@ -281,16 +282,29 @@ export interface FunctionsOutcome {
 
 type Say = (line: string) => void;
 
+// The lines in which the function check says how the functions that shared a process came out in one of their own
+// (alsoAlone in check-functions.ts): one for each that differs, and one at the end that counts them.
+const ALONE = /^\d+ functions that shared a process checked in one of their own too: |: NOT THE SAME in a process of its own /;
+const differAlone = (lines: string[]) => lines.some((line) => line.includes('NOT THE SAME'));
+
+// What a report says of them. No line at all is not the same as "all the same": then nothing was compared.
+function aloneReport(lines: string[]): string {
+  if (!lines.length) return 'No function was compared with itself alone in a process: the check said nothing of it. Either none was picked, or the branch has no such comparison.';
+  if (!differAlone(lines)) return lines.map((line) => `${line}.`).join('\n\n');
+  return `**A function comes out otherwise in a process of its own than after its set's other functions:**\n\n${lines.map((line) => `- ${line}`).join('\n')}`;
+}
+
 // Runs one share, and keeps what it brings under `out`/<machine>.
 async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
   const folder = join(out, machine.name);
   mkdirSync(folder, { recursive: true });
-  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0 };
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0, alone: [] };
   const log: string[] = [];
   const result = await machine.run(job, (message) => {
     if (message.type === 'log') {
       log.push(message.text);
       writeFileSync(join(folder, 'log.txt'), message.text + '\n', { flag: 'a' });
+      if (job.kind === 'functions' && ALONE.test(message.text)) share.alone.push(message.text);
     }
     if (message.type === 'time') {
       share.times.push(message);
@@ -315,8 +329,10 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
   });
   share.seconds = result.seconds;
   share.took = result.took;
+  // A check that ends with an error code only because a function differs alone has done all its sets.
+  const whole = differAlone(share.alone) && share.sets.every((set) => share.records.has(set) || share.skipped.includes(set));
   if (result.problem) share.problem = result.problem;
-  else if (result.code !== 0 && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
+  else if (result.code !== 0 && !whole && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
   say(`${machine.name}: done in ${result.seconds} s${share.problem ? `; ${share.problem}` : ''}`);
   return share;
 }
@@ -385,6 +401,8 @@ export async function runFunctions(o: { checkout: string; commit: string; sets: 
 
 const minutesOf = (seconds: number) => (seconds < 120 ? `${seconds} s` : `${Math.round(seconds / 60)} min`);
 
+const aloneOf = (o: FunctionsOutcome) => [...o.shares, ...(o.again ? [o.again] : [])].flatMap((s) => s.alone);
+
 export function functionsReport(o: FunctionsOutcome, here: Machine): string {
   const lines = ['| Machine | Chip | Sets | Records back | Left out by --skip | Time |', '| --- | --- | --- | --- | --- | --- |'];
   for (const s of [...o.shares, ...(o.again ? [o.again] : [])]) lines.push(`| ${s.machine.name} | ${s.machine.chip}${s.machine.chip === here.chip ? '' : ' (verdicts only)'} | ${s.sets.length} | ${s.records.size} | ${s.skipped.length} | ${minutesOf(s.seconds)} |`);
@@ -395,6 +413,7 @@ export function functionsReport(o: FunctionsOutcome, here: Machine): string {
     for (const d of o.differences) lines.push(`| ${d.set} | ${d.number} | ${d.stored} | ${d.there} (${d.machine}) | ${d.here ?? 'no record'} | ${d.here === undefined ? '' : d.here === d.stored ? "only the other chip's digits" : 'this machine differs from the stored one too'} |`);
   }
   if (o.missing.length) lines.push('', `**No record at the end for ${o.missing.join(', ')}.**`);
+  lines.push('', aloneReport(aloneOf(o)));
   return lines.join('\n');
 }
 
@@ -526,7 +545,11 @@ export function proofOf(o: { checkout: string; commit: string; sets: string[]; r
   text += comparisonReport({ stored: againstStored, base: againstBase, runner: o.runner, sameChip: o.chip === process.arch });
   if (base) text += `\n\nEvery figure that moved: ${join(o.out, 'figures.txt')}`;
   if (missing.length) text += `\n\n**No whole record of ${missing.length} sets: ${missing.join(', ')}.**`;
-  return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
+  // What the check said beside its records, as checkBranch wrote it with them.
+  const said = join(folder, commit, 'alone.txt');
+  const alone = existsSync(said) ? readFileSync(said, 'utf-8').trimEnd().split('\n') : [];
+  text += `\n\n${aloneReport(alone)}`;
+  return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || differAlone(alone) || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
 }
 
 export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; base?: string; settings?: Record<string, string>; replace?: boolean; say: Say }): Promise<Proof> {
@@ -543,6 +566,8 @@ export async function checkBranch(o: { checkout: string; commit: string; sets: s
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, 'libraries.txt'), `parts library ${o.libraries.ldraw}, model files ${o.libraries.omr}${o.settings ? `, settings ${Object.entries(o.settings).map((s) => s.join('=')).join(',')}` : ''}\n`);
   for (const [set, text] of share.records) writeFileSync(join(folder, `${set}.json`), text);
+  rmSync(join(folder, 'alone.txt'), { force: true });
+  if (share.alone.length) writeFileSync(join(folder, 'alone.txt'), share.alone.map((line) => `${line}\n`).join(''));
   const proof = proofOf({ ...o, runner: machine.name, chip: machine.chip });
   const head = `${share.records.size} of ${sets.length} sets in ${minutesOf(share.seconds)}${share.took ? `, ${share.took.peakMb} MB at the most` : ''}.${share.problem ? `\n\n**${machine.name} did not finish: ${share.problem}.**` : ''}`;
   return { text: `${head}\n\n${proof.text}`, toLookAt: proof.toLookAt || !!share.problem };
@@ -920,7 +945,7 @@ async function main() {
     const limit = value('--limit');
     const outcome = await runFunctions({ checkout, commit, sets: setsOf(checkout, args.includes('--all') ? [] : named), here, machines, out, readings: join(homedir(), '.cache', 'kinebrick', 'readings'), minutes, skip: args.includes('--skip'), ...(limit ? { limit: Number(limit) } : {}), say });
     report = functionsReport(outcome, here);
-    failed = outcome.missing.length > 0;
+    failed = outcome.missing.length > 0 || differAlone(aloneOf(outcome));
   } else {
     const outcome = await runTests({ commit, shard: value('--shard') ?? null, here, machines, out, minutes, say });
     report = testsReport(outcome, here);

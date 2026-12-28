@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const SETS_DIR = join('data', 'sets');
 const VIEWER_DIR = join('data', 'viewer');
 // A set with no time in the viewer is quick if its last check took less than this many seconds of
-// work: the check's own mark of a slow set (SPLIT_OVER in check-functions.ts).
+// work.
 const UNTIMED_UNDER = 300;
 
 // Whether a set is under the limit: by its slowest timed function, or with none timed by its
