@@ -21,6 +21,7 @@ import { across, betweenBodies, closesTriangle, oneLine, oneWay, otherBody, wayO
 // as extents, see slideRange), and returns the connections between the parts of a stack.
 export function slidingOnAxles(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): Connection[] {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
+  const CLEARANCE = 2; // LDU, 0.6 mm: what a link clamped on a steering hub's stub still gives along it
   const result: Connection[] = [];
   // Indexes, made once: on a big model every axle against every cylinder and every connection,
   // and a search through all the connections for each body, took a minute a reading (the 42082:
@@ -196,6 +197,10 @@ export function slidingOnAxles(parts: PlacedPart[], roles: string[], cyls: World
         else if (a >= hi - TOUCH) above = Math.min(above, Math.max(0, a - hi));
         else [below, above] = [0, 0];
       }
+      // The link that a hub on a crank's stub carries on its own stub, clamped there by a bush with no room drawn: the
+      // steering arms still carry it back as they swing (the 42122's by 1.3 LDU at its stop), and only the parts'
+      // clearance lets them. Held there, the steering fits exactly only as built, and the axle rocks in its place.
+      if (below + above < TOUCH && stub(axle) && onStub.has(shaft)) [below, above] = [CLEARANCE, CLEARANCE];
       if (below + above < TOUCH) continue;
       for (const c of byBody.get(shaft) ?? []) {
         if (c.kind !== 'revolute' || !onAxle(c)) continue;

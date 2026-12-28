@@ -11,6 +11,9 @@ const FILE = 'omr/42122-1 Jeep Wrangler.mpd'; // not packed with the site: skipp
 
 it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 42122's gear steers however slowly it is dragged, and goes back", async () => {
   const { mech } = await loadModel(FILE, true);
+  // Its hub on the steering crank (p155) held along both its stubs, as it was read until 28 December 2026: only then does
+  // the steering need play (see "a link's hub on the stub of a crank in a rocking axle" in axle-slides.test.ts).
+  for (const j of mech.joints) if (j.kind === 'slide' && j.turns && [j.bodyA, j.bodyB].includes(mech.bodyOf[155])) Object.assign(j, { kind: 'revolute', turns: undefined, sliding: undefined, range: undefined });
   const body = mech.bodyOf[85];
   for (const step of [0.005, 0.01, 0.02, 0.03]) for (const way of [1, -1]) {
     const kin = new Kinematics(mech);
