@@ -1129,6 +1129,7 @@ They run in Node with no browser. Each loads a real model from `models/`, works 
 | `suspension.test.ts` | A car built by hand whose front wheels hang on swing arms, level as built: turning one arm a quarter radian either way raises or lowers the front of the car, every tyre staying on the ground as the arms swing the wheels out and in. With its arms held, it only rolls. |
 | `steering-pivot.test.ts` | A frame on three tyres with a front wheel on an upright kingpin: within a stud of trail the tyre pivots about the kingpin, further off not; a wheel that only turns on its axle has no pivot. |
 | `springs.test.ts` | A car built by hand on four swing arms, each held by a shock absorber whose slide a spring holds at rest: it stands on its four tyres with its suspension free; rolled along by a wheel and back, its shocks stay where they were and it comes back level; an arm turned by hand slides its shock; a wheel's drag holds its shocks, built at the top of their travel, and an arm's frees them; it has one way to roll and its suspension's three apart (with the shocks only free, a fifth, rolling mixed with tipping). |
+| `studio-examples.test.ts` | The 30 example and test models of Kinebrick Studio in `models/studio-examples/`: each reads with every part found, and does what its own first line says (a worm turns a gear one tooth a turn, a cam lifts its arm once a turn, a pawl holds a weighted wheel until a crank lifts it). What Kinebrick doesn't do yet is written as it should be and expected to fail, with the cause in the test's name, so each known gap is counted and a mend shows. |
 
 ### The viewer's pieces
 
@@ -1445,6 +1446,7 @@ Browser-level tests for these paths can come later.
 | Path | What's in it |
 |---|---|
 | `models/` | Test models |
+| `models/studio-examples/` | Kinebrick Studio's example models, copied unchanged for `studio-examples.test.ts` (its README has the source and the license); never on the menu or the site |
 | `models/technic-sets.csv` | Every LEGO Technic set, one row each (see [Per-set data](#per-set-data)) |
 | `data/sets/` | Everything known about each real LEGO set, one file per set, in `imported`, `curated` and `generated` sections (see [Per-set data](#per-set-data)): its instruction books, what its controls should do, and Kinebrick's own lines for a set in `models/` (settings such as tyre scrub), which `npm run import` puts into its file |
 | `data/corrections.ldr` | Kinebrick's own additions to the connection table |
