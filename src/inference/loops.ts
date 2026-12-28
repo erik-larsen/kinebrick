@@ -236,7 +236,8 @@ export function movePaths(paths: PlacedPath[], parts: PlacedPart[], bodyOf: numb
     path.points.map((point) => {
       const near = parts.reduce((best, part, i) => (!part.path && (best < 0 || at[i].distanceTo(point.center) < at[best].distanceTo(point.center)) ? i : best), -1);
       const pose = near < 0 ? new Matrix4() : poses[bodyOf[near]];
-      return { center: point.center.clone().applyMatrix4(pose), axis: point.axis.clone().transformDirection(pose) };
+      const way = point.along ? { along: point.along.clone().transformDirection(pose) } : {};
+      return { center: point.center.clone().applyMatrix4(pose), axis: point.axis.clone().transformDirection(pose), ...way };
     }),
   );
   paths.forEach((path, i) => path.points.forEach((point, k) => Object.assign(point, moved[i][k])));

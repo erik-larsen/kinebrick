@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { backwards, type PlacedPath } from '../src/ldr.ts';
 import { guidesOf, hangsFrom, leavesDrum, ropesOf } from '../src/inference/ropes.ts';
@@ -101,6 +101,21 @@ describe('the ropes of the sets, read from their ends', () => {
     expect(Math.abs(turned)).toBeGreaterThan(0.04);
     expect(Math.sign(place(1876).y - before)).toBe(Math.sign(turned));
   }, 120_000);
+
+  // A shift reads the model again from where its parts then are (see movePaths): the curve's way goes with them.
+  it.skipIf(!existsSync(tow))('8285: its string leaves its drum the same way read again with the crane half round, or its drum half a turn on', async () => {
+    const { parts, mech, kin, read } = await loadModel(tow, true);
+    const drumOf = (m: typeof mech) => m.strings[0].path.points[m.strings[0].drum!.point];
+    const wayOf = (m: typeof mech) => drumOf(m).axis.clone().multiplyScalar(drumOf(m).turn);
+    const half = new Matrix4().makeRotationY(Math.PI);
+    const round = read(parts.map((p) => ({ ...p, matrix: half.clone().multiply(p.matrix) }))).mech;
+    const { center, axis } = drumOf(mech);
+    const on = new Matrix4().makeRotationAxis(axis, Math.PI);
+    on.setPosition(center.clone().sub(center.clone().applyMatrix4(on)));
+    const wound = read(parts.map((p, i) => (mech.bodyOf[i] === mech.strings[0].drum!.body ? { ...p, matrix: on.clone().multiply(p.matrix) } : p))).mech;
+    const same = [wayOf(round).dot(wayOf(mech).transformDirection(half)), wayOf(wound).dot(wayOf(mech))];
+    expect(same.map(Math.round)).toEqual([1, 1]);
+  }, 240_000);
 
   const crane = 'omr/8270-1 Rough Terrain Crane.mpd';
   const rescue = 'omr/8856-1 Whirlwind Rescue.mpd';
