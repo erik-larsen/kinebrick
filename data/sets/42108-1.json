@@ -155,17 +155,17 @@
         ]
       },
       {
-        "does": "A red lever with a white ball on each side of the superstructure locks a drive: one locks the winch, the other the boom extension, and each must be unlocked to lower the hook or work the boom.",
+        "does": "A red lever with a white ball on each side of the superstructure is a pawl on a 24-tooth gear, and lets it turn one way only. The one on the right side holds the hook up: the hook can be raised with it shut, and it must be opened to lower the hook. The one on the left side holds the boom out: the boom can be extended with it shut, and it must be opened to pull the boom in.",
         "mechanisms": [
-          "catch: winch and boom extension"
+          "ratchet: winch and boom extension"
         ],
-        "source": "book: page 267 lock insets (locked and unlocked, with arrows on the lever)",
+        "source": "book: page 267 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310950.pdf#page=267), the lock insets: the levers shut and open, with an arrow on the lever; inferred: that they work one way, and which way, from how each lies on its gear",
         "control": [
           "p1216 2736",
           "p1220 2736"
         ],
-        "skip": "the locks only hold against gravity",
-        "note": "inferred: which lever locks which drive, and whether they're ratchets (one way only) or full locks"
+        "skip": "a pawl only matters under force",
+        "note": "p1216 is the winch's, p1220 the boom extension's. Page 267 draws the left lever open in the panel that extends the boom, though by the parts it need not be"
       }
     ],
     "questions": [
