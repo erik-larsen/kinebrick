@@ -90,7 +90,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesByPushOnly, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushGoes, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, type Going, goOnJoint, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushGoes, pushStep, turnRound } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -948,7 +948,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // ended up to a fortieth of a radian off (the 42056's rear wing, 2.4 LDU out of place;
   // decision 84 of 2026-11-15). It follows the way the point goes, round a curve. Also returns
   // how the push went, to push it back.
-  type Pushed = { grab: Vector3; dir: Vector3; length: number; from: number; aim: number };
+  type Pushed = { grab: Vector3; going: Going; length: number; from: number; aim: number };
   // The joint a push of `body` by `control` works on, where its own joint has no exact motion under
   // the push's holds (decision 712): the aim joint (see aimJoint in src/push.ts), or -1 for the
   // control's own joint (it has a motion, or nothing up its chain moves the point, and the push
@@ -1152,9 +1152,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const directions = pushDirections(kin, body, grabNow());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
     // The way it goes: back along the earlier push, or the way its joint carries the point.
-    const dir = new Vector3();
-    if ('back' in to) dir.copy(to.back.dir).negate();
-    else if (start) dir.copy(start.dir).multiplyScalar(Math.sign(to.reach));
+    const going: Going = 'back' in to ? { ...to.back.going, dir: to.back.going.dir.clone() } : { dir: start ? start.dir.clone().multiplyScalar(Math.sign(to.reach)) : new Vector3() };
+    if ('back' in to) turnRound(going);
+    const { dir } = going;
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     // The control against what its shaft turns in.
@@ -1180,7 +1180,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let mending = false;
     let mendWay = 0;
     let mended = 0;
-    const going = () => {
+    const goesOn = () => {
       if (!('back' in to)) return length < far - 1e-9 && ownTurned < Math.abs(to.reach) - 1e-9;
       if (!mending) {
         if (length < far - 1e-9) return true;
@@ -1188,7 +1188,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         mendWay = Math.sign(left());
         if (backWay === 0 || mendWay === 0 || Math.abs(left()) <= BACK_ANGLE) return false;
         // Gone past where it began: turned round.
-        if (mendWay !== backWay) dir.negate();
+        if (mendWay !== backWay) turnRound(going);
         return true;
       }
       return mended < to.back.length + PUSH_STEP && Math.sign(left()) === mendWay && Math.abs(left()) > BACK_ANGLE;
@@ -1197,15 +1197,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // what it turns in (the whole 42055 Bucket Wheel Excavator rolling, pushed by its battery
     // switch), step after step until it ran into something: it goes nowhere.
     if (!('back' in to) && kin.jointMotion(joint, false) === null) halt = 'no motion';
-    while (!halt && going()) {
+    while (!halt && goesOn()) {
       if (dir.length() < 0.5) {
         halt = 'no motion';
         break;
       }
       // Each step is aimed along the way the grab point now goes on the control's joint (see
-      // wayOnJoint), as a hand follows a door round, and not along the line it first went.
-      const way = wayOnJoint(kin, body, grabNow(), aim >= 0 ? aim : undefined);
-      if (way) dir.copy(way.dot(dir) >= 0 ? way : way.negate());
+      // goOnJoint), as a hand follows a door round, and not along the line it first went.
+      goOnJoint(kin, body, grabNow(), going, aim >= 0 ? aim : undefined);
       const step = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
       const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
@@ -1228,7 +1227,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // The whole length was pushed, and the control didn't turn as far as it should.
     if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
-    return { turned: kin.jointAngles[joint] - from, went, halt, pushed: { grab, dir: dir.clone(), length, from, aim } };
+    return { turned: kin.jointAngles[joint] - from, went, halt, pushed: { grab, going, length, from, aim } };
   };
   // The furthest any part is from where it was in `poses` (LDU, degrees), and the part that's
   // furthest (by LDU, or degrees for a part that only turns). With `onFrame`, where each part

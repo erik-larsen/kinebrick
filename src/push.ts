@@ -201,6 +201,11 @@ export function waysOnFrame(kin: Kinematics, body: number, g: Vector3): Vector3[
 // `aim`: another joint to follow round instead of the body's own, for a push that works on the
 // aim joint (see aimJoint).
 export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
+  return onJoint(kin, body, g, aim)?.way ?? null;
+}
+
+// The same, with the motion of the whole mechanism that carries it.
+function onJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): { way: Vector3; motion: number[] } | null {
   const joint = aim ?? kin.parentLink(body)?.joint;
   if (joint === undefined) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
@@ -210,7 +215,34 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: numb
   // Against the frame (body 0), or what the main model stands on (decision 717).
   const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
   const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, against, g));
-  return v.length() < 1e-6 ? null : v.normalize();
+  return v.length() < 1e-6 ? null : { way: v.normalize(), motion };
+}
+
+// Where a push is going: the way of its point (a unit vector), and the motion of the whole mechanism that
+// carries it that way, once a step has been aimed (see goOnJoint).
+export interface Going {
+  dir: Vector3;
+  motion?: number[];
+}
+
+// Aims a push's next step the way the point `g` goes as its joint turns (see wayOnJoint), on from the step
+// before; where that gives no way, it goes on as it went. Which of the two ways goes on is told by all that
+// moves, and not by the point: the 42056 Porsche's rear wing, pushed along its linkage, carries the grabbed
+// point round a bend so tight that it goes back within a step while the wing swings on, and told by the point
+// the push took the wing back into its stop.
+export function goOnJoint(kin: Kinematics, body: number, g: Vector3, going: Going, aim?: number): void {
+  const next = onJoint(kin, body, g, aim);
+  if (!next) return;
+  const { way, motion } = next;
+  const on = going.motion?.length === motion.length ? dot(motion, going.motion) : way.dot(going.dir);
+  going.dir.copy(on >= 0 ? way : way.negate());
+  going.motion = on >= 0 ? [...motion] : motion.map((x) => -x);
+}
+
+// Turns a push round.
+export function turnRound(going: Going): void {
+  going.dir.negate();
+  going.motion = going.motion?.map((x) => -x);
 }
 
 // How far from a part's middle a card row's push may grab it instead (LDU), as the check's GRAB.
