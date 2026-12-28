@@ -4,14 +4,14 @@ A latch, lock or detent holds a part in place until it's released. (Holding.)
 
 First appears in 1998, in [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1): Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target.
 
-Used in 13 of the 186 surveyed sets, by 18 functions. Kinebrick: 9 works, 2 partly, 3 no, 4 skipped.
+Used in 12 of the 186 surveyed sets, by 17 functions. Kinebrick: 9 works, 2 partly, 3 no, 3 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 0 of 9 | 0 of 18 | 2 of 32 | 2 of 23 | 7 of 83 | 2 of 21 |
-| Functions | 0 | 0 | 5 | 4 | 7 | 2 |
+| Sets | 0 of 9 | 0 of 18 | 2 of 32 | 2 of 23 | 7 of 83 | 1 of 21 |
+| Functions | 0 | 0 | 5 | 4 | 7 | 1 |
 
 ## Details
 
@@ -30,7 +30,6 @@ Each detail by the set it first appears in.
 | outriggers | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 1 |
 | discharge belt | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
 | twist locks | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
-| winch and boom extension | 2020, [42108 Mobile Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42108-1) | 1 |
 | pin | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 1 |
 
 ## Sets
@@ -83,10 +82,6 @@ Each detail by the set it first appears in.
 **2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
 
 - *tailgate:* Turning the spare wheel on the tailgate works the tailgate's latch, and the tailgate then swings open sideways. (works)
-
-**2020, [42108 Mobile Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42108-1)**
-
-- *winch and boom extension:* A red lever with a white ball on each side of the superstructure locks a drive: one locks the winch, the other the boom extension, and each must be unlocked to lower the hook or work the boom. (skipped)
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
