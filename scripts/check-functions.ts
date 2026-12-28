@@ -874,8 +874,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     const sizes: any[] = [];
     // The first run only warms the solver, and is not kept.
-    for (const degrees of [6, 2, 6, 9, 20]) {
-      const size = (degrees * Math.PI) / 180;
+    // The last two by the rule the page would have: after a piece that was taken again in short steps, or that did not
+    // go its whole way, 15 pieces of 2 degrees before the next large one; the turn has ended where one of 2 does not go.
+    for (const [degrees, rule] of [[6, false], [2, false], [6, false], [9, false], [20, false], [6, true], [20, true]] as [number, boolean][]) {
+      const large = (degrees * Math.PI) / 180;
+      const small = (2 * Math.PI) / 180;
+      let size = large;
+      let left = 0; // pieces of 2 degrees still to take
+      let smalls = 0;
       kin.letGoAfterDrag();
       kin.restore(start);
       stoppedBy = null;
@@ -891,16 +897,25 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         turned += went;
         spent += took;
         if (Math.abs(went) < size - 1e-9) {
+          if (rule && size === large) {
+            [size, left] = [small, 15];
+            ms.push(took);
+            continue;
+          }
           last = took;
           break;
         }
+        if (rule && size === small) {
+          smalls++;
+          if (--left === 0) size = large;
+        } else if (rule && counted.again > a) [size, left] = [small, 15];
         if (counted.again > a) [again, angles[angles.length]] = [again + 1, turned];
         ms.push(took);
         steps.push(counted.steps - n);
       }
       const sorted = [...ms].sort((x, y) => x - y);
       const at = (share: number) => (sorted.length ? Math.round(10 * sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]) / 10 : null);
-      sizes.push({ degrees, pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * turned) / 1e5, stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
+      sizes.push({ degrees, ...(rule ? { rule, smalls } : {}), pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * turned) / 1e5, stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
     }
     delete k.turnJointNearOrigin;
     delete k.turnJointPlain;
