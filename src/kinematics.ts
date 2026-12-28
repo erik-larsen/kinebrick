@@ -2050,6 +2050,7 @@ export class Kinematics {
   }
 
   private findMounts() {
+    const others = new Map<number, number[]>(); // what else each slides on
     for (const root of this.rootPoses.keys()) {
       if (this.frames.includes(root)) continue;
       const own = this.mech.joints.filter((j) => j.bodyA === root || j.bodyB === root);
@@ -2059,7 +2060,29 @@ export class Kinematics {
       // Or that only slides along one line, turning or not, in the holes of one or more (a loose
       // axle, such as the one through the tops of the 8865 Test Car's cylinder banks), on the
       // first of those: left standing in the world, it would come out of them as the car rolls.
-      else if (own.length > 0 && own.every((j) => j.kind === 'slide' && onOneLine(j, own[0])) && !geared) this.mounts.set(root, [...mounts][0]);
+      else if (own.length > 0 && own.every((j) => j.kind === 'slide' && onOneLine(j, own[0])) && !geared) {
+        this.mounts.set(root, [...mounts][0]);
+        others.set(root, [...mounts].slice(1));
+      }
+    }
+    // Two that slide on each other hang each on the other, round in a circle, and which model they are in could not be
+    // told (see modelOfRoot): one of them hangs on something else it slides on, if there is any, or else on nothing. The
+    // 855's pulley p503 and its axle, once the pulley is asked to slide along it, are held by nothing but their string.
+    const roundFrom = (root: number): number[] => {
+      const way: number[] = [];
+      let at = root;
+      for (; this.mounts.has(at) && !way.includes(at); at = this.rootOf(this.mounts.get(at)!)) way.push(at);
+      return this.mounts.has(at) ? way.slice(way.indexOf(at)) : [];
+    };
+    for (const root of [...this.mounts.keys()]) {
+      for (let round = roundFrom(root); round.length; round = roundFrom(root)) {
+        const out = round.flatMap((b) => (others.get(b) ?? []).filter((on) => !round.includes(this.rootOf(on))).map((on) => [b, on] as const))[0];
+        if (!out) this.mounts.delete(round[0]);
+        else {
+          this.mounts.set(out[0], out[1]);
+          others.set(out[0], others.get(out[0])!.filter((on) => on !== out[1]));
+        }
+      }
     }
   }
 
