@@ -40,7 +40,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The handwheel with the half-pin handle, low on the tower's side, winds the winch: its 12-long axle across the bottom of the tower is the drum, and the string runs up through the tower and the turntable, along the jib and down the arm at the jib's tip to the hook's pulley, raising or lowering the hook. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *hook:* The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls. (works)
 
@@ -76,7 +76,7 @@ Each detail by the set it first appears in.
 
 - *hook:* With the selector set for the winch, the black gear on the side behind the cab winds the winch: knob gears carry the turn to the gearbox shaft, its clutch gear drives a 16-tooth gear, bevel gears turn the 24-tooth gear on the reel, and the string over the boom tip raises or lowers the hook. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - *hook:* With the other lever toward the hoist symbol, the knob winds the rescue winch above the side door, raising or lowering the hook on its string. (works)
 

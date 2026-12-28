@@ -4,7 +4,7 @@ A collective or cyclic control twists the rotor blades or tilts the rotor head. 
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together.
 
-Used in 3 of the 186 surveyed sets, by 4 functions. Kinebrick: 3 works, 1 partly.
+Used in 3 of the 186 surveyed sets, by 4 functions. Kinebrick: 4 works.
 
 ## By decade
 
@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | collective | 1977, [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter) | 2 |
-| cyclic | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
+| cyclic | 1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue) | 1 |
 
 ## Sets
 
@@ -28,12 +28,12 @@ Each detail by the set it first appears in.
 
 - *collective:* The two control sticks in front of the seats, on one cross shaft, raise and lower the collar on the rotor mast: two bellcranks under the floor push two rods up behind the seats, and short links from the collar's spinning half twist both rotor blades, changing their pitch together. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
-- *cyclic:* Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
+- *cyclic:* Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (works)
 - *cyclic:* Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - *collective:* A black lever beside the seats in the cockpit tilts the main rotor's four blades, each about its own length and all together (their pitch): its cross shaft moves a long rod, which lifts the rotor's mast and the links to the blades. (works)
 

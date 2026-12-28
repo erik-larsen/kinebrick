@@ -8,13 +8,14 @@
 //       builds it with every friction pin free, once, which on a big model takes seconds
 //   { ask: number, part: number, freed: number[], shift: true }  which pins a press with Shift
 //       frees (see pinsForShift): the answer is { ask, pins, why }
-//   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held? }  which pins to free so
+//   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held?, worm? }  which pins to free so
 //       that part can move (grabbed at `at`, on it as built, else at its middle),
 //       besides those freed already: the answer is { ask, pins }, pins being part numbers (none
 //       if freeing pins wouldn't let it move). Where the pins that pinsToFree names don't let it
 //       move, they're found by trying them in the model as read (see pinsByTrial): a build each.
 //       With `exact`, only pins that give it an exact motion (see pinsForDrag).
 //       `held`: the parts frozen meanwhile, by number (see frozenParts).
+//       With `worm`, for a part that goes only by turning a worm from its gear's side (see pinsBehindWorm).
 //   { reading: ReadingAsked, key: string }  the model read as the page would read it now with those
 //       parts freed (see readAside): the answer is { key, answer }, `answer` null if it can't be sent
 // Messages are answered in the order they come, so a question sent before the model is built
@@ -33,7 +34,7 @@ import { applyJoins } from './joins.ts';
 import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
-import { pinsForDrag, pinsForShift } from './pinSearch.ts';
+import { pinsBehindWorm, pinsForDrag, pinsForShift } from './pinSearch.ts';
 import { readAside } from './readings.ts';
 import { Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
@@ -100,7 +101,11 @@ function answer(message: any) {
     }
     // Grabbed where the page says (on the part as built), or else at the part's middle.
     const at = m && message.at ? new Vector3(...(message.at as [number, number, number])) : m ? new Vector3().setFromMatrixPosition(m.parts[message.part].matrix) : new Vector3();
-    const pins = allFree && m ? pinsForDrag((freed) => inferMechanism(m.parts, m.table, m.roles, m.paths, freed, false, null, new Set(), touching), allFree, message.part, at, new Set<number>(message.freed ?? []), message.search !== false, message.lifted === true, message.exact === true, message.air ? (mech) => airHeldAsBuilt(mech, m.parts) : undefined, message.held ?? []) : [];
+    const build = (freed: Set<number>) => inferMechanism(m!.parts, m!.table, m!.roles, m!.paths, freed, false, null, new Set(), touching);
+    const freed = new Set<number>(message.freed ?? []);
+    const air = message.air ? (mech: Mechanism) => airHeldAsBuilt(mech, m!.parts) : undefined;
+    const [lifted, held] = [message.lifted === true, message.held ?? []];
+    const pins = !allFree || !m ? [] : message.worm ? pinsBehindWorm(build, allFree, message.part, at, freed, lifted, air, held) : pinsForDrag(build, allFree, message.part, at, freed, message.search !== false, lifted, message.exact === true, air, held);
     if (!missing.size) self.postMessage({ ask: message.ask, pins });
   }
 }

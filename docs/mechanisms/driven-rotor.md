@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 23 works, 2 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 25 works.
 
 ## By decade
 
@@ -47,9 +47,9 @@ Each detail by the set it first appears in.
 - *main rotor:* The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast. (works)
 - *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
-- *main and tail rotors:* The big white handwheel on the right side spins the main rotor through a bevel gear at the foot of the rotor mast, and a crown gear on the mast drives the long shaft with universal joints down the tail boom, which spins the tail rotor through a bevel pair at the tail. (partly)
+- *main and tail rotors:* The big white handwheel on the right side spins the main rotor through a bevel gear at the foot of the rotor mast, and a crown gear on the mast drives the long shaft with universal joints down the tail boom, which spins the tail rotor through a bevel pair at the tail. (works)
 
 **1993, [8022 Starter Set](https://erik-larsen.github.io/kinebrick/?model=8022-1%20Starter%20Set)**
 
@@ -68,9 +68,9 @@ Each detail by the set it first appears in.
 
 - *main rotor:* Pushed along, the two wheels turn together on one long axle, and a 12-tooth bevel gear on that axle turns another on the bottom of the upright rotor mast, so the main rotor spins as fast as the wheels; turning the rotor by hand turns the wheels too. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
-- One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (partly)
+- One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (works)
 
 **2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter)**
 

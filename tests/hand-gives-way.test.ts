@@ -86,9 +86,13 @@ async function handOn(set: string, part: number) {
     };
     let steps = 0;
     while (steps < most && step()) steps++;
-    const joint = kin.parentLink(body)!.joint;
+    // How far the part itself stands turned: not its joint's angle, as the pins it hangs on may turn with it (see src/loosePins.ts).
+    const turned = () => {
+      const e = kin.poses[0].clone().invert().multiply(kin.poses[body]).elements;
+      return (Math.acos(Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)) * 180) / Math.PI;
+    };
     const turn = () => (dir = dir.clone().negate());
-    return { kin, step, turn, held, steps, degrees: Math.abs((kin.jointAngles[joint] * 180) / Math.PI), tests: () => tests };
+    return { kin, step, turn, held, steps, degrees: turned(), tests: () => tests };
   };
 }
 
@@ -99,7 +103,17 @@ describe('a hand that pushes a part', () => {
     expect(push(1, 200, false).degrees).toBeLessThan(10);
     const tilted = push(1, 90);
     expect(tilted.degrees).toBeGreaterThan(75);
-    expect(tilted.kin.aside.turns.size).toBe(1);
+    // The grille p1074 stands far aside; besides it only loose pins of the bonnet may, by a hair (p1140 and p1149, 0.02 rad).
+    const { kin } = tilted;
+    const { bodyOf, loosePins } = kin.mech;
+    const grille = kin.hangingParts().get(bodyOf[1074])!;
+    expect(Math.abs(kin.aside.turns.get(grille)!)).toBeGreaterThan(1);
+    const pins = new Set(loosePins!.map((b) => kin.hangingParts().get(b)));
+    for (const [joint, turn] of kin.aside.turns) {
+      if (joint === grille) continue;
+      expect(pins.has(joint)).toBe(true);
+      expect(Math.abs(turn)).toBeLessThan(0.03);
+    }
   });
 
   it("tilts the 42065's body up, its hanging rear panel giving way to the receiver it meets", async () => {
@@ -125,6 +139,24 @@ describe('a hand that pushes a part', () => {
     expect(home).toBe(steps);
     for (const angle of kin.jointAngles) expect(Math.abs(angle)).toBeLessThan(0.01);
     expect(held).toHaveLength(0);
+  });
+
+  it("keeps the way the 42065's rear panel gave way by, where the axle its body hangs on turns with it", async () => {
+    const push = await handOn('42065', 567);
+    const { kin, step, turn } = push(-1, 0);
+    // The axle p546, held to the beams that tilt with the body.
+    const own = kin.parentLink(kin.mech.bodyOf[567])!;
+    expect(own.parent).toBe(kin.mech.bodyOf[546]);
+    kin.drag.heldJoints.add(kin.parentLink(own.parent)!.joint);
+    let steps = 0;
+    while (steps < 200 && step()) steps++;
+    expect(steps).toBeGreaterThan(80);
+    expect(Math.abs(kin.jointAngles[own.joint])).toBeLessThan(1e-9);
+    const kept = kin.aside.way.length;
+    turn();
+    // Nearly every step home takes a step of the way off it.
+    for (let i = 0; i < 40; i++) expect(step()).toBe(true);
+    expect(kept - kin.aside.way.length).toBeGreaterThan(35);
   });
 
   it('puts nothing aside for a longer trial step', async () => {
