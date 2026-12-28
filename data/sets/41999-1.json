@@ -165,14 +165,14 @@
     ]
   },
   "generated": {
-    "commit": "1ed09f290",
+    "commit": "c56a99400",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 36,
+    "date": "2026-12-28",
+    "seconds": 32,
     "counts": {
-      "works": 3,
+      "works": 4,
       "partly": 1,
-      "no": 2,
+      "no": 1,
       "skipped": 2
     },
     "loose": [
@@ -353,7 +353,7 @@
             "p1545 44772"
           ]
         ],
-        "seconds": 16.2
+        "seconds": 6.7
       },
       {
         "result": "partly",
@@ -372,7 +372,7 @@
           "rates": [
             {
               "p299 87761": [
-                2.81e-8,
+                0,
                 15.2
               ],
               "p316 87761": [
@@ -424,9 +424,9 @@
           "pivoted": {
             "slide": 2.47,
             "rise": 2.16,
-            "tyre": "p1544 54120"
+            "tyre": "p1546 54120"
           },
-          "seconds": 7
+          "seconds": 3.8
         }
       },
       {
@@ -512,7 +512,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 1.8
+        "seconds": 1.2
       },
       {
         "result": "skipped",
@@ -568,7 +568,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -700,24 +700,25 @@
             0
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.7
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.08
           ]
-        ],
-        "still": [
-          "p50 32524"
         ],
         "rates": [
           {
+            "p1351 32525": [
+              1,
+              368
+            ],
             "p50 32524": [
-              0,
-              0
+              0.785,
+              47.1
             ]
           }
         ],
@@ -755,53 +756,48 @@
           true
         ],
         "freed": 2,
-        "judged": [
-          0
-        ],
-        "cause": "other-motion",
-        "detail": "p50 32524",
         "collisionStops": [
           [
             0,
             1,
-            1197,
-            1334,
+            685,
+            1278,
             0,
             0
           ],
           [
             0,
             -1,
-            53,
-            1307,
-            0,
-            0
+            1436,
+            1465,
+            1.08,
+            1.08
           ]
         ],
         "freedFor": [
           {
-            "pin": "p587 2780",
-            "for": "p50 32524"
+            "pin": "p1434 2780",
+            "for": "p1351 32525"
           },
           {
             "pin": "p1462 2780",
-            "for": "p50 32524"
+            "for": "p1351 32525"
           }
         ],
-        "seconds": 5.4
+        "seconds": 15.6
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1178,
+    "peak": 1409,
     "replay": {
-      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
+      "code": "8729797df396cd9b0d813c063a7b8222b2bec44c99fe53608d98dc2e634135ec",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0f3b4eccd74a08b8bfa58a7745448078e9c5d7fad7da8b2e31184d95d9c7fca",
       "plan": "one",
-      "readings": "961dbf82871c43b8de5a0395a7a0a9f1f82b240904cd2ee6c9615a63818c48b5"
+      "readings": "13f82f777110cf6efcdaacad58ab1a33cfeb0b0f9eac7f73c4cf568c0e53a16c"
     }
   }
 }
