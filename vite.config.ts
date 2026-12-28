@@ -20,10 +20,11 @@ export default defineConfig({
     // The Mechanisms panel's data, from the sets' records (see src/panels-plugin.ts).
     panelsPlugin(import.meta.dirname),
     {
-      // A test's kin.jointAngles[…] is read through tests/angles.ts, which knows the loose pins.
+      // A test's kin.jointAngles[…] is read through tests/angles.ts, which knows the loose pins. Imported by its
+      // whole path, as there are tests in tests/sets too.
       name: 'angles-of-loose-pins',
       transform: (code: string, id: string) =>
-        id.endsWith('.test.ts') && code.includes('kin.jointAngles[') ? `import { told } from './angles.ts';${code.replace(/([\w.]*\bkin)\.jointAngles\[/g, 'told($1)[')}` : undefined,
+        id.endsWith('.test.ts') && code.includes('kin.jointAngles[') ? `import { told } from ${JSON.stringify(join(import.meta.dirname, 'tests/angles.ts'))};${code.replace(/([\w.]*\bkin)\.jointAngles\[/g, 'told($1)[')}` : undefined,
     },
     {
       // The dev server serves a file whose name has a # or an & in it (the 42125 Ferrari 488 GTE AF
