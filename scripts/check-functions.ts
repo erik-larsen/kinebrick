@@ -97,6 +97,7 @@ import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
+import { type Goes, inWords, NO_WAY, statedWay, wentWay } from './ways.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
 import { Catch, catchShifts, findCatches, findSliders, inLastPlace, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -271,6 +272,7 @@ interface Checked {
   moved?: string[];
   rates?: Record<string, [number, number]>[]; // for each control, in the way taken, each listed part's turning and sliding for each radian it turned
   hookUp?: Record<string, number>[]; // for each control, in the way taken, how far each listed part that hangs on a string goes up for each radian the control turns the positive way (LDU; below 0, down; see hookUpOf)
+  goes?: (number | null)[]; // for each way the row states (see Fn.goes), how far its part goes that way for each radian the control turns as stated (LDU; below 0, it goes the wrong way); null where the control didn't turn
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
@@ -350,6 +352,10 @@ interface Fn {
   // list (from 1): one stick for two things. In the sweep by hand alone (see OTHER_WAY in drags/by-hand.ts) a part
   // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
+  // Which way a part goes for which way the control turns, where a booklet's page shows both or the row's
+  // text says them (see ways.ts): checked beside the rest, and a part that goes the other way, or no way,
+  // is not "works" but "partly", with the cause wrong-way.
+  goes?: Goes | Goes[];
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }
@@ -422,6 +428,8 @@ function countsOf(checked: Checked[]) {
 
 // A rigid row (ruled 2026-12-10): a function whose mechanisms are all "rigid…", with parts that
 // stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
+// The ways a row states, if any (see Fn.goes).
+const statedWays = (fn: Fn): Goes[] => [fn.goes ?? []].flat();
 // A hangs row (see Fn.hangs and checkHangs).
 const hangsRow = (fn: Fn) => !!fn.hangs?.length && !!fn.control && !fn.skip;
 // A hangs row: the most steps of settling after each of the control's steps (as released: HANG_RELEASE
@@ -2465,6 +2473,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const largest = d.reduce((a, x) => (Math.abs(x) > Math.abs(a) + 1e-6 ? x : a), 0);
         return Math.sign(largest) * (j.bodyB === b ? 1 : -1) || 1;
       })();
+      // The ways the row states of this control (see Fn.goes), by their place in the row; null for another control's.
+      const stated = statedWays(fn).map((g) => ((g.control ?? [fn.control!].flat()[0]) === ref ? { goes: g, m: { ref: g.part, part: part(g.part) } } : null));
       const bothWays = () => [1, -1].map((way) => {
         kin.restore(start);
         // How far each piston should slide, piece by piece, as its crank turns.
@@ -2560,6 +2570,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // The joint's own turn, to work it back again.
         const joint = measured.turned;
         const turned = slides ? joint : Math.sign(joint) * went[listed.length][0];
+        // How far each part goes the way the row states, before the way back moves it again.
+        const goes = stated.map((g) => {
+          if (!g) return null;
+          if (slides || pushed || ballOf(b) >= 0) throw new Error(`${ref}: which way it goes can be stated only for a control that turns on its own joint`);
+          const j = mech.joints[link.joint];
+          const axis = new Vector3().subVectors(j.to, j.from).multiplyScalar(j.bodyB === b ? 1 : -1);
+          const placedAt = (poses: Matrix4[]) => at[g.m.part].clone().applyMatrix4(relative(g.m.part, 0, poses));
+          const on = wentWay(g.goes, axis, turned, placedAt(kin.poses).sub(placedAt(startPoses)));
+          return on === null ? null : { on: Math.abs(on) < 1e-6 ? 0 : sig(on), asStated: statedWay(g.goes, axis, turned) > 0 };
+        });
         if (stop.met) collisionStops.push([wi, way, stop.met.pair[0], stop.met.pair[1], round(stop.met.at), round(Math.abs(turned))]);
         if (groundTest) {
           const g = groundSeen.first;
@@ -2700,7 +2720,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
         // collision test end the pull (decision 449); 0 for any other way.
         const stepAsked = stepping.length || strike ? round(reach) : 0;
-        return { turned, still, moved: wrong, rates, hookUp, expected: { ...expected, ...strokes }, off, back, ownBack, springsHome, homeOpen, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
+        return { turned, goes, still, moved: wrong, rates, hookUp, expected: { ...expected, ...strokes }, off, back, ownBack, springsHome, homeOpen, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -2809,7 +2829,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, ...(stated.length ? { goes: stated.map((_, k) => (each.find((w) => w.goes[k]?.asStated) ?? each.find((w) => w.goes[k]))?.goes[k]?.on ?? null) } : {}), expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -3000,6 +3020,7 @@ interface WayShare {
   something: boolean;
   rates: Record<string, [number, number]>;
   hookUp?: Record<string, number>;
+  goes?: (number | null)[]; // for each way the row states, by its place there; null for another control's
   expected: Record<string, number>;
   off: string[];
   back: [number, number][];
@@ -3037,8 +3058,12 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     delete kept.detail;
     return { ...kept, ...explained };
   }
-  const result: Result = ways.every((w) => w.works) && !(shared && still.length) ? 'works' : ways.some((w) => w.something) ? 'partly' : 'no';
-    const wrong = [...new Set(ways.flatMap((w) => w.moved))];
+  // The ways the row states (see Fn.goes): one that goes the other way, or no way, and the function doesn't work.
+  const goes = statedWays(fn).map((_, k) => ways.find((w) => (w.goes?.[k] ?? null) !== null)?.goes?.[k] ?? null);
+  const wrongWay = statedWays(fn).find((_, k) => !((goes[k] ?? 0) >= NO_WAY));
+  const moves = ways.every((w) => w.works) && !(shared && still.length);
+  const result: Result = moves && !wrongWay ? 'works' : ways.some((w) => w.something) ? 'partly' : 'no';
+  const wrong = [...new Set(ways.flatMap((w) => w.moved))];
   const off = [...new Set(ways.flatMap((w) => w.off))];
   const strayed = [...new Set(ways.flatMap((w) => w.strayed))];
   const expected = ways.some((w) => Object.keys(w.expected).length) ? { expected: ways.map((w) => w.expected) } : {};
@@ -3049,6 +3074,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
     ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
+    ...(goes.length ? { goes } : {}),
     ...expected,
     ...(off.length ? { wrong: off } : {}),
     back: ways.map((w) => w.back),
@@ -3067,7 +3093,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(shared ? { movedBy: ways.map((w) => w.movedParts) } : {}),
     ...(shared && wrong.length ? { wrongBy: ways.map((w) => w.moved) } : {}),
     ...(result === 'works' ? {} : { judged: ways.map((w) => w.judged) }),
-    ...(result === 'works' ? {} : explained),
+    ...(result === 'works' ? {} : moves && wrongWay ? { cause: 'wrong-way' as Cause, detail: inWords(wrongWay) } : explained),
   };
 }
 
