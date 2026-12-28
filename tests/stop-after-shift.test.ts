@@ -57,10 +57,11 @@ async function onThePage(model: string) {
   // Whether it was read afresh.
   const letGo = () => {
     kin.letGoAfterDrag();
-    const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+    const lasting = new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
+    const geared = meshedOtherwise(mech, kin.poses, lasting);
     if (!geared.length) return false;
     const back = kin.poses[0].clone().invert();
-    ({ mech, parts, kin } = loaded.read(placed().map((matrix, i) => ({ ...parts[i], matrix: back.clone().multiply(matrix) })), new Set(), new Set(), builtMeshes));
+    ({ mech, parts, kin } = loaded.read(placed().map((matrix, i) => ({ ...parts[i], matrix: back.clone().multiply(matrix) })), new Set(), new Set(), lasting));
     collisions.keepNearAsLoaded = true;
     collisions.ignored = neverStops(mech);
     collisions.watch(mech.bodyOf, connected(), placed(), mech.bodyOf.map((body) => kin.whole(body)), null, new Set(), geared);

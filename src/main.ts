@@ -758,6 +758,10 @@ async function start() {
   let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length))), new Set(), touching);
   // Its meshes as built, which last in a model in use while the teeth are in each other (see findMeshes).
   const builtMeshes = meshNames(mech.gears, mech.meshes);
+  // Those that last where the parts were last read: as built, or with those in force as the model was read where
+  // it stood (see readWhereItIs), which has a gear that a lever has since brought into mesh.
+  let lasting = builtMeshes;
+  const lastingNow = () => new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
@@ -927,7 +931,7 @@ async function start() {
   // from the model with every friction pin free as the parts now are.
   const pinsToShift = (part: number) =>
     slidMoved
-      ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching, builtMeshes), part)))
+      ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching, lasting), part)))
       : new Promise<{ pins: number[]; why: 'more' | 'joints' | null }>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve({ pins: [], why: 'more' });
@@ -981,7 +985,7 @@ async function start() {
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null, builtMeshes), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null, lasting), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1184,17 +1188,18 @@ async function start() {
   const readFree = () => (freed.size || holding.size ? new Set([...freed, ...holding, ...turnsAsLoaded]) : freed);
   // The kept pins of such a reading are kept by the pins freed alone.
   const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
-  // The key a reading of the parts so placed is kept by, with the pins `free` freed.
-  const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
+  // The key a reading of the parts so placed is kept by, with the pins `free` freed and the meshes that last.
+  const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)};m${[...lasting].filter((name) => !builtMeshes.has(name)).sort().join(',')}`;
   // `shifted` and `geared`: see Collisions.watch.
-  function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null, geared: [Set<number>, Set<number>][] = []) {
+  function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     const wasMech = mech;
     parts = placed;
+    if (placed === startParts) lasting = builtMeshes;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching, builtMeshes));
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching, lasting));
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -1535,7 +1540,7 @@ async function start() {
   // a part turns as seen from the camera, where the frame's middle is for the camera to follow).
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
-  function readWhereItIs(now: PlacedPart[], shifted = new Set<number>(), geared: [Set<number>, Set<number>][] = []) {
+  function readWhereItIs(now: PlacedPart[], shifted = new Set<number>(), geared: [number, Set<number>][] = []) {
     // Drawn where everything now is, which is what the parts' places are taken from below: a first step that
     // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
     showPoses();
@@ -1555,6 +1560,7 @@ async function start() {
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     const partsBefore = parts;
     if (collisions) collisions.keepNearAsLoaded = true;
+    lasting = lastingNow();
     read(now, undefined, shifted, geared);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
@@ -1704,7 +1710,7 @@ async function start() {
       }
       readAsBuilt(moves);
     }
-    const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+    const geared = meshedOtherwise(mech, kin.poses, lastingNow());
     if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()), geared);
   }
 
@@ -2299,7 +2305,7 @@ async function start() {
               stoodAt = null;
               showPoses();
               // Gears that came into mesh while it was lifted are out of it again, or the other way round.
-              const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+              const geared = meshedOtherwise(mech, kin.poses, lastingNow());
               if (geared.length) readWhereItIs(partsNow(), new Set(), geared);
             }
             cannotStand = !stands();

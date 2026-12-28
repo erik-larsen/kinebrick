@@ -1005,10 +1005,10 @@ export class Collisions {
   // touches is a control at its stop, and stays tested; left out as near, the stop was gone (the 8416's
   // steering knob p670 went 0.25 radians on through it). Not a pair of the shifted parts, nor one that
   // overlaps: the stop must never trap the model.
-  // `geared`: the meshes that came or went, as meshedOtherwise gives them. Nor a pair with a part on either side
-  // of one of these: the 8466's outer steering gear p716, out of its rack at the lock, stands still from then on,
+  // `geared`: the meshes that came or went, as meshedOtherwise gives them. Nor a gear of one of these with a part
+  // of the other gear's body: the 8466's outer steering gear p716, out of its rack at the lock, stands still from then on,
   // and tested against the rack's pin p703 it held the wheel fast.
-  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null, shifted: Set<number> | null = null, geared: [Set<number>, Set<number>][] = []) {
+  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
     partMatrices = this.stood(partMatrices);
@@ -1032,7 +1032,7 @@ export class Collisions {
     const leftOut = (a: number, b: number) => (this.nearAsLoaded && this.atObstacle(a, b) ? this.nearAsLoaded.has(pairNumber(a, b, n)) : this.isNear(a, b, partMatrices));
     const asked = (a: number, b: number) => !only || only.has(a) || only.has(b);
     const [was, skipped, passed] = [this.wholeBefore, this.skip, this.ignoredBefore];
-    const gearedPair = (a: number, b: number) => geared.some(([one, other]) => (one.has(a) && other.has(b)) || (one.has(b) && other.has(a)));
+    const gearedPair = (a: number, b: number) => geared.some(([gear, others]) => (gear === a && others.has(b)) || (gear === b && others.has(a)));
     const atItsStop = (a: number, b: number) => shifted !== null && was !== null && !shifted.has(a) && !shifted.has(b) && !gearedPair(a, b)
       && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.overlap(a, b, partMatrices);
     const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b) && !atItsStop(a, b)).map(([a, b]) => pairNumber(a, b, n)));

@@ -42,3 +42,20 @@ describe('a gear and a rack that mesh as built', () => {
     expect(findMeshes([spur(0, 0), rack(1, half + 7.5)], names).length).toBe(0);
   });
 });
+
+// Two racks end to end on one body: the gear on the first is on the second's row too, and stays so as they swing.
+describe('a gear on a row of two racks as built', () => {
+  const long = rack(1, 0).length;
+  const row = (along: number, aslant = 0) => [spur(0, 0), rack(1, along, aslant), { ...rack(2, along + long, aslant), body: 2 }];
+  const names = meshNames(row(0), findMeshes(row(0)));
+  it('keeps the whole row as the racks swing a few degrees', () => {
+    expect([...names].sort()).toEqual(['0.0 1.0 rack', '0.0 2.0 rack']);
+    expect(findMeshes(row(0, degrees(2.3)))).toEqual([]);
+    expect(findMeshes(row(0, degrees(2.3)), names).map((m) => m.gearB).sort()).toEqual([1, 2]);
+    // At the row's far end, on the second rack.
+    expect(findMeshes(row(-long, degrees(2.3)), names).map((m) => m.gearB).sort()).toEqual([1, 2]);
+  });
+  it('leaves it whole, past its last tooth', () => {
+    expect(findMeshes(row(long / 2 + 7.5), names)).toEqual([]);
+  });
+});

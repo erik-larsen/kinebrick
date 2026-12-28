@@ -94,9 +94,9 @@ export function meshesChanged(mech: Mechanism, poses: Matrix4[], built: Set<stri
   return meshedOtherwise(mech, poses, built).length > 0;
 }
 
-// The meshes that have come or gone so, each as the parts of its one gear's body and those of its other's:
-// read afresh, the two move against each other otherwise than before.
-export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<string> | null = null): [Set<number>, Set<number>][] {
+// The meshes that have come or gone so, each as its two gears' parts, each with the parts of the other's body:
+// read afresh, the gear moves against those otherwise than before.
+export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<string> | null = null): [number, Set<number>][] {
   const moved = mech.gears.map((g) => {
     const pose = poses[g.body];
     return { ...g, center: g.center.clone().applyMatrix4(pose), axis: g.axis.clone().transformDirection(pose), face: g.face ? g.face.clone().transformDirection(pose) : null };
@@ -107,7 +107,7 @@ export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<st
   const before = new Set(mech.meshes.map(key));
   const other = [...meshes.filter((m) => !before.has(key(m))), ...mech.meshes.filter((m) => !now.has(key(m)))];
   const partsOf = (gear: number) => new Set(mech.bodyOf.flatMap((body, part) => (body === mech.gears[gear].body ? [part] : [])));
-  return other.map((m) => [partsOf(m.gearA), partsOf(m.gearB)]);
+  return other.flatMap((m): [number, Set<number>][] => [[mech.gears[m.gearA].part, partsOf(m.gearB)], [mech.gears[m.gearB].part, partsOf(m.gearA)]]);
 }
 
 // The meshes by their gears' parts, which every reading of a model has the same: each gear as its part and
@@ -125,8 +125,8 @@ function stillMesh(ga: Gear, gb: Gear, kind: Mesh['kind']): boolean {
 }
 
 // Which gears mesh, by where each is (gears on one body never do). `built`, where a model in use is read
-// afresh: its meshes as built (see meshNames), which last while the teeth are in each other; no other is
-// found so. Read by the measure for a file, the 42069's steering rack was out of mesh at its lock, 2.3 degrees
+// afresh: the meshes it had (see meshNames), as built and as read last, which last while the teeth are in each
+// other; no other is found so. Read by the measure for a file, the 42069's steering rack was out of mesh at its lock, 2.3 degrees
 // aslant: let go there, its knob turned on and steered nothing.
 export function findMeshes(gears: Gear[], built: Set<string> | null = null): Mesh[] {
   const meshes: Mesh[] = [];
@@ -159,6 +159,7 @@ export function findMeshes(gears: Gear[], built: Set<string> | null = null): Mes
     }
   }
   meshes.push(...meshesByHand(gears, meshes));
+  const had = new Set<string>(); // the meshes of `built`, by the gears' numbers here
   if (built) {
     const found = new Set(meshes.map((m) => `${m.gearA} ${m.gearB} ${m.kind}`));
     const byName = new Map<string, number>();
@@ -171,19 +172,21 @@ export function findMeshes(gears: Gear[], built: Set<string> | null = null): Mes
     for (const name of built) {
       const [a, b, kind] = name.split(' ') as [string, string, Mesh['kind']];
       const [gearA, gearB] = [byName.get(a), byName.get(b)];
-      if (gearA === undefined || gearB === undefined || found.has(`${gearA} ${gearB} ${kind}`)) continue;
+      if (gearA === undefined || gearB === undefined) continue;
+      had.add(`${gearA} ${gearB} ${kind}`);
+      if (found.has(`${gearA} ${gearB} ${kind}`)) continue;
       if (gears[gearA].body !== gears[gearB].body && stillMesh(gears[gearA], gears[gearB], kind)) meshes.push({ gearA, gearB, kind });
     }
   }
   // Racks lined up end to end on one body (two 1x4 racks on a plate) make one long row of
   // teeth: a gear meshing with one of them also meshes with the rest, though it isn't over
-  // them yet, so it can roll from one to the next.
+  // them yet, so it can roll from one to the next. (A row that `built` has lasts as its racks do, aslant too.)
   for (const mesh of meshes.slice()) {
     if (mesh.kind !== 'rack') continue;
     gears.forEach((other, r) => {
       if (!other.face || other.body !== gears[mesh.gearB].body) return;
       if (meshes.some((m) => m.gearA === mesh.gearA && m.gearB === r)) return;
-      if (rackMesh(gears[mesh.gearA], other, false)) meshes.push({ gearA: mesh.gearA, gearB: r, kind: 'rack' });
+      if (rackMesh(gears[mesh.gearA], other, false, had.has(`${mesh.gearA} ${r} rack`))) meshes.push({ gearA: mesh.gearA, gearB: r, kind: 'rack' });
     });
   }
   return meshes;

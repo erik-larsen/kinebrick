@@ -163,4 +163,18 @@ describe("a control at its stop, as the mechanism is read afresh where it stands
     inside.watch([0, 1], new Set(), into, undefined, null, new Set());
     expect(inside.check(into)).toBeNull();
   });
+  it('nor by a gear whose mesh came or went, on a part of the other gear\'s body; but by the parts beside it', () => {
+    // Part 0 the gear, part 1 beside it, part 2 on the other gear's body.
+    const placed = (x: number) => [at(x), at(x), at(35)];
+    const geared: [number, Set<number>][] = [[0, new Set([2])], [2, new Set([1])]];
+    const watched = (meshes: [number, Set<number>][]) => {
+      const c = new Collisions([cube(), cube(), cube()], [0, 1, 2], new Set(['0,1']), placed(0));
+      c.keepNearAsLoaded = true;
+      c.watch([0, 1, 2], new Set(['0,1']), placed(14.5), undefined, null, new Set(), meshes);
+      return c.check(placed(20));
+    };
+    expect(watched(geared)).toBeNull();
+    expect(watched([geared[0]])).toEqual([1, 2]);
+    expect(watched([])).not.toBeNull();
+  });
 });
