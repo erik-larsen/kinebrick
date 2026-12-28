@@ -60,10 +60,14 @@
           "p178 32525 against p308 32526"
         ],
         "stays": [
-          "p214 32278 against p49 32278",
-          "p401 33299 against p308 32526"
+          "p214 32278 against p49 32278"
         ],
-        "note": "Which parts a person pushes is read from the arrows on page 103 (the roof's front liftarms p25, p34, p38, p45 on the crank's axles); the book doesn't say how far the mast tilts."
+        "note": "Which parts a person pushes is read from the arrows on page 103 (the roof's front liftarms p25, p34, p38, p45 on the crank's axles); the book doesn't say how far the mast tilts. The lift crank turns as far as the mast tilts, because its gears run through the mast's pivot and the worm on the mast stands still; the booklet does not say that it stays.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "Accepted under decision 424, after my own look at book 1, page 103: its arrows are on the roof levers and on the lift crank as that crank's own function, and it does not say that the crank stays while the mast tilts. The crank's gears run through the mast's pivot and the worm on the mast cannot be driven back, so the crank turns in place as far as the mast tilts (0.094 rad over the lever's 1.5); that it stays was our own claim and was wrong. The fork on the mast stays, and that remains in the list."
+        }
       },
       {
         "does": "The beacon on the cab roof is a knob that steers the rear wheels: its axle runs down through the cab to a pair of bevel gears, and two 8-tooth gears slide a rack sideways between the rear steering knuckles.",
@@ -125,13 +129,12 @@
     ]
   },
   "generated": {
-    "commit": "edc1252",
+    "commit": "0d37905c3",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 32,
+    "date": "2026-12-27",
+    "seconds": 12,
     "counts": {
-      "works": 4,
-      "partly": 1,
+      "works": 5,
       "pivoted": 1,
       "not checked": 1
     },
@@ -188,11 +191,11 @@
             ],
             "p324 4019 against p308 32526": [
               1.67,
-              0
+              2.84e-14
             ],
             "p529 6589 against p308 32526": [
               1.67,
-              3.79e-14
+              9.59e-14
             ],
             "p86 32269 against p308 32526": [
               1,
@@ -208,7 +211,7 @@
             ],
             "p27 3650c against p49 32278": [
               0.0694,
-              1.14e-11
+              1.09e-11
             ],
             "p214 32278 against p49 32278": [
               2.81e-8,
@@ -263,18 +266,15 @@
             ]
           ]
         ],
-        "seconds": 6.3
+        "seconds": 2.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.04,
             -1.5
           ]
-        ],
-        "moved": [
-          "p401 33299 against p308 32526"
         ],
         "rates": [
           {
@@ -307,12 +307,8 @@
               15.1
             ],
             "p214 32278 against p49 32278": [
-              8.43e-8,
-              3.34e-11
-            ],
-            "p401 33299 against p308 32526": [
-              0.0628,
-              0
+              5.62e-8,
+              5.43e-11
             ]
           }
         ],
@@ -346,11 +342,6 @@
             null
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "stay-chosen",
-        "detail": "p401 33299 against p308 32526",
         "collisionStops": [
           [
             0,
@@ -361,7 +352,7 @@
             0.04
           ]
         ],
-        "seconds": 3
+        "seconds": 1
       },
       {
         "result": "works",
@@ -383,11 +374,11 @@
             ],
             "p399 6589 against p308 32526": [
               1.67,
-              2.48e-15
+              4.96e-15
             ],
             "p396 3647 against p308 32526": [
               1.67,
-              2.48e-15
+              4.96e-15
             ],
             "p383 3743 against p308 32526": [
               0,
@@ -478,7 +469,7 @@
           "rise": 0,
           "tyre": "p710 41893"
         },
-        "seconds": 3.9
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -596,7 +587,7 @@
           [],
           []
         ],
-        "seconds": 13.5
+        "seconds": 5.9
       },
       {
         "result": "works",
@@ -633,20 +624,20 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 956,
+    "peak": 1074,
     "replay": {
-      "code": "fb410e5f837f9d782750d913510eedfcb9a130c4038110f8cc4767f214272803",
+      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1e871266f8792ed5f1f469bd1a34c98e7e8ad570d13ff124016219cdf920881a"
+      "readings": "2fe708747e1e7c9ba181cf95c0345c41c0bd0da9f4721b0e7c7d695ce9f79569"
     }
   }
 }

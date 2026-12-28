@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) and [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 45 works, 4 partly.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 46 works, 3 partly.
 
 ## By decade
 
@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | bed | 2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) | 3 |
 | lower boom | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 1 |
 | upper boom | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 1 |
-| landing gear | 2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1) | 2 |
+| landing gear | 2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter) | 2 |
 | container tipper | 2012, [9397 Logging Truck](https://erik-larsen.github.io/kinebrick/?model=9397-1%20Logging%20Truck) | 1 |
 | plough | 2012, [9397 Logging Truck](https://erik-larsen.github.io/kinebrick/?model=9397-1%20Logging%20Truck) | 1 |
 | rear wing flap | 2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer) | 1 |
@@ -31,14 +31,14 @@ Each detail by the set it first appears in.
 | stick | 2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1) | 3 |
 | grab | 2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1) | 1 |
 | dump body | 2014, [42023 Construction Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42023-1) | 3 |
-| container arms | 2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1) | 1 |
-| stabiliser legs | 2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1) | 1 |
+| container arms | 2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck) | 1 |
+| stabiliser legs | 2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck) | 1 |
 | claws | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
-| wheelie | 2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1) | 1 |
+| wheelie | 2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer) | 1 |
 | crane lift | 2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) | 1 |
 | roof rack | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
 | outriggers | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 2 |
-| ramp | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 2 |
+| ramp | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 2 |
 | crane arms | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | arm | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 2 |
 | bucket | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 2 |
@@ -59,7 +59,7 @@ Each detail by the set it first appears in.
 - *lower boom:* The lower boom rises and lowers, pushed by the linear actuator under it, driven by the motor when the first yellow lever is pulled up. (works)
 - *upper boom:* The upper boom folds up and down at the lower boom's tip, pushed by the second linear actuator, driven by the motor when the first yellow lever (the one with p164 and p167) is set. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - *landing gear:* With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (works)
 
@@ -83,7 +83,7 @@ Each detail by the set it first appears in.
 
 - *dump body:* Turning the cross axle under the front of the dump body (by either end) tips the body: a 20-tooth bevel gear on it turns the 12-tooth bevel on a linear actuator, which pushes up under the body so it tips back on its hinge at the rear. (works)
 
-**2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
+**2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck)**
 
 - *container arms:* With the arms chosen, turning the black gear on the right side behind the front wheel swings the big red container arms back over the rear of the truck, lifting the container on its chains and setting it down behind (or picking it up): the gear's turn goes through two 16-tooth gears, bevels and a lengthwise shaft to the gearbox, then through 24-tooth gears, bevels and universal joints to the two big linear actuators that push the arms. (works)
 - *stabiliser legs:* With the stabilisers chosen, turning the same black gear lowers or raises the two stabiliser legs at the rear: the gearbox's other clutch gear drives a shaft and universal joint to a small linear actuator, which pushes the legs down onto their feet. (works)
@@ -105,7 +105,7 @@ Each detail by the set it first appears in.
 
 - *dump body:* Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (works)
 
-**2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
+**2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
 - *wheelie:* Function B: turning the knob just in front of the right rear wheel works the linear actuator under the car, which puts the dragster into a wheelie: its nose rises off the ground and the wheelie bars at the back go down. (works)
 
@@ -131,14 +131,14 @@ Each detail by the set it first appears in.
 - *outriggers:* In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (partly)
 - *boom:* In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - *ramp:* Either gear on a yellow upright shaft on the deck beside the bow lowers and raises the ramp at the bow: bevel gears and a cross shaft under the deck tie the two together, and each turns a linear actuator through a universal joint. (works)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 
 - *crane arms:* One of the two black gears at the trailer's rear works both cranes' large linear actuators together, swinging each crane's green arm up on its pivot, and back down: a shaft runs forward under the deck through constant velocity joints from the rear crane to the front one. (works)
-- *crane arms:* The other black gear at the trailer's rear works both cranes' small linear actuators together, tipping the outer end of each green arm, from which the container hangs on its chains, up and down: a row of five 16 tooth gears under the deck passes the turn across to a second shaft that runs to both cranes, where bevel gears and universal joints take it up to each actuator. (partly)
+- *crane arms:* The other black gear at the trailer's rear works both cranes' small linear actuators together, tipping the outer end of each green arm, from which the container hangs on its chains, up and down: a row of five 16 tooth gears under the deck passes the turn across to a second shaft that runs to both cranes, where bevel gears and universal joints take it up to each actuator. (works)
 
 **2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 

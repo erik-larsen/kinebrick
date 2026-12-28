@@ -28,6 +28,9 @@ export const SPROCKETS: Record<string, { teeth: number; depth: number }> = {
   '57520.dat': { teeth: 6, depth: 5.9 },
   '32007.dat': { teeth: 10, depth: 3.2 },
 };
+// A path drawn as a rubber band, by its segment's name.
+const BAND = /rubberband/i;
+
 // The chains, tracks and rubber bands looped round wheels: each looped path, with the wheels
 // it goes round. A circle of the path is on a wheel if a turning joint's axis runs along the
 // circle's axis, through its middle (within AXIS_TOLERANCE); of the joint's two bodies, the
@@ -43,7 +46,10 @@ export const SPROCKETS: Record<string, { teeth: number; depth: number }> = {
 // off the axle). So a circle of a track is on a sprocket whose axle is within the difference of
 // the two radii and a tooth's depth of its middle, and under it: within its links' half width
 // (see PlacedPath's halfWidth) of its middle along the axle, as a gear a track runs on is (two
-// gears side by side on one pin under the 42021 Excavator's).
+// gears side by side on one pin under the 42021 Excavator's). A rubber band's circles are drawn by
+// eye round what the band is stretched over, so one with no axis through its middle is on the wheel
+// whose axis runs inside it (see findWheel's `drum`): the 8204 Sky Flyer 1's band is drawn 1 LDU
+// off the axle of its two wheels, and that end was on nothing.
 export function findLoops(parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], table: ConnectionTable, paths: PlacedPath[]): Loop[] {
   return paths
     .filter((path) => path.looped)
@@ -81,7 +87,7 @@ export function findLoops(parts: PlacedPart[], roles: string[], bodyOf: number[]
         );
       };
       const reach = (point: PathPoint) => (path.byHand ? Math.max(CHAIN_REACH, ...sprockets(point).map((s) => s.reach)) : AXIS_TOLERANCE);
-      const wheels = path.points.flatMap((point, index) => findWheel(point, index, parts, roles, bodyOf, joints, reach(point), path.byHand ? (body) => toothed(body, point) : undefined) ?? []);
+      const wheels = path.points.flatMap((point, index) => findWheel(point, index, parts, roles, bodyOf, joints, reach(point), path.byHand ? (body) => toothed(body, point) : undefined, false, BAND.test(path.skin)) ?? []);
       if (path.byHand) {
         for (const w of wheels) {
           const { from, to } = joints[w.joint];
@@ -147,11 +153,11 @@ export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], 
   // not on its axis, so where no joint's axis runs within `reach` of its middle, a joint's axis
   // within the circle's own radius does, the nearest axis taken. The 7817 Crane Wagon's rope goes
   // round its winch's drum 0.9 LDU off the drum's axis (the file's LSynth rope against LDraw's
-  // drum). Only for the drum at a string's start: for its pulleys the same reach put the 42042's
+  // drum). Of a string, only for the drum at its start: for its pulleys the same reach put the 42042's
   // and the 8074's strings over axles they don't run over (the 42042's fn3, works, then didn't).
   // Chains keep `reach` (see CHAIN_REACH).
   let best = scan(reach, false);
-  if (!best && forString && drum && point.radius > reach) {
+  if (!best && drum && point.radius > reach) {
     best = scan(point.radius, true);
     if (best) reach = point.radius;
   }

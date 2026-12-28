@@ -22,7 +22,9 @@
 //   old, whatever its processes do. A sweep in its fixed waits (a motor left to run, the drags'
 //   settling) uses almost no processor time and is at work; one stuck on a page that never
 //   answers writes no line.
-// - waiting: a request that has waited for room longer than WAITING_MIN minutes.
+// - waiting: a request that has waited for room longer than WAITING_MIN minutes. While a quiet is set
+//   (see check-pool.ts) nothing may start, so none is reported, and once it is over a request's wait
+//   counts from its end. The quiet itself is no job, and is never reported.
 // - long: a job older than LONG_HOURS hours, whatever it is doing.
 //
 //   npx tsx scripts/pool-watch.ts                 look twice, 60 s apart, and print what is found.
@@ -42,7 +44,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { poolDir } from './check-pool.ts';
+import { lastQuiet, poolDir } from './check-pool.ts';
 import { PROGRESS, PROGRESS_MIN } from './progress.ts';
 
 export const IDLE_CPU = 1; // seconds of processor time for each 10 minutes between two looks, under which a job is idle
@@ -93,15 +95,20 @@ export function look(dir = poolDir()): { seen: Seen[]; waiting: Waiting[] } {
   const byPid = new Map(rows.map((r) => [r.pid, r]));
   const seen: Seen[] = [];
   const waiting: Waiting[] = [];
+  let inQuiet = false;
   for (const name of readdirSync(dir)) {
     if (!name.endsWith('.json')) continue;
-    let e: { owner: number; child?: number | null; what: string; since?: number };
+    let e: { owner: number; child?: number | null; what: string; since?: number; quiet?: true };
     let started: number;
     try {
       e = JSON.parse(readFileSync(join(dir, name), 'utf-8'));
       started = statSync(join(dir, name)).birthtimeMs;
     } catch {
       continue; // being written, or just removed
+    }
+    if (e.quiet) {
+      if (byPid.has(e.owner)) inQuiet = true;
+      continue;
     }
     if (name.startsWith('wait-')) {
       if (byPid.has(e.owner)) waiting.push({ name, what: e.what, since: e.since ?? started });
@@ -137,7 +144,9 @@ export function look(dir = poolDir()): { seen: Seen[]; waiting: Waiting[] } {
     }
     seen.push({ name, pid, what: e.what, started, cpu, own, browser, browserOwn, ...(progress ? { progress } : {}) });
   }
-  return { seen, waiting };
+  const quiet = lastQuiet(dir);
+  for (const w of waiting) if (quiet && w.since < quiet.end && quiet.end <= Date.now()) w.since = quiet.end;
+  return { seen, waiting: inQuiet ? [] : waiting };
 }
 
 const minutes = (ms: number) => Math.round(ms / 60000);

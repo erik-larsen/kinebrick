@@ -138,10 +138,10 @@
     ]
   },
   "generated": {
-    "commit": "526a3befe",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-26",
-    "seconds": 3,
+    "date": "2026-12-28",
+    "seconds": 5,
     "counts": {
       "partly": 3,
       "works": 3,
@@ -176,8 +176,8 @@
       {
         "result": "partly",
         "hold": {
-          "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. A shell that moves two degrees is not shown as working. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
-          "date": "2026-12-10"
+          "reason": "The check turns the shell 0.02 and 0.09 rad (parts 65 and 98; 280 and 287). By hand in the viewer it goes 38.4 degrees since gate 762 (1.9 before), where the real shell swings round the body until the wheel is closed (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=98). Held until it closes the wheel.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -246,7 +246,7 @@
               0.09
             ]
           ],
-          "seconds": 0.7
+          "seconds": 1
         }
       },
       {
@@ -309,7 +309,7 @@
             0.13
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -453,7 +453,7 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -565,13 +565,13 @@
             "p856 6536 against p250 6632"
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The booklet folds the legs about 90 degrees (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=87), but in the viewer a collision stops p11 at 0.035 rad one way (parts 16/45) and 0.66 rad the other (parts 24/118). Viewer sweep on today's code, decision 298.",
-          "date": "2026-11-21"
+          "reason": "The booklet raises the front legs about a quarter turn, from standing to up in front of the body (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94, and the page before and after it). The check turns them 0.69 rad one way (parts 24 and 118) and 0.06 the other (parts 16 and 45), and by hand they go 39.9 degrees: less than half of it. Held until they go up as the pages show.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -647,8 +647,8 @@
       {
         "result": "partly",
         "hold": {
-          "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
-          "date": "2026-12-10"
+          "reason": "The check turns the back leg 0.01 and 0.07 rad. By hand in the viewer it goes 44.9 degrees since gate 762 (0.4 before), where the real leg swings up to the shell and clicks in there (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=88 and the next page). Held until it reaches the shell.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -669,7 +669,7 @@
           "back": [
             [
               [
-                0.02,
+                0.01,
                 0
               ],
               [
@@ -681,7 +681,7 @@
           "torn": [
             [
               [
-                0.02,
+                0.01,
                 0
               ],
               [
@@ -717,7 +717,7 @@
               0.07
             ]
           ],
-          "seconds": 0.5
+          "seconds": 0.6
         }
       },
       {
@@ -733,13 +733,13 @@
         "seconds": 0
       }
     ],
-    "peak": 541,
+    "peak": 504,
     "replay": {
-      "code": "902f73408312bb7b04671d7482384448c8e62def32e647425423e72baa85402e",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "47e93312a6e26e9103cf0ed555a765023bceb600cbd9e2e2efeeeac186c86e9c",
+      "holds": "59c3cdea01b54ce39bf217f7d8d6ac321e9f82268f6da34d56165a3f5aa2a705",
       "plan": "one",
-      "readings": "a6d735549ad7a56f457f18b3145ae5b57c57b8332afad10155159f09f0c482c4"
+      "readings": "445bcc23ae4b43b6f0f8322afa149fc8b94dff72c96ecd6868d47b05bba67461"
     }
   }
 }

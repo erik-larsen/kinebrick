@@ -34,6 +34,34 @@ export function lineUpAxles(joints: Joint[]) {
   }
 }
 
+// A slide its body turns in as well (an axle through a round hole it isn't kept in) is put on the line
+// of a joint the same body turns on, where it is parallel to that and all but on it (within AXLE_LINE):
+// a shaft turns about one line, and about two a hair apart it can't turn at all. The 9396 Helicopter's
+// long shaft to its tail rotor turns in the frame and runs on through three bearings of the tail boom,
+// drawn 0.001 LDU below it, and neither rotor turned. The limit is lineUpAxles' own: this rounds a
+// drawn line, and mends no wrong place. In all the sets such slides stand 0.0002 to 0.016 LDU off
+// (seven sets), and none between that and 1.5; the next near pairs are two bearings each, 0.16 LDU
+// apart and more, which stay as drawn. After lineUpAxles, so that the joints a body
+// turns on are on one line already.
+export function lineUpTurningSlides(joints: Joint[]) {
+  for (const slide of joints) {
+    if (slide.kind !== 'slide' || !slide.turns) continue;
+    const dir = new Vector3().subVectors(slide.to, slide.from).normalize();
+    for (const joint of joints) {
+      if (joint.kind !== 'revolute' || ![joint.bodyA, joint.bodyB].some((b) => b === slide.bodyA || b === slide.bodyB)) continue;
+      const line = new Vector3().subVectors(joint.to, joint.from).normalize();
+      if (new Vector3().crossVectors(line, dir).length() > HAIR) continue;
+      const off = new Vector3().subVectors(slide.from, joint.from);
+      if (off.addScaledVector(line, -off.dot(line)).length() >= AXLE_LINE) continue;
+      for (const end of [slide.from, slide.to]) {
+        const along = new Vector3().subVectors(end, joint.from).dot(line);
+        end.copy(joint.from).addScaledVector(line, along);
+      }
+      break;
+    }
+  }
+}
+
 // How far off parallel, or off square, two lines may be drawn and still be meant parallel, or
 // square: the sine of the angle between them, 0.057 degrees. That is one unit in the third decimal
 // of a number of a part's turn, which is how the files round those numbers: a part turned by hand

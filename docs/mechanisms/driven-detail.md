@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | exhaust stack | 1986, [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor) | 1 |
 | steering wheel | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
-| beacon | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
+| beacon | 2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft) | 1 |
 
 ## Sets
 
@@ -33,7 +33,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel turns with the steering, through universal joints from the steering gear train. (works)
 
-**2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
+**2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft)**
 
 - *beacon:* Pushing it along also spins the beacon on the tall post in the middle of the deck, the two blue lights going round: a bevel gear on the post's shaft is driven by the hidden wheels' 20 tooth bevel gear. (works)
 

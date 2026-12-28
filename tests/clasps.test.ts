@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { onBeams } from '../src/inference/clasps.ts';
+import { beamsInTracks, onBeams } from '../src/inference/clasps.ts';
 import type { WorldCylinder } from '../src/inference/shared.ts';
 import type { Connection } from '../src/mechanism.ts';
 
@@ -59,5 +59,60 @@ describe('a loose group that clasps a beam (onBeams)', () => {
     // Held by friction where nothing slides them (see Joint.springHeld).
     expect(slides(carriage, gantry)[0].springHeld).toBe(true);
     expect(mech.loose).toEqual([]);
+  }, 120_000);
+});
+
+// Part 0 is the model, with a block of beam at each place given. Part 1 is a beam 160 LDU long along
+// x, its middle line on the x axis, joined to part 2 and part 3 by the kinds of joint given at its
+// ends. Parts 4 on are blocks that each turn on the model about their own hole's line, or about a line
+// 40 LDU off it.
+function track(fixed: [number, number, number][], ends: Connection['kind'][] = ['ball', 'ball'], collars: [number, number, number][] = [], off = 0) {
+  const hole = (part: number, [x, y, z]: [number, number, number]) => ({ part, gender: 'F', secs: [{ shape: 'R', radius: 6, length: 20 }], start: new Vector3(x, y - 10, z), dir: new Vector3(0, 1, 0) });
+  const beam = { part: 1, gender: 'M', secs: [{ shape: 'S', radius: 10, length: 160 }], start: new Vector3(-80, 0, 0), dir: new Vector3(1, 0, 0) };
+  const cyls = [beam, ...fixed.map((at) => hole(0, at)), ...collars.map((at, i) => hole(4 + i, at))] as unknown as WorldCylinder[];
+  const connections: Connection[] = [
+    ...ends.map((kind, i): Connection => ({ male: 1, female: 2 + i, kind, from: new Vector3(i ? 80 : -80, -20, 0), to: new Vector3(i ? 80 : -80, -20, 0) })),
+    ...collars.map(([x, y, z], i): Connection => ({ male: 0, female: 4 + i, kind: 'revolute', from: new Vector3(x + off, y - 10, z), to: new Vector3(x + off, y + 10, z) })),
+  ];
+  const slides = beamsInTracks(4 + collars.length, new Array(4 + collars.length).fill('structure'), cyls, connections);
+  return slides.map((s) => ({ kind: s.kind, parts: [s.male, s.female], travel: s.extents!.female.map(Math.round), along: s.to.clone().sub(s.from).toArray() }));
+}
+
+describe('a beam hung on ball joints alone, in a straight track (beamsInTracks)', () => {
+  const below: [number, number, number][] = [[-80, 20, 0], [80, 20, 0]];
+  const front: [number, number, number][] = [[-40, 0, 20], [40, 0, 20]];
+  const behind: [number, number, number][] = [[-60, 0, -20], [60, 0, -20]];
+  const slide = { kind: 'slide', parts: [1, 0], along: [1, 0, 0] };
+
+  it('slides along the track, till a side of it loses its last block', () => {
+    expect(track([...below, ...front, ...behind])).toEqual([{ ...slide, travel: [-120, 120] }]);
+  });
+  it('slides between collars that turn on their own pins', () => {
+    expect(track([...below, ...front], ['ball', 'ball'], behind)).toEqual([{ ...slide, travel: [-120, 120] }]);
+  });
+  it('is not kept straight by blocks that swing', () => {
+    expect(track([...below, ...front], ['ball', 'ball'], behind, 40)).toEqual([]);
+  });
+  it('does not slide where a side is open, or has one block only', () => {
+    expect(track([...below, ...front])).toEqual([]);
+    expect(track([...front, ...behind])).toEqual([]);
+    expect(track([...below, ...front, behind[0]])).toEqual([]);
+  });
+  it('does not slide under its track, as nothing holds it up', () => {
+    expect(track([[-80, -20, 0], [80, -20, 0], ...front, ...behind])).toEqual([]);
+  });
+  it('is left to its own joint, where one of them is no ball', () => {
+    expect(track([...below, ...front, ...behind], ['ball', 'revolute'])).toEqual([]);
+  });
+
+  // The 42105's steering crossbar, on two blocks of the deck and between four round collars.
+  const catamaran = 'omr/42105-1 Catamaran.mpd';
+  it.skipIf(!existsSync(catamaran) || !existsSync('ldraw/parts'))('has the 42105 crossbar slide on the deck', async () => {
+    const { mech } = await loadModel(catamaran, true);
+    const [bar, deck] = [mech.bodyOf[60], mech.bodyOf[37]];
+    const own = mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(bar));
+    expect(own.map((j) => j.kind).sort()).toEqual(['ball', 'ball', 'slide']);
+    const slide = own.find((j) => j.kind === 'slide')!;
+    expect([slide.bodyA, slide.bodyB].sort((a, b) => a - b)).toEqual([bar, deck].sort((a, b) => a - b));
   }, 120_000);
 });

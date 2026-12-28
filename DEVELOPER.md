@@ -7,7 +7,7 @@ What Kinebrick sets out to do, how to run and build it, and how far it has got. 
 - **It is** a mechanism inferrer. Each LEGO part gets a description of what it can do (an axle turns in a round hole, a tyre rolls on the ground). Kinebrick reads where the parts sit in the model, decides how they connect, and solves how they move together.
 - **It is** iterative. Part types are added one at a time, starting with the ones that move. A brick that only holds things together needs no special treatment: it moves with whatever it's attached to.
 - **It isn't** a new 3D viewer. Rendering comes from [three.js](https://threejs.org) and its `LDrawLoader`.
-- **It isn't** a general physics engine. Movement comes from the mechanism's geometry (kinematics). Forces, springs and mass come in version 2.0, through an existing physics engine rather than our own.
+- **It isn't** a general physics engine. Movement comes from the mechanism's geometry (kinematics). Forces come in steps, inside the same solver: springs, the weight of a few named parts and slip clutches so far (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ## Getting started
 
@@ -126,10 +126,11 @@ The commands:
 - `npm run omr` downloads every Technic set in `models/technic-sets.csv` that the LDraw Official Model Repository has into `omr/` (not committed): the exact version its `omr_file` column pins, so every scan reads the same files. A set new to the list gets pinned to the repository's current version; to take a newer one, empty its `omr_file` and run it again. Then `npm run scan` reads them all as the viewer reads a model you open yourself and writes `omr/coverage.md`: how much of each set Kinebrick connects, and the parts most worth teaching it next. The scan needs the LDraw parts library in `ldraw/`.
 - `npm run joints` tries every control of every model: it turns each part that turns like a knob both ways, as a drag does, and compares how far it turns and what it moves with what it did last time (kept in `tests/joints/`), failing if any got worse. It takes a few minutes, so it isn't part of `npm test`; run it after changing how mechanisms are worked out or moved. `npm run joints -- --update` writes down what it finds as the new normal, and `npm run joints -- --report` lists the knobs that stop after a little or turn only one way. `npm run joints -- --omr` runs it over the OMR's sets in `omr/` (from `npm run omr`), trying only the controls a person would use (wheels, steering wheels, and big gears within reach), and `--omr --all` tries every knob, which takes days; `--resume` carries on where a run stopped. The options are listed at the top of `scripts/probe-joints.ts`.
 - `npm run functions` checks each real set's functions, what [its controls are supposed to do](data/sets/README.md), against what Kinebrick does with its model, and writes what it found into the set's file in `data/sets/` (see [The function check](ARCHITECTURE.md#the-function-check)). `npm run functions -- --skip` leaves out every set whose check can't have changed since its record was made, and says for each set whether it was skipped or why it was checked (see [Sets skipped](ARCHITECTURE.md#the-function-check)). `npm run -s functions -- $(npx tsx scripts/sets-under.ts 1000)` checks only the sets that are quick in the viewer, those where one small turn of a control takes under 1,000 ms by the viewer sweep's records in `data/viewer/` (179 of 186; a set with no time there goes by its last check); with `--over` the script names the other sets, for `npm run -s functions -- $(npx tsx scripts/sets-under.ts 1000 --over) --limit 240`. The quick sets are checked at each merge, the others once a day and before `main` moves. `npm run instructions` downloads each set's building instructions into `omr/instructions/` (not committed) and writes down which file is which book.
-- `npx tsx scripts/runner/dispatch.ts` hands the function check and the tests to other computers on the local network, the [test runners](docs/test-runners.md), and does here what they did not finish.
+- `npx tsx scripts/runner/dispatch.ts` hands the function check and the tests to other computers on the local network, the [test runners](docs/test-runners.md), and does here what they did not finish. Its `check` proves a branch on one of them (see [Proving a branch](#proving-a-branch)).
+- `npx tsx scripts/check-pool.ts quiet --end 14:30 --what "frames of the 8258" -- <measure>` keeps the machine free of other heavy jobs while something is measured, such as frames a second, until the measure ends or the clock says so (see [A quiet](ARCHITECTURE.md#the-function-check)).
 - `npm run invariance` checks whether the function check's results stay the same when a model is moved, turned or has its parts nudged a hair (see [Invariance and jitter](ARCHITECTURE.md#the-function-check)). `npm run nudge` says what such a nudge changes in the mechanism worked out. `npm run digest` writes a fingerprint of the mechanism worked out for every set, to compare before and after a change that must not alter any (`-- --write before.txt`, then `-- --compare before.txt`).
 - `npm run functions -- --causes` works out afresh why each function that doesn't work doesn't, from a [fixed list of causes](ARCHITECTURE.md#causes), and `npm run probe -- 8880 2` works one function's control piece by piece and says what moved and what stopped it.
-- `npm run site-pages` writes the pages the site publishes beside the viewer (the status page, the decisions page, and on `preview-train` the train status page), as the deploy does for each branch.
+- `npm run site-pages` writes the pages the site publishes beside the viewer (the status page, the page Kinebrick Status, and on `preview-train` the train status page), as the deploy does for each branch.
 - `npm run status` writes the status page, `dist/status.html`: every set as a box, sized by its number of pieces and coloured by the share of its checked functions that work, from each set's results in `data/sets/`.
 - `npm run mechanisms` writes the [mechanism catalog](docs/mechanisms/README.md) into `docs/mechanisms/` from the kinds in `data/mechanisms.json` and the `mechanisms` each set's functions list in `data/sets/`. Run it after tagging a set's functions; `npm run functions` runs it itself, as the catalog quotes each function's result, and a test fails if the catalog is out of date.
 - `npm run build` builds the site into `dist/`. Every push to `main` runs the tests, then builds and publishes it to GitHub Pages (see `.github/workflows/pages.yml`). If a test fails, the live site stays as it was. A preview of work that has not reached `main` goes up beside it: the `preview` branch at [erik-larsen.github.io/kinebrick/preview/](https://erik-larsen.github.io/kinebrick/preview/), `preview-train` at [/preview-train/](https://erik-larsen.github.io/kinebrick/preview-train/), and so on for any branch named `preview` or `preview-<something>`. Every push to `main` or to one of those branches publishes them all afresh. A preview's tests don't hold up the site: each push to a preview branch runs them on their own instead (see `.github/workflows/test.yml`), with a type check, and a failure shows as a red mark on the commit. A preview's heading says which branch, commit and date it was built from.
@@ -138,31 +139,45 @@ The commands:
   - the LDCad shadow library: `git clone --depth 1 https://github.com/RolandMelkert/LDCadShadowLibrary.git ldcad-shadow`.
 - `npm run thumbs` makes the pictures on the [Models](README.md#models) cards, `media/thumbs/<model>.webp`, for every model in `models/` (or only those named: `npm run thumbs -- "956-Auto Chassis"`). It opens each one in Google Chrome, out of sight, and crops the view as the viewer first shows it to the model. Set `CHROME` to the program's path if Chrome isn't in `/Applications`, or to use Chromium.
 
+### Proving a branch
+
+What a branch needs before it is merged into `preview` depends on what it changes (decisions 673 and 763 in [the plan](docs/plan.md)):
+
+| The branch changes | Its proof |
+|---|---|
+| Named sets: an erratum, a function list, a packed model | The function check of those sets by name |
+| How models are read or solved in general | The check of all sets, and all the tests, at the branch's last commit on a [test runner](docs/test-runners.md#prove-a-branch) |
+| Scripts and tests only | The type check and all the tests, on GitHub's machines with [`[tests only]`](docs/branch-check/README.md#what-happens-after-the-merge) in the last commit's message |
+| Documents only | The type check and the tests, which GitHub runs by itself for such a push |
+| Everything at once: the join of a gate's branches | The whole run on GitHub's machines, once |
+
+Each report says which of these proofs its branch has. A test runner with another kind of chip gives the same verdicts as the main machine, but other last digits, so its records are never stored in `data/sets/`.
+
 ## Status
 
 Every [milestone](#milestones) of version 1.0, the kinematics, is done but M7.
 
-**Under way: [the solver phase](docs/solver-phase.md).** Since release 0.850, rather than fixing sets one at a time, the work is on the solver itself: one general way to choose how a mechanism moves in place of special cases, and a quicker check that says how far each part should move. Every set under [Models](README.md#models) works in full, except the 8448 Super Street Sensation, whose V8 engine works on its own. The plan to get every set's every function working is in [docs/plan.md](docs/plan.md).
+**Under way: every function of every Technic set.** The plan is in [docs/plan.md](docs/plan.md). The work on the solver itself, begun after release 0.850, is described in [the solver phase](docs/solver-phase.md), and forces have come into the same solver since 21 December 2026. The sets under [Models](README.md#models) that aren't green yet (see Speed, below) are marked WIP there.
 
-**Live pages**, written from each branch's data whenever the site is published: the Technic status page of [main](https://erik-larsen.github.io/kinebrick/status.html) and of [preview](https://erik-larsen.github.io/kinebrick/preview/status.html) (every set as a box, each function's result, the table of times), the [decisions page](https://erik-larsen.github.io/kinebrick/preview/decisions.html) (what waits for Erik, what is coming, what was decided) and the [train status page](https://erik-larsen.github.io/kinebrick/preview-train/trains.html). Their links into the viewer that name a port open a viewer running on your own computer (see [Getting started](#getting-started)).
+**Live pages**, written from each branch's data whenever the site is published: the Technic status page of [main](https://erik-larsen.github.io/kinebrick/status.html) and of [preview](https://erik-larsen.github.io/kinebrick/preview/status.html) (every set as a box, each function's result, the table of times), the page [Kinebrick Status](https://erik-larsen.github.io/kinebrick/preview/decisions.html) (Erik's questions with their answers, what was decided, what is to do) and the [train status page](https://erik-larsen.github.io/kinebrick/preview-train/trains.html). Their links into the viewer that name a port open a viewer running on your own computer (see [Getting started](#getting-started)).
 
 **[Function check](ARCHITECTURE.md#the-function-check) on all 186 sets.** Each set's functions, from its instruction book, tried on its model.
 
 | Result | Functions | Share |
 |---|---|---|
-| Works | 693 | 57% |
-| Partly | 259 | 21% |
-| Doesn't work | 92 | 8% |
-| Skipped or not checked | 179 | 15% |
+| Works | 981 | 80% |
+| Partly | 87 | 7% |
+| Doesn't work | 25 | 2% |
+| Skipped or not checked | 139 | 11% |
 
-Of the functions checked, 66% work in full. Only 25 of the 186 sets have every function working.
+Counted from the records in `data/sets/` on `preview` on 27 December 2026; the [status page](https://erik-larsen.github.io/kinebrick/preview/status.html) has today's. Of the functions checked, 90% work in full. In 110 of the 186 sets every function checked works, and in 58 of those none is skipped or unchecked either.
 
 **Major things left:**
 
-1. **Checks that say how much.** Gear ratios from tooth counts, rules for each kind of mechanism, and a quick set of about 20 sets to run on every change.
-2. **A general solver.** Each step solved as one problem, with [MuJoCo](https://mujoco.org) as a second opinion to check it against.
-3. **Connections for every part in the official sets.** Grouped by cause, a drag choosing the wrong way for a mechanism to move affects about 130 sets, and parts Kinebrick doesn't connect or mesh yet about 90.
-4. **Version 2.0, forces through MuJoCo.** Springs and shocks, clutches that slip under load, and momentum.
+1. **The functions that don't work in full**, 112 of them. The check gives most of them a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
+2. **Speed.** A set is green on the status page if every function that counts works and is shown in the viewer, its rows on the Mechanisms card play, alone and one after another, it moves as a whole on its tyres or tracks, and nothing it does falls below 10 frames a second. The largest sets are still too slow (`scripts/green.ts` has the whole rule).
+3. **Parts Kinebrick connects but can't move yet**, listed in `data/not-moving-yet.json`: 57 of them, 39 of which are tyres and wheels that don't roll.
+4. **Forces, in our own solver** (decision 755 in [the plan](docs/plan.md)). Springs, the weight of named parts and slip clutches are in. Ratchets, pull-back motors, air under pressure and momentum come next. [MuJoCo](https://mujoco.org) is to be measured in the browser before anything is built on it.
 5. **[Later](#later):** people's own models and BrickLink Studio's parts, other LEGO lines (Creator, trains), marching ants on loose parts, and suggested fixes for loose parts.
 
 **Done:**
@@ -176,6 +191,9 @@ Of the functions checked, 66% work in full. Only 25 of the 186 sets have every f
 - Chains and tracks, on which the bulldozer runs (M8)
 - Strings and rubber bands: the crane's winch raises and lowers its hook (M9)
 - Parts resting on others, kept on whatever is highest under them, as gravity would: an engine's push rods on its camshaft's pins, and its valves' rockers on the rods
+- Checks that say how much: gear ratios, racks and pistons against what tooth counts and geometry say, and a quick set of 33 sets for every change
+- Pneumatic cylinders moved by their valves, without pressure
+- The first forces: springs, the weight of named parts, and slip clutches
 - [Your own models](README.md#your-own-model): open any LDraw file; Kinebrick lists what it can't connect or move yet
 
 The models' files are in [`models/`](models/).
@@ -192,7 +210,7 @@ Each milestone ends with a model that moves correctly and a test that checks it.
 | M3 | Bevel gears and differential | Right-angle drives work. A differential lets the two wheels on one axle turn at different speeds. |
 | M4 | Steering | The front axle pivots in the middle, like a wagon's, turned by a gear on a steering column. Pushing the steered car makes it follow a curve, each wheel turning at its own speed; the rear wheels are on a differential. The same car with a solid rear axle rolls round bends too, its rear tyres skidding. |
 | M4.5 | Collisions | Parts stop when they'd run into each other: the steering car's front wheels stop at the chassis, about 20 degrees either way. No part of any test model passes through another. |
-| M5 | Worm gears, clutches, gearboxes | A worm turns its gear one tooth per turn and locks when driven from the gear. A two-speed gearbox shifts by sliding its driving ring: first gear turns the output a third as far as the input, second as far, and in neutral the output stays put. Clutches that slip under load wait for forces in 2.0. |
+| M5 | Worm gears, clutches, gearboxes | A worm turns its gear one tooth per turn and locks when driven from the gear. A two-speed gearbox shifts by sliding its driving ring: first gear turns the output a third as far as the input, second as far, and in neutral the output stays put. Clutches that slip under load came later, with the first forces. |
 | M6 | Linkages | In three parts, below. These need sliding joints, ball joints, and closed loops of parts kept together. |
 | M6.1 | Loops | A single-cylinder engine runs: turning its crank all the way round moves the piston up and down its cylinder, and pushing the piston turns the crank until dead centre. A four-bar linkage of beams on pins (a crank that turns all the way round, rocking a beam to and fro) moves through its full range. After many turns, no joint has drifted apart. |
 | M6.2 | Rack and pinion | Turning a gear slides a rack along: a quarter turn of an 8 tooth gear moves the rack 2 teeth. Pushing the rack turns the gear. The racks ride on a plate sliding along tiles between rails, which may overhang them, and stop when the gear reaches the end of the teeth. |
@@ -201,7 +219,7 @@ Each milestone ends with a model that moves correctly and a test that checks it.
 | M8 | Chains and tracks | A chain or track couples its sprockets like gears that turn the same way, its links moving round the loop. A tracked vehicle turns by skidding its tracks sideways. |
 | M9 | Belts, pulleys and strings | A rubber band couples its pulleys by their sizes, and a crossed one reverses them. A string wound on a winch drum and run over pulleys raises a hook as the drum turns, by less through a block and tackle. The hook hangs straight down. |
 
-With M9 the kinematics is complete: version 1.0. Version 2.0 adds forces, through the [MuJoCo](https://mujoco.org) physics engine: momentum, springs that spring, clutches that slip under load.
+With M9 the kinematics is complete: version 1.0. Version 2.0 adds forces, in the same solver, a stage at a time: springs, weight, ratchets, clutches that slip, pull-back motors, air under pressure and momentum.
 
 A car with two fixed axles can't turn without its tyres sliding sideways, which is why M1 is straight-line only and turning waits for steering in M4. Steering alone isn't enough either: in a turn the inside wheels travel a shorter path than the outside ones, so two wheels on one solid axle can't both roll without slipping. Real LEGO cars just scrub their tyres. A tyre on its own axle never slips along the way it rolls in Kinebrick, so the M4 car has a differential at the back and each front wheel spinning on its own stub axle; tyres sharing a solid axle may skid that way, as on a real car, one back and the other forward, rolling without slipping only on average. Sideways, a tyre may scrub by up to 2% of how far it rolls, since real steering only gets close to every wheel rolling round one centre (Ackermann steering, M6.3); and rolling the way that scrubs least, up to 10%, so a car whose front wheels turn alike can roll with its steering turned. A car whose tyres would scrub more than that won't roll, unless its model allows more, or the viewer raises its allowance to what it needs, up to 30% ([Tyre scrub](README.md#options)).
 
