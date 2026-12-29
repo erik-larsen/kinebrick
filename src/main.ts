@@ -827,7 +827,10 @@ async function start() {
   // position or a first step's place visited before is not read again, nor a row's freed pins at
   // each Play: 0.3 to 1.0 s of every click on seven rows of 0.5 to 1.1 s (29 December 2026). Their
   // keys hold the pins freed and the parts asked to slide, so those of before a Reset are right after
-  // it, and serve when the same pins are freed again. Dropped when a slide is asked or taken back.
+  // it, and serve when the same pins are freed again. Dropped when a slide is asked or taken back, and
+  // that must stay: a push or a drag changes a mechanism with an asked slide while it lasts (see
+  // letGoOwnSlides in slide.ts, which lets its spring go), and a row stopped by Reset puts it back only
+  // at the next frame, so such a mechanism used again could be found changed.
   const keptReadings = new KeptReadings();
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
