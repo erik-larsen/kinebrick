@@ -26,7 +26,9 @@
 // has told it, and where a build asks about a loose part it hasn't been told of, it drops what it
 // worked out and asks the page: { need: number[], retry: message }. The page answers
 // { touches: [part, touched[]][], retry: message }, and the message is handled again, the others
-// waiting meanwhile. So no build here goes by any other rule than the page's.
+// waiting meanwhile. So no build here goes by any other rule than the page's. A reading for the page
+// asks it so for the shapes of the parts a rope lies on too ({ shapes: ShapesAsked } in the question,
+// { shapes: ShapesAnswer } in the answer; see shapes-told.ts). The pin searches read no such rope, as before.
 
 import { parseModel } from './ldr.ts';
 import { applyCarriers } from './carriers.ts';
@@ -36,7 +38,8 @@ import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
 import { pinsBehindWorm, pinsForDrag, pinsForShift } from './pinSearch.ts';
 import { readAside } from './readings.ts';
-import { Vector3 } from 'three';
+import { type ShapesAsked, ShapesTold } from './shapes-told.ts';
+import { type Matrix4, Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
 
 let allFree: Mechanism | null = null;
@@ -54,6 +57,10 @@ const touching: Touching = (_matrices, which) =>
       return [i, told.get(i) ?? []];
     }),
   );
+// The same, with the parts' shapes as the page told them, for a reading made for it.
+const shapes = new ShapesTold();
+const touchingWithShapes: Touching = Object.assign((matrices: Matrix4[], which: number[]) => touching(matrices, which), { shapes });
+let shapesAsked: ShapesAsked | null = null;
 // Messages that came while the page was asked (see above), in order.
 const waiting: unknown[] = [];
 let asking = false;
@@ -62,6 +69,7 @@ self.onmessage = (event: MessageEvent) => {
   const message = event.data;
   if (message.touches) {
     for (const [part, touched] of message.touches as [number, number[]][]) told.set(part, touched);
+    if (message.shapes) shapes.tell(message.shapes);
     asking = false;
     handle(message.retry);
     while (!asking && waiting.length) handle(waiting.shift());
@@ -71,11 +79,12 @@ self.onmessage = (event: MessageEvent) => {
 
 function handle(message: any) {
   missing.clear();
+  shapesAsked = null;
   answer(message);
-  if (missing.size) {
+  if (missing.size || shapesAsked) {
     asking = true;
     if (message.model) allFree = null;
-    self.postMessage({ need: [...missing], retry: message });
+    self.postMessage({ need: [...missing], shapes: shapesAsked, retry: message });
   }
 }
 
@@ -90,8 +99,9 @@ function answer(message: any) {
     allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
   } else if (message.reading) {
-    const read = model && readAside(message.reading, model, touching);
-    if (!missing.size) self.postMessage({ key: message.key, answer: read });
+    const read = model && readAside(message.reading, model, touchingWithShapes);
+    shapesAsked = shapes.asked();
+    if (!missing.size && !shapesAsked) self.postMessage({ key: message.key, answer: read });
   } else if (message.ask !== undefined) {
     const m = model;
     if (message.shift) {
