@@ -193,7 +193,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 |---|---|---|---|---|---|---|---|---|---|
 | [Ratchet](ratchet.md) | 8 | 1978 | 1 | 1 | 2 | 2 | 1 | 1 | 8 skipped |
 | [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 2 works, 4 skipped |
-| [Catch](catch.md) | 12 | 1998 |  |  | 2 | 2 | 7 | 1 | 9 works, 2 partly, 3 no, 3 skipped |
+| [Catch](catch.md) | 12 | 1998 |  |  | 2 | 2 | 7 | 1 | 9 works, 2 partly, 2 no, 4 skipped |
 | [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 19 works, 10 partly, 1 no, 31 skipped |
 
 ### Simple motions
