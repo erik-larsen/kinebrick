@@ -28,14 +28,6 @@
   },
   "waiting": [
     {
-      "id": "linux-pc-disk",
-      "kind": "For you, at the PC",
-      "title": "The Ubuntu PC's disk dropped out at 20:04 and is back after your restart: the cause is still open",
-      "what": "The PC at 192.168.242.79 worked as a test runner from 19:58 on 28 December. At about 20:04, six minutes into its first whole test suite with 14 processes and a load of about 24, its system drive stopped answering: programs got \"i/o error\" on reading files, and no login got in. Erik restarted it at about 20:07. Since then everything on it is whole by its digests, the key's limit is in place, and it runs again at 8 processes: the short suite passed at 20:10 and the whole suite follows. The drive is the 1 TB SK hynix Gold P31; it was at 40 degrees after the restart, and the kernel starts with no setting for the drives' power saving. The cause is not known: the kernel's messages cannot be read from the runner's account. Erik removed the old key files on both machines on 28 December. What would show the cause, at the PC: sudo journalctl -k -b -1 | grep -i nvme | tail -30, and the drive's health report, sudo smartctl -a /dev/nvme1n1. If it drops out again, the runners stop and Claude says so here with the minute and the load.",
-      "reply": "When you have a moment at the PC: what those two commands show",
-      "since": "2026-12-28"
-    },
-    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -87,8 +79,8 @@
     },
     {
       "when": "Now",
-      "title": "A second test runner: Erik's Ubuntu PC ran for six minutes, then its disk dropped out",
-      "what": "On 28 December at about 19:50 Erik wrote that the second test runner is ready, at claude@192.168.242.79: Ubuntu 26.04.1, an AMD Ryzen 7 9800X3D with 8 cores and 16 threads, 121 GB of memory, Node 26.15.1. The runner's program needed no change for Linux, and the PC ran as \"linux-pc\" from 19:58; Claude limited its key to the runner's program at 20:00. At about 20:04 its one drive stopped answering (see the waiting list). When it is up and its drive is known to hold: the test suites, then all 186 sets against the iMac's records in four classes (verdicts, counts, figures plainly different, figures different by less than a millionth), then its knee. Its figures are compared with the iMac's only if the two agree to the last digit; otherwise with its own records."
+      "title": "A second test runner: Erik's Ubuntu PC is at work",
+      "what": "On 28 December at about 19:50 Erik wrote that the second test runner is ready, at claude@192.168.242.79: Ubuntu 26.04.1, an AMD Ryzen 7 9800X3D with 8 cores and 16 threads, 121 GB of memory, Node 26.15.1. The runner's program needed no change for Linux; the PC runs as \"linux-pc\" since 19:58, and Claude limited its key to the runner's program at 20:00. At 20:04 its drive dropped out; Erik had bumped it, and restarted the PC at about 20:07. Since then all on it is whole, and the short test suite passed at 20:10. Now: the whole suite, then all 186 sets against the iMac's records made by the same code, in four classes (verdicts, counts, figures plainly different, figures different by less than a millionth), then the measure of its knee at 4 to 16 processes. Its figures are compared with the iMac's only if the two agree to the last digit; otherwise with its own records."
     },
     {
       "when": "Next gate",
