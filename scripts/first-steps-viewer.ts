@@ -18,6 +18,7 @@ import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { catchesOff, catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { whereSlid } from '../src/slide.ts';
 import { turnedBefore } from '../src/turned-before.ts';
+import { hungOn, waysAsBuilt } from '../src/way-as-built.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 
@@ -75,6 +76,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
   let { mech, kin, parts } = whole ? (model as any) : readModel(start, new Set());
+  const hungAsBuilt = hungOn(mech, kin);
+  const wayAsBuilt = waysAsBuilt(start, () => hungAsBuilt);
   const builtMeshes = meshNames(mech.gears, mech.meshes); // these three as main.ts's
   let lasting = builtMeshes;
   const lastingNow = () => new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
@@ -240,6 +243,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     get kin() { return kin; },
     matrices, setup, interaction, pushStep, pointDirections, pushDirections,
     turnsBefore: (joint: number) => before[joint] ?? 0,
+    wayAsBuilt,
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),

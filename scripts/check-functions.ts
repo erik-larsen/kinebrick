@@ -86,6 +86,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
+import { hungOn, otherWayRound, wayOf, waysAsBuilt } from '../src/way-as-built.ts';
 import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
@@ -849,6 +850,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return turned / scale;
   };
   const round = (x: number) => Math.round(x * 100) / 100;
+  // A list's first step `by` of a part, as its joint now turns it: the list's way is the model's as built (see
+  // src/way-as-built.ts), and the pins freed for the function's control may turn the joint's sides round.
+  const wayAsBuilt = waysAsBuilt(asLoaded.parts, () => hungOn(asLoaded.mech, asLoaded.kin));
+  const asNow = (p: number, by: number) => {
+    const link = kin.parentLink(worked(p));
+    if (!link || !by) return by;
+    const place = kin.poses[mech.bodyOf[p]].clone().multiply(parts[p].matrix);
+    return otherWayRound(wayAsBuilt(p), wayOf(mech, link.joint, worked(p), kin.poses[mech.joints[link.joint].bodyA], place)) ? -by : by;
+  };
   // A first step that turns a body's joint `by` (see workWay, checkByLever): turned with the collision
   // test on, as the viewer takes a first step (k.firstSteps). Without it the 42108's boom knob went
   // its whole -16 rad and lifted the hook through the bumper beam p604 it is caught on, where the
@@ -1409,7 +1419,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     for (const f of fn.first ?? []) {
       const body = worked(part(f.control));
-      airOfFirst(f.control, body, turnFirst(f.control, body, f.by ?? 0, why), why);
+      airOfFirst(f.control, body, turnFirst(f.control, body, asNow(part(f.control), f.by ?? 0), why), why);
     }
     // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
     // fused to the frame by their pins as read): those pins found by trying them, as for a control
@@ -2399,7 +2409,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           }
         }
         const notesBefore = why.length;
-        const went = turnFirst(first.control, worked(p), first.by ?? 0, why);
+        const went = turnFirst(first.control, worked(p), asNow(p, first.by ?? 0), why);
         airOfFirst(first.control, worked(p), went, why);
         // A catch it turned shifts its ring. A catch lever stopped short at its catch, with its ring
         // shifted, did what the step is for (the 42082's p3557, -0.51 of -0.6, shifts ring p2495): its

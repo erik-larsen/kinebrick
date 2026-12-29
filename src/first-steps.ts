@@ -11,6 +11,7 @@ import { Matrix4, Vector3 } from 'three';
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { slideSteps, staysWhereSlid } from './slide.ts';
+import { otherWayRound, wayOf } from './way-as-built.ts';
 
 // What a first step came to. `went` of `asked`: LDU for a slide, radians for a turn, both from the place in the
 // model as loaded; for a ring set to a click-in place, 1 of 1 where it stands there and 0 where not. `met`: the
@@ -227,6 +228,9 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const body = stepBody(k, part);
   const link = k.kin.parentLink(body);
   if (!link) return { done: false, went: 0, asked: Math.abs(by), met: null, shifted: [] };
+  // The list's way is the model's as built (see way-as-built.ts).
+  const wayNow = () => wayOf(k.mech, link.joint, body, k.kin.poses[k.mech.joints[link.joint].bodyA], k.matrices()[part]);
+  if (k.wayAsBuilt && otherWayRound(k.wayAsBuilt(part), wayNow())) by = -by;
   const a0 = k.kin.jointAngles[link.joint];
   // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
