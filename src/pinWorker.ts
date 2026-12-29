@@ -115,7 +115,14 @@ function answer(message: any) {
   } else if (message.ready) {
     withAllFree();
   } else if (message.reading) {
-    const read = model && readAside(message.reading, model, touchingWithShapes);
+    // An error here must cost no more than this reading, which the page then makes itself: it would end the
+    // helper, and with it the questions about pins that wait.
+    let read = null;
+    try {
+      read = model && readAside(message.reading, model, touchingWithShapes);
+    } catch (error) {
+      console.warn('A reading made ahead failed', error);
+    }
     shapesAsked = shapes.asked();
     if (!missing.size && !shapesAsked) self.postMessage({ key: message.key, answer: read });
   } else if (message.ask !== undefined) {

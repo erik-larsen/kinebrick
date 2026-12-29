@@ -997,19 +997,21 @@ async function start() {
   };
   // Has the helper read the model as freeClutches will, with those clutches freed too, while the part
   // kept turning is on its way to its end; kept for it when it comes (see readAside in readings.ts). So
-  // too with the pins that Play on a row of the card will free (see readRowsAhead). Whether it was asked.
+  // too with the pins that Play on a row of the card will free (see readRowsAhead). The reading's key, and
+  // whether it was asked for now: not if it is kept or on its way already.
   const aside = new Set<string>(); // the keys of the readings asked for that haven't come
-  const readAhead = (more: number[]): boolean => {
+  const readAhead = (more: number[]): { key: string; asked: boolean } => {
     const free = readFree(more);
     const given = keptForFree(more);
     const key = keyOfReading(parts, free, given);
-    if (keptReadings.has(key) || aside.has(key)) return false;
+    if (keptReadings.has(key) || aside.has(key)) return { key, asked: false };
     startPinWorker();
-    if (!pinWorker) return false;
+    if (!pinWorker) return { key, asked: false };
     aside.add(key);
     pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, given, lasting), key });
-    return true;
+    return { key, asked: true };
   };
+  let slipReading = ''; // the key of the one a slip clutch waits for, among them
   // The readings that Play on the card's rows will need, made ahead by the helper one after another, so that
   // a first click needn't wait for its own: 0.3 to 1.0 s of it on seven rows (29 December 2026). Planned
   // afresh at each reading of the parts as loaded, as each row's differs with the pins free by then. Asked
@@ -1021,13 +1023,15 @@ async function start() {
       rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
       const pins = rowsAhead.shift();
       if (pins) {
-        if (!readAhead(pins)) setTimeout(readRowsAhead, 0); // known already: the next, in a task of its own
+        if (!readAhead(pins).asked) setTimeout(readRowsAhead, 0); // known already: the next, in a task of its own
         return;
       }
     }
     // Then the helper gets ready for questions about pins (see pinWorker.ts).
-    if (!helperReady) pinWorker?.postMessage({ ready: true });
-    helperReady = true;
+    if (pinWorker && !helperReady) {
+      pinWorker.postMessage({ ready: true });
+      helperReady = true;
+    }
   }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
@@ -2000,8 +2004,8 @@ async function start() {
     pinsToShift,
     freePins: (pins: number[], forMotor = false) => freePins(pins, forMotor ? rowPlaying() : -1),
     freeClutches,
-    readAhead,
-    readingAhead: () => aside.size > 0,
+    readAhead: (clutches) => void (slipReading = readAhead(clutches).key),
+    readingAhead: () => aside.has(slipReading),
     slideOnAxle,
     slidOut: () => afterSlide(),
     unslideOnAxle,
