@@ -9370,6 +9370,15 @@ export class Kinematics {
     // Whether the drag was under way as this turn began (see moving), read here: undoing a step
     // (restore) clears it.
     const underWay = this.moving !== null && this.moving.joint === joint && this.moving.way === Math.sign(angle);
+    // Whether slides held at an end of their travel are all that keeps the joint from an exact motion.
+    const heldAtAnEnd = () => {
+      if (!this.endHeld.size) return false;
+      const held = this.endHeld;
+      this.endHeld = new Set();
+      const free = this.jointMotionNearOrigin(joint, false) !== null;
+      this.endHeld = held;
+      return free;
+    };
     while (Math.abs(angle - turned) > 1e-12) {
       let motion = ahead;
       ahead = null;
@@ -9575,6 +9584,13 @@ export class Kinematics {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         this.refusedAt = Math.abs(step);
+        // In a motor's frame it is asked before the tries are counted whether slides at their ends are what holds it (see
+        // below): that is an end. Looked for by smaller steps on play, the 42037's rear arm took four frames of 0.4 to
+        // 1.3 seconds to turn back, right beside the end of its shock absorber.
+        if (played && this.triesLeft !== null && heldAtAnEnd()) {
+          this.endReached = this.endRefused = true;
+          break;
+        }
         // Said to be a dead point only in the least steps there are, or the second time, when the motor has asked
         // again with fresh holds: until then the next frame looks on.
         if (this.outOfTries(step)) return this.triesLeft! < -1 || Math.abs(step) <= LEAST_TURN_STEP * (1 + 1e-6) ? stop(turned) : turned;
@@ -9639,15 +9655,9 @@ export class Kinematics {
         // A step on play refused with slides held at their ends, where without them the joint
         // has an exact motion: they hold it at the end of its travel, not at a dead point (the
         // 42124 Off-Road Buggy's front suspension, its shock absorber at an end).
-        if (played && this.endHeld.size) {
-          const held = this.endHeld;
-          this.endHeld = new Set();
-          const free = this.jointMotionNearOrigin(joint, false) !== null;
-          this.endHeld = held;
-          if (free) {
-            this.endReached = true;
-            break;
-          }
+        if (played && heldAtAnEnd()) {
+          this.endReached = true;
+          break;
         }
         return stop(turned);
       }

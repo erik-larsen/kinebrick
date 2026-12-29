@@ -994,7 +994,7 @@ describe('an end of travel, asked on again', () => {
         refused = false;
         const went = turnJoint(j, by, allowed, maxStep);
         if (again && Math.abs(went) > 1e-7) wentOn++;
-        ended = refused && Math.abs(went - by) > 1e-9 ? { way: Math.sign(by), angles: kin.jointAngles.slice() } : null;
+        ended = (refused || kin.endReached) && Math.abs(went - by) > 1e-9 ? { way: Math.sign(by), angles: kin.jointAngles.slice() } : null;
         if (ended) ends++;
         return went;
       };

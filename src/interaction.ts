@@ -2372,7 +2372,8 @@ export function setUpInteraction(s: InteractionSetup) {
     // Nor where no hurried step of this frame gave up closing the loops: every turn seen to go on in full had one that
     // did, and the others gave the same answer at the cost of another long frame (the 42115's scissor doors, at both
     // their ends).
-    if (!again && s.kin.gaveUp && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
+    // Nor at an end of travel by the solver's own word (see Kinematics.endReached).
+    if (!again && s.kin.gaveUp && !s.kin.endReached && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
       motorSearch = { kin: s.kin, way: Math.sign(asked), size: LEAST_TURN_STEP, from: search?.from ?? start, asked: search?.asked ?? asked, gone: (search?.gone ?? 0) + turned, met: false, end: s.kin.snapshot() };
       if (motorRound) motorRound.round.at += turned;
       else motorAt += turned;
@@ -2450,7 +2451,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // An end found now, on the way there: remembered, but only where something says that it is one (it met something, or
     // came to a dead point).
     const remember = () => {
-      if (!atKnown && motorMoved && !grounded && (blocked || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
+      if (!atKnown && motorMoved && !grounded && (blocked || s.kin.endReached || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
     };
     let done: (() => void) | null = null;
     if (motorRound && blocked) motorRound.ranInto = true;
