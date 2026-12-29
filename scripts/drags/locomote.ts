@@ -17,7 +17,9 @@
 // A way (a) or (b) passes where the body the model stands on travels at least LEAST: one turn of its
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
-// least half as far as that body). For (b) that is the body the turned wheel stands on, where a file holds
+// least half as far as that body). For (b) the way is the one the wheel was driven over the ground, forwards less
+// backwards (see driven in lead.ts), as a model with one track turned goes in a circle (the orchestrator's rule of
+// 2026-12-29); and the body is the one the turned wheel stands on, where a file holds
 // two vehicles (the 8245's robot and buggy); and a way that such a second vehicle cuts short passes at it, as
 // at an obstacle the list names (see lookAhead); and so does one ended by the model's own trailer, folded
 // against it round its hitch (see foldedAt). A row (d) is judged by whether the model goes with its wheel (the
@@ -269,7 +271,7 @@ const round = (x: number) => Math.round(x * 10) / 10;
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 // How far the body the model stands on went between two snaps, and the parts left behind.
-// A part is left behind where it is more than half the travel off where the body the model stands on
+// A part is left behind where it is more than half the way (the way driven, where a wheel is) off where the body the model stands on
 // would carry it, both moved as that body moved (its measured part's matrix after, times the inverse
 // of before) and moved as far as that part went, in a straight line: a model that turns as it rolls
 // moves its far parts more or less than its middle, as one (the 42094's 127 parts, by the straight
@@ -287,8 +289,17 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 // hitch), where rounding put the rest 0.0 off.
 const LEFT_MOST = 1;
 // `folding`: the move of a trailer that folded against the model (see foldedAt), by which its parts are judged.
-function judge(info: Info, before: Snap, after: Snap, least: number, folding: Matrix4 | null = null) {
+// `drove`: how far a wheel was driven over the ground (for (b) see driven in lead.ts, for (c) and (d) what the tread
+// rolled), which stands in place of the way from start to end, both for `least` and for how far off a part left behind
+// is: a tracked model with one track turned goes in a circle, and may end where it began; and its middle hardly moves
+// as it turns about its other track (the 42100's superstructure, 7.6 LDU off its undercarriage, was left behind where
+// the left track was driven 82 LDU and the undercarriage's middle went 13).
+// Owed: the parts are compared at the end alone, so that a full circle hides a part truly left behind. To be compared
+// over the run, by the most each was off at any move (the case: the 8275 with one track turned through a full circle,
+// and a part that stays where it was).
+function judge(info: Info, before: Snap, after: Snap, least: number, folding: Matrix4 | null = null, drove: number | null = null) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
+  const went = drove ?? travel;
   const skip = new Set(info.skip);
   const behind: number[] = [];
   const carry = new Matrix4().fromArray(after.frame).multiply(new Matrix4().fromArray(before.frame).invert());
@@ -301,13 +312,17 @@ function judge(info: Info, before: Snap, after: Snap, least: number, folding: Ma
   // body's and it is also off its built place by half that travel: the hitch test still takes a
   // turntable for a hitch (the 42121), whose lower body rolls rigidly with the rest.
   const towed = new Set(info.towed ?? []);
-  const bar = Math.max(travel / 2, LEFT_MOST);
+  const bar = Math.max(went / 2, LEFT_MOST);
   const leftOfTrailer = new Set(folding ? leftByTrailer(info.towed, before.at, after.at, folding, bar) : []);
   const leftBehind = (i: number) => (folding && towed.has(i) ? leftOfTrailer.has(i) : towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
-  if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
+  if (went >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
   const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off`);
-  return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], behind: named, behindCount: behind.length, passes: travel >= least && behind.length === 0 };
+  // How far off a part must be, and the farthest there is but for a trailer's, left behind or not.
+  let far = -1;
+  for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && !towed.has(i) && (far < 0 || offOnAxis(i) > offOnAxis(far))) far = i;
+  const farthest = far < 0 ? null : `p${far} ${after.names[far]} b${after.bodyOf[far]}, ${round(offOnAxis(far))} off`;
+  return { travel: round(travel), least: round(least), standingBody: after.bodyOf[info.standingPart], bar: round(bar), farthest, behind: named, behindCount: behind.length, passes: went >= least && behind.length === 0 };
 }
 
 async function waitCaughtUp(page: Page) {
@@ -377,8 +392,8 @@ async function foldedAt(page: Page, info: Info, before: Snap, after: Snap, least
 // that passes on its own is asked nothing about another vehicle: the collision test stops the two, as it
 // did not the 42082 at its wall, so none can have gone through the other, and their boxes may meet where
 // their shapes pass.
-async function judgedAt(page: Page, ahead: Ahead, info: Info, before: Snap, after: Snap, least: number) {
-  const judged = judge(info, before, after, least);
+async function judgedAt(page: Page, ahead: Ahead, info: Info, before: Snap, after: Snap, least: number, drove: number | null = null) {
+  const judged = judge(info, before, after, least, null, drove);
   const folded = judged.passes ? null : await foldedAt(page, info, before, after, least);
   if (folded) return folded;
   if (!ahead || (judged.passes && !ahead.named)) return judged;
@@ -387,7 +402,7 @@ async function judgedAt(page: Page, ahead: Ahead, info: Info, before: Snap, afte
   if (dist(a, b) < 1) return judged;
   const free = freeWay(ahead.model, ahead.obstacle, [b[0] - a[0], 0, b[2] - a[2]]);
   const stopped = (await page.evaluate('window.kbLast')) as [number, number] | null;
-  const upTo = free === null || free >= least ? judged : judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)));
+  const upTo = free === null || free >= least ? judged : judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)), null, drove);
   const at = atObstacle({ free, least, travel: judged.travel, stopped, leftBehind: upTo.behindCount > 0 }, (p) => ahead.parts.includes(p));
   return at ? { ...upTo, freeWay: round(free!), stoppedBy: stopped, ...(at.why ? { why: at.why } : {}), passes: at.passes } : judged;
 }
@@ -489,7 +504,7 @@ async function aimAtWheel(page: Page, part: number, least = 0): Promise<{ x: num
       })()`);
       const found = await aimAt(page, [part], part, 0);
       const now = found && least > 0 ? await facing(page, part) : 0;
-      if (found && Math.abs(now) >= least) return { ...found, looked: `${round} degrees round from its axle, ${height} above level`, ...(first * now < 0 ? { otherSide: true } : {}) };
+      if (found && Math.abs(now) >= least) return { ...found, looked: `${round} degrees round from its axle, ${height} above level${first * now < 0 ? ', its other side' : ''}`, ...(first * now < 0 ? { otherSide: true } : {}) };
     }
   return null;
 }
@@ -672,11 +687,11 @@ async function wheel(page: Page, info: Info) {
     await page.mouse.up();
     await page.waitForTimeout(300);
     await stands();
-    const way = driven(places); // (named in the record, not judged)
+    const way = driven(places);
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
@@ -715,7 +730,7 @@ async function motor(page: Page, info: Info) {
     const said = await notes(page);
     if (!measure) return { part: hit.part, started: running, seconds, passes: false, why: 'no ground tread rolled', ...(said ? { said } : {}) };
     const standInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
-    const verdict = judge(standInfo, { ...before, frame: measure.standBefore }, { ...after, frame: measure.standAfter }, 0);
+    const verdict = judge(standInfo, { ...before, frame: measure.standBefore }, { ...after, frame: measure.standAfter }, 0, null, measure.rolled);
     const notJudged = measure.rolled < 2 * measure.halfTurn;
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     return {
@@ -732,6 +747,8 @@ async function motor(page: Page, info: Info) {
       share: Math.round(measure.share * 100) / 100,
       seen: measure.seen,
       standingBody: verdict.standingBody,
+      bar: verdict.bar,
+      farthest: verdict.farthest,
       behind: verdict.behind,
       behindCount: verdict.behindCount,
       ...(notJudged ? { why: `rolled ${round(measure.rolled)} of a turn, ${round(2 * measure.halfTurn)} LDU, in ${seconds} s` } : !measure.seen ? { why: 'tread did not move on screen' } : {}),
@@ -851,7 +868,7 @@ async function rows(page: Page, info: Info, set: string) {
     }
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
     const rowInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
-    const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0);
+    const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0, null, measure.rolled);
     const notJudged = measure.rolled < (swings ? furthest / 2 : measure.halfTurn);
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     out.push({
@@ -869,6 +886,8 @@ async function rows(page: Page, info: Info, set: string) {
       ...(measure.carried >= 0.1 ? { carried: round(measure.carried) } : {}),
       seen: measure.seen,
       standingBody: verdict.standingBody,
+      bar: verdict.bar,
+      farthest: verdict.farthest,
       behind: verdict.behind,
       behindCount: verdict.behindCount,
       ...(notJudged ? { why: `rolled ${round(measure.rolled)} of half a turn, ${round(measure.halfTurn)} LDU, in ${seconds} s` } : !measure.seen ? { why: 'tread did not move on screen' } : {}),
