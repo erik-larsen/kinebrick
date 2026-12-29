@@ -1,17 +1,56 @@
-// What a runner found in one of the viewer's runs (see STAGES in runner.ts), held against the records that the commit
-// stores: every verdict that differs, for the main machine to play again. Verdicts only: the frame figures in a
-// runner's records are that machine's, and none of its records is ever stored in data/.
+// What the runners found in one of the viewer's runs (see STAGES in runner.ts), held against the records that the commit
+// stores, and what the main machine then plays itself (the orchestrator's rules, 29 December 2026):
+// - every row whose verdict differs, a gain too, and every set for which nothing came back;
+// - every row whose stored frames are under UNDER in their worst second, as the green rule's figures come from here;
+// - every row whose frames on a runner fell by FELL or more against the same runner's at the gate before;
+// - every row whose figures differ by chip (CHIP_ROWS);
+// - a tenth of the rows that the runners found the same, drawn by chance each time: an audit.
+// A runner's own records are never stored in data/: only rows played here are put in there (see takeRows).
 
 import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { STAGES } from './runner.ts';
 
-// A record of any of the runs, as far as its verdicts go.
+const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
+const FELL = 1 / 3;
+export const AUDIT = 0.1;
+// The functions whose figures differ between this machine's chip and the runners', by the check's records at the close
+// of join 763 (12 of 1,232; no result differs).
+const CHIP_ROWS = ['8859-1 4', '42000-1 3', '42038-1 1', '42021-1 6', '42105-1 4', '42115-1 4', '8274-1 2', '8245-1 1', '42081-1 1', '854-1 1', '8862-1 1', '42063-1 1'];
+// The runs whose records have a row for each function, so that single rows can be played. In the others a set is
+// played whole.
+const BY_ROW = ['sweep', 'play'];
+
+type Figures = { worst?: number };
+// Where a stored row was played, if not with the whole of its record.
+interface From {
+  commit: string;
+  date: string;
+  machine: string;
+}
+interface Row {
+  function: number;
+  model?: string;
+  verdict?: string;
+  reason?: string;
+  fps?: Figures;
+  afterAnother?: Figures;
+  from?: From;
+}
+// A record of any of the runs, as far as it is read here.
 interface ViewerRecord {
-  functions?: { function: number; model?: string; verdict?: string; reason?: string }[]; // sweep, play
+  commit?: string;
+  date?: string;
+  mode?: unknown;
+  seconds?: number;
+  functions?: Row[]; // sweep, play
+  roll?: (Figures & { from?: From }) | null; // sweep
   models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number }[]; // menu, pairs
   passes?: boolean | null; // locomotion
   fails?: string[];
 }
+export type ViewerRecords = Map<string, ViewerRecord>;
 
 // Each verdict in a record, by what it is about. `why` is told beside it, but a difference in it alone is none.
 export interface Verdict {
@@ -64,61 +103,233 @@ export function differences(stage: string, set: string, stored: ViewerRecord, th
 }
 
 // The records of a run that a commit stores, by set.
-export function storedRecords(checkout: string, commit: string, folder: string): Map<string, ViewerRecord & { seconds?: number }> {
+export function storedRecords(checkout: string, commit: string, folder: string): ViewerRecords {
   const git = (...args: string[]) => execFileSync('git', args, { cwd: checkout, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 });
   const sets = git('ls-tree', '--name-only', commit, `data/${folder}/`).split('\n').flatMap((path) => /\/(\d[\w]*-\w+)\.json$/.exec(path)?.[1] ?? []);
   return new Map(sets.map((set) => [set, JSON.parse(git('show', `${commit}:data/${folder}/${set}.json`))]));
 }
 
-// The command that plays sets again on the main machine, as the gate does.
-export function againHere(stage: string, sets: string[]): string {
-  const { script, args, env } = STAGES[stage];
-  const options = args('').filter((a) => a.startsWith('--') && a !== '--one');
-  return [...Object.entries(env ?? {}).map((e) => e.join('=')), 'npx tsx', `scripts/drags/${script}.ts`, 'http://localhost:5174', ...sets, ...options].join(' ');
+// A runner's records of a run, as they are kept.
+export function keptRecords(folder: string): ViewerRecords {
+  if (!existsSync(folder)) return new Map();
+  return new Map(readdirSync(folder).flatMap((name) => (name.endsWith('.json') ? [[name.replace('.json', ''), JSON.parse(readFileSync(join(folder, name), 'utf-8'))] as [string, ViewerRecord]] : [])));
 }
 
-export interface ViewerResults {
-  stage: string;
-  sets: string[];
-  stored: Map<string, ViewerRecord>;
-  found: { machine: string; records: Map<string, string>; nothing: string[]; pages: number; time: string; problem?: string }[];
+// What the main machine plays: one row of a set ("function 3", "roll"), or the whole set (null).
+export interface Here {
+  set: string;
+  row: string | null;
+  why: string;
+  audit?: true;
+  there?: string; // the verdict a runner gave the row
 }
 
-export function viewerReport(o: ViewerResults): { text: string; toLookAt: boolean } {
+// The worst second of each row's frames, and of the roll's.
+function framesOf(record: ViewerRecord): Map<string, number> {
+  const frames = new Map<string, number>();
+  for (const f of record.functions ?? []) {
+    const worst = [f.fps?.worst, f.afterAnother?.worst].filter((w) => w !== undefined);
+    if (worst.length) frames.set(`function ${f.function}`, Math.min(...worst));
+  }
+  if (record.roll?.worst !== undefined) frames.set('roll', record.roll.worst);
+  return frames;
+}
+
+const keyOf = (h: { set: string; row: string | null }) => `${h.set} ${h.row ?? ''}`;
+
+// The rows that the main machine plays whatever the runners find, so that it can start with them at once.
+export function knownHere(stage: string, sets: string[], stored: ViewerRecords): Here[] {
+  const found = new Map<string, Here>();
+  const add = (set: string, row: string, why: string) => {
+    const h: Here = { set, row: BY_ROW.includes(stage) ? row : null, why };
+    if (!found.has(keyOf(h))) found.set(keyOf(h), h);
+  };
+  for (const set of sets) {
+    const record = stored.get(set);
+    if (!record) continue;
+    for (const row of CHIP_ROWS) if (row.startsWith(`${set} `)) add(set, `function ${row.split(' ')[1]}`, 'its figures differ by chip');
+    for (const [row, worst] of framesOf(record)) if (worst < UNDER) add(set, row, `stored under ${UNDER} frames a second`);
+  }
+  return [...found.values()];
+}
+
+export interface Found {
+  machine: string;
+  records: ViewerRecords;
+  before: ViewerRecords; // the same machine's at the gate before
+}
+
+export interface Compared {
+  differ: ViewerDifference[];
+  same: number;
+  fresh: string[]; // sets with no stored record
+  missing: string[]; // sets of which no record came back
+  then: Here[]; // what the main machine plays beside knownHere
+}
+
+// Holds the runners' records against the stored ones. `nothing` are the sets for which the run has nothing to do.
+export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; random?: () => number }): Compared {
   const { stage, stored } = o;
-  const differ: ViewerDifference[] = [];
-  const fresh: string[] = [];
-  let same = 0;
-  for (const { machine, records } of o.found) {
-    for (const [set, text] of records) {
-      const before = stored.get(set);
-      if (!before) {
-        fresh.push(set);
+  const byRow = BY_ROW.includes(stage);
+  const result: Compared = { differ: [], same: 0, fresh: [], missing: [], then: [] };
+  const taken = new Set(o.first.map(keyOf));
+  const add = (h: Here) => {
+    if (taken.has(keyOf(h)) || taken.has(keyOf({ set: h.set, row: null }))) return;
+    taken.add(keyOf(h));
+    result.then.push(h);
+  };
+  const alike: Here[] = [];
+  for (const { machine, records, before } of o.found) {
+    for (const [set, record] of records) {
+      const was = stored.get(set);
+      if (!was) {
+        result.fresh.push(set);
+        add({ set, row: null, why: 'no stored record' });
         continue;
       }
-      const one = differences(stage, set, before, JSON.parse(text), machine);
-      differ.push(...one.differ);
-      same += one.same;
+      const { differ, same } = differences(stage, set, was, record, machine);
+      result.differ.push(...differ);
+      result.same += same;
+      for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
+      const earlier = framesOf(before.get(set) ?? {});
+      for (const [row, worst] of byRow ? framesOf(record) : []) {
+        const once = earlier.get(row);
+        if (once !== undefined && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
+      }
+      const differing = new Set(differ.map((d) => d.what));
+      if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
+      if (!byRow && !differ.length) alike.push({ set, row: null, why: 'audit', audit: true });
     }
   }
-  const nothing = o.found.flatMap((f) => f.nothing);
-  const missing = o.sets.filter((set) => !nothing.includes(set) && !o.found.some((f) => f.records.has(set)));
-  // A set with a stored record for which the runner had nothing to do is a difference too.
-  const lost = nothing.filter((set) => stored.has(set));
-  const lines = ['| Machine | Pages at once | Records back | Nothing to do | Time |', '| --- | --- | --- | --- | --- |'];
-  for (const f of o.found) lines.push(`| ${f.machine} | ${f.pages} | ${f.records.size} | ${f.nothing.length} | ${f.time} |`);
-  for (const f of o.found) if (f.problem) lines.push('', `**${f.machine}: ${f.problem.replace(/\.$/, '')}.**`);
-  lines.push('', `${stage}: ${same} verdicts as the commit stores them, ${differ.length} differ.`);
-  if (differ.length) {
-    const cell = (text: string) => text.replaceAll('|', '/').replaceAll('\n', ' ');
-    lines.push('', '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
-    for (const d of differ) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
+  const back = (set: string) => o.found.some((f) => f.records.has(set));
+  for (const set of o.sets) {
+    if (back(set) || (o.nothing.includes(set) && !stored.has(set))) continue;
+    result.missing.push(set);
+    add({ set, row: null, why: o.nothing.includes(set) ? 'nothing to do there, though a record is stored' : 'no record came back' });
   }
-  if (fresh.length) lines.push('', `**No stored record to compare with, for ${fresh.length} sets:** ${fresh.join(', ')}`);
-  if (lost.length) lines.push('', `**Nothing to do there, though the commit stores a record, for ${lost.length} sets:** ${lost.join(', ')}`);
-  if (missing.length) lines.push('', `**No record came back for ${missing.length} sets:** ${missing.join(', ')}`);
-  const again = [...new Set([...differ.map((d) => d.set), ...fresh, ...lost, ...missing])];
-  if (again.length) lines.push('', 'To play them again on this machine (its records go to data/):', '', '```bash', againHere(stage, again), '```');
-  lines.push('', 'Verdicts only. The frame figures in these records are those of the machine that each record names, and none of them is stored.');
-  return { text: lines.join('\n'), toLookAt: again.length > 0 || o.found.some((f) => !!f.problem) };
+  const pool = alike.filter((h) => !taken.has(keyOf(h)) && !taken.has(keyOf({ set: h.set, row: null })));
+  const random = o.random ?? Math.random;
+  for (let n = Math.ceil(pool.length * o.audit); n > 0; n--) add(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  return result;
+}
+
+// The list for KB_SWEEP_ONLY and KB_PANEL_ONLY. A whole set is every function it has, and its roll.
+export function onlyList(rows: Here[], functions: Map<string, number>): string[] {
+  return rows.flatMap(({ set, row }) => (row ? [`${set} ${row.replace('function ', '')}`] : [...Array.from({ length: functions.get(set) ?? 0 }, (_, i) => `${set} ${i + 1}`), `${set} roll`]));
+}
+
+// The command that plays them on the main machine, as the gate does. Single rows go to a folder of the run's own,
+// from which takeRows puts them into data/; whole sets go to data/ at once.
+export function commandHere(stage: string, rows: Here[], only: string, folder: string): string {
+  const { script, args, env, out } = STAGES[stage];
+  const options = args('').filter((a) => a.startsWith('--') && a !== '--one');
+  const settings = Object.entries({ ...env, ...(BY_ROW.includes(stage) ? { [out.replace('_OUT', '_ONLY')]: `"${only}"`, [out]: `"${folder}"` } : {}) }).map((e) => e.join('='));
+  const sets = BY_ROW.includes(stage) ? (stage === 'sweep' ? ['--jobs 2'] : ['--all']) : [...new Set(rows.map((h) => h.set))];
+  return [...settings, 'npx tsx', `scripts/drags/${script}.ts`, 'http://localhost:5174', ...sets, ...options].join(' ');
+}
+
+const cell = (text: string) => text.replaceAll('|', '/').replaceAll('\n', ' ');
+
+export function viewerReport(stage: string, c: Compared, first: Here[], commands: { first: string; then: string; take: string }): string {
+  const lines = [`${stage}: ${c.same} verdicts as the commit stores them, ${c.differ.length} differ.`];
+  if (c.differ.length) {
+    lines.push('', '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
+    for (const d of c.differ) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
+  }
+  if (c.fresh.length) lines.push('', `**No stored record to compare with, for ${c.fresh.length} sets:** ${c.fresh.join(', ')}`);
+  if (c.missing.length) lines.push('', `**No record came back for ${c.missing.length} sets:** ${c.missing.join(', ')}`);
+  const what = BY_ROW.includes(stage) ? 'rows' : 'sets';
+  const counts = new Map<string, number>();
+  for (const h of [...first, ...c.then]) {
+    const why = h.why.startsWith('its frames on') ? 'its frames on a runner fell by a third or more' : h.why;
+    counts.set(why, (counts.get(why) ?? 0) + 1);
+  }
+  lines.push('', `**This machine plays ${first.length + c.then.length} ${what} itself:** ${[...counts].map(([why, n]) => `${n} ${why}`).join('; ') || 'none'}.`);
+  const command = (words: string, rows: Here[], text: string) => {
+    if (rows.length) lines.push('', `${words} (${rows.length}):`, '', '```bash', text, '```');
+  };
+  command('Those known beforehand, which need not wait for the runners', first, commands.first);
+  command('Those that the runners\' results call for', c.then, commands.then);
+  command('Then what it found is compared, and stored', [...first, ...c.then], commands.take);
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// What the main machine played, taken into the records
+
+// A stored record with some rows played anew. Each row says where it is from, so that no older frames pass for new ones.
+export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: string[], machine: string): ViewerRecord {
+  const from = (r: ViewerRecord): From => ({ commit: r.commit ?? '', date: r.date ?? '', machine });
+  const functions = (stored.functions ?? []).map((f) => ({ ...f, from: f.from ?? from(stored) }));
+  for (const f of played.functions ?? []) {
+    if (!rows.includes(`function ${f.function}`)) continue;
+    const at = functions.findIndex((g) => g.function === f.function);
+    functions.splice(at < 0 ? functions.length : at, at < 0 ? 0 : 1, { ...f, from: from(played) });
+  }
+  functions.sort((a, b) => a.function - b.function);
+  const roll = rows.includes('roll') && played.roll ? { ...played.roll, from: from(played) } : stored.roll ? { ...stored.roll, from: stored.roll.from ?? from(stored) } : stored.roll;
+  return { ...stored, functions, ...(roll === undefined ? {} : { roll }) };
+}
+
+// Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
+// the stored records, and where the audit found another verdict than the runner's.
+export function take(o: { checkout: string; stage: string; stored: ViewerRecords; lists: { rows: Here[]; folder: string }[] }): { text: string; toLookAt: boolean } {
+  const { stage, stored } = o;
+  const byRow = BY_ROW.includes(stage);
+  const folder = join(o.checkout, 'data', STAGES[stage].records);
+  const machine = `${process.platform} ${process.arch}`;
+  const changed: string[] = [];
+  const audit: string[] = [];
+  const problems: string[] = [];
+  let played = 0;
+  let audited = 0;
+  for (const { rows, folder: own } of o.lists) {
+    for (const set of new Set(rows.map((h) => h.set))) {
+      const its = rows.filter((h) => h.set === set);
+      const [file, at] = [join(folder, `${set}.json`), join(byRow ? own : folder, `${set}.json`)];
+      const here: ViewerRecord | null = existsSync(at) ? JSON.parse(readFileSync(at, 'utf-8')) : null;
+      const was = stored.get(set);
+      if (!here || (!byRow && here.date === was?.date)) {
+        problems.push(`${set}: not played here`);
+        continue;
+      }
+      const whole = its.some((h) => h.row === null);
+      const now: ViewerRecord | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
+      if (byRow && !whole && JSON.stringify(now?.mode) !== JSON.stringify(here.mode)) {
+        problems.push(`${set}: its stored record was made in another way (its mode), so single rows can't go into it: play the whole set`);
+        continue;
+      }
+      const verdicts = verdictsOf(stage, here);
+      for (const h of its) {
+        if (h.row === 'roll' ? !here.roll : h.row && !verdicts.has(h.row)) {
+          problems.push(`${set} ${h.row}: not played here`);
+          continue;
+        }
+        played++;
+        if (!h.audit) continue;
+        audited++;
+        const is = h.row ? told(verdicts.get(h.row), '') : '';
+        const apart = h.row ? verdicts.get(h.row)?.is !== h.there : was && differences(stage, set, was, here, '').differ.length;
+        if (apart) audit.push(`${set}${h.row ? ` ${h.row}: ${h.there} on the runner, ${is} here` : ': not as on the runner'}`);
+      }
+      for (const d of differences(stage, set, was ?? {}, here, '').differ) if (whole || (verdicts.has(d.what) && its.some((h) => h.row === d.what)) || !byRow) changed.push(`${set} ${d.what}: ${was ? `${d.stored}, now ` : ''}${d.there}`);
+      if (byRow) writeFileSync(file, `${JSON.stringify(whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine), null, 2)}\n`);
+    }
+  }
+  const lines = [`${stage}: ${played} ${byRow ? 'rows' : 'sets'} played here, ${changed.length} verdicts not as the commit stores them; now in ${folder}.`];
+  const list = (words: string, items: string[]) => {
+    if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
+  };
+  list('Changed:', changed);
+  if (stage === 'sweep' && changed.length) lines.push('', "Play's, the menu's and the pairs' rows hang on the sweep's verdicts: run those with these records committed.");
+  lines.push('', `Audit: ${audited} played, ${audit.length} not as on the runner.`);
+  list('A finding, which widens the audit (share … --audit 0.3):', audit);
+  list('Not taken:', problems);
+  if (byRow) {
+    // Which commit each stored row's figures are from.
+    const from = new Map<string, number>();
+    for (const [, record] of keptRecords(folder)) for (const f of record.functions ?? []) from.set(f.from?.commit ?? record.commit ?? '?', (from.get(f.from?.commit ?? record.commit ?? '?') ?? 0) + 1);
+    lines.push('', '| Rows | Played at |', '| --- | --- |', ...[...from].sort((a, b) => b[1] - a[1]).map(([commit, n]) => `| ${n} | ${commit} |`));
+  }
+  return { text: lines.join('\n'), toLookAt: audit.length > 0 || problems.length > 0 };
 }

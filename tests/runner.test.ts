@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { againHere, differences } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, onlyList, take, takeRows, type ViewerRecords } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -551,8 +551,16 @@ if (said !== 'the viewer') throw new Error('no viewer there');
 console.log(existsSync('../software') ? 'it draws in software (SwiftShader)' : 'drawn by a card, with ' + process.env.KINEBRICK_ANGLE);
 process.exitCode = existsSync('../software') ? 1 : 0;
 `);
-    writeFileSync(join(w.checkout, 'scripts/drags/panel.ts'), `import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+    writeFileSync(join(w.checkout, 'scripts/drags/panel.ts'), `import { spawn } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const [, , viewer, set] = process.argv;
+// A browser, as Playwright starts one: in a process group of its own, its profile in the temporary folder. This one is
+// left behind, and takes no notice of a polite signal.
+const browser = spawn(process.execPath, ['-e', "process.on('SIGTERM', () => {}); console.log('ready'); setTimeout(() => {}, 60_000)", '--', '--user-data-dir=' + process.env.TMPDIR + '/profile'], { detached: true, stdio: ['ignore', 'pipe', 'ignore'] });
+await new Promise((r) => browser.stdout.once('data', r));
+browser.stdout.destroy();
+browser.unref();
+console.log('pid', browser.pid);
 if (existsSync('../stay')) { console.log('pid', process.pid); await new Promise((r) => setTimeout(r, 60_000)); }
 if ((await (await fetch(viewer)).text()) !== 'the viewer') throw new Error('no viewer there');
 if (existsSync('../breaks') && readFileSync('../breaks', 'utf-8') === set) throw new Error('the page went');
@@ -580,8 +588,17 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(stdout).toMatch(/play: 3 verdicts as the commit stores them, 1 differ\./);
     expect(stdout).toContain('| 2-1 | function 1 | plays | does not play (it stopped) | second |');
     expect(stdout).toContain('| second | 2 | 2 | 1 |');
-    expect(stdout).toContain('npx tsx scripts/drags/panel.ts http://localhost:5174 2-1\n');
     expect(status).toBe(1);
+    // The row that differs is to be played here, and one of the three others as an audit.
+    const { first, then } = JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8'));
+    expect(first).toEqual([]);
+    expect(then).toMatchObject([{ set: '2-1', row: 'function 1', why: 'its verdict differs' }, { audit: true, there: 'plays' }]);
+    expect(JSON.parse(readFileSync(join(w.out, 'here-then.json'), 'utf-8'))[0]).toBe('2-1 1');
+    expect(stdout).toContain(`KB_PANEL_ONLY="${join(w.out, 'here-then.json')}" KB_PANEL_OUT="${join(w.out, 'here-then')}" npx tsx scripts/drags/panel.ts http://localhost:5174 --all`);
+    // No viewer and no browser is left.
+    const pids = [...readFileSync(join(w.out, 'second/log.txt'), 'utf-8').matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
+    expect(pids).toHaveLength(4); // the server, and a browser for each set
+    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
     // The browser was asked to draw as the runner's entry says.
     expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/drawn by a card, with vulkan/);
     // The records say where they were made, and nothing was written into either checkout.
@@ -590,6 +607,18 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(JSON.parse(readFileSync(join(kept, '1-1.json'), 'utf-8'))).toMatchObject({ madeOn: expect.stringMatching(/^second: /), functions: [{ fps: { worst: 12 } }, {}] });
     for (const checkout of [w.checkout, join(w.runner.folder, 'kinebrick')]) expect(git(checkout, 'status', '--porcelain')).toBe('');
     expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it.concurrent("are held against the same runner's frames at the gate before, from the records kept", () => {
+    const w = viewerWorld();
+    const before = join(w.runner.folder, '..', 'viewer/second', git(w.checkout, 'rev-parse', 'HEAD~1'), 'play');
+    mkdirSync(before, { recursive: true });
+    writeFileSync(join(before, '1-1.json'), JSON.stringify({ functions: [{ function: 1, verdict: 'plays', fps: { worst: 18 } }] }));
+    start(w, 'viewer', w.commit, 'play', '1-1');
+    const { stdout, stderr, status } = start(w, 'share', w.commit, 'play', '1-1', '--base', git(w.checkout, 'rev-parse', 'HEAD~1'), '--audit', '0');
+    expect(stderr).toBe('');
+    expect(stdout).toMatch(/This machine plays 1 rows itself:\*\* 1 its frames on a runner fell by a third or more\./);
+    expect(status).toBe(0);
   });
 
   it.concurrent('name a set whose run broke off, and one with no stored record', () => {
@@ -625,12 +654,13 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     await new Promise<void>((resolve) => {
       runner.stdout!.on('data', (d) => {
         said += d;
-        if (pids().length === 3) runner.stdin!.end(); // the server's and two sets'
+        if (pids().length === 5) runner.stdin!.end(); // the server's, and two sets' with their browsers
       });
       runner.on('close', () => resolve());
     });
     expect(said).toMatch(/the job was stopped: its connection closed/);
-    expect(pids()).toHaveLength(3);
+    expect(pids()).toHaveLength(5);
+    expect(said).toMatch(/2 processes of its browsers were still there/);
     for (const pid of pids()) expect(() => process.kill(pid, 0)).toThrow();
   });
 
@@ -655,9 +685,94 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(differ('pairs', pairs(2), pairs(1))).toEqual([['M: pairs played', '2', '1']]);
     expect(differ('locomotion', { passes: true, fails: [] }, { passes: false, fails: ['push'] })).toEqual([['the set', 'passes', 'fails: push']]);
     expect(differ('locomotion', { passes: null, fails: [] }, { passes: null, fails: [] })).toEqual([]);
-    // Played again as the gate plays them.
-    expect(againHere('sweep', ['1-1', '2-1'])).toBe('npx tsx scripts/drags/sweep.ts http://localhost:5174 1-1 2-1 --shift --listed --force');
-    expect(againHere('locomotion', ['1-1'])).toBe('KB_LOCOMOTE_ALLROWS=1 npx tsx scripts/drags/locomote.ts http://localhost:5174 1-1');
+  });
+});
+
+describe("what this machine plays after the runners", () => {
+  const row = (n: number, verdict = 'plays', worst = 60) => ({ function: n, verdict, fps: { worst } });
+  const records = (sets: Record<string, object[]>): ViewerRecords => new Map(Object.entries(sets).map(([set, functions]) => [set, { commit: 'old', date: 'then', mode: 'm', functions }])) as ViewerRecords;
+
+  it('begins with the rows of few frames and those that differ by chip', () => {
+    const stored = records({ '854-1': [row(1), row(2)], '9-1': [row(1, 'plays', 19), row(2, 'plays', 20), { ...row(3), afterAnother: { worst: 12 } }] });
+    expect(knownHere('play', ['854-1', '9-1', '7-1'], stored).map((h) => [h.set, h.row])).toEqual([['854-1', 'function 1'], ['9-1', 'function 1'], ['9-1', 'function 3']]);
+    // A run without rows plays the set.
+    expect(knownHere('locomotion', ['854-1'], new Map([['854-1', { passes: true }]]))).toMatchObject([{ set: '854-1', row: null }]);
+  });
+
+  it('goes on with what differs, what lost a third of its frames, what is missing, and an audit', () => {
+    const stored = records({ '1-1': [row(1), row(2, 'does not play'), row(3), row(4)], '2-1': [row(1)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)) });
+    const there = records({ '1-1': [row(1), row(2), row(3, 'plays', 40), row(4, 'plays', 41)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)), '4-1': [row(1)] });
+    const before = records({ '1-1': [row(1), row(2), row(3), row(4)] });
+    const o = { stage: 'play', sets: ['1-1', '2-1', '3-1', '4-1', '5-1'], stored, nothing: ['5-1'], first: [{ set: '1-1', row: 'function 1', why: 'known' }], audit: 0.1 };
+    const c = compareRecords({ ...o, found: [{ machine: 'm', records: there, before }], random: () => 0 });
+    expect(c.then.map((h) => [h.set, h.row, h.why])).toEqual([
+      ['1-1', 'function 2', 'its verdict differs'], // a gain too
+      ['1-1', 'function 3', 'its frames on m fell from 60 to 40'],
+      ['4-1', null, 'no stored record'],
+      ['2-1', null, 'no record came back'],
+      ['1-1', 'function 4', 'audit'],
+      ['3-1', 'function 1', 'audit'],
+      ['3-1', 'function 2', 'audit'],
+    ]);
+    // By chance: another draw takes others.
+    expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before }], random: () => 0.99 }).then.at(-1)).toMatchObject({ set: '3-1', row: 'function 18' });
+    // Without a gate before, no frames are judged.
+    expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }], audit: 0 }).then.some((h) => h.why.startsWith('its frames'))).toBe(false);
+  });
+
+  it('is told to the scripts as rows, or as whole sets', () => {
+    const rows = [{ set: '1-1', row: 'function 3', why: '' }, { set: '1-1', row: 'roll', why: '' }, { set: '2-1', row: null, why: '' }];
+    expect(onlyList(rows, new Map([['2-1', 2]]))).toEqual(['1-1 3', '1-1 roll', '2-1 1', '2-1 2', '2-1 roll']);
+    expect(commandHere('sweep', rows, '/o/x.json', '/o/x')).toBe('KB_SWEEP_ONLY="/o/x.json" KB_SWEEP_OUT="/o/x" npx tsx scripts/drags/sweep.ts http://localhost:5174 --jobs 2 --shift --listed --force');
+    expect(commandHere('locomotion', rows, '/o/x.json', '/o/x')).toBe('KB_LOCOMOTE_ALLROWS=1 npx tsx scripts/drags/locomote.ts http://localhost:5174 1-1 2-1');
+    expect(commandHere('pairs', rows, '/o/x.json', '/o/x')).toBe('npx tsx scripts/drags/switch.ts http://localhost:5174 1-1 2-1 --pairs');
+  });
+
+  it('is put into a record row by row, and each row says where its figures are from', () => {
+    const stored = { commit: 'old', date: 'then', functions: [row(1), row(3)], roll: { worst: 15 } };
+    const now = takeRows(stored, { commit: 'new', date: 'now', functions: [row(1, 'plays', 9), row(2), row(3, 'does not play')], roll: { worst: 5 } }, ['function 1', 'function 2'], 'a mac');
+    const [old, fresh] = [{ commit: 'old', date: 'then', machine: 'a mac' }, { commit: 'new', date: 'now', machine: 'a mac' }];
+    expect(now).toEqual({ commit: 'old', date: 'then', functions: [{ ...row(1, 'plays', 9), from: fresh }, { ...row(2), from: fresh }, { ...row(3), from: old }], roll: { worst: 15, from: old } });
+    // A row keeps where it is from at the next gate.
+    expect(takeRows(now, { commit: 'newer', date: 'later', functions: [row(3)] }, ['function 3'], 'a mac').functions!.map((f) => f.from!.commit)).toEqual(['new', 'new', 'newer']);
+  });
+
+  it('is compared with what the runners found where it is an audit', () => {
+    const top = mkdtempSync(join(tmpdir(), 'runners-take-'));
+    folders.push(top);
+    for (const folder of ['data/panel', 'here']) mkdirSync(join(top, folder), { recursive: true });
+    const stored = records({ '1-1': [row(1), row(2), row(3)], '2-1': [row(1)] });
+    for (const [set, record] of stored) writeFileSync(join(top, 'data/panel', `${set}.json`), JSON.stringify(record));
+    writeFileSync(join(top, 'here/1-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'm', functions: [row(1), row(2, 'does not play')] }));
+    writeFileSync(join(top, 'here/2-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'another', functions: [row(1)] }));
+    const audit = (set: string, n: number) => ({ set, row: `function ${n}`, why: 'audit', audit: true as const, there: 'plays' });
+    const { text, toLookAt } = take({ checkout: top, stage: 'play', stored, lists: [{ rows: [audit('1-1', 1), audit('1-1', 2), audit('1-1', 3), audit('2-1', 1)], folder: join(top, 'here') }] });
+    expect(text).toMatch(/play: 2 rows played here, 1 verdicts not as the commit stores them/);
+    expect(text).toMatch(/Audit: 2 played, 1 not as on the runner/);
+    expect(text).toMatch(/- 1-1 function 2: plays on the runner, does not play here/);
+    expect(text).toMatch(/- 1-1 function 3: not played here/);
+    expect(text).toMatch(/- 2-1: its stored record was made in another way/);
+    expect(text).toMatch(/\| 2 \| new \|\n\| 2 \| old \|/);
+    expect(toLookAt).toBe(true);
+    expect(JSON.parse(readFileSync(join(top, 'data/panel/1-1.json'), 'utf-8')).functions.map((f: { verdict: string }) => f.verdict)).toEqual(['plays', 'does not play', 'plays']);
+    expect(JSON.parse(readFileSync(join(top, 'data/panel/2-1.json'), 'utf-8'))).toEqual(stored.get('2-1'));
+  });
+});
+
+describe('the test browser', () => {
+  it.concurrent("is installed by the commit's own Playwright, and a failure is told", () => {
+    const w = world();
+    w.runner.uses.push('viewer');
+    const cli = join(w.runner.folder, 'kinebrick/node_modules/playwright/cli.js');
+    mkdirSync(join(cli, '..'), { recursive: true });
+    writeFileSync(cli, "console.log('asked:', process.argv.slice(2).join(' '));");
+    const good = start(w, 'browser', w.commit);
+    expect(good.stdout).toMatch(/Installed\.\n\nasked: install --only-shell --no-progress chromium\n/);
+    expect(good.status).toBe(0);
+    writeFileSync(cli, "console.error('no way there'); process.exitCode = 1;");
+    const bad = start(w, 'browser', w.commit);
+    expect(bad.stdout).toMatch(/could not be installed[\s\S]*no way there/);
+    expect(bad.status).toBe(1);
   });
 });
 

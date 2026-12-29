@@ -1,7 +1,8 @@
 // The test runner's own script (docs/test-runners.md): it runs on another machine of the local network
 // and does one job at a time for the dispatcher (dispatch.ts) on the main machine. A job is a commit and
 // a kind of run: the function check of named sets, the tests, single functions timed one by one, a script
-// of the commit's that is run once for each set, or one of the viewer's runs in a test browser.
+// of the commit's that is run once for each set, or one of the viewer's runs in a test browser. And one that
+// installs something: the test browser for those.
 //
 // It lies beside the runner's clone, not in it (<folder>/runner.ts and <folder>/kinebrick), as a job
 // moves the clone to its own commit, which may be older than this file. So it imports nothing of the
@@ -51,7 +52,7 @@ export interface Job {
   commit: string;
   // bare-tests: the tests in a checkout with no parts library and no models (see bareCheckout). A kind of its own, so
   // that a runner with an older copy of this file refuses it, and does not run them with the models.
-  kind: 'functions' | 'tests' | 'bare-tests' | 'times' | 'script' | 'viewer';
+  kind: 'functions' | 'tests' | 'bare-tests' | 'times' | 'script' | 'viewer' | 'browser';
   sets?: string[]; // functions: the sets to check
   skip?: boolean; // functions: leave out the sets whose check can't have changed (the check's --skip)
   limit?: number; // functions: the check's --limit, in minutes; viewer: a set is stopped after so many
@@ -122,7 +123,7 @@ export type Emit = (message: Message) => void;
 export function wrongWith(job: Job): string | null {
   const whole = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
   if (!/^[0-9a-f]{40}$/.test(job.commit)) return 'its commit is not a full commit id';
-  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'bare-tests' && job.kind !== 'times' && job.kind !== 'script' && job.kind !== 'viewer') return `its kind "${job.kind}" is not known`;
+  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'bare-tests' && job.kind !== 'times' && job.kind !== 'script' && job.kind !== 'viewer' && job.kind !== 'browser') return `its kind "${job.kind}" is not known`;
   // Never with no set named: the check would take them all.
   if ((job.kind === 'functions' || job.kind === 'script' || job.kind === 'viewer') && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
   if (job.kind === 'times' && !(job.timed?.length && job.timed.every((t) => /^\w+-\w+$/.test(t.set) && whole(t.number)))) return 'it names no functions, or not as a set and a number from 1';
@@ -232,6 +233,9 @@ export function commandOf(job: Job, summary: string): string[] {
   if (job.kind === 'functions') {
     return [tsx, 'scripts/check-functions.ts', ...job.sets!, '--jobs', String(job.processes), ...(job.limit ? ['--limit', String(job.limit)] : []), ...(job.skip ? ['--skip'] : [])];
   }
+  // The test browser that the lock file's Playwright names (Chrome Headless Shell, and a small video tool), fetched
+  // from Playwright's own address into this account's cache folder. No system package, and no other browser.
+  if (job.kind === 'browser') return ['node_modules/playwright/cli.js', 'install', '--only-shell', '--no-progress', 'chromium'];
   const tests = ['node_modules/vitest/vitest.mjs', 'run', ...(job.files ?? []), ...(job.shard ? [`--shard=${job.shard}`] : []), `--maxWorkers=${job.processes}`, '--reporter=default', '--reporter=json', `--outputFile.json=${summary}`];
   if (!job.poolMb) return tests;
   return [tsx, 'scripts/check-pool.ts', 'run', '--mb', String(job.poolMb), '--what', `the tests${job.shard ? `, share ${job.shard}` : ''}`, '--', process.execPath, ...tests];
@@ -370,6 +374,24 @@ export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessE
   return failed ? 1 : 0;
 }
 
+// Ends every process whose command names a folder, and says how many there were. A test browser is in a process
+// group of its own, which a signal to its script's group does not reach; its profile is in the script's temporary
+// folder, and its command names that. The script ends its browser itself, but not where it is killed.
+function endAllIn(folder: string): number {
+  if (process.platform === 'win32') return 0;
+  const rows = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter((line) => line.includes(folder));
+  let ended = 0;
+  for (const row of rows) {
+    try {
+      process.kill(Number.parseInt(row), 'SIGKILL');
+      ended++;
+    } catch {
+      // Gone already.
+    }
+  }
+  return ended;
+}
+
 // A port of this machine that nothing listens on.
 const freePort = () => new Promise<number>((resolve) => {
   const server = createServer().listen(0, '127.0.0.1', () => {
@@ -385,7 +407,9 @@ const freePort = () => new Promise<number>((resolve) => {
 export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string }> {
   const stage = STAGES[job.stage!];
   const log = (text: string) => emit({ type: 'log', text });
-  const folder = mkdtempSync(join(tmpdir(), 'kinebrick-viewer-'));
+  const own = mkdtempSync(join(tmpdir(), 'kinebrick-viewer-'));
+  const [folder, temporary] = [join(own, 'records'), join(own, 'tmp')];
+  for (const f of [folder, temporary]) mkdirSync(f);
   const stored = join(checkout, 'data', stage.records);
   if (existsSync(stored)) cpSync(stored, folder, { recursive: true });
   const port = await freePort();
@@ -403,7 +427,7 @@ export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessE
       await new Promise((r) => setTimeout(r, 250));
     }
     if (gone) return { code: 1, problem: 'its viewer did not start' };
-    const settings = { ...env, ...(job.angle ? { KINEBRICK_ANGLE: job.angle } : {}), ...stage.env, [stage.out]: folder, KB_SWEEP_PAGES: String(job.processes) };
+    const settings = { ...env, ...(job.angle ? { KINEBRICK_ANGLE: job.angle } : {}), ...stage.env, [stage.out]: folder, KB_SWEEP_PAGES: String(job.processes), TMPDIR: temporary };
     const script = (name: string, args: string[], onLine: (line: string) => void) => start(process.execPath, ['node_modules/tsx/dist/cli.mjs', `scripts/drags/${name}.ts`, address, ...args], checkout, settings, onLine);
     // Nothing is played where the browser is not there or draws in software: that takes most of a machine, and a
     // verdict can hang on it. It opens the viewer once, so that the server has made ready what a page asks for.
@@ -439,7 +463,9 @@ export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessE
   } finally {
     server.stop();
     await server.done;
-    rmSync(folder, { recursive: true, force: true });
+    const left = endAllIn(own);
+    if (left) log(`${left} processes of its browsers were still there, and were ended`);
+    rmSync(own, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
@@ -549,6 +575,7 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, 
   onStart(running);
   const code = await running.done;
   rmSync(BARE, { recursive: true, force: true });
+  if (job.kind === 'browser' && code) return { code, problem: 'the test browser could not be installed' };
   return { code, took: running.took() };
 }
 
@@ -572,7 +599,7 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : job.kind === 'viewer' ? `the viewer's ${job.stage} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
+  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : job.kind === 'viewer' ? `the viewer's ${job.stage} for ${job.sets!.length} sets` : job.kind === 'browser' ? 'the test browser' : `the check of ${job.sets!.length} sets`;
   const taken = take(what);
   if (taken) return end(3, taken);
   let current: Running | null = null;
