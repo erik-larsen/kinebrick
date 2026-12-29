@@ -2256,6 +2256,13 @@
       "what": "Four measures that ask more of a row, each found because a row read \"works\" for the wrong reason: the way a control goes (two winches wound their hooks the wrong way); steering also run on the floor (two of eleven lifted rows turn less there); a stop that a first step has reached; and a report of rows that pass by turning little. Corrections: decision 67 on the 42122's steering crank was wrong in its ground; the 41999's body shell is a function, freed by opening both doors; a pawl is no function of its own where LEGO shows it as a step of the winch it locks."
     }
   ],
-  "qaNext": 24,
-  "qa": []
+  "qaNext": 25,
+  "qa": [
+    {
+      "n": 24,
+      "asked": "2026-12-28 20:15",
+      "q": "should the 9800x3d pc get more than 8 node processes (has 16 threads)",
+      "a": "Perhaps a few more, but I expect its knee near 8, and the measurement decides, by your own rule. It runs at 8 tonight for a second reason: its drive dropped out at 14.\n\n**Why 16 threads do not mean 16 processes**\n- **The chip has 8 cores.** Its 16 threads are each core shown twice. Two processes on one core share it; together they do perhaps a fifth to a third more than one alone, not twice as much.\n- **Our processes each fill a core.** A process of the check or of the tests computes without a pause, and Node adds helper threads of its own beside it, for clearing memory and compiling. So 8 processes already use more than 8 threads.\n- **The iMac shows the pattern.** It has 10 cores and 20 threads, and its measured knee is 10: beyond that it got no faster. By that pattern the PC's knee is 8. Its large cache could move it a little, in either direction, since more processes also share that cache.\n\n**What decides it:** the runners measure the PC as they measured the iMac, the same job at 4, 6, 8, 10, 12 and 16 processes, with the time and the memory at each. The knee is where more processes stop making it faster. If that is 10 or 12, it gets 10 or 12.\n\n**Why 8 tonight, whatever the knee:** the drive dropped out six minutes into a run at 14 processes and a load of about 24, and the cause is not known. I bring the load back up in steps and watch the drive at each. If the journal's lines show the cause and it is mended, the measurement goes up to 16 without that worry."
+    }
+  ]
 }
