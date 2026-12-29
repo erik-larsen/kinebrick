@@ -755,7 +755,11 @@ async function start() {
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
   touching.shapes = shapesFrom(shapes);
-  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length))), new Set(), touching);
+  // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
+  // Reset; the address keeps them (see SLIDE). The kept pins are for the model as loaded, with none
+  // asked to slide (see isLoaded).
+  const slid = new Set(SLIDE.filter((p) => p < startParts.length));
+  let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, slid.size ? null : keptFor(new Set(FREE.filter((p) => p < startParts.length))), slid, touching);
   // Its meshes as built, which last in a model in use while the teeth are in each other (see findMeshes).
   const builtMeshes = meshNames(mech.gears, mech.meshes);
   // Those that last where the parts were last read: as built, or with those in force as the model was read where
@@ -987,9 +991,6 @@ async function start() {
     aside.add(key);
     pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null, lasting), key });
   };
-  // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
-  // Reset; the address keeps them (see SLIDE).
-  const slid = new Set(SLIDE.filter((p) => p < startParts.length));
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
   const showSlid = () => {
