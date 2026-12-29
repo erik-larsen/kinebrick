@@ -150,7 +150,7 @@ Each detail by the set it first appears in.
 
 - Pushing the truck along turns the V4 engine's pistons in the back: the middle axle's differential drives a shaft back to the crankshaft through two 16 tooth gears and a clutch gear. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - Pushing the vehicle along turns the V8 engine's pistons: the rear differential drives a shaft forward to the crankshaft. (works)
 

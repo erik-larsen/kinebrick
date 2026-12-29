@@ -75,8 +75,8 @@ Each detail by the set it first appears in.
 | semi-trailer coupling | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
 | spreader | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
 | side stand | 2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) | 1 |
-| rear door | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
-| side panels | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
+| rear door | 2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure) | 1 |
+| side panels | 2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure) | 1 |
 | light mast | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
 | seats | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
 | king pin | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
@@ -337,7 +337,7 @@ Each detail by the set it first appears in.
 
 - *hatch:* The grey hatch on the side of the body, just behind the cab, swings open. (not checked)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - *doors:* Each front door swings open, and a steering link from the door lowers the side step under it. (works)
 - *rear door:* The rear door, with the spare wheel on it, swings open, and the white tray inside slides out. (works)

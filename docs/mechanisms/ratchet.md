@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 
 - *winch:* A pawl on a 5-long axle beside the winch axle's 16-tooth gear, held by a rubber axle joiner, keeps the hook from running down by itself. (skipped)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - *winch:* A ratchet on the winch stops it unwinding under load. (skipped)
 

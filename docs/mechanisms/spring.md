@@ -188,7 +188,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (partly)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - *suspension:* Shock absorbers on each axle let the track units rise and fall. (skipped)
 
