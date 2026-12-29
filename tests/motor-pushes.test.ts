@@ -246,7 +246,7 @@ describe('a paddle on the card', () => {
     const start = [paddle, ...gears].map((p) => v.pose(p));
     const seen: number[][] = [];
     let done = 0;
-    expect(v.interaction.startMotor(paddle, v.seenFrom, false, undefined, false, way, [], false, false, { reach, done: () => done++ })).toBeNull();
+    expect(v.interaction.startMotor(paddle, v.seenFrom, false, undefined, false, way, [], false, false, { reach, done: () => done++, paddle: true })).toBeNull();
     for (let i = 0; i < 400 && !done && v.interaction.motorRunning(); i++) {
       await v.run(1);
       seen.push([paddle, ...gears].map((p, k) => {
@@ -308,6 +308,26 @@ describe('a paddle on the card', () => {
       expect(v.interaction.startMotor(1366, v.seenFrom, false, undefined, false, 1, [], false, false)).toBeNull();
       await v.run(60);
       expect(further > 0).toBe(asked);
+    }, 60_000);
+  }
+
+  // Nor one whose leg ends where its reach does, with nothing met: only a row that its check found to be a paddle's is
+  // asked there (the 42083's front suspension was asked at each of its ends).
+  for (const paddle of [true, false]) {
+    it.skipIf(missing(BUGATTI))(`is ${paddle ? '' : 'not '}asked what stops it at the end of its reach, ${paddle ? "a paddle's row" : "another's"}`, async () => {
+      const v = await viewer(BUGATTI, false);
+      const kin = v.s.kin;
+      const turnJoint = kin.turnJoint.bind(kin);
+      let further = 0;
+      kin.turnJoint = (j, by, allowed, maxStep) => {
+        if (Math.abs(by) === 0.02) further++;
+        return turnJoint(j, by, allowed, maxStep);
+      };
+      let done = 0;
+      expect(v.interaction.startMotor(1366, v.seenFrom, false, undefined, false, 1, [], false, false, { reach: [-0.06, 0.06], done: () => done++, paddle })).toBeNull();
+      for (let i = 0; i < 200 && !done; i++) await v.run(1);
+      expect(done).toBe(1);
+      expect(further).toBe(paddle ? 2 : 0);
     }, 60_000);
   }
 
