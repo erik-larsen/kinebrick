@@ -798,6 +798,12 @@ export class Collisions {
   // radians short of its place as loaded, where its brick p234 meets the frame's pin p231 as built.
   private nearAsLoaded: Set<number> | null = null;
   keepNearAsLoaded = false;
+  // The pairs left out as the mechanism was last read, before any click (see watchAgain).
+  private skipAsRead = new Set<number>();
+  // What was tested until the mechanism is read afresh: the body each part moved with, and the parts that
+  // stopped nothing (see watch's `shifted`).
+  private wholeBefore: number[] | null = null;
+  private ignoredBefore = new Set<number>();
   // For each pair tested for nearness, whether it was near, and how the second part sat relative
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
   // (after a shift, only the parts the shift moved are).
@@ -961,7 +967,15 @@ export class Collisions {
   // remembers them. `whole`, where given: the body each part moves with, where friction pins that
   // were freed hold bodies fast to each other again (see Kinematics.whole): not tested against each
   // other.
-  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf) {
+  // `only`: just the pairs of these parts, the others left out as they were (see watchAgain).
+  // `shifted`, where a model in use is read afresh: the parts a shift slid. A pair tested until now that
+  // touches is a control at its stop, and stays tested; left out as near, the stop was gone (the 8416's
+  // steering knob p670 went 0.25 radians on through it). Not a pair of the shifted parts, nor one that
+  // overlaps: the stop must never trap the model.
+  // `geared`: the meshes that came or went, as meshedOtherwise gives them. Nor a gear of one of these with a part
+  // of the other gear's body: the 8466's outer steering gear p716, out of its rack at the lock, stands still from then on,
+  // and tested against the rack's pin p703 it held the wheel fast.
+  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
     partMatrices = this.stood(partMatrices);
@@ -983,11 +997,18 @@ export class Collisions {
     // model may stand at the obstacle where the mechanism is read afresh (a pin freed, a gear shifted),
     // and would go through it from there (see passWhereItOverlaps too).
     const leftOut = (a: number, b: number) => (this.nearAsLoaded && this.atObstacle(a, b) ? this.nearAsLoaded.has(pairNumber(a, b, n)) : this.isNear(a, b, partMatrices));
-    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => leftOut(a, b)).map(([a, b]) => pairNumber(a, b, n)));
+    const asked = (a: number, b: number) => !only || only.has(a) || only.has(b);
+    const [was, skipped, passed] = [this.wholeBefore, this.skip, this.ignoredBefore];
+    const gearedPair = (a: number, b: number) => geared.some(([gear, others]) => (gear === a && others.has(b)) || (gear === b && others.has(a)));
+    const atItsStop = (a: number, b: number) => shifted !== null && was !== null && !shifted.has(a) && !shifted.has(b) && !gearedPair(a, b)
+      && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.overlap(a, b, partMatrices);
+    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b) && !atItsStop(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     this.nearAsLoaded ??= near;
-    this.skip = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
+    if (!only) this.skipAsRead = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
+    this.skip = only ? new Set([...this.skipAsRead, ...near]) : this.skipAsRead;
     this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
     this.clearAt = null; // other groups may stand in contact there
+    [this.wholeBefore, this.ignoredBefore] = [whole, this.ignored];
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
     this.frameOf = new Map();
@@ -1018,6 +1039,15 @@ export class Collisions {
         break;
       }
     }
+  }
+
+  // After a paddle has clicked a pin wheel a step on: the pairs of the wheel's parts (`wheel`) that touch where
+  // they now stand are left out too. The wheel's four pins stand in each other's places, and where
+  // one touched the beam beside the wheel as built, the next one now does: tested, that pair held the 42083's
+  // paddle fast after one click. The wheel's alone: with every pair worked out again, whatever else stood at its
+  // stop as the paddle clicked went on through it (the 42083's drive lever p1257, 0.51 radians and then 0.73).
+  watchAgain(wheel: Set<number>, partMatrices: Matrix4[]) {
+    if (this.last) this.watch(this.last.bodyOf, this.last.connected, partMatrices, this.last.whole, wheel);
   }
 
   // How each part sits in its body's frame (see bodyBox) as the frames are now, worked out when

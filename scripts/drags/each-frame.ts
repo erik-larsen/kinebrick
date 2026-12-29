@@ -11,11 +11,13 @@
 //     frame of the model if -1). Where every part stood is kept in window.placesAtStart.
 //   stop(): no more; gives for each pair the largest figure (LDU or degrees, as motionOf in drag.ts) and in
 //     how many frames it was 1 or more; null if no motor started.
+// `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
+//   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
 export const EACH_FRAME = `(() => {
   const w = window;
   if (w.kbEach) return;
   const k = w.kinebrick;
-  let frame = -1, pairs = [], waiting = false, watched = null, reading = null;
+  let frame = -1, pairs = [], turns = [], waiting = false, watched = null, reading = null;
   // Each part from its body's pose: the places of all the parts (matrices) take too long for each frame, and
   // are asked for only where the mechanism has been read afresh.
   const places = (all) => {
@@ -27,7 +29,18 @@ export const EACH_FRAME = `(() => {
     return new Map(pairs.flat().map((part) => [part, poseOf(part).multiply(reading.inBody.get(part))]));
   };
   const against = (at, part, ref) => at.get(ref).clone().invert().multiply(at.get(part));
+  // (A mechanism read afresh counts its joints' angles from there.)
+  const lookAtTurns = () => {
+    for (const t of turns) {
+      const link = k.kin.parentLink?.(k.mech.bodyOf[t.part]);
+      if (!link) continue;
+      const angle = k.kin.jointAngles[link.joint];
+      if (t.kin === k.kin) t.at += angle - t.angle;
+      [t.kin, t.angle, t.most] = [k.kin, angle, Math.max(t.most, Math.abs(t.at))];
+    }
+  };
   const look = () => {
+    lookAtTurns();
     const at = places();
     pairs.forEach(([part, ref], i) => {
       const before = watched[i].before;
@@ -48,6 +61,7 @@ export const EACH_FRAME = `(() => {
     w.placesAtStart = k.matrices();
     const at = places(w.placesAtStart);
     watched = pairs.map(([part, ref]) => ({ before: against(at, part, ref), most: 0, frames: 0 }));
+    lookAtTurns();
     w.kbFrames.onFrame = look;
   };
   for (const name of ['startMotor', 'startAir', 'startSpring']) {
@@ -58,7 +72,8 @@ export const EACH_FRAME = `(() => {
     };
   }
   w.kbEach = {
-    watch: (list) => {
+    watch: (list, controls = []) => {
+      turns = controls.map((part) => ({ part, kin: null, angle: 0, at: 0, most: 0 }));
       frame = k.mech.bodyOf.indexOf(0);
       pairs = list.map(([part, ref]) => [part, ref < 0 ? frame : ref]);
       [waiting, watched, reading, w.placesAtStart, w.kbFrames.onFrame] = [true, null, null, null, null];
@@ -69,5 +84,6 @@ export const EACH_FRAME = `(() => {
       [waiting, watched, w.kbFrames.onFrame] = [false, null, null];
       return out;
     },
+    turned: () => turns.filter((t) => t.kin).map((t) => [t.part, t.most]),
   };
 })()`;
