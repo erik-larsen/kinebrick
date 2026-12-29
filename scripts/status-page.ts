@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { bucketOf, framesOf, markMisjudged, misjudgedNow, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
+import { bucketOf, framesOf, type Locomotion, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -71,12 +71,18 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // list says it moves. A record made before the sweep timed one call has no first figure.
   // Last, its frames (see framesOf): Erik's bar of 10 frames a second in the worst second.
   const panel = played(set.set);
-  const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
+  const playRows = new Map((panel?.functions ?? []).map((f) => [f.function, f]));
   // A rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it says
   // stay; see rigidRow in check-functions.ts) counts as any function: works, partly or no by the
   // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
   // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
-  const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
+  // After them, when and at which commit those frames were taken: a gate may leave a row's older figures standing.
+  const times = new Map((sweep?.functions ?? []).map((f) => {
+    const play = playRows.get(f.function);
+    const frames = framesOf(f.fps, play?.fps);
+    const taken = !frames ? null : f.fps?.worst === frames[0] ? takenAt(sweep!, f) : takenAt(panel!, play!);
+    return [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', frames, taken]];
+  }));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
   const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set));
@@ -84,6 +90,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Where its frame figures were taken, as [date, commit, how many] (see figuresFrom in green.ts).
+    figures: status.figures,
     // Its spring functions, by number, while they don't count towards green (see green.ts).
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.

@@ -156,6 +156,8 @@ It puts each row that was played into its set's record in `data/`, with `from`: 
 npx tsx scripts/runner/dispatch.ts share claude/some-join play --base 6845be051 --audit 0.3
 ```
 
+From the second shared gate on, the runners have frames of their own to compare with. Then `--slow moved`, together with `--base`, takes fewer of the rows stored under 20 frames a second: only those stored at 8 to 12, right at the bar, and those whose frames moved by a tenth or more, either way, on the runner that played them. The others keep this machine's stored figures. The status page shows when and at which commit each figure was taken.
+
 ### What a runner needs for it
 
 Beyond the rest:
