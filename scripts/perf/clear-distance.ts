@@ -24,7 +24,7 @@ const doubles = new WeakMap<object, Any>();
 function doubleOf(c: Any): Any {
   let d = doubles.get(c);
   if (!d) {
-    d = Object.assign(Object.create(proto), c, { keepDistances: false, groups: [], frameOf: new Map(), built: new Map(), skip: new Set(), known: new Map(), clear: new Map(), boxNumbers: [] });
+    d = Object.assign(Object.create(proto), c, { keepDistances: false, groups: [], frameOf: new Map(), sides: new Map(), partsOn: new Map(), skip: new Set(), known: new Map(), clear: new Map(), boxNumbers: [] });
     doubles.set(c, d);
   }
   d.ignored = c.ignored;
