@@ -95,7 +95,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Rack and pinion steering](rack-steering.md) | 74 | 1977 | 6 | 13 | 11 | 8 | 29 | 7 | 75 works, 1 partly |
-| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 21 works, 6 partly, 2 no |
+| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 22 works, 6 partly, 1 no |
 | [Swivelling axle steering](swivel-axle-steering.md) | 4 | 1993 |  |  | 1 |  | 3 |  | 4 works |
 | [Articulated steering](articulated-steering.md) | 6 | 2001 |  |  |  | 1 | 4 | 1 | 6 works, 1 partly |
 | [Multi-axle steering](multi-axle-steering.md) | 12 | 1990 |  |  | 2 | 1 | 7 | 2 | 12 works, 2 partly |
@@ -181,7 +181,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Electric motor](electric-motor.md) | 31 | 1989 |  | 1 | 2 | 2 | 20 | 6 | 78 works, 3 partly, 1 no, 1 skipped, 5 not checked |
+| [Electric motor](electric-motor.md) | 31 | 1989 |  | 1 | 2 | 2 | 20 | 6 | 79 works, 3 partly, 1 skipped, 5 not checked |
 | [Remote control](remote-control.md) | 11 | 2007 |  |  |  | 1 | 6 | 4 | 19 works, 2 not checked |
 | [Pneumatic pump](pneumatic-pump.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 6 works, 7 skipped |
 | [Pull-back motor](pull-back-motor.md) | 11 | 1998 |  |  | 1 |  | 9 | 1 | 11 works, 11 skipped |
@@ -194,7 +194,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Ratchet](ratchet.md) | 8 | 1978 | 1 | 1 | 2 | 2 | 1 | 1 | 8 skipped |
 | [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 2 works, 4 skipped |
 | [Catch](catch.md) | 12 | 1998 |  |  | 2 | 2 | 7 | 1 | 9 works, 2 partly, 2 no, 4 skipped |
-| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 19 works, 10 partly, 1 no, 31 skipped |
+| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 20 works, 9 partly, 1 no, 31 skipped |
 
 ### Simple motions
 

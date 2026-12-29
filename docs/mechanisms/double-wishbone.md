@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 - The front wheels have independent suspension: each rides on a pair of suspension arms, sprung by its own shock absorber, and rises and falls on its own. (works)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
 - Each front wheel moves up and down on its own pair of suspension arms (independent suspension), sprung by an extra-stiff shock absorber. (works)
 
