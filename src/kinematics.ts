@@ -1040,7 +1040,11 @@ export class Kinematics {
   // held there, found another way on: the 42115's function 7 stopped at 28.9 degrees and, asked again as the page asks
   // at every frame, went on to 34.6 on play.
   private endRefused = false;
-  private endAt: { joint: number; way: number; angles: number[]; frozen: string } | null = null;
+  // The slides at an end of their travel that stopped the last turn asked with a test, and where each stood as it ended:
+  // none where something else did, or a lever's stop.
+  endSlides: { joint: number; offset: number }[] = [];
+  private stoppedBy: number[] | null = null; // the same, as a step finds them
+  private endAt: { joint: number; way: number; angles: number[]; frozen: string; slides: { joint: number; offset: number }[] } | null = null;
   // Where a turn last stopped at one (see turnJoint), and whether that turn was hurried (see inFull).
   private deadPoint: { joint: number; way: number; angles: number[]; hurried: boolean } | null = null;
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
@@ -2884,15 +2888,19 @@ export class Kinematics {
   // told so (a gear off its rack).
   private endPassed(): (() => number | null) | null {
     const past: { at: () => number; end: number; now: number }[] = [];
+    const slides: number[] = [];
     this.mech.joints.forEach(({ range, sliding, turnStops, stopParts }, j) => {
       const look = (at: () => number, [low, high]: [number, number], slack: number) => {
         const now = at();
         if (now < low - slack || now > high + slack) past.push({ at, end: now < low ? low - slack : high + slack, now });
       };
       if (turnStops && stopParts) look(() => this.revoluteTurn(j), turnStops, TURN_STOP_TOLERANCE);
+      const before = past.length;
       if (range && sliding && !this.noFurther(j)) look(() => this.slideOffset(j), range, LIMIT_TOLERANCE);
+      if (past.length > before) slides.push(j);
     });
     if (!past.length) return null;
+    this.stoppedBy = slides.length === past.length ? slides : null;
     return () => {
       const shares = past.map(({ at, end, now }) => (end - at()) / (now - at()));
       return shares.every((x) => x >= 0 && x <= 1) ? Math.min(...shares) : null;
@@ -7787,15 +7795,18 @@ export class Kinematics {
     const end = this.endAt;
     if (allowed && end && end.joint === joint && end.way === way && end.frozen === [...this.frozen].join() && this.jointAngles.every((a, k) => a === end.angles[k])) {
       this.endReached = true;
+      this.endSlides = end.slides;
       return back;
     }
     const from = this.snapshot();
     const onPlay = this.onPlay;
     this.endRefused = false;
+    this.stoppedBy = null;
     const turned = this.turnPastGrazes(joint, angle - back, allowed, maxStep);
+    const by = this.stoppedBy as number[] | null;
+    this.endSlides = by && (this.endRefused || this.endReached) ? by.map((j) => ({ joint: j, offset: this.slideOffset(j) })) : [];
     this.noteTrail(joint, turned, from, this.onPlay - onPlay);
-    // (A motor's frame out of its tries may have ended short of it.)
-    if (allowed && this.endRefused && !(this.triesLeft !== null && this.triesLeft < 0) && Math.abs(angle - back - turned) > 1e-9) this.endAt = { joint, way, angles: this.jointAngles.slice(), frozen: [...this.frozen].join() };
+    if (allowed && this.endRefused && Math.abs(angle - back - turned) > 1e-9) this.endAt = { joint, way, angles: this.jointAngles.slice(), frozen: [...this.frozen].join(), slides: this.endSlides };
     return back + turned;
   }
 
@@ -7934,12 +7945,11 @@ export class Kinematics {
     // Refused its very first step though nothing gave way: closed on by halves as a later step is, and never past the
     // step that was refused, before it is asked whether that is a contact the turn only brushes, which can be told
     // only from right beside it. So too the first step of a turn that goes on from the last, where a turn on the
-    // working set fell back to the full one and gave nothing. (A motor's frame looks for
-    // a contact in its own way, and only for an end of travel in this one.)
+    // working set fell back to the full one and gave nothing. (A motor's frame looks for its end in its own way.)
     const goOn = (far: number) => {
       refused = false;
       const went = this.turnJointAsked(joint, far, asked, maxStep);
-      if (went !== 0 || !refused || (this.triesLeft !== null && !this.endRefused)) return went;
+      if (went !== 0 || !refused || this.triesLeft !== null) return went;
       this.closesFirst = this.skipsSet = true;
       try {
         return this.turnJointAsked(joint, far / Math.ceil(Math.abs(far) / maxStep), asked, maxStep);
@@ -8682,7 +8692,7 @@ export class Kinematics {
       // the next frame looks on from there, on the set, whose steps cost a fraction of the whole mechanism's.
       // Only where the set goes no further in the least steps is the whole mechanism asked, from there, whether
       // it does. If so, the next frame goes on.
-      if (why === 'short' && this.hurried() && !this.endRefused && !ws!.lone && ws!.plays === undefined) {
+      if (why === 'short' && this.hurried() && !ws!.lone && ws!.plays === undefined) {
         if (this.triesLeft! < 0) return turned;
         if (Math.abs(turned) <= 1e-12) this.restoreStepState(saved);
         this.ws = null;
@@ -9377,6 +9387,7 @@ export class Kinematics {
       this.endHeld = new Set();
       const free = this.jointMotionNearOrigin(joint, false) !== null;
       this.endHeld = held;
+      if (free) this.stoppedBy = [...held];
       return free;
     };
     while (Math.abs(angle - turned) > 1e-12) {
@@ -9391,6 +9402,7 @@ export class Kinematics {
       // knob, stopped at once before decision 192, turned 2.5 radians so and didn't come back).
       if (!motion && this.blockedByEnds) {
         this.endReached = true;
+        this.stoppedBy = this.endHeld.size ? [...this.endHeld] : null;
         break;
       }
       // Holds chosen where a drag started may not suit it further on (as a steered car's
@@ -9409,6 +9421,14 @@ export class Kinematics {
       if (this.played && afterRefusal) {
         if (TRACE) trace({ event: 'stopped', joint, turned, why: 'play past a refused step' });
         return stop(turned);
+      }
+      // Nor, in a motor's frame, on play where all that keeps the joint from an exact motion is a slide at the end of its
+      // travel: that is where the travel ends. The 42037's rear arm went from 2.1 to 3.6 degrees so, its loops 0.33 LDU
+      // open, and refused such steps took it four long frames at each return. The end is kept, so that the frame's other
+      // turns are not asked again.
+      if (this.played && this.triesLeft !== null && heldAtAnEnd()) {
+        this.endReached = this.endRefused = true;
+        break;
       }
       // What a resting body rests on (see Rest) may change in a step (a pin coming round under a push
       // rod), and with it how fast it goes, as a dead point wouldn't.
@@ -9584,13 +9604,6 @@ export class Kinematics {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         this.refusedAt = Math.abs(step);
-        // In a motor's frame it is asked before the tries are counted whether slides at their ends are what holds it (see
-        // below): that is an end. Looked for by smaller steps on play, the 42037's rear arm took four frames of 0.4 to
-        // 1.3 seconds to turn back, right beside the end of its shock absorber.
-        if (played && this.triesLeft !== null && heldAtAnEnd()) {
-          this.endReached = this.endRefused = true;
-          break;
-        }
         // Said to be a dead point only in the least steps there are, or the second time, when the motor has asked
         // again with fresh holds: until then the next frame looks on.
         if (this.outOfTries(step)) return this.triesLeft! < -1 || Math.abs(step) <= LEAST_TURN_STEP * (1 + 1e-6) ? stop(turned) : turned;
@@ -9711,18 +9724,17 @@ export class Kinematics {
         // nothing else changed, the search would find it again (the 8110's steering met its stop in
         // 9 tries of about 1.3 s each).
         const moved = Math.abs(turned) > 1e-12 || underWay;
-        // (In a motor's frame too: an end costs one step more and none of its tries. Left to look for it by them, it
-        // stopped short of it with nothing kept, and asked again a moment later it went on past it: the 42115's function 7,
-        // the 42037's 4 and the 42056's 6.)
-        const passed = this.endPassed();
+        // (Not in a motor's frame, which goes on from an end where the control has an exact way on, with the slide held:
+        // the 42037's rear arm, past 2 degrees down, to the contact at 8.5. See below for the way on it has not.)
+        const passed = this.triesLeft !== null ? null : this.endPassed();
         this.endRefused = passed !== null;
         const hanging = turned === 0 && meetsHanging(this);
-        if ((moved || this.closesFirst) && most > LEAST_TURN_STEP * (1 + 1e-6) && (passed !== null || !this.outOfTries(step))) {
+        if ((moved || this.closesFirst) && most > LEAST_TURN_STEP * (1 + 1e-6) && !this.outOfTries(step)) {
           if (TRACE) trace({ event: 'undone', joint, turned, step, why: 'not allowed', met: this.met?.() ?? this.atLimit() });
           this.restore(before);
           this.refusedAt = Math.abs(step);
           // On a working set, not: closed on, the turn ends short, and is worked in full (see turnJointSet).
-          if (this.wsActive && (this.triesLeft === null || passed !== null)) break;
+          if (this.wsActive && this.triesLeft === null) break;
           ahead = motion;
           closeOn(Math.abs(step), passed?.() ?? null);
           halved = true;
@@ -9751,7 +9763,7 @@ export class Kinematics {
         }
         if (TRACE) trace({ event: 'stopped', joint, turned, step, why: 'not allowed', met: this.met?.() ?? this.atLimit() });
         this.restore(before);
-        if (turned === 0) refused(step1!, closing || (this.triesLeft !== null && passed === null) ? null : { size: Math.abs(step), toEnd: passed?.() ?? null, hanging });
+        if (turned === 0) refused(step1!, closing || this.triesLeft !== null ? null : { size: Math.abs(step), toEnd: passed?.() ?? null, hanging });
         break;
       }
       if (TRACE && played) trace({ event: 'played', joint });

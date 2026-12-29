@@ -2383,10 +2383,7 @@ export function setUpInteraction(s: InteractionSetup) {
       return false;
     }
     // No further so either: it is an end, where the search came to it.
-    // Nor where it went on, but by opening its loops: that is the pins' play past the end (the 42037's rear arm, from a hair
-    // before the end of its travel, a degree on at each such frame, its loops 0.33 LDU open).
-    const opened = again && !blocked && Math.abs(turned) > 1e-9 && s.kin.loopOpening().most > MOTOR_CLOSED;
-    const ended = again && !blocked && (opened || Math.abs(turned - angle) > 1e-9);
+    const ended = again && !blocked && Math.abs(turned - angle) > 1e-9;
     if (ended) {
       s.kin.restore(again.end!);
       turned = again.gone;

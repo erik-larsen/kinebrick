@@ -953,14 +953,16 @@ describe("a pushed card row's aim", () => {
 // another way on, on play. The page asks again at every frame, and a motor's frame a few times over. The function check
 // can't see it, as it ends a way at the first turn that falls short.
 describe('an end of travel, asked on again', () => {
-  // The part turned, the way looked at, and how far it goes at most (degrees).
-  const ROWS: [string, string, number, 1 | -1, number][] = [
-    ["the 42037's function 4", 'omr/42037-1 Formula Off-Roader.mpd', 58, 1, 2.3],
-    ["the 42115's function 7", 'omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd', 1468, -1, 29],
-    ["the 42056's function 6", PORSCHE, 757, 1, 7.2],
+  // The part turned, the way looked at, how far it goes at most that way (degrees), and how far apart the places may lie
+  // where the motor turns back there. (The 42037's other way ends at a contact that wanders with its loose steering.)
+  const ROWS: [string, string, number, 1 | -1, number, number][] = [
+    ["the 42037's function 4", 'omr/42037-1 Formula Off-Roader.mpd', 58, 1, 2.3, 0.2],
+    ["the 42115's function 7", 'omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd', 1468, -1, 29, 0.2],
+    ["the 42056's function 6", PORSCHE, 757, 1, 7.2, 0.2],
+    ["the 42000's function 6", GRAND_PRIX, 278, 1, 6, 0.2],
   ];
   const degrees = (x: number) => (x * 180) / Math.PI;
-  for (const [name, file, part, way, end] of ROWS) {
+  for (const [name, file, part, way, end, apart] of ROWS) {
     it.skipIf(missing(file))(`stands under a hand (${name})`, async () => {
       const { mech, kin } = await loadModel(file, true);
       const body = mech.bodyOf[part];
@@ -975,38 +977,36 @@ describe('an end of travel, asked on again', () => {
       expect(Math.abs(kin.turnJoint(joint, -way * 0.01, allowed))).toBeGreaterThan(0.009); // and turns back from there
     }, 60_000);
 
-    it.skipIf(missing(file))(`stands under the motor (${name})`, async () => {
+    // A motor's part goes on from there where it has an exact way on, the slide held at its end, but never on play, and
+    // turns back at the same place each time: the end is remembered by the slide, whatever a loose part has done since.
+    for (const frame of name.includes('42037') ? [0.012, 1 / 30, 0.04] : [1 / 30]) it.skipIf(missing(file))(`is where the motor turns back, each time (${name}, frames of ${Math.round(1000 * frame)} ms)`, async () => {
       const v = await viewer(file);
       const kin = v.s.kin;
       const { joint } = kin.parentLink(v.mech.bodyOf[part])!;
-      let refused = false;
-      const blockedBy = v.s.blockedBy;
-      v.s.blockedBy = () => {
-        const pair = blockedBy();
-        if (pair) refused = true;
-        return pair;
-      };
-      let ended: { way: number; angles: number[] } | null = null;
-      let [ends, wentOn, most] = [0, 0, 0];
-      const turnJoint = kin.turnJoint.bind(kin);
-      kin.turnJoint = (j, by, allowed, maxStep) => {
-        const again = ended && ended.way === Math.sign(by) && ended.angles.every((a, k) => a === kin.jointAngles[k]);
-        refused = false;
-        const went = turnJoint(j, by, allowed, maxStep);
-        if (again && Math.abs(went) > 1e-7) wentOn++;
-        ended = (refused || kin.endReached) && Math.abs(went - by) > 1e-9 ? { way: Math.sign(by), angles: kin.jointAngles.slice() } : null;
-        if (ended) ends++;
-        return went;
-      };
-      v.interaction.setMotorRpm(10);
+      v.interaction.setMotorRpm(20);
       expect(v.interaction.startMotor(part, v.seenFrom, false)).toBeNull();
-      await v.run(120, () => (most = Math.max(most, degrees(way * kin.jointAngles[joint]))), 1 / 20, 1 / 20);
+      const seen: number[] = [];
+      await v.run(200, () => seen.push(way * degrees(kin.jointAngles[joint])), frame, frame);
       expect(v.interaction.motorRunning()).toBe(true);
-      expect(ends).toBeGreaterThan(1);
-      expect(wentOn).toBe(0);
-      // (Not the 42056's: a step that begins within END_CLOSE of the slide's end holds it there and goes on another way,
-      // in a hand's pieces of a degree too. That hangs on where the steps fall, not on being asked again.)
-      if (file !== PORSCHE) expect(most).toBeLessThan(end);
+      expect(kin.onPlay).toBe(0);
+      const back: number[] = [];
+      let up = false;
+      let [turnedAt, shortest] = [NaN, Infinity]; // where it last turned back, either way, and its shortest stroke since the first
+      for (const [i, at] of seen.entries()) {
+        const by = at - (seen[i - 1] ?? at);
+        if (Math.abs(by) <= 1e-3) continue;
+        if (by > 0 !== up && i > 1) {
+          if (up) back.push(seen[i - 1]);
+          if (!Number.isNaN(turnedAt)) shortest = Math.min(shortest, Math.abs(seen[i - 1] - turnedAt));
+          turnedAt = seen[i - 1];
+        }
+        up = by > 0;
+      }
+      expect(back.length).toBeGreaterThan(2);
+      expect(shortest).toBeGreaterThan(1); // it does not tremble at an end, both ways one step on
+      expect(Math.max(...back) - Math.min(...back)).toBeLessThan(apart);
+      // (Without the contacts the 42056's arm has an exact way on past its slide's end.)
+      if (file !== PORSCHE) expect(Math.max(...back)).toBeLessThan(end);
     }, 120_000);
   }
 });
