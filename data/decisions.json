@@ -28,14 +28,6 @@
   },
   "waiting": [
     {
-      "id": "solver-owner-trees",
-      "kind": "Answered",
-      "title": "The solver owner's 124 old scratch worktrees: you said \"Remove them\"",
-      "what": "On 28 December at about 17:20 Erik answered in the main chat: \"Remove them\". Claude passed his words on to the solver owner session, quoted. It removes the 124 folders named in its to-remove.txt one by one and keeps the 17 it still uses. If the app's own safety check stops the command there again, it needs Erik's yes in the solver owner's own window; Claude says so here if that happens. The entry comes off when the solver owner reports the count removed.",
-      "reply": "Nothing to answer, unless the solver owner's window shows a prompt",
-      "since": "2026-12-28"
-    },
-    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -47,8 +39,8 @@
   "coming": [
     {
       "when": "Now",
-      "title": "Erik's reboot of the iMac Pro: at any time, and say when it is up",
-      "what": "On 28 December Erik said that he needs to reboot the iMac that works as the test runner, not urgently, and asked to be told when. Claude wrote \"now\" in the chat at 13:38, with the iMac idle. After an hour without an answer Claude let the queue go on at 14:36, since an idle iMac costs more than a reboot in the middle of a job. So Erik may reboot it at any time: that loses only the job then running, which the runners send again. FileVault is off, so it needs no login at its screen. When it is up, Erik says so in the chat, and the runners ask it for its status and go on."
+      "title": "Erik's restart of the Mac mini: tonight at about 21:40, when Claude writes \"now\"",
+      "what": "On 28 December Erik said that he needs to restart this Mac mini, and chose tonight at 21:40. Everything of Kinebrick runs on it: all sessions, both local viewers, the pool's jobs, and the dispatch that drives the iMac and the PC; a job on a runner ends when this Mac restarts. So the runners start nothing after the join's third step, which ends on the iMac at about 21:40, and every session has its work written down, pushed and out of the temporary folder by 21:30. Claude writes \"now\" in the chat when both runners are idle and the sessions have reported ready. Erik then restarts the Mac mini and opens the app again; on his first message Claude restarts the viewers, the pool's watch and its own wake, and tells the runners and the sessions to go on. Tonight's long runs on the iMac start after that."
     },
     {
       "when": "Now",
@@ -141,19 +133,14 @@
       "what": "The sweep's frame figure ends when a stroke has come to rest, so the work the page does as the pointer lets go, above all reading the mechanism afresh, is not counted (it is counted for a valve's lever already). The second worker builds the measure for every row. It matters on 43 rows in 30 sets. For one gate the figure is printed on its own and does not count; from the gate after it counts under the bar of 10 frames a second, once every set that would lose green by it is named with its cause. Nobody has measured it yet, and it can only make figures worse."
     },
     {
-      "when": "After that",
-      "title": "Speed: collision pairs skipped until they can have met",
-      "what": "Ordered from the train owner on 26 December. The collision test is about a third of a frame on our largest sets, and today it skips only pairs that have not moved at all. Each pair's last clear distance is kept, and the pair is tested again only when their movement could have used it up. The answers must be the same as today's, proved side by side. Expected: about 1.5 times on the largest sets."
-    },
-    {
-      "when": "Later",
-      "title": "Speed: false joints in the other slow sets",
-      "what": "Tried by the third worker on 26 and 27 December, and set aside on its own advice. Pieces tied to each other so that they cannot move were read as one body: 1,013 merges in 117 sets. The gain was small: the 30 functions that go on play took 1,456 seconds where 1,991, and the two slowest steps stay far too slow (the 42082's 2.3 seconds becomes 1.8). And 10 of the merges are wrong by the solver's exact motions: the rule makes the 42081's steering linkage and the 42032's bucket linkage rigid. If taken up again: apply the rule at the end of the reading, allow no merge that the exact motions contradict, then prove it on all sets. The pins rules, which are built, give far more: the 8110's check takes 625 seconds on the iMac where 5,495."
-    },
-    {
       "when": "Next gate",
       "title": "The frame measure: stalls, and a row played after another row",
       "what": "Found on 27 December. The rule for 10 frames a second reads the worst second, so a stall of up to about 1.6 seconds that falls across two seconds passes it; and the trains' measure began 3 seconds after Play, which hid the 10233's stall. The measure will count from the click everywhere and record every gap after the first frame as a stall (the longest, when it came, and how many are over 200 ms): a report only, until one gate's figures of all green sets are seen and a limit is set. In gate 761's records no green set's row has a gap over one second, and five have one over half a second. Ruled the same day: a row's third run, played after another row of its card, counts from gate 762. Under 10 frames in its worst second, it is played twice more on a quiet machine; under 10 in both, its set is not green. In gate 761's records that touches the 42000's two flap rows, and 17 rows of sets that are not green."
+    },
+    {
+      "when": "After that",
+      "title": "Speed: collision pairs skipped until they can have met",
+      "what": "Ordered from the train owner on 26 December. The collision test is about a third of a frame on our largest sets, and today it skips only pairs that have not moved at all. Each pair's last clear distance is kept, and the pair is tested again only when their movement could have used it up. The answers must be the same as today's, proved side by side. Expected: about 1.5 times on the largest sets."
     },
     {
       "when": "After that",
@@ -272,6 +259,11 @@
     },
     {
       "when": "Later",
+      "title": "Speed: false joints in the other slow sets",
+      "what": "Tried by the third worker on 26 and 27 December, and set aside on its own advice. Pieces tied to each other so that they cannot move were read as one body: 1,013 merges in 117 sets. The gain was small: the 30 functions that go on play took 1,456 seconds where 1,991, and the two slowest steps stay far too slow (the 42082's 2.3 seconds becomes 1.8). And 10 of the merges are wrong by the solver's exact motions: the rule makes the 42081's steering linkage and the 42032's bucket linkage rigid. If taken up again: apply the rule at the end of the reading, allow no merge that the exact motions contradict, then prove it on all sets. The pins rules, which are built, give far more: the 8110's check takes 625 seconds on the iMac where 5,495."
+    },
+    {
+      "when": "Later",
       "title": "Speed: the solver on a worker thread for Play",
       "what": "From the review of Kinebrick Studio: its play runs on a worker, so a slow model does not freeze its window. Ours runs on the page's own thread. It makes the page smooth; it does not make a slow model move sooner, so it comes after the mends that do. A large change to how the page and the solver talk; not started and not yet given to a session."
     },
@@ -337,6 +329,11 @@
     }
   ],
   "done": [
+    {
+      "date": "2026-12-28",
+      "n": "777",
+      "what": "A second test runner, Erik's Ubuntu PC (Ryzen 7 9800X3D, 121 GB): all 1,232 functions of 186 sets come out the same to the last digit as on the iMac; all sets in 25 minutes where the iMac takes 43; its knee is 10 processes. Comparisons between machines use only runs of the same code; stored records are made on the Mac mini."
+    },
     {
       "date": "2026-12-28",
       "n": "776",
@@ -2251,13 +2248,6 @@
       "what": "Four measures that ask more of a row, each found because a row read \"works\" for the wrong reason: the way a control goes (two winches wound their hooks the wrong way); steering also run on the floor (two of eleven lifted rows turn less there); a stop that a first step has reached; and a report of rows that pass by turning little. Corrections: decision 67 on the 42122's steering crank was wrong in its ground; the 41999's body shell is a function, freed by opening both doors; a pawl is no function of its own where LEGO shows it as a step of the winch it locks."
     }
   ],
-  "qaNext": 20,
-  "qa": [
-    {
-      "n": 18,
-      "asked": "2026-12-28 12:57",
-      "q": "was contemplating a unified mechanism and mechanism name across all wheeled (non-train and train) and tracked models, which would be the first mechanism listed in the mechanism card: move, roll, or go?  this would unify the most basic mechanism across all mobile sets.  thoughts on a good name?  roll seems ok but not for tracked models.  maybe 'Move model'?  this mechanism would be implied by having wheel or track in touch with ground plane, or train wheel in touch with track",
-      "a": "My pick is **\"Travel\"**, with what it travels on after a colon, as the card's other rows are written: \"Travel: on wheels\", \"Travel: on tracks\", \"Travel: on rails\".\n\n**Why not the others**\n- **\"Roll\"** is wrong for tracks, as you say, and also for the two snowmobiles, which slide on skis.\n- **\"Move model\"** reads as a command where every other row is the name of a thing (\"Turntable\", \"Rack and pinion steering\"). And \"move\" is what every row does, so it does not tell this one apart.\n- **\"Go\"** is too short to read as a name on a card.\n- **\"Drive\"** is the natural word, but it says a motor or an engine, and most of our sets are pushed by hand. It also collides with rows that are a drive already, such as \"Worm drive\".\n\n\"Travel\" is a noun like the other names, is true of wheels, tracks, rails and skis alike, and says nothing about what makes the model go.\n\n**Three things to settle before it is built,** since the idea is sound and reaches further than a name:\n1. **It should come from the reading, not from the function lists.** The locomotion test already knows which sets stand on a tread: 164 pass it today, and three stand on none (the two snowmobiles and the 8203). A row made from that needs no entry in 180 lists, and it does not change the count of 1,232 functions, which are LEGO's own.\n2. **What Play does on it.** I would have it do what the locomotion test's motor does: roll the model forward by about its own length and back. On a train, along the track.\n3. **What becomes of today's rows.** Many cards already have \"Free wheels\" or \"Crawler tracks\", and some of LEGO's functions are this very thing with something added (\"pushing the car along runs the engine\"). The new row would take the place of the plain ones and stand above the others, so that no card says it twice.\n\nIt is not on the To do list yet; say the word and I put it there, with the trains' side to be agreed with the train owner."
-    }
-  ]
+  "qaNext": 25,
+  "qa": []
 }
