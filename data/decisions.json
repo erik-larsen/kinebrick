@@ -28,6 +28,14 @@
   },
   "waiting": [
     {
+      "id": "github-sign-in",
+      "kind": "For you, at the Mac mini",
+      "title": "GitHub's sign-in on the Mac mini is no longer valid: sign in again",
+      "what": "Since the Mac mini's restart of 28 December, GitHub refuses the sign-in stored on this Mac: gh says \"The token in default is invalid\" for the account erik-larsen (and for sgi-demos), and a push ends with \"could not read Password\". Reading the public repository still works. So no session can push a branch, open or read a pull request, or start GitHub's checks, until the sign-in is renewed; work goes on locally, and the two test runners are not affected, since they get their commits from this Mac and not from GitHub. Claude does not sign in to accounts. Why the sign-in went is not known; one common cause is that GitHub keeps only the ten newest sign-ins of one kind for an account and drops the oldest when a new one is made on another machine.",
+      "reply": "In a terminal on the Mac mini run: gh auth login -h github.com (account erik-larsen, HTTPS, and yes to using it for git). Then say so here, and Claude tests it with a push.",
+      "since": "2026-12-28"
+    },
+    {
       "id": "train-owner-stopped",
       "kind": "For you, in the train owner's own window",
       "title": "The train owner session is stopped after the restart: send it one message",
