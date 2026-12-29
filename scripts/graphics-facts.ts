@@ -10,7 +10,8 @@ const ask = (command: string, ...args: string[]) => {
   try {
     said = execFileSync(command, args, { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }).trim();
   } catch (err) {
-    said = `(${(err as Error).message.split('\n')[0].slice(0, 160)})`;
+    const { message, stdout, stderr } = err as { message: string; stdout?: string; stderr?: string };
+    said = `${stdout ?? ''}${stderr ?? ''}(${message.split('\n')[0].slice(0, 160)})`;
   }
   console.log(`$ ${command} ${args.join(' ')}\n${said}\n`);
 };
