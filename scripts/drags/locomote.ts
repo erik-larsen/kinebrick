@@ -74,6 +74,10 @@ const STROKE_MS = 2000;
 const CATCH_MS = 60_000;
 // The most each move of the turn (b) waits for the page to work it off, as the sweep's moves (decision 506).
 const MOVE_SETTLE_MS = 10_000;
+// How far a wheel's face must be turned to the camera for the turn (b), as a cosine: 60 degrees off its axle at most.
+// Seen nearly edge-on (EDGE_ON in src/turn.ts), the viewer turns a part by how far the pointer goes along it, not
+// round it, and a pointer led round turns it there and back.
+const FACE = 0.5;
 // The most (d) runs for, once going, where no ground wheel has turned about its own axle (see treads.ts).
 const RUN_MOST_MS = 20_000;
 // A row (d) runs on to this where its tread has not rolled half a turn in RUN_MOST_MS (a drive geared
@@ -447,13 +451,24 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
   return null;
 }
 
+// How far a wheel's face is turned to the camera: the cosine of the angle between its axle and the line of sight to
+// its middle. 1 is seen from along the axle, 0 edge-on.
+const facing = (page: Page, part: number) =>
+  page.evaluate(`(() => {
+    const k = window.kinebrick, s = k.setup, { point, dir } = k.kin.jointAxisNow(k.kin.parentLink(k.mech.bodyOf[${part}]).joint);
+    const at = s.camera.position.clone().setFromMatrixPosition(k.matrices()[${part}]);
+    const middle = point.clone().addScaledVector(dir, at.sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
+    return Math.abs(middle.sub(s.camera.position).normalize().dot(dir.clone().transformDirection(s.ldrawSpace.matrixWorld)));
+  })()`) as Promise<number>;
+
 // A ground wheel to grab, by a part of it: as aimAt finds it, or, where the hull hides it in each of those
 // views, with the camera put round the wheel at the distance it has: along its axle first, then all round,
 // low above the ground first. The 9396 Helicopter's two, 22 LDU in radius under its nose, were the only
 // ones of any set not found (25 December 2026). `looked` says from where it was found so.
-async function aimAtWheel(page: Page, part: number): Promise<{ x: number; y: number; part: number; looked?: string } | null> {
+// With `least`, only a view that shows the wheel's face at least so far is taken (see facing): it is to be led round.
+async function aimAtWheel(page: Page, part: number, least = 0): Promise<{ x: number; y: number; part: number; looked?: string } | null> {
   const hit = await aimAt(page, [part], part, 2);
-  if (hit) return hit;
+  if (hit && (least === 0 || (await facing(page, part)) >= least)) return hit;
   for (const height of [5, 20, 40])
     for (let round = 0; round < 360; round += 30) {
       await page.evaluate(`(() => {
@@ -469,7 +484,7 @@ async function aimAtWheel(page: Page, part: number): Promise<{ x: number; y: num
         s.camera.updateMatrixWorld(true);
       })()`);
       const found = await aimAt(page, [part], part, 0);
-      if (found) return { ...found, looked: `${round} degrees round from its axle, ${height} above level` };
+      if (found && (least === 0 || (await facing(page, part)) >= least)) return { ...found, looked: `${round} degrees round from its axle, ${height} above level` };
     }
   return null;
 }
@@ -584,7 +599,7 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
 // (b): a ground wheel turned by the pointer, two turns round where its middle is drawn.
 async function wheel(page: Page, info: Info) {
   for (const w of info.wheels) {
-    const hit = await aimAtWheel(page, w.part);
+    const hit = (await aimAtWheel(page, w.part, FACE)) ?? (await aimAtWheel(page, w.part));
     if (!hit) continue;
     // Judged on the body that wheel stands on, as a row is: the 8245's first wheel is its buggy's, and its
     // robot stood still while the buggy rolled two turns of it.
@@ -907,7 +922,10 @@ async function testSet(set: string) {
       if (PUSH_ONLY) return out;
       await reset(page);
       await stops(page);
+      // The view may be turned to the wheel's face (see FACE): the ways after it see the model as before.
+      const view = await page.evaluate('(() => { const s = window.kinebrick.setup; return [s.camera.position.toArray(), s.controls.target.toArray()]; })()');
       out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+      await page.evaluate(`(() => { const s = window.kinebrick.setup, [at, to] = ${JSON.stringify(view)}; s.camera.position.fromArray(at); s.controls.target.fromArray(to); s.controls.update(); })()`);
       measuredPart = info.standingPart; // (the wheel's own, while it was turned)
       await reset(page);
       await stops(page);
