@@ -271,12 +271,14 @@ export function motorSteps(angle: number, cost: MotorCost | null, big = MOTOR_BI
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
-// A Mechanisms card row's push of a part on a joint that turns goes at the speed of a turn instead (see pushSpeed), by
-// its joint or by the part itself, whichever turns more: the 42066's p994 (function 7) swings on a joint above its own.
-// the 42111's front (function 9) took 9.8 seconds there and back, 3.3 at 15 rpm, and the 42106's legs (function 4)
-// a seventh of a second, a flutter. But within these bounds, times MOVE_SPEED's: where the point that is pushed stands
-// nearly still as the part turns, it would creep, and where the part hardly turns, race. (The 42021's suspension arms,
-// function 2, need 15 times.)
+// A Mechanisms card row's push of a part on a joint that turns goes at the speed of a turn instead (see pushSpeed): at
+// a tenth of the model's size a second the 42111's front (function 9) took 9.8 seconds there and back, 3.3 at 15 rpm,
+// and the 42106's legs (function 4) a seventh of a second, a flutter. It is the turn of the part's own joint or of the
+// part, whichever is more. In six rows of 57 the joint stands (the 42066's p994, function 7, swings on one above it);
+// and by the joint alone the 42111's rear axle (function 6), which turns twice as far as its joint, turned round short
+// of its ends in some rounds and jammed. But within these bounds, times MOVE_SPEED's: where the point that is pushed
+// stands nearly still as the part turns, it would creep, and where the part hardly turns, race. (The 42021's suspension
+// arms, function 2, need 15 times.)
 const PUSH_SLOWEST = 0.1;
 const PUSH_FASTEST = 20;
 // How long a frame goes on with weight steps, once it has done one (ms; see weighFrame).

@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { AirPlay } from '../src/airPlay.ts';
@@ -107,6 +107,8 @@ const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const CHARGER = "omr/42111-1 Dom's Dodge Charger.mpd";
+const LOADER = 'omr/42094-1 Tracked Loader.mpd';
+const BACKHOE = 'omr/42004-1 Mini Backhoe.mpd';
 const PORSCHE = 'omr/42056-1 Porsche 911 GT3 RS.mpd';
 const BUGATTI = 'omr/42083-1 Bugatti Chiron.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
@@ -178,6 +180,26 @@ describe('a part kept moving by a push', () => {
     expect(await fastest(true, 15)).toBeCloseTo(Math.PI / 2, 1);
     expect(await fastest(true, 5)).toBeCloseTo(Math.PI / 6, 1);
     expect(await fastest(false, 15)).toBeLessThan(0.8);
+  }, 60_000);
+
+  // The 42094's p1064 (function 5) turns 1.6 times as far as its joint; the 42004's p159 (function 9) turns while its
+  // own joint stands.
+  it.skipIf(missing(LOADER) || missing(BACKHOE))("goes by the part's own turn where that is more than its joint's (the 42094, the 42004)", async () => {
+    const speed = async (file: string, part: number, freed: number[]) => {
+      const v = await viewer(file, false, freed);
+      const joint = v.s.kin.parentLink(v.mech.bodyOf[part])!.joint;
+      const facing = () => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(v.pose(part)));
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false)).toBeNull();
+      await v.run(30);
+      const [angle, faced] = [v.s.kin.jointAngles[joint], facing()];
+      await v.run(1);
+      return [Math.abs(v.s.kin.jointAngles[joint] - angle) * 60, facing().angleTo(faced) * 60];
+    };
+    for (const [file, part, freed, most] of [[LOADER, 1064, [1116], 1.2], [BACKHOE, 159, [153, 180], 0.01]] as const) {
+      const [joint, turned] = await speed(file, part, [...freed]);
+      expect(joint).toBeLessThan(most);
+      expect(turned).toBeCloseTo(Math.PI / 2, 1);
+    }
   }, 60_000);
 
   it('goes within bounds of the speed of a push by hand, both at the pace the page asks for', () => {
