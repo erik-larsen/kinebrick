@@ -239,12 +239,6 @@ interface Group {
   a: number;
   b: number;
   lastClear: Matrix4 | null;
-  // Made the first time the group is tested after its bodies moved (see check): the boxes round
-  // each side's parts in its own body's frame, and a tree of the larger side's parts' boxes.
-  sideA?: Box3;
-  sideB?: Box3;
-  tree?: BoxTree;
-  treeOnA?: boolean;
 }
 
 // The groups of watched pairs, from the parts' bodies and the pairs not watched (`skip`, numbered
@@ -317,15 +311,14 @@ export function groupsOf(bodyOf: number[], skip: Set<number>, n: number): Group[
   return made.map(({ first, ...g }) => g);
 }
 
-// How each part sat in its body's frame for one watch (see Collisions.satNow), and a group's sides
-// and tree built then, with its parts on each side (see Collisions.built).
-type Sat = (i: number) => Float64Array;
-type Kept = { onA: number[]; onB: number[]; sides: Pick<Group, 'sideA' | 'sideB' | 'tree' | 'treeOnA'>; sat: Sat };
-
-// A group's key among those kept (see Collisions.built): its first pair, its count of pairs and how
-// many parts are on each side; the parts themselves are compared once a key matches.
-function groupKey(g: Group): string {
-  return `${g.a} ${g.b} ${g.count} ${g.onA.length} ${g.onB.length}`;
+// A body as the search of Collisions.check sees it, in the body's own frame: the box round all its parts, and a
+// tree of their boxes. One for each body, whatever others it is watched against: a tree for each group, of the
+// parts watched in it, was the same tree over and over (on the 42100 78,107 trees of 2.7 million boxes, 1.3 s to
+// build, for 388 bodies of 7,289 parts).
+interface Side {
+  parts: number[];
+  box: Box3;
+  tree: BoxTree | null; // built when first searched, or ahead (see Collisions.prepare)
 }
 
 // A tree of boxes, each a part's (by its number), for finding the boxes that meet a given box.
@@ -918,12 +911,9 @@ export class Collisions {
   private frameOf = new Map<number, number>();
   private framed: Matrix4[] = [];
   private inFrame: (Box3 | undefined)[] = [];
-  // The sides and search trees built for the groups of the last two watches (see watch), each
-  // group's by its parts on each side, with how its parts sat in their bodies' frames then: a group
-  // watched again with the same parts, sitting the same, takes them up rather than building them
-  // again. On the 42100 and the 42082 the first check after Reset built them all afresh, 1.1 to 2.2
-  // s of the first frame of a Play (the frame rate's worst second on 9 of the card's rows).
-  private built = new Map<string, Kept[]>();
+  // Each body's box and search tree since the last watch, made when first asked for (see sideOf).
+  private sides = new Map<number, Side>();
+  private partsOn = new Map<number, number[]>(); // each body's parts, in order
   // The pairs, by number (see pairNumber), not watched though on two bodies: near at the start, or
   // connected (see watch).
   private skip = new Set<number>();
@@ -1116,16 +1106,6 @@ export class Collisions {
     partMatrices = this.stood(partMatrices);
     bodyOf = this.apart(bodyOf);
     whole = this.apart(whole);
-    // What the groups watched until now have built, kept (see built).
-    const satBefore = this.satNow();
-    const before = new Map<string, Kept[]>();
-    for (const g of this.groups) {
-      if (!g.sideA) continue;
-      before.set(groupKey(g), [{ onA: g.onA, onB: g.onB, sides: { sideA: g.sideA, sideB: g.sideB, tree: g.tree, treeOnA: g.treeOnA }, sat: satBefore }]);
-    }
-    for (const [key, list] of this.built) if (!before.has(key)) before.set(key, list.slice(0, 1));
-    else before.get(key)!.push(list[0]);
-    this.built = before;
     const n = this.shapes.length;
     const joined = new Set([...connected].map((key) => key.split(',').map(Number)).filter(([a, b]) => !this.atObstacle(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     // A part of the model near an obstacle is still stopped by it, unless they were near as loaded: the
@@ -1150,31 +1130,14 @@ export class Collisions {
     for (let i = n - 1; i >= 0; i--) this.frameOf.set(bodyOf[i], i);
     this.framed = partMatrices;
     this.inFrame = [];
+    this.sides.clear();
+    this.partsOn.clear();
+    bodyOf.forEach((body, i) => {
+      const parts = this.partsOn.get(body);
+      if (parts) parts.push(i);
+      else this.partsOn.set(body, [i]);
+    });
     this.forgetDistances();
-    // A group with the same parts on each side as one built before, each part sitting in its body's
-    // frame exactly as it did then, takes up what was built: its boxes in those frames are the same
-    // to the last bit, and so is the tree made from them, so check answers as with them built afresh.
-    const satNow = this.satNow();
-    // Whether part i sits as it did for an earlier watch, worked out once a part and watch.
-    const sameAs = new Map<Sat, Uint8Array>();
-    const sitsAsIn = (sat: Sat, i: number) => {
-      let known = sameAs.get(sat);
-      if (!known) sameAs.set(sat, (known = new Uint8Array(n)));
-      if (!known[i]) {
-        const [x, y] = [satNow(i), sat(i)];
-        known[i] = x.every((v, k) => v === y[k]) ? 1 : 2;
-      }
-      return known[i] === 1;
-    };
-    const sameList = (x: number[], y: number[]) => x.length === y.length && x.every((v, k) => v === y[k]);
-    for (const g of this.groups) {
-      for (const was of this.built.get(groupKey(g)) ?? []) {
-        if (!sameList(g.onA, was.onA) || !sameList(g.onB, was.onB)) continue;
-        if (!g.onA.every((i) => sitsAsIn(was.sat, i)) || !g.onB.every((i) => sitsAsIn(was.sat, i))) continue;
-        Object.assign(g, was.sides);
-        break;
-      }
-    }
   }
 
   // After a paddle has clicked a pin wheel a step on: the pairs of the wheel's parts (`wheel`) that touch where
@@ -1184,14 +1147,6 @@ export class Collisions {
   // stop as the paddle clicked went on through it (the 42083's drive lever p1257, 0.51 radians and then 0.73).
   watchAgain(wheel: Set<number>, partMatrices: Matrix4[]) {
     if (this.last) this.watch(this.last.bodyOf, this.last.connected, partMatrices, this.last.whole, wheel);
-  }
-
-  // How each part sits in its body's frame (see bodyBox) as the frames are now, worked out when
-  // first asked for each part and kept.
-  private satNow(): Sat {
-    const [framed, frameOf, bodyOf] = [this.framed, this.frameOf, this.bodyOf];
-    const sat: Float64Array[] = [];
-    return (i: number) => (sat[i] ??= Float64Array.from(framed[frameOf.get(bodyOf[i])!].clone().invert().multiply(framed[i]).elements));
   }
 
   // The pairs of parts that turn face to face on one joint, as "a,b" (the lower first), so aren't
@@ -1371,39 +1326,42 @@ export class Collisions {
   // The first pair of watched parts that now overlap, or null if none do: of the groups in order,
   // the first pair, by its first part and then its second, whose boxes meet and whose meshes
   // overlap. A group whose bodies haven't moved against each other since it was last found clear
-  // is passed over. The pairs worth testing are found through each group's tree of boxes in a
-  // body's own frame (made once, see Group), the other body's boxes moved into that frame, so that
+  // is passed over. The pairs worth testing are found through one body's tree of boxes in its
+  // own frame (made once, see Side), the other body's boxes moved into that frame, so that
   // no box is made anew for a part that can't meet the other body (decision 379's step 4: on the
   // 42100 the boxes and pairs took over half a function's check, the meshes' own test 2%). A pair
   // the search leaves out has boxes apart in that frame, so its meshes can't overlap: the answer is
-  // the one every pair tested in order gives.
-  // A group's two sides' boxes and the search tree of the larger, built once, from the bodies'
-  // boxes in their frames as watch took them (so the same whenever they are built).
-  private sidesOf(group: Group) {
-    if (group.sideA) return;
-    group.sideA = new Box3();
-    group.sideB = new Box3();
-    for (const a of group.onA) group.sideA.union(this.bodyBox(a));
-    for (const b of group.onB) group.sideB.union(this.bodyBox(b));
-    group.treeOnA = group.onA.length >= group.onB.length;
-    const side = group.treeOnA ? group.onA : group.onB;
-    group.tree = new BoxTree(side, side.map((i) => this.bodyBox(i)));
+  // the one every pair tested in order gives. (A body's tree holds parts whose pair with the one asked
+  // for isn't watched: those are left out by `skip`, as the parts that come before it are.)
+  // A body's box, from its parts' boxes in its frame as watch took them (so the same whenever it is made).
+  private sideOf(body: number): Side {
+    let side = this.sides.get(body);
+    if (!side) {
+      side = { parts: this.partsOn.get(body)!, box: new Box3(), tree: null };
+      for (const i of side.parts) side.box.union(this.bodyBox(i));
+      this.sides.set(body, side);
+    }
+    return side;
+  }
+  private treeOf(side: Side): BoxTree {
+    return (side.tree ??= new BoxTree(side.parts, side.parts.map((i) => this.bodyBox(i))));
   }
 
-  // Builds what check builds when first asked (each group's sides and search tree, see sidesOf),
-  // for up to `budget` ms: whether all is built. The page calls it in its idle time once the
-  // pairs to watch are known, so that the first drag's first step does not pay for it (0.1 to 1.1
-  // s on the large models, decision 640). Nothing it builds differs from what check would build.
-  // `first`: a body whose groups are built before the others (the one under the pointer, which the
-  // press most likely to come will drag).
+  // Builds what check builds when first asked (each body's box and search tree, see sideOf), for up to
+  // `budget` ms: whether all is built. The page calls it in its idle time once the pairs to watch are
+  // known, so that the first drag's first step does not pay for it (decision 640). Nothing it builds
+  // differs from what check would build. `first`: a body built before the others (the one under the
+  // pointer, which the press most likely to come will drag).
   prepare(budget: number, first = -1): boolean {
     if (this.waiting) return false;
     const end = performance.now() + budget;
-    const mine = (g: Group) => this.bodyOf[g.a] === first || this.bodyOf[g.b] === first;
-    for (const group of first >= 0 ? [...this.groups.filter(mine), ...this.groups.filter((g) => !mine(g))] : this.groups) {
-      if (group.sideA) continue;
-      if (performance.now() > end) return false;
-      this.sidesOf(group);
+    const bodies = [...this.partsOn.keys()];
+    let some = false; // at least one is built each time, however little the budget
+    for (const body of this.partsOn.has(first) ? [first, ...bodies] : bodies) {
+      if (this.sides.get(body)?.tree) continue;
+      if (some && performance.now() > end) return false;
+      this.treeOf(this.sideOf(body));
+      some = true;
     }
     return true;
   }
@@ -1561,28 +1519,31 @@ export class Collisions {
       let brushed = false; // whether a pair let by overlaps here
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
-      this.sidesOf(group);
+      const [onA, onB] = [this.sideOf(this.bodyOf[group.a]), this.sideOf(this.bodyOf[group.b])];
       // B's frame -> A's frame, from the two bodies' frames as placed now.
       const frameA = partMatrices[this.frameOf.get(this.bodyOf[group.a])!];
       const frameB = partMatrices[this.frameOf.get(this.bodyOf[group.b])!];
       const bToA = frameA.clone().invert().multiply(frameB);
-      const sideB = group.sideB!.clone().applyMatrix4(bToA);
-      if (!sideB.intersectsBox(group.sideA!)) {
+      const sideB = onB.box.clone().applyMatrix4(bToA);
+      if (!sideB.intersectsBox(onA.box)) {
         parted.push(g);
-        by.push(boxesApart(sideB, group.sideA!));
+        by.push(boxesApart(sideB, onA.box));
       } else {
         until[g] = -Infinity;
         // The pairs whose boxes meet in the tree's frame, as numbers a * n + b.
         found.length = 0;
-        const toTree = group.treeOnA ? bToA : bToA.clone().invert();
+        // The larger side's tree is asked for each part watched on the other.
+        const treeOnA = group.onA.length >= group.onB.length;
+        const tree = this.treeOf(treeOnA ? onA : onB);
+        const toTree = treeOnA ? bToA : bToA.clone().invert();
         const met: number[] = [];
-        for (const q of group.treeOnA ? group.onB : group.onA) {
+        for (const q of treeOnA ? group.onB : group.onA) {
           const box = this.bodyBox(q);
           if (box.isEmpty()) continue;
           met.length = 0;
-          group.tree!.query(box.clone().applyMatrix4(toTree), met);
+          tree.query(box.clone().applyMatrix4(toTree), met);
           for (const t of met) {
-            const [a, b] = group.treeOnA ? [t, q] : [q, t];
+            const [a, b] = treeOnA ? [t, q] : [q, t];
             if (b <= a || this.skip.has(a * n + b) || this.round.get(a * n + b) || passes(a) || passes(b)) continue;
             found.push(a * n + b);
           }

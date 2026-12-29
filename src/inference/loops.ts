@@ -242,3 +242,9 @@ export function movePaths(paths: PlacedPath[], parts: PlacedPart[], bodyOf: numb
   );
   paths.forEach((path, i) => path.points.forEach((point, k) => Object.assign(point, moved[i][k])));
 }
+
+// Each path's points back where they were as loaded (`start`), in place, as movePaths moves them: a mechanism read
+// before is used again after a Reset (see readings.ts), and whatever of it holds the points has them back too.
+export function pathsBack(paths: PlacedPath[], start: PathPoint[][]) {
+  paths.forEach((path, i) => path.points.forEach((point, k) => Object.assign(point, { ...start[i][k], center: start[i][k].center.clone(), axis: start[i][k].axis.clone() })));
+}

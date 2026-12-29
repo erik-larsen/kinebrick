@@ -3,8 +3,9 @@
 // 0.5 to 0.9 s in one frame on the 42029's and 42094's gearboxes and the 8258's first steps, and
 // a gearbox played turns its catches through the same few positions over and over. A reading made
 // before is used again where everything it was read from is the same: each part's place, each
-// chain's or rope's path, the friction pins freed and the parts asked to slide (the connection
-// table, the parts' roles and what they touch as built are the model's own while it is loaded).
+// chain's or rope's path, the friction pins freed, the parts asked to slide and the kept pins it is
+// given (the connection table, the parts' roles and what they touch as built are the model's own
+// while it is loaded). Through a Reset too: see scripts/kept-through-reset.ts.
 
 import { Vector3 } from 'three';
 import type { Touching } from './collisions.ts';
@@ -25,11 +26,12 @@ const n = (x: number) => (Math.round(x * SCALE) || 0).toString(36);
 
 // What a reading is made from, as a string that two readings share only if they are made from the
 // same (see DECIMALS).
-export function readingKey(placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>): string {
+export function readingKey(placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, given: number[] | Pivots | null = null): string {
   const out: string[] = [];
   for (const p of placed) out.push(p.matrix.elements.map(n).join(','));
   for (const path of paths) for (const q of path.points) out.push(`${q.circle ? 'c' : 'p'}${[...q.center.toArray(), ...q.axis.toArray(), q.radius, q.turn, ...(q.along?.toArray() ?? [])].map(n).join(',')}`);
   out.push(`f${[...freed].sort((a, b) => a - b).join(',')}`, `s${[...slid].sort((a, b) => a - b).join(',')}`);
+  if (given) out.push(`k${JSON.stringify(given)}`);
   return out.join(';');
 }
 
