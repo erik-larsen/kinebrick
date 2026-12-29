@@ -30,7 +30,8 @@ describe("a part's plain part, by LDraw's naming", () => {
 });
 
 describe('a printed part that is nowhere to be found', () => {
-  it('is drawn as its plain part, under its own name', async () => {
+  // The LDraw library is not in the repository, nor are the OMR's files.
+  it.skipIf(!existsSync('ldraw/parts/3068b.dat'))('is drawn as its plain part, under its own name', async () => {
     const packed = await pack(placing('3068bdzz.dat'));
     expect([packed.unprinted, packed.missing]).toEqual([['3068bdzz.dat'], []]);
     expect(packed.parts.map((p) => p.name)).toEqual(['3068bdzz.dat']);
@@ -47,7 +48,7 @@ describe('a printed part that is nowhere to be found', () => {
   });
 
   // Another model that comes to have one is named here, to be looked at.
-  it("is drawn so in every model file we have in the 8094 alone: its two printed tiles", async () => {
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("is drawn so in every model file we have in the 8094 alone: its two printed tiles", async () => {
     const cache = new Map<string, Promise<string | null>>();
     const read = (name: string) => cache.get(name) ?? cache.set(name, library(name)).get(name)!;
     const found: string[] = [];
@@ -65,7 +66,7 @@ describe('a printed part that is nowhere to be found', () => {
     expect(found.sort()).toEqual(['8094-1 Control Center.mpd: 3068bd0s.dat', '8094-1 Control Center.mpd: 3068bd0t.dat']);
   }, 600000);
 
-  it("has a shape for the check's collisions too", async () => {
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("has a shape for the check's collisions too", async () => {
     const shapes = await partShapes('omr/8094-1 Control Center.mpd');
     const of = (name: string) => shapes.filter((s) => s.name === name).map((s) => s.shape.length > 0);
     expect([of('3068bd0s.dat'), of('3068bd0t.dat')]).toEqual([[true], [true]]);

@@ -46,7 +46,19 @@
         ],
         "stays": [
           "p639 18575"
-        ]
+        ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "-x",
+          "part": "p317 42069 - 30395",
+          "to": "above",
+          "source": "book page 388 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=388), bottom left: the arrow on the knob, seen from the car's right side, and the arrow that pulls the hook in; the hook hangs in the model, so in is up",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws an arrow on the control and an arrow at the string or the hook; looked at by me."
+          }
+        }
       },
       {
         "does": "A ratchet on the winch stops it unwinding under load.",
@@ -147,7 +159,13 @@
           "hinge: rear door",
           "slide: tray"
         ],
-        "source": "book: page 389 (middle right inset: door open, tray sliding out)",
+        "source": "book: page 389 (middle right inset: door open, tray sliding out) First step: the rear door p1300 opened by 1.5 rad, as the same inset has it standing open with the tray out; shut, it stops the tray after 16 LDU (p754 against p1300)",
+        "first": [
+          {
+            "control": "p1300 64782",
+            "by": 1.5
+          }
+        ],
         "control": [
           "p1300 64782",
           "p722 64782"
@@ -156,7 +174,12 @@
           "p1306 57519",
           "p743 32524"
         ],
-        "note": "The tray (p722 and the trunk parts after it) isn't fastened: it only slides in."
+        "note": "The tray (p722 and the trunk parts after it) isn't fastened: it only slides in.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Page 389, middle inset on the right, shows the rear door swung open with a curved arrow and the tray drawn out with a straight arrow: the door is opened first. Shut, the door stops the tray after 16 LDU (first worker's measurement). Looked at by me."
+        }
       },
       {
         "does": "The side panel at the back on each side flips up, showing the first aid kit and fire extinguisher stowed behind it.",
@@ -189,10 +212,10 @@
     ]
   },
   "generated": {
-    "commit": "d42e4216e",
+    "commit": "92fcca294",
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 208,
+    "seconds": 147,
     "counts": {
       "works": 7,
       "skipped": 2,
@@ -372,7 +395,27 @@
         "right-door-spring-leans-on-to-its-pin",
         "right-door-spring-cylinder-and-spring",
         "left-door-spring-leans-on-to-its-pin",
-        "left-door-spring-cylinder-and-spring"
+        "left-door-spring-cylinder-and-spring",
+        "winch-string-wound-as-page-56-01",
+        "winch-string-wound-as-page-56-02",
+        "winch-string-wound-as-page-56-03",
+        "winch-string-wound-as-page-56-04",
+        "winch-string-wound-as-page-56-05",
+        "winch-string-wound-as-page-56-06",
+        "winch-string-wound-as-page-56-07",
+        "winch-string-wound-as-page-56-08",
+        "winch-string-wound-as-page-56-09",
+        "winch-string-wound-as-page-56-10",
+        "winch-string-wound-as-page-56-11",
+        "winch-string-wound-as-page-56-12",
+        "winch-string-wound-as-page-56-13",
+        "winch-string-wound-as-page-56-14",
+        "winch-string-wound-as-page-56-15",
+        "winch-string-wound-as-page-56-16",
+        "winch-string-wound-as-page-56-17",
+        "winch-string-wound-as-page-56-18",
+        "winch-string-wound-as-page-56-19",
+        "winch-string-wound-as-page-56-20"
       ],
       "refused": []
     },
@@ -437,34 +480,34 @@
             ]
           ]
         ],
-        "seconds": 9.3,
-        "peak": 1645
+        "seconds": 5.9,
+        "peak": 1888
       },
       {
         "result": "works",
         "turned": [
           [
-            0.68,
-            -1.5
+            1.5,
+            -0.68
           ]
         ],
         "rates": [
           {
             "p531 32270": [
               1,
-              7.58e-14
+              2.76e-13
             ],
             "p534 6589": [
               1,
-              9.47e-14
+              0
             ],
             "p299 32270": [
               1,
-              6.63e-14
+              0
             ],
             "p316 32012": [
               1,
-              1.37e-12
+              0
             ],
             "p317 42069 - 30395": [
               0,
@@ -472,14 +515,17 @@
             ],
             "p639 18575": [
               0,
-              6e-45
+              0
             ]
           }
         ],
         "hookUp": [
           {
-            "p317 42069 - 30395": 16.2
+            "p317 42069 - 30395": -16.2
           }
+        ],
+        "goes": [
+          16.3
         ],
         "back": [
           [
@@ -507,22 +553,22 @@
         ],
         "stop": [
           [
-            "limit",
-            null
+            null,
+            "limit"
           ]
         ],
         "collisionStops": [
           [
             0,
-            1,
+            -1,
             317,
             2166,
             0.68,
             0.68
           ]
         ],
-        "seconds": 5.1,
-        "peak": 1433
+        "seconds": 3.9,
+        "peak": 1555
       },
       {
         "result": "skipped"
@@ -612,8 +658,8 @@
             0.33
           ]
         ],
-        "seconds": 6.3,
-        "peak": 1607
+        "seconds": 3.8,
+        "peak": 1474
       },
       {
         "result": "works",
@@ -669,8 +715,8 @@
             ]
           ]
         ],
-        "seconds": 51.6,
-        "peak": 1480
+        "seconds": 36.7,
+        "peak": 1456
       },
       {
         "result": "works",
@@ -1288,8 +1334,8 @@
             0.93
           ]
         ],
-        "seconds": 55.7,
-        "peak": 2154
+        "seconds": 34.5,
+        "peak": 2071
       },
       {
         "result": "works",
@@ -1431,8 +1477,8 @@
             0
           ]
         ],
-        "seconds": 12.1,
-        "peak": 1768
+        "seconds": 8.2,
+        "peak": 1861
       },
       {
         "result": "partly",
@@ -1444,11 +1490,11 @@
           "result": "works",
           "turned": [
             [
-              1.5,
-              0
+              0.3,
+              -1.49
             ],
             [
-              16,
+              20,
               -2
             ]
           ],
@@ -1520,11 +1566,11 @@
           ],
           "stop": [
             [
-              null,
+              "limit",
               "limit"
             ],
             [
-              "limit",
+              null,
               "limit"
             ]
           ],
@@ -1539,19 +1585,19 @@
           "collisionStops": [
             [
               0,
-              -1,
-              802,
-              1302,
-              0,
-              0
+              1,
+              1296,
+              2273,
+              0.3,
+              0.3
             ],
             [
-              1,
-              1,
-              754,
-              1300,
-              16,
-              16
+              0,
+              -1,
+              778,
+              1304,
+              1.49,
+              1.49
             ],
             [
               1,
@@ -1562,8 +1608,8 @@
               2
             ]
           ],
-          "seconds": 10.9,
-          "peak": 1591
+          "seconds": 18.5,
+          "peak": 1929
         }
       },
       {
@@ -1699,19 +1745,19 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 23.4,
-        "peak": 1945
+        "seconds": 16.3,
+        "peak": 2069
       },
       {
         "result": "skipped"
       }
     ],
     "replay": {
-      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
+      "code": "80ae3e47ddaba72aaec0742b4df29c8ea6e101946348f55ca6dd0fbc9886d32c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
       "plan": "functions",
-      "readings": "3782ff9be8c12b4c9a25251c9148021453886d9091e1e040088b380bcf3caa7b"
+      "readings": "a1784fda03e69dd839dd6a1f143fe27a34398d59556f4d1384e25799e83e0125"
     }
   }
 }

@@ -77,28 +77,38 @@
         ]
       },
       {
-        "does": "The two front legs fold back under the body for rolling and swing down to stand on.",
+        "does": "The two front legs swing forward and up in front of the body for rolling, and down again to stand on.",
         "mechanisms": [
           "hinge: front legs"
         ],
-        "source": "book: photo on page 87; inferred: that the two legs fold together on one hinge",
+        "source": "book: photos on pages 93-95 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=94, the curved arrow); inferred: that the two legs swing together on one hinge",
         "control": "p11 3707",
         "moves": [
           "p164 32310 against p0 32009",
           "p182 32310 against p0 32009"
-        ]
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Pages 93 to 95: the large curved arrow on page 94 swings the front legs forward and up, and page 95 shows them folded up in front of the body. The list cited page 87, which shows the back leg. Looked at by me."
+        }
       },
       {
         "does": "The single back leg swings up over the back to close the wheel, and down again to stand on.",
         "mechanisms": [
           "hinge: back leg"
         ],
-        "source": "book: photos on pages 31-35 (book 1) and 94-95",
+        "source": "book: photos on pages 31-35 and 87-89 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4133412.pdf#page=88, the curved arrow; page 89, the click at the shell)",
         "control": "p197 32310",
         "moves": [
           "p197 32310 against p0 32009"
         ],
-        "note": "the back leg hangs from the body on two hinges and is linked to the shell's lower ends (tail submodel), so it may swing as the shell does: unsure"
+        "note": "the back leg hangs from the body on two hinges and is linked to the shell's lower ends (tail submodel), so it may swing as the shell does: unsure",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Page 88 has the arrow at the back leg and page 89 the CLICK at the shell; the list cited pages 94 and 95, which are the front legs. Looked at by me: pages 88 and 89."
+        }
       },
       {
         "does": "Pressing the red pin on top of the shell pushes a rod down the middle that frees a catch, and a rubber band snaps the back leg up; pulling the pin up resets it. In book 1, before the shell is built, the red trigger under the back does the same.",
@@ -138,7 +148,7 @@
     ]
   },
   "generated": {
-    "commit": "d42e4216e",
+    "commit": "92fcca294",
     "freeParts": "wheels",
     "date": "2026-12-28",
     "seconds": 5,
@@ -246,7 +256,8 @@
               0.09
             ]
           ],
-          "seconds": 1
+          "seconds": 0.6,
+          "peak": 687
         }
       },
       {
@@ -309,7 +320,8 @@
             0.13
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4,
+        "peak": 687
       },
       {
         "result": "works",
@@ -453,7 +465,8 @@
             0
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4,
+        "peak": 687
       },
       {
         "result": "works",
@@ -565,7 +578,8 @@
             "p856 6536 against p250 6632"
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4,
+        "peak": 687
       },
       {
         "result": "partly",
@@ -641,7 +655,8 @@
               0.06
             ]
           ],
-          "seconds": 0.2
+          "seconds": 0.2,
+          "peak": 687
         }
       },
       {
@@ -717,29 +732,26 @@
               0.07
             ]
           ],
-          "seconds": 0.6
+          "seconds": 0.5,
+          "peak": 687
         }
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       }
     ],
-    "peak": 504,
     "replay": {
-      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
+      "code": "80ae3e47ddaba72aaec0742b4df29c8ea6e101946348f55ca6dd0fbc9886d32c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "59c3cdea01b54ce39bf217f7d8d6ac321e9f82268f6da34d56165a3f5aa2a705",
-      "plan": "one",
-      "readings": "445bcc23ae4b43b6f0f8322afa149fc8b94dff72c96ecd6868d47b05bba67461"
+      "plan": "functions",
+      "readings": "3940eba6e11c783ba9f733ca9c80023a14b1a52e6c79a52bc2862f6db9ba9b2e"
     }
   }
 }

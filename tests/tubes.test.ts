@@ -7,7 +7,7 @@ import { worldCylinders } from '../src/inference/shared.ts';
 import { withTubes } from '../src/inference/tubes.ts';
 
 const library = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
-const tubes = (name: string) => withTubes(name, library.parts[name] ?? []).filter((c) => c.secs[0].tube);
+const tubes = (name: string) => withTubes(library.parts[name] ?? []).filter((c) => c.secs[0].tube);
 
 // Tubes (decision 476): a tube point at the middle of each four anti-studs, as a pivot.
 describe('tubes under plates, tiles and bricks', () => {

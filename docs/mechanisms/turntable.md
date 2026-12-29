@@ -143,7 +143,7 @@ Each detail by the set it first appears in.
 
 - *boom:* With the yellow lever set the other way, the same black knob slews the boom round on its turntable: a shaft runs forward to a 12 tooth bevel gear on the turntable's teeth. (works)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *crane:* In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
 

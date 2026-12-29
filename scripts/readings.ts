@@ -84,9 +84,9 @@ export function keepReadings(loaded: Loaded): Reading[] {
 }
 
 // Makes each kept reading again on `loaded` (today's reading of the model) and says whether every
-// one comes out the same; if not, which first differs and how. The same request is made once.
-export function sameReadings(loaded: Loaded, log: Reading[]): { same: true } | { same: false; at: number; why: string } {
-  const answers = new Map<string, string>();
+// one comes out the same; if not, which first differs and how. The same request is made once, also for
+// several logs of one model, given the same `answers`.
+export function sameReadings(loaded: Loaded, log: Reading[], answers = new Map<string, string>()): { same: true } | { same: false; at: number; why: string } {
   for (let at = 0; at < log.length; at++) {
     const r = log[at];
     if (r.odd) return { same: false, at, why: 'a part changed in more than its place' };

@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 98 works, 11 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 99 works, 11 partly, 7 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -50,7 +50,7 @@ Each detail by the set it first appears in.
 | wheel forks | 2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck) | 1 |
 | locker doors | 2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck) | 1 |
 | outrigger legs | 2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane) | 1 |
-| skis | 2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1) | 2 |
+| skis | 2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile) | 2 |
 | cab | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 4 |
 | tailgate | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 3 |
 | unloading auger | 2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester) | 1 |
@@ -177,7 +177,7 @@ Each detail by the set it first appears in.
 - *head:* The head on the front end of the shell, with its red-tipped sensors, folds down against the body. (works)
 - *arms:* Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim. (works)
 - *elbows:* Each twin blaster bends at the elbow of its arm. (works)
-- *front legs:* The two front legs fold back under the body for rolling and swing down to stand on. (partly)
+- *front legs:* The two front legs swing forward and up in front of the body for rolling, and down again to stand on. (partly)
 - *back leg:* The single back leg swings up over the back to close the wheel, and down again to stand on. (partly)
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
@@ -204,7 +204,7 @@ Each detail by the set it first appears in.
 
 - *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - *skis:* Each ski rocks nose up and nose down on the pin that holds it under its spindle, following the ground. (works)
 
@@ -244,7 +244,7 @@ Each detail by the set it first appears in.
 **2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1)**
 
 - *doors:* The two front doors open. (works)
-- *body:* The whole body shell tilts up on a hinge at the back, for getting at the battery box and switches, and folds back down. (no)
+- *body:* The whole body shell tilts up on a hinge at the back, for getting at the battery box and switches, and folds back down. (works)
 
 **2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 

@@ -1,5 +1,5 @@
 // A loose group that clasps a beam on all four sides slides along it, and a beam that hangs on ball
-// joints alone slides along the track it lies in.
+// joints, and on hinges that stand upright on it, slides along the track it lies in.
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
@@ -95,7 +95,7 @@ export function onBeams(roles: string[], cyls: WorldCylinder[], connections: Con
   return found;
 }
 
-// A beam joined to the model by ball joints alone, that lies in a straight track of blocks: on two or
+// A beam joined to the model by ball joints, that lies in a straight track of blocks: on two or
 // more, and between two or more on one side of it and two or more on the other. It can only slide along
 // the track, which its ball joints don't say: they let it tip and swing. The 42105 Catamaran's steering
 // crossbar hangs on its two link rods, lies on two blocks of the deck, and runs between two round
@@ -103,7 +103,10 @@ export function onBeams(roles: string[], cyls: WorldCylinder[], connections: Con
 // clasped (see onBeams). One that turns on its own hole's line alone (a collar loose on its pin)
 // belongs to the track of what it turns on. Nothing holds the beam down but its weight, so the side it
 // lies on must be the one below it. Two blocks on a side keep it straight where they are a stud or
-// more apart (BESIDE).
+// more apart (BESIDE); then one block between them on the other side is enough.
+// Hinges that stand upright on it say no more than ball joints do: they let it swing. The 8272
+// Snowmobile's steering arm, a bent beam, hangs on its two link rods and is hinged to the link that
+// draws it, and runs between two plates in front of it and the end of a beam behind.
 export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
   const body = groupIntoBodies(count, roles, connections);
   // What joins each body to the others.
@@ -112,7 +115,7 @@ export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinde
     if (body[c.male] === body[c.female]) continue;
     for (const b of [body[c.male], body[c.female]]) joins.set(b, [...(joins.get(b) ?? []), c]);
   }
-  const hung = new Set([...joins].filter(([, own]) => own.every((c) => c.kind === 'ball')).map(([b]) => b));
+  const hung = new Set([...joins].filter(([, own]) => own.some((c) => c.kind === 'ball') && own.every((c) => c.kind === 'ball' || c.kind === 'revolute')).map(([b]) => b));
   if (!hung.size) return [];
   const length = (c: WorldCylinder) => c.secs.reduce((sum, s) => sum + s.length, 0);
   // The body whose track a block belongs to.
@@ -123,18 +126,28 @@ export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinde
     if (others.size !== 1 || !own.every((j) => j.kind === 'revolute' && onItsLine(j.from) && onItsLine(j.to))) return body[c.part];
     return [...others][0];
   };
+  // The beams of those bodies: straight ones by their section, a bent one's legs by their holes.
+  const rails: Rail[] = [];
+  for (const c of cyls) {
+    if (!hung.has(body[c.part])) continue;
+    if (c.gender === 'M' && c.secs.length === 1 && c.secs[0].shape === 'S' && Math.abs(c.secs[0].radius - BESIDE / 2) < 0.1) rails.push({ part: c.part, start: c.start, dir: c.dir, length: length(c) });
+  }
+  const straight = new Set(rails.map((r) => r.part));
+  for (const part of new Set(cyls.filter((c) => hung.has(body[c.part]) && !straight.has(c.part)).map((c) => c.part))) rails.push(...legsOf(part, cyls.filter((c) => c.part === part && c.gender === 'F' && Math.abs(length(c) - BESIDE) <= BESIDE_TOLERANCE), length));
   const found: Connection[] = [];
-  for (const beam of cyls) {
-    const mine = body[beam.part];
-    if (beam.gender !== 'M' || !hung.has(mine) || beam.secs.length !== 1 || beam.secs[0].shape !== 'S' || Math.abs(beam.secs[0].radius - BESIDE / 2) >= 0.1) continue;
+  for (const rail of rails) {
+    const mine = body[rail.part];
     if (found.some((c) => body[c.male] === mine)) continue;
-    const rail: Rail = { part: beam.part, start: beam.start, dir: beam.dir, length: length(beam) };
     // For each body with a block against the beam: the sides its blocks lie on, and where along the beam.
     const tracks = new Map<number, { part: number; sides: { way: Vector3; at: number[] }[] }>();
     for (const c of cyls) {
-      if (c.gender !== 'F' || body[c.part] === mine || Math.abs(length(c) - BESIDE) > BESIDE_TOLERANCE) continue;
+      if (c.gender !== 'F' || body[c.part] === mine) continue;
+      // A thin beam lies against it with its flat side: its hole is half as long, and starts at the face.
+      const thin = Math.abs(length(c) - BESIDE / 2) <= BESIDE_TOLERANCE;
+      if (!thin && Math.abs(length(c) - BESIDE) > BESIDE_TOLERANCE) continue;
       const middle = c.start.clone().addScaledVector(c.dir, length(c) / 2);
-      const way = sideOf(middle, rail);
+      const way = thin ? sideOf(middle, rail, (BESIDE * 3) / 4) : sideOf(middle, rail);
+      if (thin && way !== null && way.clone().cross(c.dir).length() > ANGLE_TOLERANCE) continue;
       if (way === null) continue;
       const on = trackOf(c);
       const track = tracks.get(on) ?? { part: c.part, sides: [] };
@@ -145,32 +158,58 @@ export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinde
     }
     for (const [on, { part, sides }] of tracks) {
       if (body[part] !== on) continue;
-      const straight = sides.filter((s) => Math.max(...s.at) - Math.min(...s.at) >= BESIDE - BESIDE_TOLERANCE);
-      const below = straight.find((s) => s.way.y > 0.9); // LDraw's y points down
-      const beside = straight.filter((s) => below && Math.abs(s.way.dot(below.way)) < ANGLE_TOLERANCE);
+      const keepsStraight = (s: { at: number[] }) => Math.max(...s.at) - Math.min(...s.at) >= BESIDE - BESIDE_TOLERANCE;
+      const below = sides.find((s) => s.way.y > 0.9 && keepsStraight(s)); // LDraw's y points down
+      const beside = sides.filter((s) => below && Math.abs(s.way.dot(below.way)) < ANGLE_TOLERANCE);
       if (!below || beside.length !== 2) continue;
+      // One side with two blocks, and the other with a block between them.
+      const between = (at: number, s: { at: number[] }) => at > Math.min(...s.at) - BESIDE_TOLERANCE && at < Math.max(...s.at) + BESIDE_TOLERANCE;
+      if (!beside.some((s) => keepsStraight(s) && beside.some((o) => o !== s && o.at.some((at) => between(at, s))))) continue;
+      const upright = (j: Connection) => Math.abs(new Vector3().subVectors(j.to, j.from).normalize().dot(below.way)) > 1 - ANGLE_TOLERANCE;
+      if (!joins.get(mine)!.every((j) => j.kind === 'ball' || upright(j))) continue;
       const travel = [below, ...beside].map((s) => travelOf(s.at.map((at): [number, number] => [at - rail.length, at])));
       const least = Math.max(...travel.map((r) => r![0]));
       const most = Math.min(...travel.map((r) => r![1]));
-      found.push({ male: beam.part, female: part, kind: 'slide', from: rail.start.clone(), to: rail.start.clone().add(rail.dir), extents: { male: [0, 0], female: [least, most], overlap: 0 } });
+      found.push({ male: rail.part, female: part, kind: 'slide', from: rail.start.clone(), to: rail.start.clone().add(rail.dir), extents: { male: [0, 0], female: [least, most], overlap: 0 } });
       break;
     }
   }
   return found;
 }
 
+// The straight legs of a bent beam: each row of three or more of its holes side by side, a stud apart.
+function legsOf(part: number, holes: WorldCylinder[], length: (c: WorldCylinder) => number): Rail[] {
+  const at = holes.map((c) => c.start.clone().addScaledVector(c.dir, length(c) / 2));
+  const legs: Rail[] = [];
+  for (let i = 0; i < at.length; i++) {
+    for (let k = 0; k < at.length; k++) {
+      const dir = at[k].clone().sub(at[i]);
+      if (Math.abs(dir.length() - BESIDE) > 0.1 || Math.abs(dir.dot(holes[i].dir)) > 0.1) continue;
+      dir.normalize();
+      const next = (from: Vector3, way: number) => at.find((p) => p.distanceTo(from.clone().addScaledVector(dir, way * BESIDE)) < 0.1);
+      if (next(at[i], -1)) continue; // not the first of its row
+      let last = at[k];
+      let count = 2;
+      for (let n = next(last, 1); n; n = next(last, 1)) [last, count] = [n, count + 1];
+      if (count < 3 || legs.some((l) => l.dir.dot(dir) < -0.99 && l.start.distanceTo(last.clone().addScaledVector(dir, BESIDE / 2)) < 0.1)) continue; // or the same row from its other end
+      legs.push({ part, start: at[i].clone().addScaledVector(dir, -BESIDE / 2), dir, length: count * BESIDE });
+    }
+  }
+  return legs;
+}
+
 // The way from a rail's middle line to a block, a unit vector, if the block lies against one of its
-// faces, or would further along; else null.
-function across(at: Vector3, rail: Rail): Vector3 | null {
+// faces, or would further along; else null. `apart` is how far apart their middles then are.
+function across(at: Vector3, rail: Rail, apart = BESIDE): Vector3 | null {
   const off = at.clone().sub(rail.start);
   off.addScaledVector(rail.dir, -off.dot(rail.dir));
-  return Math.abs(off.length() - BESIDE) <= BESIDE_TOLERANCE ? off.normalize() : null;
+  return Math.abs(off.length() - apart) <= BESIDE_TOLERANCE ? off.normalize() : null;
 }
 
 // The same, only if the block lies on the rail where it is.
-function sideOf(at: Vector3, rail: Rail): Vector3 | null {
+function sideOf(at: Vector3, rail: Rail, apart = BESIDE): Vector3 | null {
   const along = at.clone().sub(rail.start).dot(rail.dir);
-  return along >= 0 && along <= rail.length ? across(at, rail) : null;
+  return along >= 0 && along <= rail.length ? across(at, rail, apart) : null;
 }
 
 // How far a side holds, both ways from where it is built (0): through the stretches that meet;

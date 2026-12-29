@@ -191,7 +191,7 @@ el('b', '', String(mustAnswer), count);
 el('span', '', mustAnswer === 1 ? 'thing waits for your answer' : 'things wait for your answer', count);
 const s = DATA.state, state = document.getElementById('state');
 el('span', '', 'main: ' + s.main.works + ' functions work, at ', state).appendChild(el('code', '', s.main.commit));
-el('span', '', 'preview: ' + s.preview.works + ' of ' + s.preview.functions.toLocaleString('en') + ' work, at ', state).appendChild(el('code', '', s.preview.commit));
+el('span', '', 'preview: ' + Math.round((100 * s.preview.works) / s.preview.functions) + '% (' + s.preview.works.toLocaleString('en') + ' of ' + s.preview.functions.toLocaleString('en') + ') of the functions work, at ', state).appendChild(el('code', '', s.preview.commit));
 document.getElementById('viewer').textContent = s.viewer;
 
 const waiting = document.getElementById('waiting');

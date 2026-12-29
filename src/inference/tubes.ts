@@ -15,11 +15,12 @@ import type { Cylinder, Vec3 } from '../connections.ts';
 // A stud's pitch, in LDU: how far apart two anti-studs of a square are.
 const PITCH = 20;
 
-const known = new Map<string, Cylinder[]>();
+// By the list of the part's own points, not its name: another model's table may have other points under that name.
+const known = new WeakMap<Cylinder[], Cylinder[]>();
 
-// A part's own connection points with its tube points added (see the file's head), by its name.
-export function withTubes(name: string, own: Cylinder[]): Cylinder[] {
-  const kept = known.get(name);
+// A part's own connection points with its tube points added (see the file's head).
+export function withTubes(own: Cylinder[]): Cylinder[] {
+  const kept = known.get(own);
   if (kept) return kept;
   // Its anti-studs: female, closed at one end, one round section of a stud's radius, along an axis
   // of the part (as every anti-stud of the library is).
@@ -48,6 +49,6 @@ export function withTubes(name: string, own: Cylinder[]): Cylinder[] {
     }
   }
   const all = added.length ? [...own, ...added] : own;
-  known.set(name, all);
+  known.set(own, all);
   return all;
 }

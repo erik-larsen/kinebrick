@@ -37,6 +37,9 @@
 // that comes back whole but stands somewhere else (rolled away, or tipped over) is far out by
 // `back`, but not by `torn`.
 //
+// A steering function that is checked with the model lifted is run on the floor too, and the run
+// says and stores what came out there (`floor`; see on-floor.ts). Only a report: no result reads it.
+//
 //   npm run functions                 every set with functions, but for the slowest (SLOW_OVER)
 //   npm run functions -- --slow       only the slowest sets, left out of the plain run: hours,
 //                                     before a merge to main
@@ -53,6 +56,9 @@
 //   npm run functions -- --causes     no drags: only works out afresh why each function that
 //                                     doesn't work doesn't (see causes.ts), from the results
 //                                     already written, and writes each one's `cause`
+//   npm run functions -- 855 --alone  every function that shares its set's process checked in one of its
+//                                     own too, and compared (see alsoAlone), not one in twenty;
+//                                     KINEBRICK_ALONE=1 asks the same, for a test runner
 //   npm run functions -- --quick      only the quick sets (QUICK): a couple of minutes, for every
 //                                     change; the whole check takes about an hour
 //
@@ -62,9 +68,10 @@
 // Each set's results are compared with what it had before, and each function that comes out
 // better or worse is listed as the run goes.
 //
-// Each set is checked in a process of its own, and a set that took more than SPLIT_OVER seconds
-// the last time, a function to a process (see main): the whole check then takes about as long as
-// its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
+// Each function is checked on a model read anew for it alone (its shapes, mechanism and solver), so that
+// nothing an earlier function left behind changes how it comes out. A set that took long the last time, or
+// much memory, is checked a function to a process (see SPLIT_OVER): the whole check then takes about as long
+// as its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
 // with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
@@ -98,6 +105,7 @@ import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { PUSH_FAR, pushLength } from './push-length.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
+import { type Goes, inWords, NO_WAY, statedWay, wentWay } from './ways.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
 import { Catch, catchShifts, findCatches, findSliders, inLastPlace, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -106,6 +114,7 @@ import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { modelsOf, unreadTracks } from './unread-tracks.ts';
 import { applyHolds, foundOf, readHolds } from './holds.ts';
+import { alsoOnFloor, floorLine, floorRow, keepOnFloor, type OnFloor } from './on-floor.ts';
 import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
@@ -223,8 +232,14 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // The quick sets: between them, every kind of mechanism the check can work (in the mechanism
 // catalog), but two only the slow 42054 and 42055 have, chosen for the least time the check
 // takes: about 6 minutes of one core's time in all, at 0.850.
-// A set that took more than this many seconds the last time is checked a function to a process.
+// A set that took more than this many seconds the last time, or more than this much memory in MB, is checked a
+// function to a process. The memory, as a process that reads a large model again and again grows with each (the
+// 42115's to 5.7 GB, where no function of it alone takes over 3.4), though it keeps nothing of the ones before.
 const SPLIT_OVER = 300;
+const SPLIT_OVER_MB = 1500;
+// Of the functions that share a process, one in this many is checked in a process of its own too, and must
+// come out the same digit for digit (see alsoAlone).
+const ALSO_ALONE = 20;
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
 // main: 2 hours. Only the 8110 Unimog does (5 to 6 hours of work; 2 hours side by side, as long
@@ -264,13 +279,14 @@ interface Checked {
   result: Result;
   seconds?: number; // how long the function took to check
   scrub?: number; // the tyres' scrub allowance the function was raised to, percent, where a motion needed more than the model's (see raiseScrub)
-  peak?: number; // for a set checked a function to a process: the most memory its process took, in MB (see check-pool.ts)
+  peak?: number; // the most memory its process took, in MB (see check-pool.ts)
   turned?: [number, number][]; // each control's turn against what its shaft turns in (or push), each way
   stepAsked?: [number, number][]; // each control's, each way: what the check asked where the pull ended on a stop that stepped a wheel (a strike, a stepper's end), else 0 (decision 449)
   still?: string[];
   moved?: string[];
   rates?: Record<string, [number, number]>[]; // for each control, in the way taken, each listed part's turning and sliding for each radian it turned
   hookUp?: Record<string, number>[]; // for each control, in the way taken, how far each listed part that hangs on a string goes up for each radian the control turns the positive way (LDU; below 0, down; see hookUpOf)
+  goes?: (number | null)[]; // for each way the row states (see Fn.goes), how far its part goes that way for each radian the control turns as stated (LDU; below 0, it goes the wrong way); null where the control didn't turn
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
@@ -302,6 +318,7 @@ interface Checked {
   plungedPast?: Record<string, number>; // each drive shaft's sliding end that went further along than its axles' holes give, and by how much at most (LDU; see Kinematics.notePlunged): a record, nothing stops it there
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
   detail?: string; // the part the cause is about
+  floor?: OnFloor; // a lifted steering row, run on the floor too (see on-floor.ts): only a report
   air?: { place: 'down' | 'up'; drove: Record<string, number>; stopped: Record<string, string>; movedParts: string[] }[]; // a function worked by a valve's lever (see checkByLever): for each place, how far each driven cylinder went (LDU, + out, - in), why each stopped, and the listed parts it moved
   way?: WayShare & { why: string[]; freed: number }; // (internal) with --way: that control's share, its notes and freed pins, for the process that put it to work (see combineWays)
 }
@@ -350,6 +367,10 @@ interface Fn {
   // list (from 1): one stick for two things. In the sweep by hand alone (see OTHER_WAY in drags/by-hand.ts) a part
   // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
+  // Which way a part goes for which way the control turns, where a booklet's page shows both or the row's
+  // text says them (see ways.ts): checked beside the rest, and a part that goes the other way, or no way,
+  // is not "works" but "partly", with the cause wrong-way.
+  goes?: Goes | Goes[];
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }
@@ -358,7 +379,7 @@ interface Fn {
 // section, but for the commit and date.
 // Given `only`, just that function (by its place in the list) is checked, and only its model is
 // loaded: the others' entries are left out (null), for a set checked a function to a process
-// (see SPLIT_OVER).
+// (see planOf).
 async function check(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
   const { model, functions } = set.curated;
   // What each function came to the last time, for --causes: for a held one, what was found (see holds.ts).
@@ -422,6 +443,8 @@ function countsOf(checked: Checked[]) {
 
 // A rigid row (ruled 2026-12-10): a function whose mechanisms are all "rigid…", with parts that
 // stay and no control. It is checked by pushing each part in its `stays` (see checkRigid).
+// The ways a row states, if any (see Fn.goes).
+const statedWays = (fn: Fn): Goes[] => [fn.goes ?? []].flat();
 // A hangs row (see Fn.hangs and checkHangs).
 const hangsRow = (fn: Fn) => !!fn.hangs?.length && !!fn.control && !fn.skip;
 // A hangs row: the most steps of settling after each of the control's steps (as released: HANG_RELEASE
@@ -2540,6 +2563,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const largest = d.reduce((a, x) => (Math.abs(x) > Math.abs(a) + 1e-6 ? x : a), 0);
         return Math.sign(largest) * (j.bodyB === b ? 1 : -1) || 1;
       })();
+      // The ways the row states of this control (see Fn.goes), by their place in the row; null for another control's.
+      const stated = statedWays(fn).map((g) => ((g.control ?? [fn.control!].flat()[0]) === ref ? { goes: g, m: { ref: g.part, part: part(g.part) } } : null));
       const bothWays = () => [1, -1].map((way) => {
         kin.restore(start);
         // How far each piston should slide, piece by piece, as its crank turns.
@@ -2635,6 +2660,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // The joint's own turn, to work it back again.
         const joint = measured.turned;
         const turned = slides ? joint : Math.sign(joint) * went[listed.length][0];
+        // How far each part goes the way the row states, before the way back moves it again.
+        const goes = stated.map((g) => {
+          if (!g) return null;
+          if (slides || pushed || ballOf(b) >= 0) throw new Error(`${ref}: which way it goes can be stated only for a control that turns on its own joint`);
+          const j = mech.joints[link.joint];
+          const axis = new Vector3().subVectors(j.to, j.from).multiplyScalar(j.bodyB === b ? 1 : -1);
+          const placedAt = (poses: Matrix4[]) => at[g.m.part].clone().applyMatrix4(relative(g.m.part, 0, poses));
+          const on = wentWay(g.goes, axis, turned, placedAt(kin.poses).sub(placedAt(startPoses)));
+          return on === null ? null : { on: Math.abs(on) < 1e-6 ? 0 : sig(on), asStated: statedWay(g.goes, axis, turned) > 0 };
+        });
         if (stop.met) collisionStops.push([wi, way, stop.met.pair[0], stop.met.pair[1], round(stop.met.at), round(Math.abs(turned))]);
         if (groundTest) {
           const g = groundSeen.first;
@@ -2775,7 +2810,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
         // collision test end the pull (decision 449); 0 for any other way.
         const stepAsked = stepping.length || strike ? round(reach) : 0;
-        return { turned, still, moved: wrong, rates, hookUp, expected: { ...expected, ...strokes }, off, back, ownBack, springsHome, homeOpen, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
+        return { turned, goes, still, moved: wrong, rates, hookUp, expected: { ...expected, ...strokes }, off, back, ownBack, springsHome, homeOpen, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -2884,7 +2919,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, ...(stated.length ? { goes: stated.map((_, k) => (each.find((w) => w.goes[k]?.asStated) ?? each.find((w) => w.goes[k]))?.goes[k]?.on ?? null) } : {}), expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -3081,6 +3116,7 @@ interface WayShare {
   something: boolean;
   rates: Record<string, [number, number]>;
   hookUp?: Record<string, number>;
+  goes?: (number | null)[]; // for each way the row states, by its place there; null for another control's
   expected: Record<string, number>;
   off: string[];
   back: [number, number][];
@@ -3118,8 +3154,12 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     delete kept.detail;
     return { ...kept, ...explained };
   }
-  const result: Result = ways.every((w) => w.works) && !(shared && still.length) ? 'works' : ways.some((w) => w.something) ? 'partly' : 'no';
-    const wrong = [...new Set(ways.flatMap((w) => w.moved))];
+  // The ways the row states (see Fn.goes): one that goes the other way, or no way, and the function doesn't work.
+  const goes = statedWays(fn).map((_, k) => ways.find((w) => (w.goes?.[k] ?? null) !== null)?.goes?.[k] ?? null);
+  const wrongWay = statedWays(fn).find((_, k) => !((goes[k] ?? 0) >= NO_WAY));
+  const moves = ways.every((w) => w.works) && !(shared && still.length);
+  const result: Result = moves && !wrongWay ? 'works' : ways.some((w) => w.something) ? 'partly' : 'no';
+  const wrong = [...new Set(ways.flatMap((w) => w.moved))];
   const off = [...new Set(ways.flatMap((w) => w.off))];
   const strayed = [...new Set(ways.flatMap((w) => w.strayed))];
   const expected = ways.some((w) => Object.keys(w.expected).length) ? { expected: ways.map((w) => w.expected) } : {};
@@ -3130,6 +3170,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
     ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
+    ...(goes.length ? { goes } : {}),
     ...expected,
     ...(off.length ? { wrong: off } : {}),
     back: ways.map((w) => w.back),
@@ -3148,7 +3189,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(shared ? { movedBy: ways.map((w) => w.movedParts) } : {}),
     ...(shared && wrong.length ? { wrongBy: ways.map((w) => w.moved) } : {}),
     ...(result === 'works' ? {} : { judged: ways.map((w) => w.judged) }),
-    ...(result === 'works' ? {} : explained),
+    ...(result === 'works' ? {} : moves && wrongWay ? { cause: 'wrong-way' as Cause, detail: inWords(wrongWay) } : explained),
   };
 }
 
@@ -3247,8 +3288,7 @@ function keptProcesses(digest: string): Processes | null {
   return digestOf(text) === digest ? JSON.parse(text) : null;
 }
 
-// Whether every reading a set's record keeps comes out the same today, each process's models
-// loaded afresh as that process loaded them; if not, the first that doesn't, and why.
+// Whether every reading a set's record keeps comes out the same today; if not, the first that doesn't, and why.
 async function replay(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
   const kept = set.generated?.replay;
   if (!kept) return { same: false, why: 'no readings kept' };
@@ -3257,6 +3297,9 @@ async function replay(set: { curated: { model: string; functions: Fn[]; airPairi
   const { model, functions } = set.curated;
   const modelOf = (fn: Fn) => fn.model ?? model;
   const priors = (set.generated?.functions ?? []).map(foundOf);
+  // Each model is loaded once, and a reading that several processes asked for is made once: one reading of a
+  // model changes nothing for the next.
+  const loadedOnce = new Map<string, { loaded: Awaited<ReturnType<typeof loadModel>>; answers: Map<string, string> }>();
   for (const p of processes) {
     const wanted = (i: number) => p.only === null || i === p.only;
     let k = 0;
@@ -3265,15 +3308,32 @@ async function replay(set: { curated: { model: string; functions: Fn[]; airPairi
       if (mine.length === 0) continue;
       const kept = p.readings[k++];
       if (!kept || kept.model !== m) return { same: false, why: 'its models are checked otherwise' };
-      const loaded = await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m));
+      const { loaded, answers } = loadedOnce.get(m) ?? { loaded: await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m)), answers: new Map() };
+      loadedOnce.set(m, { loaded, answers });
       if (inputsOf(m, loaded, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? { airPairings: set.curated.airPairings, obstacles: set.curated.obstacles } : { airPairings: [], obstacles: [] }) !== kept.inputs) return { same: false, why: `${m}: its text, settings, functions or part data changed` };
-      const same = sameReadings(loaded, kept.log);
+      const same = sameReadings(loaded, kept.log, answers);
       if (!same.same) return { same: false, why: `${m}: ${same.why}` };
     }
     if (k !== p.readings.length) return { same: false, why: 'its models are checked otherwise' };
   }
   return { same: true };
 }
+
+// Whether a function (by its place in the list) that shares a process is checked in one of its own too: a
+// value at a module's top or on a class outlives the model read for one function, and one added that changes
+// what a later function finds would show nowhere else. Chosen by the set's name and the function's number, so
+// the same ones are chosen on every machine.
+const alsoAlone = (set: string, i: number) => parseInt(digestOf(`${set} function ${i + 1}`).slice(0, 8), 16) % ALSO_ALONE === 0;
+
+// What a function's process found, to compare with another's: all but its seconds and its memory.
+const asFound = (found: object) => JSON.stringify(found, (key, value) => (key === 'seconds' || key === 'peak' ? undefined : value));
+
+// Where two texts first differ: the end of what they share, and what follows in each.
+const difference = (a: string, b: string) => {
+  let k = 0;
+  while (k < a.length && a[k] === b[k]) k++;
+  return `${a.slice(Math.max(0, k - 40), k)}", then "${a.slice(k, k + 30)}" and "${b.slice(k, k + 30)}`;
+};
 
 // The digest of the check's own code: this script and everything it runs, bundled as esbuild
 // bundles it, but for the reading (inferMechanism and what only it uses), whose answers are
@@ -3331,12 +3391,26 @@ if (replayAt >= 0) {
   process.stdout.write(JSON.stringify(await replay(set)), () => process.exit(0));
 } else if (one >= 0) {
   const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
-  await prepare(set);
-  const onlyAt = args.indexOf('--only'); // (internal) only this function, by its place in the list
-  const found = await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
+  // (internal) Only this function, by its place in the list; or these, one after the other ("0,2,5").
+  const onlyAt = args.indexOf('--only');
+  const asked = onlyAt >= 0 ? args[onlyAt + 1].split(',').map(Number) : [null];
+  const found = [];
+  for (const only of asked) {
+    // Every function from the files: no object an earlier one worked is used again, as in a process of its
+    // own. What stays is the solver's compiled code, which a new process makes again each time: over half of
+    // what a process to each function added to the whole check.
+    shapesOf.clear();
+    keptNearOf.clear();
+    await prepare(set);
+    // (internal) with --only: that function as it is run on the floor (see on-floor.ts)
+    if (only !== null && args.includes('--floor')) set.curated.functions[only] = floorRow(set.curated.functions[only]);
+    found.push(await check(set, only));
+  }
   // With the most memory it took (see check-pool.ts), for the next run to expect. Let the output
   // drain before the process ends: a pipe takes it in pieces.
-  process.stdout.write(JSON.stringify({ ...found, peak: peakMb() }), () => process.exit(0));
+  const peak = peakMb();
+  const said = found.map((f) => ({ ...f, peak }));
+  process.stdout.write(JSON.stringify(asked.length > 1 ? said : said[0]), () => process.exit(0));
 } else {
   await main();
 }
@@ -3373,7 +3447,7 @@ async function main() {
   // (see Kept). What it's compared on: the check's code, its options, the set's holds.
   const skipping = args.includes('--skip');
   const code = await codeDigest();
-  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
   const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
@@ -3413,26 +3487,26 @@ async function main() {
   const heap = `--max-old-space-size=${BUDGET_MB}`;
   // Every child of every check on the machine is entered in the pool with the memory it is
   // expected to take, and starts only when it fits (decision 229 of 2026-11-19): the most it took
-  // the last time (`peak` in the set's record, or the function's for a set checked a function to
-  // a process), else an estimate from the set's part count.
+  // the last time (its functions' `peak`), else an estimate from the set's part count.
   const pool = new Pool(poolDir());
   // Where the processes mark the models whose parts with no shape they have said (see firstToShow).
   process.env.KINEBRICK_SHAPES_SHOWN = mkdtempSync(join(tmpdir(), 'kinebrick-shapes-shown-'));
   process.on('exit', () => rmSync(process.env.KINEBRICK_SHAPES_SHOWN!, { recursive: true, force: true }));
   const parts = partCounts();
-  const expectedMb = (s: (typeof files)[number], only: number | null) => {
+  const expectedMb = (s: (typeof files)[number], only: number[] | null) => {
     const g = s.data.generated;
     const fns: Checked[] = (g?.functions ?? []).map(foundOf);
-    const peak = only !== null ? (fns[only]?.peak ?? g?.peak) : (g?.peak ?? (fns.some((c) => c?.peak) ? Math.max(...fns.map((c) => c?.peak ?? 0)) : undefined));
-    return peak ?? estimateMb(parts.get(s.data.set) ?? 0);
+    const peaks = fns.flatMap((c, i) => (c?.peak && (!only || only.includes(i)) ? [c.peak] : []));
+    return peaks.length ? Math.max(...peaks) : (g?.peak ?? estimateMb(parts.get(s.data.set) ?? 0));
   };
-  // Checks a set in a process of its own, or with `only`, one of its functions: what it found,
-  // and how long it took (not counting the wait for room in the pool).
-  const inProcess = async (s: (typeof files)[number], only: number | null, way: number | null = null) => {
-    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only + 1}`}${way === null ? '' : ` control ${way + 1}`}`);
-    return new Promise<{ found: Found; seconds: number }>((resolve) => {
+  // Checks a set in a process of its own, or with `only`, these of its functions, each on a model read anew:
+  // what it found (for each of them, in turn; or what went wrong, once), and how long it took (not counting
+  // the wait for room in the pool).
+  const inProcess = async (s: (typeof files)[number], only: number[] | null, way: number | null = null, onFloor = false) => {
+    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only.map((i) => i + 1).join(', ')}`}${way === null ? '' : ` control ${way + 1}`}${onFloor ? ' on the floor' : ''}`);
+    return new Promise<{ found: Found[]; seconds: number }>((resolve) => {
       const started = Date.now();
-      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', String(only)]), ...(way === null ? [] : ['--way', String(way)])], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', only.join(',')]), ...(way === null ? [] : ['--way', String(way)]), ...(onFloor ? ['--floor'] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
       if (child.pid) pool.started(entry, child.pid);
       else pool.release(entry);
       let out = '';
@@ -3446,19 +3520,32 @@ async function main() {
         clearTimeout(timer);
         pool.release(entry);
         const seconds = Math.round((Date.now() - started) / 1000);
-        let found: Found;
-        if (timedOut) found = { timedOut: limit };
+        let found: Found[];
+        if (timedOut) found = [{ timedOut: limit }];
         else {
           try {
             if (code !== 0) throw new Error(`exit ${code}`);
-            found = JSON.parse(out);
+            found = [JSON.parse(out)].flat();
           } catch (err) {
-            found = { failed: (err as Error).message };
+            found = [{ failed: (err as Error).message }];
           }
         }
         resolve({ found, seconds });
       });
     });
+  };
+  // Runs a set's lifted steering rows on the floor too, each in a process of its own so that the lifted
+  // check stays as it is, and keeps what came out in their `floor` (see on-floor.ts). A run that fails
+  // is kept as an error, and fails nothing else.
+  const alsoFloor = async (s: (typeof files)[number], found: Found) => {
+    if (causes || !('functions' in found)) return;
+    const functions: Fn[] = s.data.curated.functions;
+    for (let i = 0; i < functions.length; i++) {
+      if (!alsoOnFloor(functions[i]) || !found.functions[i]) continue;
+      const [there] = (await inProcess(s, [i], null, true)).found;
+      found.functions[i].floor = 'functions' in there ? keepOnFloor(there.functions[i]) : { result: 'error' };
+      console.log(`${s.data.set}: on the floor: function ${i + 1} ${floorLine(found.functions[i], found.functions[i].floor!)}`);
+    }
   };
   // Writes what a set's check found into its file, and says it.
   const finish = (s: (typeof files)[number], found: Found, seconds: number, processes: (Process | null)[]) => {
@@ -3503,30 +3590,50 @@ async function main() {
     done++;
     if ('counts' in found) for (const [k, n] of Object.entries(found.counts)) if (k in RANK) results[k as Result] = (results[k as Result] ?? 0) + n;
   };
-  // The work to do, each piece a process: a set, or one function of a set that took more than
-  // SPLIT_OVER seconds the last time (or timed out). Such a set's functions are checked a function
-  // to a process, the slowest first, side by side with everything else, and put together when
-  // the last is done: each starts from the model as loaded anyway, so the results are the same,
-  // and the set takes as long as its slowest function, not as all of them (the 8110 Unimog, 5
-  // hours in one process). Its `seconds` are its functions' added up, to compare with a set
-  // checked in one.
+  // The functions that share a process and are checked alone too (see alsoAlone): what the first of the two to
+  // end found, how many came out the same, and those that did not.
+  const firstOf = new Map<string, string>();
+  let alike = 0;
+  const unlike: string[] = [];
+  const compare = (name: string, found: Found) => {
+    const now = asFound(found);
+    const before = firstOf.get(name);
+    if (before === undefined) firstOf.set(name, now);
+    else if (before === now) alike++;
+    else unlike.push(name);
+    if (before !== undefined && before !== now) console.log(`${name}: NOT THE SAME in a process of its own as after its set's other functions, first at "${difference(before, now)}"`);
+  };
+  // The work to do, each piece a process: the functions of a set, one after the other, or of a set that took
+  // long the last time (or timed out), or much memory (see SPLIT_OVER), one function, the slowest first, side by side
+  // with everything else, and put together when the set's last is done: such a set takes as long as its slowest
+  // function, not as all of them (the 8110 Unimog, 5 hours in one process). In one process too, each function
+  // is checked on a model read anew for it, so the results are the same either way. Until 28 December 2026 the
+  // functions of one process shared a solver: the 8859's function 4 went to -0.73 radians after function 1,
+  // and to -0.60 alone. A set's `seconds` are its processes' added up.
   // In the slow check, or anywhere with KINEBRICK_SPLIT_WAYS=1 (to try it on a quick set), a split
   // set's function with several controls not worked together goes a control to a process (see
   // combineWays): each control starts from the model as loaded too, so the results are the same,
   // and the function takes as long as its slowest control (the 8110 Unimog's rolling, four
   // wheels, 2 hours in one process). KINEBRICK_SPLIT_WAYS=1 splits every set so.
   const forceWays = process.env.KINEBRICK_SPLIT_WAYS === '1';
-  const waysOf = (fn: Fn) => (slowOnly || forceWays) && !fn.together && Array.isArray(fn.control) && fn.control.length > 1 ? fn.control.length : 0;
-  // How a set's check is shared out among processes: all in one, a function to a process, or
-  // also a control to a process (see waysOf).
-  const planOf = (s: (typeof files)[number]): Plan => {
+  const waysOf = (fn: Fn) => (slowOnly || forceWays) && !withoutChecking(fn) && !fn.together && Array.isArray(fn.control) && fn.control.length > 1 ? fn.control.length : 0;
+  // The functions of a set to check, by their places in its list: those that are checked, and of a model
+  // with none, its first, so that a process loads that model and lists its loose parts.
+  const toCheck = (s: (typeof files)[number]): number[] => {
     const functions: Fn[] = s.data.curated.functions;
     const modelOf = (fn: Fn): string => fn.model ?? s.data.curated.model;
-    // Not a set with a model none of whose functions is checked: no process would load it, to
-    // list its loose parts.
-    const everyModelChecked = [...new Set(functions.map(modelOf))].every((m) => functions.some((fn) => modelOf(fn) === m && !withoutChecking(fn)));
-    if (causes || (functions.length < 2 && !waysOf(functions[0])) || !(took(s) > SPLIT_OVER || forceWays) || !everyModelChecked) return 'one';
-    return functions.some((fn) => !withoutChecking(fn) && waysOf(fn)) ? 'ways' : 'functions';
+    return functions.flatMap((fn, i) => {
+      const alike = functions.filter((other) => modelOf(other) === modelOf(fn));
+      return !withoutChecking(fn) || (alike[0] === fn && alike.every((other) => withoutChecking(other))) ? [i] : [];
+    });
+  };
+  // How a set's record says its check was shared out: each function on its own reading of the model (in a
+  // process of its own or not, which changes nothing), or also a control to a process (see waysOf); all on
+  // one reading only where it has one function, or for --causes, which works none.
+  const planOf = (s: (typeof files)[number]): Plan => {
+    const functions: Fn[] = s.data.curated.functions;
+    if (causes || (functions.length < 2 && !waysOf(functions[0]))) return 'one';
+    return functions.some((fn) => waysOf(fn)) ? 'ways' : 'functions';
   };
   // With --skip, the sets whose check can't have changed, decided first (see Kept): a set's file is
   // then left as it is, with the commit and date of the check that made it.
@@ -3585,14 +3692,15 @@ async function main() {
     if (planOf(s) === 'one') {
       queue.push(async () => {
         checking.set(s.data.set, Date.now());
-        const { found, seconds } = await inProcess(s, null);
+        const { found: [found], seconds } = await inProcess(s, null);
+        await alsoFloor(s, found);
         finish(s, found, seconds, ['functions' in found && found.readings ? { only: null, way: null, readings: found.readings } : null]);
       });
       continue;
     }
     const last: Checked[] = (s.data.generated?.functions ?? []).map(foundOf);
     const checked: Checked[] = functions.map((fn) => withoutChecking(fn) ?? { result: 'error' });
-    const todo = functions.flatMap((fn, i) => (withoutChecking(fn) ? [] : [i])).sort((i, j) => (last[j]?.seconds ?? Infinity) - (last[i]?.seconds ?? Infinity));
+    const todo = toCheck(s).sort((i, j) => (last[j]?.seconds ?? Infinity) - (last[i]?.seconds ?? Infinity));
     let left = todo.length;
     let total = 0;
     let failed: Found | null = null;
@@ -3602,20 +3710,31 @@ async function main() {
     const stands = new Map<string, Standing[]>(); // how each model stands
     const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
-    const functionDone = () => {
+    const functionDone = async () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
       const past = models.flatMap((m) => airPast.get(m) ?? []);
       const traced = models.flatMap((m) => airTraced.get(m) ?? []);
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
+      if (--left > 0) return;
+      const whole: Found = failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked };
+      await alsoFloor(s, whole);
+      finish(s, whole, total, processes);
     };
-    // Checks function i in a process (its control `way` only, if given): its entry, or null if the
-    // process failed.
-    const run = async (i: number, way: number | null = null): Promise<Checked | null> => {
+    // Checks these functions in a process, one after the other: each one's entry, or null if the process failed.
+    const runAll = async (these: number[], way: number | null = null, see: (i: number, found: Found) => void = () => {}): Promise<(Checked | null)[]> => {
       if (!checking.has(s.data.set)) checking.set(s.data.set, Date.now());
-      const { found, seconds } = await inProcess(s, i, way);
+      const { found, seconds } = await inProcess(s, these, way);
       total += seconds;
+      return these.map((i, k) => {
+        see(i, found[k] ?? found[0]);
+        return take(i, way, found[k] ?? found[0]);
+      });
+    };
+    // Checks function i in a process of its own (its control `way` only, if given).
+    const run = async (i: number, way: number | null = null) => (await runAll([i], way))[0];
+    // Function i's entry from what its process found, which goes into the set's record.
+    const take = (i: number, way: number | null, found: Found): Checked | null => {
       if (!('functions' in found)) {
         failed ??= found;
         processes.push(null);
@@ -3630,13 +3749,28 @@ async function main() {
       const peak = (found as { peak?: number }).peak;
       return { ...found.functions[i], ...(peak ? { peak } : {}) };
     };
+    // A set that took little the last time: one process, in the list's order (see SPLIT_OVER).
+    if (took(s) <= SPLIT_OVER && took(s) >= 0 && expectedMb(s, todo) <= SPLIT_OVER_MB && !todo.some((i) => waysOf(functions[i]))) {
+      const these = [...todo].sort((i, j) => i - j);
+      const nameOf = (i: number) => `${s.data.set} function ${i + 1}`;
+      // The first of them has none before it: nothing to compare.
+      const alone = these.slice(1).filter((i) => args.includes('--alone') || process.env.KINEBRICK_ALONE === '1' || alsoAlone(s.data.set, i));
+      queue.push(async () => {
+        for (const [k, entry] of (await runAll(these, null, (i, found) => alone.includes(i) && compare(nameOf(i), found))).entries()) {
+          checked[these[k]] = entry ?? checked[these[k]];
+          await functionDone();
+        }
+      });
+      for (const i of alone) queue.push(async () => compare(nameOf(i), (await inProcess(s, [i])).found[0]));
+      continue;
+    }
     for (const i of todo) {
       const fn = functions[i];
       const n = waysOf(fn);
       if (!n) {
         queue.push(async () => {
           checked[i] = (await run(i)) ?? checked[i];
-          functionDone();
+          await functionDone();
         });
         continue;
       }
@@ -3663,7 +3797,7 @@ async function main() {
             const error = shares.find((c) => c && !c.way);
             if (error) checked[i] = error;
           }
-          functionDone();
+          await functionDone();
         });
       }
     }
@@ -3694,6 +3828,8 @@ async function main() {
   // back whole but somewhere else (see notBackAs).
   if (notBack.torn + notBack['free-turned'] + notBack['moved whole']) console.log(`Not back: ${notBack.torn} came back torn, ${notBack['free-turned']} torn only where they move freely with the control held, ${notBack['moved whole']} came back whole but somewhere else`);
   if (byCount.length) console.log('Causes:\n' + byCount.map(([c, n]) => `  ${String(n).padStart(4)}  ${c} (${CAUSES[c].owner}): ${CAUSES[c].says}`).join('\n'));
+  if (alike + unlike.length) console.log(`${alike + unlike.length} functions that shared a process checked in one of their own too: ${unlike.length ? `${unlike.length} NOT THE SAME, so something outlives a function (see alsoAlone): ${unlike.join(', ')}` : 'all the same'}`);
+  if (unlike.length) process.exitCode = 1;
   // The mechanism catalog quotes each function's result: written afresh with them.
   if (!causes && !proposed) execFileSync('npx', ['tsx', 'scripts/mechanisms.ts'], { stdio: 'inherit' });
   if (failedSets.length) {

@@ -46,7 +46,7 @@ import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.t
 import { slidesAsked } from './inference/slideOnDemand.ts';
 import { findLooseParts, worldCylinders } from './inference/shared.ts';
 import type { Touching } from './collisions.ts';
-import { findStrings, hangingParts, letGoOnStrings } from './inference/strings.ts';
+import { findStrings, hangingParts, letGoOnStrings, stringsWithSlides } from './inference/strings.ts';
 import { drumAt, type Rope, ropesOf } from './inference/ropes.ts';
 import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.ts';
 import { onTiles } from './inference/tiles.ts';
@@ -427,6 +427,7 @@ export interface StringLine {
   path: PlacedPath;
   drum: LoopWheel | null; // the drum at its start, if it's wound on one
   start: { body: number; at: Vector3 } | null; // else where it's tied at its start
+  before?: Vector3[]; // the stretch before its start, on the start's body and as built: only drawn, and only set where `start` is (see stringsWithSlides)
   pulleys: LoopWheel[]; // in order along it, guides (joint -1) among them
   end: { body: number; at: Vector3 }; // where it's tied at its end
   hook: { body: number; pulley: number } | null; // the body hanging on it, and its pulley (an index into pulleys; pulleys.length if it hangs from the string's end)
@@ -1071,7 +1072,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // 3. Bodies, from every connection above: first, a part riding on parallel axles that a
   // linkage slides along them, which two hinges would otherwise hold fast.
   slidingOnParallelAxles(roles, frameRoles, cyls, connections, parts.length);
-  // And a beam hung on ball joints alone, which the track it lies in keeps straight.
+  // And a beam hung on ball joints, which the track it lies in keeps straight.
   connections.push(...beamsInTracks(parts.length, frameRoles, cyls, connections));
   // Then the slides asked for (see slidesAsked), for the same reason.
   const asked = slidesAsked(parts.map((p) => p.name), roles, cyls, connections, slid, parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix)));
@@ -1166,7 +1167,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const detached = detachedParts(parts, connections, loose, touching ? touching(parts.map((p) => p.matrix), loose, true) : null);
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
-  const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
+  const strings = stringsWithSlides(joints, (read) => findStrings(parts, roles, bodyOf, read, paths, hanging, loose, ropes, cyls, shapes));
   const cables = bentCables(parts, paths, cyls, bodyOf);
   letGoOnStrings(strings, clasps, bodyOf, joints);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
