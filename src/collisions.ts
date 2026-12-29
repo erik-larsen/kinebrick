@@ -179,9 +179,13 @@ import { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 // they touch, and nothing passes through anything there (a crossing of the parts shows in their
 // other faces). Set once here, so the check, the viewer and the collision worker all have it.
 export const libraryIntersects = ExtendedTriangle.prototype.intersectsTriangle;
+// The two triangles last found to cross, as the library handed them over (see Collisions.overlap).
+let lastCrossed: [ExtendedTriangle, ExtendedTriangle] | null = null;
 ExtendedTriangle.prototype.intersectsTriangle = function (this: ExtendedTriangle, other: ExtendedTriangle, target?: unknown, suppressLog?: boolean) {
   const hit = (libraryIntersects as (this: ExtendedTriangle, o: ExtendedTriangle, t?: unknown, s?: boolean) => boolean).call(this, other, target, suppressLog);
-  return hit && !inOnePlane(this, other);
+  if (!hit || inOnePlane(this, other)) return false;
+  lastCrossed = [this, other];
+  return true;
 } as typeof ExtendedTriangle.prototype.intersectsTriangle;
 
 // How many rounded operations the distance of a corner from a triangle's plane takes, at most: the
@@ -1715,19 +1719,43 @@ export class Collisions {
   }
 
   // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the
-  // second moved that far along either part's own axes, either way.
+  // second moved that far along either part's own axes, either way. The two triangles last found to cross are
+  // tried first: where they still do, the parts overlap there too, and need not be searched (each search 30 to
+  // 60 microseconds, twelve for each contact that stops a step).
   private deeperThan(by: number, a: number, b: number, partMatrices: Matrix4[]): boolean {
-    for (const m of [partMatrices[a], partMatrices[b]]) {
+    const [placeA, placeB] = [partMatrices[a], partMatrices[b]];
+    const known = this.crossing?.placeA === placeA && this.crossing.placeB === placeB ? [this.crossing] : [];
+    for (const m of [placeA, placeB]) {
       for (let k = 0; k < 3; k++) {
         const along = new Vector3().setFromMatrixColumn(m, k).setLength(by);
         for (const d of [along, along.clone().negate()]) {
+          if (known.some((c) => this.crossesMoved(c, d))) continue;
           const moved = partMatrices.slice();
-          moved[b] = new Matrix4().makeTranslation(d).multiply(partMatrices[b]);
+          moved[b] = new Matrix4().makeTranslation(d).multiply(placeB);
           if (!this.overlap(a, b, moved)) return false;
+          const found = this.crossing!;
+          const back = found.toMesh(d).negate();
+          for (const corner of found.ofB) corner.add(back);
+          known.push(found);
         }
       }
     }
     return true;
+  }
+
+  // The two triangles that the last overlap was found by.
+  private crossing: Crossing | null = null;
+  private triangles = [new ExtendedTriangle(), new ExtendedTriangle()];
+  // Whether two such triangles cross with the second part moved by `d`.
+  private crossesMoved(crossing: Crossing, d: Vector3): boolean {
+    const by = crossing.toMesh(d);
+    const [ofB, ofA] = this.triangles;
+    (['a', 'b', 'c'] as const).forEach((corner, i) => {
+      ofB[corner].addVectors(crossing.ofB[i], by);
+      ofA[corner].copy(crossing.ofA[i]);
+    });
+    ofB.needsUpdate = ofA.needsUpdate = true;
+    return ofB.intersectsTriangle(ofA);
   }
 
   // Whether two parts' meshes overlap, placed as `partMatrices` says.
@@ -1740,11 +1768,26 @@ export class Collisions {
       for (const mb of this.shapes[b].meshes) {
         // mb's mesh -> b's part -> a's part -> ma's mesh
         const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
-        if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;
+        if (!ma.bvh.intersectsGeometry(mb.geometry, toA)) continue;
+        // (Each mesh has its tree, so the library hands b's triangle over first, in the frame of a's mesh.)
+        const [ofB, ofA] = lastCrossed!.map((t) => [t.a.clone(), t.b.clone(), t.c.clone()]);
+        const turned = new Matrix4().multiplyMatrices(partMatrices[a], ma.matrix).setPosition(0, 0, 0).invert();
+        this.crossing = { placeA: partMatrices[a], placeB: partMatrices[b], ofA, ofB, toMesh: (d) => d.clone().applyMatrix4(turned) };
+        return true;
       }
     }
     return false;
   }
+}
+
+// Two triangles of two parts that cross (see Collisions.overlap): their corners in the frame of the first part's
+// mesh, where the two parts were, and a shift of the model's frame in that frame.
+interface Crossing {
+  placeA: Matrix4;
+  placeB: Matrix4;
+  ofA: Vector3[];
+  ofB: Vector3[];
+  toMesh: (d: Vector3) => Vector3;
 }
 
 // How far out two shapes' distance is looked for (see standApart), in LDU, and how much is taken off every
