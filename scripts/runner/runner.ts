@@ -1,7 +1,7 @@
 // The test runner's own script (docs/test-runners.md): it runs on another machine of the local network
 // and does one job at a time for the dispatcher (dispatch.ts) on the main machine. A job is a commit and
-// a kind of run: the function check of named sets, the tests, single functions timed one by one, or a script
-// of the commit's that is run once for each set.
+// a kind of run: the function check of named sets, the tests, single functions timed one by one, a script
+// of the commit's that is run once for each set, or one of the viewer's runs in a test browser.
 //
 // It lies beside the runner's clone, not in it (<folder>/runner.ts and <folder>/kinebrick), as a job
 // moves the clone to its own commit, which may be older than this file. So it imports nothing of the
@@ -23,8 +23,9 @@
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism, hostname, loadavg, tmpdir, uptime } from 'node:os';
+import { type AddressInfo, createServer } from 'node:net';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,6 +39,9 @@ const ALIVE = 30_000;
 const GRACE = 10_000;
 // How often a watched job's processes are looked at (ms).
 const LOOK = 1000;
+// How long the viewer's server may take to answer (ms), and a set in one of the viewer's runs (minutes).
+const SERVED = 60_000;
+const SET_LIMIT = 60;
 // Functions are timed once the machine's load is below this.
 const QUIET = 1;
 // Written by the runner after `npm ci`: the lock file that node_modules was made from.
@@ -47,15 +51,17 @@ export interface Job {
   commit: string;
   // bare-tests: the tests in a checkout with no parts library and no models (see bareCheckout). A kind of its own, so
   // that a runner with an older copy of this file refuses it, and does not run them with the models.
-  kind: 'functions' | 'tests' | 'bare-tests' | 'times' | 'script'; // viewer sweeps can be another kind
+  kind: 'functions' | 'tests' | 'bare-tests' | 'times' | 'script' | 'viewer';
   sets?: string[]; // functions: the sets to check
   skip?: boolean; // functions: leave out the sets whose check can't have changed (the check's --skip)
-  limit?: number; // functions: the check's --limit, in minutes
+  limit?: number; // functions: the check's --limit, in minutes; viewer: a set is stopped after so many
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
   timed?: { set: string; number: number }[]; // times: these functions, by their number in the set's list, from 1
   ways?: Record<string, string>[]; // times: each function once with each of these settings (KINEBRICK_…), taking turns; functions and script: the first only
   script?: string; // script: this file of the commit's scripts/, started once for each of the sets with its name
+  stage?: string; // viewer: which of the viewer's runs (see STAGES)
+  angle?: string; // viewer: what the browser draws with, a value of Chromium's --use-angle
   rounds?: number; // times: all of it so many times
   wait?: number; // times: at most so many minutes for the machine to be quiet
   processes: number; // how many at once
@@ -65,6 +71,17 @@ export interface Job {
   minutes: number; // the whole job is stopped after this long
   poolMb?: number; // tests: take this much room in the machine's pool (check-pool.ts) first
 }
+
+// The viewer's runs that a runner can do, each a script in scripts/drags/ that is started once for each set. `args`
+// is what it gets after the viewer's address, as the gate gives it; `records` is the folder in data/ that holds its
+// records, and `out` the variable that sends them to another folder.
+export const STAGES: Record<string, { script: string; args: (set: string) => string[]; records: string; out: string; env?: Record<string, string> }> = {
+  sweep: { script: 'sweep', args: (set) => ['--one', set, '--shift', '--listed', '--force'], records: 'viewer', out: 'KB_SWEEP_OUT' },
+  play: { script: 'panel', args: (set) => [set], records: 'panel', out: 'KB_PANEL_OUT' },
+  menu: { script: 'menu', args: (set) => [set], records: 'menu', out: 'KB_MENU_OUT' },
+  pairs: { script: 'switch', args: (set) => [set, '--pairs'], records: 'pairs', out: 'KB_PAIRS_OUT' },
+  locomotion: { script: 'locomote', args: (set) => [set], records: 'locomotion', out: 'KB_LOCOMOTE_OUT', env: { KB_LOCOMOTE_ALLROWS: '1' } },
+};
 
 // What a job's command took, without what came before it. The memory is that of all its processes together,
 // and `most` the function check's processes seen at once.
@@ -91,9 +108,9 @@ export type Message =
   | Status
   | { type: 'log'; text: string }
   | { type: 'alive' }
-  // A result: records/<set>.json, readings/<digest>.json.gz, printed/<set>.txt or tests.json, in base64.
+  // A result: records/<set>.json, readings/<digest>.json.gz, printed/<set>.txt, viewer/<set>.json or tests.json, in base64.
   | { type: 'file'; name: string; data: string }
-  // The set's check can't have changed (--skip): its stored record stands.
+  // The set's check can't have changed (--skip): its stored record stands. Or the viewer's run has nothing to do for it.
   | { type: 'skipped'; set: string }
   // One function, timed: the seconds the check says it took, and those of the whole process with its loading.
   | { type: 'time'; set: string; number: number; way: number; round: number; seconds: number | null; whole: number; result: string }
@@ -105,11 +122,13 @@ export type Emit = (message: Message) => void;
 export function wrongWith(job: Job): string | null {
   const whole = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
   if (!/^[0-9a-f]{40}$/.test(job.commit)) return 'its commit is not a full commit id';
-  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'bare-tests' && job.kind !== 'times' && job.kind !== 'script') return `its kind "${job.kind}" is not known`;
+  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'bare-tests' && job.kind !== 'times' && job.kind !== 'script' && job.kind !== 'viewer') return `its kind "${job.kind}" is not known`;
   // Never with no set named: the check would take them all.
-  if ((job.kind === 'functions' || job.kind === 'script') && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
+  if ((job.kind === 'functions' || job.kind === 'script' || job.kind === 'viewer') && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
   if (job.kind === 'times' && !(job.timed?.length && job.timed.every((t) => /^\w+-\w+$/.test(t.set) && whole(t.number)))) return 'it names no functions, or not as a set and a number from 1';
   if (job.kind === 'script' && (!/^scripts\/[\w/.-]+\.m?ts$/.test(job.script ?? '') || job.script!.includes('..'))) return 'it names no script in scripts/';
+  if (job.kind === 'viewer' && !Object.hasOwn(STAGES, job.stage ?? '')) return `it names none of the viewer's runs (${Object.keys(STAGES).join(', ')})`;
+  if (job.angle !== undefined && !/^[a-z][a-z-]*$/.test(job.angle)) return 'what its browser is to draw with is not a plain word';
   if (job.ways !== undefined && !(job.ways.length && job.ways.every((way) => Object.entries(way).every(([name, value]) => /^KINEBRICK_[A-Z_]+$/.test(name) && /^[\w.,-]*$/.test(value))))) return 'one of its settings is not a KINEBRICK_ variable with a plain value';
   if (job.rounds !== undefined && !whole(job.rounds)) return 'its number of rounds is not a whole number above 0';
   if (job.wait !== undefined && job.wait !== 0 && !whole(job.wait)) return 'its wait is not a whole number of minutes';
@@ -314,30 +333,114 @@ export async function runTimes(checkout: string, job: Job, env: NodeJS.ProcessEn
   return failed ? 1 : 0;
 }
 
-// Runs a script of the commit's once for each set, several at a time, and brings what each one printed. A set
-// that fails holds up no other.
-export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<number> {
+// Does something for each set of a job, so many at a time: `begin` starts its command, `ended` gets its exit code.
+// All of them are one to the runner: they come and go, and this process is there as long as any.
+function eachSet(job: Job, onStart: (running: Running) => void, stopped: () => boolean, begin: (set: string) => Running, ended: (set: string, code: number) => void): Promise<unknown> {
   const waiting = [...job.sets!];
   const running = new Set<Running>();
-  let failed = 0;
   const one = async () => {
     for (let set = waiting.shift(); set && !stopped(); set = waiting.shift()) {
-      const name = set;
-      const lines: string[] = [];
-      const its = start(process.execPath, ['node_modules/tsx/dist/cli.mjs', job.script!, name], checkout, { ...env, ...job.ways?.[0] }, (line) => lines.push(line), (line) => emit({ type: 'log', text: `${name}: ${line}` }));
+      const its = begin(set);
       running.add(its);
       const code = await its.done;
       running.delete(its);
-      if (code) {
-        failed++;
-        emit({ type: 'log', text: `${name}: ended with code ${code}` });
-      } else emit({ type: 'file', name: `printed/${name}.txt`, data: Buffer.from(lines.map((line) => `${line}\n`).join('')).toString('base64') });
+      ended(set, code);
     }
   };
-  const done = Promise.all(Array.from({ length: job.processes }, one)).then(() => (failed ? 1 : 0));
-  // All of them as one: they come and go, and this process is there as long as any.
-  onStart({ pid: process.pid, done, stop: () => running.forEach((its) => its.stop()) });
+  const done = Promise.all(Array.from({ length: job.processes }, one));
+  onStart({ pid: process.pid, done: done.then(() => 0), stop: () => running.forEach((its) => its.stop()) });
   return done;
+}
+
+// Runs a script of the commit's once for each set, several at a time, and brings what each one printed. A set
+// that fails holds up no other.
+export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<number> {
+  const printed = new Map<string, string[]>();
+  let failed = 0;
+  await eachSet(job, onStart, stopped, (set) => {
+    const lines: string[] = [];
+    printed.set(set, lines);
+    return start(process.execPath, ['node_modules/tsx/dist/cli.mjs', job.script!, set], checkout, { ...env, ...job.ways?.[0] }, (line) => lines.push(line), (line) => emit({ type: 'log', text: `${set}: ${line}` }));
+  }, (set, code) => {
+    if (code) {
+      failed++;
+      emit({ type: 'log', text: `${set}: ended with code ${code}` });
+    } else emit({ type: 'file', name: `printed/${set}.txt`, data: Buffer.from(printed.get(set)!.map((line) => `${line}\n`).join('')).toString('base64') });
+  });
+  return failed ? 1 : 0;
+}
+
+// A port of this machine that nothing listens on.
+const freePort = () => new Promise<number>((resolve) => {
+  const server = createServer().listen(0, '127.0.0.1', () => {
+    const { port } = server.address() as AddressInfo;
+    server.close(() => resolve(port));
+  });
+});
+
+// Does one of the viewer's runs (see STAGES) for each set, several at a time, and brings each set's record. The
+// viewer is this checkout's own, served to this machine alone. The records are written to a folder outside the
+// checkout, which begins as a copy of the stored ones, since the scripts look there for the record before and for
+// the exceptions.
+export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string }> {
+  const stage = STAGES[job.stage!];
+  const log = (text: string) => emit({ type: 'log', text });
+  const folder = mkdtempSync(join(tmpdir(), 'kinebrick-viewer-'));
+  const stored = join(checkout, 'data', stage.records);
+  if (existsSync(stored)) cpSync(stored, folder, { recursive: true });
+  const port = await freePort();
+  const address = `http://127.0.0.1:${port}`;
+  const server = start(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], checkout, env, (line) => log(`viewer: ${line}`));
+  // Each command of this job is told to the runner together with the viewer's server, so that both are stopped.
+  const both = (running: Running) => onStart({ ...running, stop: () => [running, server].forEach((its) => its.stop()) });
+  onStart(server);
+  let gone = false;
+  server.done.then(() => (gone = true));
+  try {
+    const until = Date.now() + SERVED;
+    while (!gone && !(await fetch(address).then((answer) => answer.ok, () => false))) {
+      if (Date.now() > until) return { code: 1, problem: `its viewer did not answer in ${SERVED / 1000} seconds` };
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (gone) return { code: 1, problem: 'its viewer did not start' };
+    const settings = { ...env, ...(job.angle ? { KINEBRICK_ANGLE: job.angle } : {}), ...stage.env, [stage.out]: folder, KB_SWEEP_PAGES: String(job.processes) };
+    const script = (name: string, args: string[], onLine: (line: string) => void) => start(process.execPath, ['node_modules/tsx/dist/cli.mjs', `scripts/drags/${name}.ts`, address, ...args], checkout, settings, onLine);
+    // Nothing is played where the browser is not there or draws in software: that takes most of a machine, and a
+    // verdict can hang on it. It opens the viewer once, so that the server has made ready what a page asks for.
+    let last = '';
+    const look = script('drawn-by', [], (line) => {
+      if (line.trim()) last = line.trim();
+      log(line);
+    });
+    both(look);
+    if (await look.done) return { code: 1, problem: `its browser can't play the viewer: ${last}` };
+    const fileOf = (set: string) => join(folder, `${set}.json`);
+    const written = (set: string) => (existsSync(fileOf(set)) ? statSync(fileOf(set)).mtimeMs : 0);
+    const before = new Map(job.sets!.map((set) => [set, written(set)]));
+    let failed = 0;
+    await eachSet(job, both, stopped, (set) => {
+      const its = script(stage.script, stage.args(set), (line) => log(`${set}: ${line}`));
+      const timer = setTimeout(() => {
+        log(`${set}: stopped after ${job.limit ?? SET_LIMIT} minutes`);
+        its.stop();
+      }, (job.limit ?? SET_LIMIT) * 60_000);
+      its.done.then(() => clearTimeout(timer));
+      return its;
+    }, (set, code) => {
+      // A script may end with an error code because a row failed; its record says so.
+      if (written(set) !== before.get(set)) emit({ type: 'file', name: `viewer/${set}.json`, data: readFileSync(fileOf(set)).toString('base64') });
+      else if (code === 0) emit({ type: 'skipped', set });
+      else {
+        failed++;
+        log(`${set}: no record, ended with code ${code}`);
+      }
+    });
+    return { code: failed ? 1 : 0 };
+  } finally {
+    server.stop();
+    await server.done;
+    rmSync(folder, { recursive: true, force: true });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -440,6 +543,7 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, 
   if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ ...(job.measured ? { processes: job.processes, measured: job.measured } : {}), mb: job.memoryMb }));
   if (job.kind === 'times') return { code: await runTimes(CLONE, job, env, emit, onStart, stopped) };
   if (job.kind === 'script') return { code: await runScript(CLONE, job, env, emit, onStart, stopped) };
+  if (job.kind === 'viewer') return runViewer(CLONE, job, env, emit, onStart, stopped);
   if (job.kind === 'bare-tests' && (await bareCheckout(job.commit, step))) return { code: 1, problem: 'the checkout without the models could not be made' };
   const running = runCommand(job.kind === 'bare-tests' ? BARE : CLONE, job, env, emit);
   onStart(running);
@@ -468,7 +572,7 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
+  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : job.kind === 'viewer' ? `the viewer's ${job.stage} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
   const taken = take(what);
   if (taken) return end(3, taken);
   let current: Running | null = null;

@@ -7,6 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
+import { againHere, differences } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -533,6 +534,133 @@ console.log(set, JSON.parse(readFileSync('data/sets/' + set + '.json', 'utf-8'))
   });
 });
 
+describe("the viewer's runs", () => {
+  // The project with a made-up viewer, a server that answers with the page's address, and made-up runs: Play fails a row of
+  // the 2-1, has nothing to do for the 3-1, and one set more fails where the runner's folder names it in "breaks".
+  const viewerWorld = () => {
+    const w = world();
+    w.runner.uses.push('viewer');
+    w.runner.angle = 'vulkan';
+    mkdirSync(join(w.checkout, 'scripts/drags'));
+    mkdirSync(join(w.checkout, 'data/panel'));
+    const played = (verdict: string) => JSON.stringify({ commit: 'before', functions: [{ function: 1, verdict, fps: { worst: 60 } }, { function: 2, verdict: 'plays' }] });
+    for (const set of ['1-1', '2-1']) writeFileSync(join(w.checkout, 'data/panel', `${set}.json`), played('plays'));
+    writeFileSync(join(w.checkout, 'scripts/drags/drawn-by.ts'), `import { existsSync } from 'node:fs';
+const said = await (await fetch(process.argv[2])).text();
+if (said !== 'the viewer') throw new Error('no viewer there');
+console.log(existsSync('../software') ? 'it draws in software (SwiftShader)' : 'drawn by a card, with ' + process.env.KINEBRICK_ANGLE);
+process.exitCode = existsSync('../software') ? 1 : 0;
+`);
+    writeFileSync(join(w.checkout, 'scripts/drags/panel.ts'), `import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+const [, , viewer, set] = process.argv;
+if (existsSync('../stay')) { console.log('pid', process.pid); await new Promise((r) => setTimeout(r, 60_000)); }
+if ((await (await fetch(viewer)).text()) !== 'the viewer') throw new Error('no viewer there');
+if (existsSync('../breaks') && readFileSync('../breaks', 'utf-8') === set) throw new Error('the page went');
+if (set === '3-1') process.exit(0);
+const file = process.env.KB_PANEL_OUT + '/' + set + '.json';
+const record = JSON.parse(readFileSync(file, 'utf-8')); // the record before is there
+record.functions[0] = { function: 1, verdict: set === '2-1' ? 'does not play' : 'plays', reason: set === '2-1' ? 'it stopped' : undefined, fps: { worst: 12 } };
+writeFileSync(file, JSON.stringify(record));
+console.log(set, 'played');
+`);
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a viewer');
+    const vite = join(w.runner.folder, 'kinebrick/node_modules/vite/bin/vite.js');
+    mkdirSync(join(vite, '..'), { recursive: true });
+    writeFileSync(vite, `import { createServer } from 'node:http';
+console.log('pid', process.pid);
+createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv[process.argv.indexOf('--port') + 1]), '127.0.0.1');
+`);
+    return { ...w, commit: git(w.checkout, 'rev-parse', 'HEAD'), out: join(w.runner.folder, '..', 'out') };
+  };
+
+  it.concurrent('are played at the commit, and each verdict that is not the stored one is named', () => {
+    const w = viewerWorld();
+    const { stdout, status } = start(w, 'viewer', w.commit, 'play', '--processes', '2');
+    expect(stdout).toMatch(/play: 3 verdicts as the commit stores them, 1 differ\./);
+    expect(stdout).toContain('| 2-1 | function 1 | plays | does not play (it stopped) | second |');
+    expect(stdout).toContain('| second | 2 | 2 | 1 |');
+    expect(stdout).toContain('npx tsx scripts/drags/panel.ts http://localhost:5174 2-1\n');
+    expect(status).toBe(1);
+    // The browser was asked to draw as the runner's entry says.
+    expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/drawn by a card, with vulkan/);
+    // The records say where they were made, and nothing was written into either checkout.
+    const kept = join(w.runner.folder, '..', 'viewer/second', w.commit, 'play');
+    expect(readdirSync(kept)).toEqual(['1-1.json', '2-1.json']);
+    expect(JSON.parse(readFileSync(join(kept, '1-1.json'), 'utf-8'))).toMatchObject({ madeOn: expect.stringMatching(/^second: /), functions: [{ fps: { worst: 12 } }, {}] });
+    for (const checkout of [w.checkout, join(w.runner.folder, 'kinebrick')]) expect(git(checkout, 'status', '--porcelain')).toBe('');
+    expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it.concurrent('name a set whose run broke off, and one with no stored record', () => {
+    const w = viewerWorld();
+    writeFileSync(join(w.runner.folder, 'breaks'), '1-1');
+    const { stdout, status } = start(w, 'viewer', w.commit, 'play', '1-1', '3-1');
+    expect(stdout).toMatch(/No record came back for 1 sets:\*\* 1-1/);
+    expect(stdout).not.toMatch(/2-1/);
+    expect(status).toBe(1);
+    expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/1-1: .*the page went/);
+  });
+
+  it.concurrent('are not played where the browser draws in software, or by a runner that may not', () => {
+    const w = viewerWorld();
+    writeFileSync(join(w.runner.folder, 'software'), '');
+    const { stdout, status } = start(w, 'viewer', w.commit, 'play');
+    expect(stdout).toMatch(/its browser can't play the viewer: it draws in software \(SwiftShader\)/);
+    expect(stdout).toMatch(/No record came back for 3 sets/);
+    expect(status).toBe(1);
+    w.runner.uses.pop();
+    expect(start(w, 'viewer', w.commit, 'play').stdout).toMatch(/left out: it may not be used for the viewer/);
+  });
+
+  it.concurrent('are stopped with their server when the dispatcher goes', async () => {
+    const w = viewerWorld();
+    writeFileSync(join(w.runner.folder, 'stay'), '');
+    const transport = transportOf(w.runner);
+    await transport.push(w.checkout, w.commit);
+    const runner = transport.start('job');
+    runner.stdin!.write(`${JSON.stringify({ commit: w.commit, kind: 'viewer', stage: 'play', sets: ['1-1', '2-1', '3-1'], processes: 2, minutes: 5 })}\n`);
+    let said = '';
+    const pids = () => [...said.matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
+    await new Promise<void>((resolve) => {
+      runner.stdout!.on('data', (d) => {
+        said += d;
+        if (pids().length === 3) runner.stdin!.end(); // the server's and two sets'
+      });
+      runner.on('close', () => resolve());
+    });
+    expect(said).toMatch(/the job was stopped: its connection closed/);
+    expect(pids()).toHaveLength(3);
+    for (const pid of pids()) expect(() => process.kill(pid, 0)).toThrow();
+  });
+
+  it('are jobs of a kind of their own, with a run that is known', () => {
+    const job: Job = { commit: 'a'.repeat(40), kind: 'viewer', stage: 'sweep', sets: ['1-1'], processes: 1, minutes: 5 };
+    expect(wrongWith(job)).toBeNull();
+    expect(wrongWith({ ...job, sets: [] })).toMatch(/no sets/);
+    for (const stage of [undefined, 'all', 'toString', '../sweep']) expect(wrongWith({ ...job, stage })).toMatch(/none of the viewer's runs/);
+    expect(wrongWith({ ...job, angle: 'metal --no-sandbox' })).toMatch(/plain word/);
+  });
+
+  it('are compared by their verdicts alone, whatever the run', () => {
+    const differ = (stage: string, stored: object, there: object) => differences(stage, '1-1', stored, there, 'm').differ.map((d) => [d.what, d.stored, d.there]);
+    // Another reason or another frame figure is no difference.
+    expect(differ('sweep', { functions: [{ function: 1, verdict: 'shown', fps: { worst: 60 } }] }, { functions: [{ function: 1, verdict: 'shown', fps: { worst: 2 } }] })).toEqual([]);
+    expect(differ('play', { functions: [{ function: 1, verdict: 'does not play', reason: 'a' }] }, { functions: [{ function: 1, verdict: 'does not play', reason: 'b' }] })).toEqual([]);
+    expect(differ('sweep', { functions: [{ function: 1, verdict: 'shown' }] }, { functions: [] })).toEqual([['function 1', 'shown', 'not there']]);
+    const menu = (...passes: boolean[]) => ({ models: [{ model: 'M', rows: passes.map((p) => ({ name: 'Free wheels', passes: p, why: p ? null : 'nothing moved' })) }] });
+    expect(differ('menu', menu(true, true), menu(true, false))).toEqual([['M: Free wheels (2)', 'passes', 'fails (nothing moved)']]);
+    const pairs = (n: number, ...fails: object[]) => ({ models: [{ model: 'M', rows: [1, 2], pairs: n, fails }] });
+    expect(differ('pairs', pairs(2), pairs(2, { from: 1, to: 2, why: 'it did not start' }))).toEqual([['M: function 1, then 2', 'passes', 'fails (it did not start)']]);
+    expect(differ('pairs', pairs(2), pairs(1))).toEqual([['M: pairs played', '2', '1']]);
+    expect(differ('locomotion', { passes: true, fails: [] }, { passes: false, fails: ['push'] })).toEqual([['the set', 'passes', 'fails: push']]);
+    expect(differ('locomotion', { passes: null, fails: [] }, { passes: null, fails: [] })).toEqual([]);
+    // Played again as the gate plays them.
+    expect(againHere('sweep', ['1-1', '2-1'])).toBe('npx tsx scripts/drags/sweep.ts http://localhost:5174 1-1 2-1 --shift --listed --force');
+    expect(againHere('locomotion', ['1-1'])).toBe('KB_LOCOMOTE_ALLROWS=1 npx tsx scripts/drags/locomote.ts http://localhost:5174 1-1');
+  });
+});
+
 // Both with a key that may start the runner's script only, as they are to work under it.
 describe('a runner brought up to date', () => {
   const overSsh = (w: World): Runner => ({ ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath, memoryMb: 5000 });
@@ -652,6 +780,8 @@ describe('the list of runners', () => {
     expect(read({ processes: 0 })).toThrow(/"processes"/);
     expect(read({ processes: 10 })).toThrow(/"measured"/);
     expect(read({ chip: undefined })).toThrow(/"chip"/);
+    expect(read({ pages: 0 })).toThrow(/"pages"/);
+    expect(read({ angle: 'gl --x' })).toThrow(/"angle"/);
     expect(read({ transport: 'ssh' })).toThrow(/"host"/);
     expect(read({ transport: 'ssh', host: 'h', account: 'a', key: 'k' })).toThrow(/"memoryMb"/);
     expect(read({ folder: '/x; rm -r y' })).toThrow(/"folder"/);

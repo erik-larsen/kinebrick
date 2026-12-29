@@ -22,7 +22,9 @@ export interface Runner {
   memoryMb?: number; // ssh: how much memory its function checks may take together
   speed?: number; // how fast one process is, this machine being 1
   chip: string; // process.arch there. Where it isn't this machine's, the last digits differ (see dispatch.ts)
-  uses: string[]; // what it may be used for: functions, tests
+  uses: string[]; // what it may be used for: functions, tests, viewer
+  pages?: number; // viewer: how many pages it plays at once
+  angle?: string; // viewer: what its browser draws with (Chromium's --use-angle); a Mac needs none
 }
 
 export interface RunnerList {
@@ -50,6 +52,8 @@ export function readList(file = LIST): RunnerList {
       : r.transport === 'ssh' && !(r.memoryMb! > 0) ? 'memoryMb'
       : r.speed !== undefined && !(r.speed > 0) ? 'speed'
       : !r.chip ? 'chip'
+      : r.pages !== undefined && !(Number.isInteger(r.pages) && r.pages > 0) ? 'pages'
+      : r.angle !== undefined && !/^[a-z][a-z-]*$/.test(r.angle) ? 'angle'
       : !Array.isArray(r.uses) ? 'uses'
       : null;
     if (wrong) throw new Error(`${file}: the runner "${r.name}" has no "${wrong}", or one that can't be used`);

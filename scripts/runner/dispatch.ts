@@ -30,6 +30,11 @@
 //       runs a script of that commit's once for each set (default: all in data/sets), and brings what it prints
 //       --processes <n>   so many at a time (default: the runner's own number)
 //       --with KINEBRICK_A=1   with these settings
+//   npx tsx scripts/runner/dispatch.ts viewer <branch or commit> sweep|play|menu|pairs|locomotion [set …]
+//       one of the gate's runs in the viewer (default: all sets), shared by the runners that may do it, and every
+//       verdict that is not the one the commit stores: see viewer.ts. Nothing is stored in the checkout.
+//       --processes <n>   so many pages at once on each (default: the runner's own number)
+//       --limit <n>       stop a set after so many minutes (default: 60)
 //   npx tsx scripts/runner/dispatch.ts renew      gives the runners the runner.ts of this checkout's commit
 //   npx tsx scripts/runner/dispatch.ts files      gives them this checkout's ldraw/ and omr/, what differs only
 //   npx tsx scripts/runner/dispatch.ts knee --on <machine>         finds how many processes a machine should run
@@ -61,8 +66,9 @@ import { fileURLToPath } from 'node:url';
 import { figureList, type Work } from '../branch-check.ts';
 import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, storedAt, toLookAt } from './compare.ts';
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
-import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, type Status, type Took } from './runner.ts';
+import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
+import { storedRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -70,6 +76,8 @@ const SILENCE = 3 * 60_000;
 const GRACE = 15_000;
 // How long a runner may take to say who it is: it reads the sizes of all files of the parts library (ms).
 const STATUS_WAIT = 60_000;
+// How many pages of the viewer a runner plays at once until it was measured.
+const PAGES = 4;
 
 // A machine that does a share: a runner, or this one.
 export interface Machine {
@@ -95,6 +103,7 @@ export interface Share {
   tests: TestSummary | null;
   times: Time[];
   printed: Map<string, string>; // what a script printed for each set
+  viewer: Map<string, string>; // the sets' records of one of the viewer's runs
   seconds: number;
   problem?: string;
   took?: Took;
@@ -165,7 +174,7 @@ export function runnerMachine(r: Runner, processes: number, checkout: string, si
       child.stderr!.on('data', (d) => (said = (said + d).slice(-2000)));
       child.stdin!.on('error', () => {}); // it went before it read its job: 'close' says so
       // Its input stays open: the runner stops the job when it closes.
-      child.stdin!.write(JSON.stringify({ measured: r.measured, ...job, memoryMb: r.memoryMb }) + '\n');
+      child.stdin!.write(JSON.stringify({ measured: r.measured, ...job, ...(job.kind === 'viewer' && r.angle ? { angle: r.angle } : {}), memoryMb: r.memoryMb }) + '\n');
       const code = await new Promise<number>((resolve) => {
         child.on('error', () => resolve(127));
         child.on('close', (c) => resolve(c ?? 1));
@@ -308,7 +317,7 @@ function aloneReport(lines: string[]): string {
 async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
   const folder = join(out, machine.name);
   mkdirSync(folder, { recursive: true });
-  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0, alone: [] };
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), viewer: new Map(), seconds: 0, alone: [] };
   const log: string[] = [];
   const result = await machine.run(job, (message) => {
     if (message.type === 'log') {
@@ -323,9 +332,15 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
     if (message.type === 'skipped' && share.sets.includes(message.set)) share.skipped.push(message.set);
     if (message.type !== 'file') return;
     // Only names that a job can bring, as they become paths here.
-    const [, kind, name] = /^(?:(records|readings|printed)\/)?([\w-]+(?:\.json|\.json\.gz|\.txt))$/.exec(message.name) ?? [];
+    const [, kind, name] = /^(?:(records|readings|printed|viewer)\/)?([\w-]+(?:\.json|\.json\.gz|\.txt))$/.exec(message.name) ?? [];
     if (!name) return;
-    const data = Buffer.from(message.data, 'base64');
+    let data: Buffer = Buffer.from(message.data, 'base64');
+    if (kind === 'viewer') {
+      // Marked, so that it is never taken for a record of this machine.
+      data = Buffer.from(`${JSON.stringify({ madeOn: `${machine.name}: its verdicts count, its frame figures are that machine's`, ...JSON.parse(data.toString('utf-8')) }, null, 2)}\n`);
+      share.viewer.set(name.replace('.json', ''), data.toString('utf-8'));
+      say(`${machine.name}: ${name.replace('.json', '')} is back`);
+    }
     const file = join(folder, kind ?? '', name);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, data);
@@ -684,6 +699,29 @@ export async function runForSets(o: { commit: string; script: string; sets: stri
 }
 
 // ---------------------------------------------------------------------------
+// The viewer's runs
+
+// One of the viewer's runs at a commit, its sets split over the machines. The records are kept by machine and commit
+// (`kept`/<machine>/<commit>/<stage>), so that a machine's frames can be held against its own of another commit.
+export async function runInViewer(o: { checkout: string; commit: string; stage: string; sets: string[]; machines: Machine[]; limit?: number; kept: string; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const { checkout, commit, stage, out, say } = o;
+  const all = [...storedAt(checkout, commit, o.sets).keys()];
+  const stored = storedRecords(checkout, commit, STAGES[stage].records);
+  // A set takes about as long, against the others, as its last sweep did.
+  const swept = stage === 'sweep' ? stored : storedRecords(checkout, commit, STAGES.sweep.records);
+  const split = splitSets(all.map((name) => ({ name, seconds: swept.get(name)?.seconds ?? 60 })), o.machines);
+  split.forEach((sets, i) => sets.length && say(`${o.machines[i].name}: ${stage} of ${sets.length} sets, ${o.machines[i].processes} pages at once`));
+  const shares = await Promise.all(split.flatMap((sets, i) => (sets.length ? [runShare(o.machines[i], { commit, kind: 'viewer', stage, sets, processes: o.machines[i].processes, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}) }, out, say)] : [])));
+  for (const { machine, viewer } of shares) {
+    const folder = join(o.kept, machine.name, commit, stage);
+    mkdirSync(folder, { recursive: true });
+    for (const [set, text] of viewer) writeFileSync(join(folder, `${set}.json`), text);
+  }
+  const found = shares.map((s) => ({ machine: s.machine.name, records: s.viewer, nothing: s.skipped, pages: s.machine.processes, time: minutesOf(s.seconds), ...(s.problem ? { problem: s.problem } : {}) }));
+  return viewerReport({ stage, sets: all, stored, found });
+}
+
+// ---------------------------------------------------------------------------
 // Bringing a runner up to date, also with a key that may start its script only
 
 // Starts a request that takes lines, and gives a way to send them and to hear the runner's next message.
@@ -876,8 +914,8 @@ async function main() {
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
-  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'viewer', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'viewer' && !Object.hasOwn(STAGES, named[1] ?? '')) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | viewer <branch or commit> ${Object.keys(STAGES).join('|')} [set …] [--processes n] [--limit n] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const bare = args.includes('--without-models');
@@ -891,9 +929,9 @@ async function main() {
   const wanted = list.runners.filter((r) => (on ? on.includes(r.name) : true));
 
   // The kind of job that the request is: what a runner's entry must allow.
-  const use = what === 'tests' ? 'tests' : 'functions';
-  // A branch or commit to prove, on one runner and with nothing run here. The records kept need no runner at all.
-  const proven = ['check', 'compare', 'times', 'script'].includes(what) || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
+  const use = what === 'tests' || what === 'viewer' ? what : 'functions';
+  // A branch or commit to prove, on one runner (the viewer's runs: on all of them) and with nothing run here. The records kept need no runner at all.
+  const proven = ['check', 'compare', 'times', 'script', 'viewer'].includes(what) || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
   const kept = value('--kept') ?? join(homedir(), '.cache', 'kinebrick', 'records');
   const base = value('--base') ? commitOf(checkout, value('--base')!) : undefined;
   const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
@@ -942,6 +980,11 @@ async function main() {
   if (proven) {
     if (!ready.length) throw new Error('no runner can take it now');
     mkdirSync(out, { recursive: true });
+    if (what === 'viewer') {
+      const pages = (name: string) => Number(value('--processes') ?? wanted.find((r) => r.name === name)?.pages ?? PAGES);
+      const machines = ready.map((m) => ({ ...m, processes: pages(m.name) }));
+      return finish(await runInViewer({ checkout, commit: proven, stage: named[1], sets: named.slice(2), machines, ...(value('--limit') ? { limit: Number(value('--limit')) } : {}), kept: join(dirname(kept), 'viewer'), out, minutes, say }));
+    }
     const one = { commit: proven, machine: ready[0], out, minutes, say };
     const settings = value('--with');
     if (what === 'script') {
