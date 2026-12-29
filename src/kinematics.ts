@@ -1001,7 +1001,8 @@ export class Kinematics {
   // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
   private endSlack = END_CLOSE;
   endReached = false;
-  private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
+  // Where a turn last stopped at one (see turnJoint), and whether that turn was hurried (see inFull).
+  private deadPoint: { joint: number; way: number; angles: number[]; hurried: boolean } | null = null;
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
@@ -6098,7 +6099,10 @@ export class Kinematics {
       // In a motor's frame (see triesLeft), loops that three rounds have not brought to half of what the step left
       // are no step to take: it will be tried smaller.
       nearest = Math.min(nearest, biggest);
-      if (round >= 3 && this.triesLeft !== null && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) return last;
+      if (round >= 3 && this.hurried() && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) {
+        this.gaveUp = true;
+        return last;
+      }
       // One problem: a step that opened the loops more than a stud is no step to take, and is left
       // for turnJoint to refuse. The tiers' mix can close
       // what plain closing can't, and a wild step, closed so, kept what's free to go anywhere
@@ -7954,6 +7958,21 @@ export class Kinematics {
   // several that go, and the finer search for an end is the check's. Only once the motor has moved that way: a
   // turn that starts against something may need every way there is to go on.
   triesLeft: number | null = null;
+  // Whether such a turn asks for its way on nearly as any other turn does, but for the count of its refused steps: its
+  // loops closed however slowly they come (see closeLoopsRounds), the whole mechanism asked in steps of the usual size
+  // where the working set ends short, a refused step tried at half its size and not a quarter, and its steps growing
+  // again as it goes on. Set for the one frame that asks whether a place where nothing was met is an end at all.
+  // In four places a motor's turn still does less, in such a frame too, as they ask triesLeft alone: loops more than
+  // PLAY open are not closed on their firm rows (closeFirmRows); loops that stand open are not closed again with the
+  // model rolled least; after a smaller step the strayed joints are not held; and a hold that leaves the motion as it
+  // was is not tried. Look there first where a motor still turns back with nothing met.
+  inFull = false;
+  // Whether a hurried turn has given up closing its loops, as they came too slowly (see closeLoopsRounds), since this
+  // was cleared: wherever the same turn in full was seen to go on, it had.
+  gaveUp = false;
+  private hurried(): boolean {
+    return this.triesLeft !== null && !this.inFull;
+  }
   // The size of the step that was refused as they ran out (radians): how far on, at most, a finer search looks.
   triesEndedAt = 0;
   // The size of the last step refused, or taken again at half its size (radians): 0 if none was since it was cleared.
@@ -8499,8 +8518,8 @@ export class Kinematics {
       // the next frame looks on from there, on the set, whose steps cost a fraction of the whole mechanism's.
       // Only where the set goes no further in the least steps is the whole mechanism asked, from there, whether
       // it does. If so, the next frame goes on.
-      if (why === 'short' && this.triesLeft !== null && !ws!.lone && ws!.plays === undefined) {
-        if (this.triesLeft < 0) return turned;
+      if (why === 'short' && this.hurried() && !ws!.lone && ws!.plays === undefined) {
+        if (this.triesLeft! < 0) return turned;
         if (Math.abs(turned) <= 1e-12) this.restoreStepState(saved);
         this.ws = null;
         this.triesLeft = 0;
@@ -9109,11 +9128,13 @@ export class Kinematics {
   // `kept`: the motion the last turn found for this one's first step (see turnJoint); `keep` hears
   // the motion found for the step after this turn's last, if it ends with one.
   private turnJointNearOrigin(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number, kept: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean } | null = null, keep: (ahead: number[]) => void = () => {}): number {
-    // Stopped at a dead point already, and nothing has moved since: no further that way.
+    // Stopped at a dead point already, and nothing has moved since: no further that way. Not by a hurried turn's word
+    // where this one is not hurried: the 42113's motor, asked again in full from where a hurried turn had stopped, got
+    // that answer both ways, and stopped as jammed where either way was free.
     const dead = this.deadPoint;
-    if (dead && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
+    if (dead && (!dead.hurried || this.hurried()) && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
     const stop = (turned: number) => {
-      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
+      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), hurried: this.hurried() };
       return turned;
     };
     this.drag.springsFrom ??= this.springsAt();
@@ -9402,7 +9423,7 @@ export class Kinematics {
           for (const b of strayHeld) this.drag.held.delete(b);
           strayHeld = [];
           // In a motor's frame a quarter: each refused step costs as much as several that go.
-          most = this.triesLeft === null ? Math.min(most, Math.abs(step)) / 2 : Math.max(Math.min(most, Math.abs(step)) / 4, LEAST_TURN_STEP);
+          most = !this.hurried() ? Math.min(most, Math.abs(step)) / 2 : Math.max(Math.min(most, Math.abs(step)) / 4, LEAST_TURN_STEP);
           smaller = afterRefusal = true;
           if (this.piece) this.piece.most = most;
           continue;
@@ -9567,7 +9588,7 @@ export class Kinematics {
         }
         most /= 2;
         if (this.piece) this.piece.most = most;
-      } else if (smaller && this.triesLeft !== null) {
+      } else if (smaller && this.hurried()) {
         // A motor's frame goes a few steps on after a refused one, no bigger; the next frame looks on.
         if (++onAfter >= 4 && Math.abs(angle - turned) > 1e-12) {
           [this.triesLeft, this.triesEndedAt] = [-1, 8 * most];

@@ -63,14 +63,15 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     movePaths(moved, parts, parts.map((_, i) => i), parts.map((p, i) => placed[i].matrix.clone().multiply(p.matrix.clone().invert())));
     return moved;
   };
-  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) => {
-    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid);
+  // `built`: the model's meshes as built, for whoever reads it as the page does (see findMeshes).
+  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>(), built: Set<string> | null = null) => {
+    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid, built);
     const moved = movedPaths(placed);
     const at = placed.map((p, i) => (p.path ? { ...p, path: moved[allPaths.indexOf(parts[i].path!)] } : p));
-    return readAt(at, moved.slice(0, paths.length), freed, slid);
+    return readAt(at, moved.slice(0, paths.length), freed, slid, built);
   };
-  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>) =>
-    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
+  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, built: Set<string> | null) =>
+    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching, built));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);

@@ -155,7 +155,7 @@ describe('a hand that pushes a part', () => {
     let steps = 0;
     while (steps < 200 && step()) steps++;
     expect(steps).toBeGreaterThan(80);
-    expect(Math.abs(kin.jointAngles[own.joint])).toBeLessThan(1e-9);
+    expect(Math.abs(kin.jointAngles.at(own.joint)!)).toBeLessThan(1e-9);
     const kept = kin.aside.way.length;
     turn();
     // Nearly every step home takes a step of the way off it.
