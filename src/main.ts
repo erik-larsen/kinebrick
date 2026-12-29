@@ -889,7 +889,9 @@ async function start() {
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
+    // What the parts touch as built, told at once where the kept collision pass has it; else the helper asks.
+    const touches = touching.prepare ? [] : [...touching(startParts.map((p) => p.matrix), startParts.map((_, i) => i), true)];
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), touches, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):

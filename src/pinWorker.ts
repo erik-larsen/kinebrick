@@ -4,8 +4,9 @@
 // with them free.
 //
 // The page sends two kinds of message:
-//   { model: { text, primitives, pieces, table, roles, shapes } }  the model as the page read it, with
-//       the shapes its own reading asked about
+//   { model: { text, primitives, pieces, table, roles, touches, shapes } }  the model as the page read
+//       it, with what its parts touch where that is known already, and the shapes the page's own reading
+//       asked about
 //   { ready: true }  time to build it with every friction pin free, once, which on a big model takes
 //       seconds: the page sends it once the readings its card's rows need are made (see readRowsAhead
 //       in main.ts). A question about pins that comes first builds it then
@@ -109,6 +110,7 @@ function answer(message: any) {
     applyCarriers(parts, carriers);
     applyJoins(parts, joins, proposed);
     model = { parts, table, roles, paths };
+    for (const [part, touched] of message.model.touches ?? []) told.set(part, touched);
     if (message.model.shapes) shapes.tell(message.model.shapes);
   } else if (message.ready) {
     withAllFree();

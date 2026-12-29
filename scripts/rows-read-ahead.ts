@@ -94,8 +94,9 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const joinSet = joinSetOf(file);
   const joins = joinSet && existsSync(`data/joins/${joinSet}.json`) ? json(`data/joins/${joinSet}.json`) : null;
   const carriers: Carriers = json('data/carriers.json');
+  const touches = touching.prepare ? [] : [...touching(built, parts.map((_, i) => i), true)];
   let t = performance.now();
-  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
+  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, touches, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
   const modelMs = performance.now() - t;
 
   const record = json(`data/sets/${set}.json`);
