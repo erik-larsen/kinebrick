@@ -28,6 +28,14 @@
   },
   "waiting": [
     {
+      "id": "linux-pc-disk",
+      "kind": "For you, at the PC",
+      "title": "The Ubuntu PC's disk stopped answering at 20:04: restart it and look at the drive",
+      "what": "The PC at 192.168.242.79 worked as a test runner from 19:58 on 28 December. At about 20:04, six minutes into its first test suite with 14 processes, programs on it got \"EIO: i/o error\" when reading files, first the tests and then the runner's own program. Since then no new login gets in, and over a connection Claude had kept open even the shell cannot be read from the disk (\"/bin/bash: Input/output error\"). The machine still answers ping. The system and the runner's folder are on one drive, /dev/nvme1n1, so the drive has dropped out; why is not known: under load, by its power saving, by heat, by its slot, or by a fault of the drive. It is the machine, not our code: nothing of ours writes outside the runner's folder. Nothing is lost: what was on it were copies, and no result had been made. Only Erik can go on, at the machine: restart it, then read what the kernel said about the drive before the restart, and the drive's own health report (the commands are in the chat of 28 December, about 20:10). The runners start nothing on it until Claude says so, and begin again with the small suite to see whether the drive holds. One leftover for Erik to know: the file /home/claude/.ssh/authorized_keys.open, the key's line from before Claude limited it at 20:00, could not be removed any more; sshd does not read it, and it can be deleted.",
+      "reply": "Say here what the drive's report shows, or that the PC is up again",
+      "since": "2026-12-28"
+    },
+    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -79,8 +87,8 @@
     },
     {
       "when": "Now",
-      "title": "A second test runner: Erik's Ubuntu PC is up, and the runners set it up",
-      "what": "On 28 December at about 19:50 Erik wrote that the second test runner is ready, at claude@192.168.242.79. Claude reached it with the runner's key and read what it is: Ubuntu 26.04.1; an AMD Ryzen 7 9800X3D with 8 cores and 16 threads; 121 GB of memory; Node 26.15.1; on a cable; set so that it cannot sleep; the account has no administrator's rights. The runners' session now makes the runner's program work on Linux (Claude reads that change before it is installed), puts the parts library and the model files on it, and runs its first jobs: the test suites, then all 186 sets against the iMac's records, digit for digit, then the measure of its knee. When the runner works there, Claude limits its key to the runner's program, as on the iMac. Its results count once the comparison shows no difference."
+      "title": "A second test runner: Erik's Ubuntu PC ran for six minutes, then its disk dropped out",
+      "what": "On 28 December at about 19:50 Erik wrote that the second test runner is ready, at claude@192.168.242.79: Ubuntu 26.04.1, an AMD Ryzen 7 9800X3D with 8 cores and 16 threads, 121 GB of memory, Node 26.15.1. The runner's program needed no change for Linux, and the PC ran as \"linux-pc\" from 19:58; Claude limited its key to the runner's program at 20:00. At about 20:04 its one drive stopped answering (see the waiting list). When it is up and its drive is known to hold: the test suites, then all 186 sets against the iMac's records in four classes (verdicts, counts, figures plainly different, figures different by less than a millionth), then its knee. Its figures are compared with the iMac's only if the two agree to the last digit; otherwise with its own records."
     },
     {
       "when": "Next gate",
