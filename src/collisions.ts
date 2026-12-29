@@ -1310,8 +1310,7 @@ export class Collisions {
           const b = key % n;
           if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
           // Flush, they touch as good as anywhere near here, so the bodies are not taken for clear of each other.
-          if (!this.deeperThan(FLUSH, a, b, partMatrices)) brushed = true;
-          else if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
+          if (!this.deeperThan(this.letBy.has(key) ? GRAZE_DEEP : FLUSH, a, b, partMatrices)) brushed = true;
           else if (!this.goesRound(a, b)) return [a, b];
         }
       }
