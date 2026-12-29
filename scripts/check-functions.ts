@@ -3148,7 +3148,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // findAirLines): one line a port, read only.
   // A port no hose reaches takes its valve from the set's pairing, if it has one (decision 525).
   const airTraced = pairTraces(mech.airTraces ?? [], pairings, parts).map((t: AirTrace) => `${name(t.cylinder)} ${t.port} port (${t.stroke}): ${t.valve !== undefined ? `${name(t.valve)} ${t.nozzle ?? 'outlet not read'}` : t.pump !== undefined ? `pump ${name(t.pump)}` : `not traced, ${t.why}`}${t.via.length ? ` via ${t.via.map(name).join(', ')}` : ''}${t.offBy ? ` (a hose end ${t.offBy} LDU outside its nozzle, joined within the reach)` : ''}${t.paired ? ` (paired in the set's data, no hose: ${t.paired})` : ''}`);
-  return { checked, loose: mech.loose.map(name), airPast, airTraced, standing, errata: loaded.errata, readings: { model, inputs, log } };
+  // The loose parts are the model's as built. As the last function left it they are others: the 42114's function 7
+  // slides p2956, which leaves three more loose, so the list hung on which functions shared a process.
+  return { checked, loose: asLoaded.mech.loose.map(name), airPast, airTraced, standing, errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
