@@ -6,7 +6,7 @@
 //   (a) push: the body it stands on (the ground body, or the frame where a press turns the ground
 //       body) pushed along the ground by the pointer, the way its first tyre on the ground rolls;
 //   (b) wheel: a ground wheel (or a track's wheel) turned by the pointer, two turns round its middle
-//       on the screen, as a knob is turned;
+//       on the screen, as a knob is turned, each move made once the page has worked off the last (see lead.ts);
 //   (c) motor: a ground wheel kept turning (Ctrl-click), at the viewer's own speed;
 //   (d) rows: each row of the Mechanisms card whose Play turns a ground wheel about its own axle while
 //       the model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
@@ -48,7 +48,8 @@ import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
-import { LAUNCH, LIBRARY } from './drag.ts';
+import { LAUNCH, LIBRARY, workedOff } from './drag.ts';
+import { leadRound } from './lead.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { bears, gapsUnder, listedWheels } from './bears.ts';
@@ -71,6 +72,8 @@ const POLL_MS = 250;
 // may take after it to catch up.
 const STROKE_MS = 2000;
 const CATCH_MS = 60_000;
+// The most each move of the turn (b) waits for the page to work it off, as the sweep's moves (decision 506).
+const MOVE_SETTLE_MS = 10_000;
 // The most (d) runs for, once going, where no ground wheel has turned about its own axle (see treads.ts).
 const RUN_MOST_MS = 20_000;
 // A row (d) runs on to this where its tread has not rolled half a turn in RUN_MOST_MS (a drive geared
@@ -626,20 +629,19 @@ async function wheel(page: Page, info: Info) {
         const v = point.addScaledVector(dir, ${along}).applyMatrix4(s.ldrawSpace.matrixWorld).project(s.camera);
         return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
       })()`) as Promise<[number, number] | null>;
-    const steps = 144;
-    for (let i = 1; i <= steps; i++) {
-      const a = a0 + (4 * Math.PI * i) / steps;
-      const [hx, hy] = (await hub()) ?? [cx, cy];
-      await page.mouse.move(hx + r * Math.cos(a), hy + r * Math.sin(a));
-      await page.waitForTimeout(FRAME_MS);
-    }
+    const hand = {
+      hub,
+      moveTo: (x: number, y: number) => page.mouse.move(x, y),
+      takenIn: () => page.evaluate(workedOff(MOVE_SETTLE_MS)) as Promise<boolean>,
+    };
+    const movesLate = await leadRound(hand, { centre: [cx, cy], from: a0, radius: r }, 2, 144);
     const caughtUp = await waitCaughtUp(page);
     await page.mouse.up();
     await page.waitForTimeout(300);
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
