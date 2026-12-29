@@ -813,8 +813,9 @@ async function start() {
   // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
   const holding = new Set<number>();
   // What the rule for stuck actuators found in the readings of the parts as loaded, by the pins freed (see Pivots).
+  // Not where the address asks a part to slide: such a reading isn't the model's as loaded (see isLoaded).
   const loadedPivots = new Map<string, Pivots>();
-  if (mech.pivots) loadedPivots.set(freedKey(freed), mech.pivots);
+  if (mech.pivots && !slid.size) loadedPivots.set(freedKey(freed), mech.pivots);
   // The friction pins the model as loaded leaves to turn, stiffly (see onePinLinks), turn in every later
   // reading too. The rule looks for triangles of hinges, and a pin freed elsewhere can open one: with p105
   // freed for the 42032's fork, the pins of its bucket's lever held, and the bucket's row jammed.
