@@ -67,9 +67,9 @@ describe('the kept readings', () => {
 });
 
 // The same through a Reset, with the pins freed that a set's own record names: a row that frees pins is read once,
-// not at each Play (see KeptReadings in src/main.ts). Each has chains or ropes: the 8074's and the 8416's ropes, the
-// 8275's hand-placed treads, and the 42109's. All the sets: scripts/kept-through-reset.ts.
-const THROUGH_RESET = ['8074-1', '8275-1', '8416-1', '42109-1'];
+// not at each Play (see KeptReadings in src/main.ts). Each has a chain or a rope; the 8835 and the 42109 free pins.
+// All the sets: scripts/kept-through-reset.ts.
+const THROUGH_RESET = ['8074-1', '8416-1', '8835-1', '42109-1'];
 if (THROUGH_RESET.every(fileOf)) {
   describe('mechanisms kept through a Reset', () => {
     for (const set of THROUGH_RESET) {
