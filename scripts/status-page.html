@@ -71,8 +71,9 @@ h1 { font-family: var(--display); font-size: 30px; font-weight: 700; line-height
 #times .scroll { overflow: auto; max-height: 70vh; }
 #times table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
 #times th, #times td { padding: 5px 14px 5px 0; text-align: right; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); }
-#times th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; }
-#times th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#times th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; white-space: normal; vertical-align: bottom; }
+#times td:last-child { white-space: pre; }
+#times th button { font: inherit; text-align: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 #times th[aria-sort] button { color: var(--fg); }
 #times th:nth-child(-n+2), #times td:nth-child(-n+2) { text-align: left; }
 #times td:nth-child(2) { white-space: normal; min-width: 260px; max-width: 520px; }
@@ -265,7 +266,7 @@ function times() {
     ['Frames a second, worst second', (r) => r.worst ?? Infinity],
     ['Pieces', (r) => r.s.pieces],
     ['The turn moves it', (r) => r.verdict],
-    ['Frames taken', (r) => (r.taken ? r.taken.join(' ') : '')],
+    ['Frames taken', (r) => (r.taken ? r.taken.join('\n') : '')],
   ];
   const key = cols[timesBy][1];
   rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (timesDown ? -1 : 1); });
