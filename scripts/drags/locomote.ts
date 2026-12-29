@@ -6,7 +6,8 @@
 //   (a) push: the body it stands on (the ground body, or the frame where a press turns the ground
 //       body) pushed along the ground by the pointer, the way its first tyre on the ground rolls;
 //   (b) wheel: a ground wheel (or a track's wheel) turned by the pointer, two turns round its middle
-//       on the screen, as a knob is turned, each move made once the page has worked off the last (see lead.ts);
+//       on the screen, as a knob is turned, each move made once the page has worked off the last (see lead.ts), the
+//       same way round its axle from whichever side it is seen (see aimAtWheel);
 //   (c) motor: a ground wheel kept turning (Ctrl-click), at the viewer's own speed;
 //   (d) rows: each row of the Mechanisms card whose Play turns a ground wheel about its own axle while
 //       the model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
@@ -452,13 +453,13 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
 }
 
 // How far a wheel's face is turned to the camera: the cosine of the angle between its axle and the line of sight to
-// its middle. 1 is seen from along the axle, 0 edge-on.
+// its middle. 1 or -1 is seen from along the axle, from its one side or its other; 0 edge-on.
 const facing = (page: Page, part: number) =>
   page.evaluate(`(() => {
     const k = window.kinebrick, s = k.setup, { point, dir } = k.kin.jointAxisNow(k.kin.parentLink(k.mech.bodyOf[${part}]).joint);
     const at = s.camera.position.clone().setFromMatrixPosition(k.matrices()[${part}]);
     const middle = point.clone().addScaledVector(dir, at.sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
-    return Math.abs(middle.sub(s.camera.position).normalize().dot(dir.clone().transformDirection(s.ldrawSpace.matrixWorld)));
+    return middle.sub(s.camera.position).normalize().dot(dir.clone().transformDirection(s.ldrawSpace.matrixWorld));
   })()`) as Promise<number>;
 
 // A ground wheel to grab, by a part of it: as aimAt finds it, or, where the hull hides it in each of those
@@ -466,9 +467,12 @@ const facing = (page: Page, part: number) =>
 // low above the ground first. The 9396 Helicopter's two, 22 LDU in radius under its nose, were the only
 // ones of any set not found (25 December 2026). `looked` says from where it was found so.
 // With `least`, only a view that shows the wheel's face at least so far is taken (see facing): it is to be led round.
-async function aimAtWheel(page: Page, part: number, least = 0): Promise<{ x: number; y: number; part: number; looked?: string } | null> {
+// `otherSide` says that it shows the other side of the wheel than the view it was found in first: led the same way
+// round on the screen, the wheel would turn the other way (the 8245's buggy, into its robot 108 LDU ahead).
+async function aimAtWheel(page: Page, part: number, least = 0): Promise<{ x: number; y: number; part: number; looked?: string; otherSide?: boolean } | null> {
   const hit = await aimAt(page, [part], part, 2);
-  if (hit && (least === 0 || (await facing(page, part)) >= least)) return hit;
+  const first = hit && least > 0 ? await facing(page, part) : 0;
+  if (hit && Math.abs(first) >= least) return hit;
   for (const height of [5, 20, 40])
     for (let round = 0; round < 360; round += 30) {
       await page.evaluate(`(() => {
@@ -484,7 +488,8 @@ async function aimAtWheel(page: Page, part: number, least = 0): Promise<{ x: num
         s.camera.updateMatrixWorld(true);
       })()`);
       const found = await aimAt(page, [part], part, 0);
-      if (found && (least === 0 || (await facing(page, part)) >= least)) return { ...found, looked: `${round} degrees round from its axle, ${height} above level` };
+      const now = found && least > 0 ? await facing(page, part) : 0;
+      if (found && Math.abs(now) >= least) return { ...found, looked: `${round} degrees round from its axle, ${height} above level`, ...(first * now < 0 ? { otherSide: true } : {}) };
     }
   return null;
 }
@@ -662,7 +667,7 @@ async function wheel(page: Page, info: Info) {
       moveTo: (x: number, y: number) => page.mouse.move(x, y),
       takenIn: () => page.evaluate(workedOff(MOVE_SETTLE_MS)) as Promise<boolean>,
     };
-    const movesLate = await leadRound(hand, { centre: [cx, cy], from: a0, radius: r }, 2, 144);
+    const movesLate = await leadRound(hand, { centre: [cx, cy], from: a0, radius: r }, hit.otherSide ? -2 : 2, 144);
     const caughtUp = await waitCaughtUp(page);
     await page.mouse.up();
     await page.waitForTimeout(300);
