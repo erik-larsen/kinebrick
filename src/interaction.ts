@@ -79,6 +79,10 @@ const PUSH_STEP_MOST = 8;
 const LONG_STEP_OFF = 0.01;
 // Most push steps towards one pointer position.
 const MAX_STEPS = 60;
+
+// How much nearer the pointer (pixels) a hand's step must promise to bring the point, for it to be tried again shorter
+// after it went past the nearest place (see nearestShare). Less, and the part rests.
+const NEARER_LEAST = 0.02;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
 const TURN_STEP = 0.035;
 // Most time spent moving the mechanism in one frame of a drag, in milliseconds. Pointer
@@ -473,7 +477,7 @@ const turnOf = (motions: number[][], amounts: number[]) => {
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
 // the still mixes gave it; or null if none moves the point. `sized`: whether the step is taken whole where
 // its motion moves the point little for its size, which `whole` = false forbids (see takePushStep).
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean; nears: number } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -517,7 +521,9 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const scale = Math.min(1, most / chosen.move.length());
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
-  return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
+  // How much nearer the target it comes, by the speeds here.
+  const nears = Math.hypot(...target) - Math.hypot(...target.map((x, k) => x - chosen!.shown[k] * scale));
+  return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized, nears };
 }
 
 // The test of one step of a hand's push on `body`, made before the step is taken: whether it may stand, a
@@ -539,6 +545,17 @@ export function towedBy(tow: Vector2, pointer: Vector2): Vector2 {
   const line = pointer.clone().sub(tow);
   if (line.length() > TOW_LENGTH) tow.copy(pointer).addScaledVector(line, -TOW_LENGTH / line.length());
   return pointer.clone().sub(tow);
+}
+
+// A hand's step that ends farther from the pointer than it began has gone past the nearest place on the point's way: the
+// share of it that ends there, or null where that is no nearer to speak of, and the part rests. `aimed` is how much
+// nearer the step was to come by the speeds it started with, `came` how much nearer it came (below 0), and the way
+// between is taken for a parabola. At a linkage's still point a step of 1 LDU of the point is a wide swing: pulled on
+// past there, the 42056's wing jumped to and fro by up to half a radian at every move of the pointer.
+export function nearestShare(aimed: number, came: number): number | null {
+  if (!(aimed > 0)) return null;
+  const share = aimed / (2 * (aimed - came));
+  return (aimed * share) / 2 < NEARER_LEAST ? null : share;
 }
 
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
@@ -1126,8 +1143,9 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
+        let size = most;
         const stepOf = (whole: boolean) => {
-          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, whole, heading);
+          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, size, whole, heading);
           if (step && d.rolls) step.motion = carriedAlong(s.kin, d.body, step.motion, motions);
           if (!step || !back.length) return step;
           const motion = heldBack(s.kin, d.body, step.motion, motions, back);
@@ -1148,7 +1166,18 @@ export function setUpInteraction(s: InteractionSetup) {
             want = g.clone().add(s.kin.pointVelocity(step.motion, d.body, g));
             s.kin.advance(step.motion, 1);
           }
-        } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
+        } else {
+          for (;;) {
+            step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
+            const came = gap.length() - target.distanceTo(toScreen(grabPoint(d)));
+            if (!step || came > -1e-6) break;
+            // Past the place nearest the pointer: undone, and taken as far as that place.
+            s.kin.restore(before);
+            const share = nearestShare(step.nears, came);
+            if (share === null) return 'none';
+            size *= share;
+          }
+        }
         if (!step) return 'none';
         stills.push(step.still);
         // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
