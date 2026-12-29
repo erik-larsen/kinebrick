@@ -1,4 +1,4 @@
-// The list's first steps done in the viewer by a script, and what that needs. Moved here from sweep.ts unchanged,
+// The list's first steps done in the viewer by a script, and what that needs. In a file of its own,
 // so that a test can run them (sweep.ts sweeps as it is loaded).
 
 import { frames, waitAirDrive, type Viewer } from './drag.ts';
@@ -86,5 +86,10 @@ export async function firstSteps(v: Viewer, first: { control: string; by?: numbe
     await frames(v.page);
     await collisionsReady(v);
   }
+  // What the steps met is theirs: the sweep reads the stops seen since it last asked as those of the turn it then
+  // makes. A step's knob is turned as the camera sees it, the wrong way first where that is the other way round, and
+  // may meet something there. The 9393's latch did (291/293), and the arm it lets go, which the viewer's turn does
+  // not take, was given that stop and not judged by hand (29 December 2026).
+  if (first.length) await v.stops();
   return { notDone, failed };
 }

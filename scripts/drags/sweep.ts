@@ -17,8 +17,8 @@
 // No threshold for slow: the ms per step is reported beside it.
 // A collision stop is then judged (decision 252, see judge()): where the real part turns without
 // end (a wheel that rolls, a track, an engine, a rotor), a stop makes the function not shown, however
-// far its parts moved first; where it has an end and a travel of 0.2 rad or less each way, the
-// booklet's picture decides, by hand, in data/viewer/judged.json, and until then it is "not decided".
+// far its parts moved first; where it has an end and a travel of 0.2 rad or less each way (or slides
+// 20 LDU or less by hand), the booklet's picture decides, by hand, in data/viewer/judged.json, and until then it is "not decided".
 // A model the viewer can't open is recorded "does not open", and the sweep goes on.
 //
 // One record per set in data/viewer/<set>.json, with the commit and the date; a set already swept
@@ -83,7 +83,7 @@ import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetG
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
-import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
+import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -108,7 +108,7 @@ const MOVE_SETTLE_MS = 10_000;
 // has an end (a door against its frame, steering at its lock), and wrong where it turns without
 // end. The kinds that turn without end are a first sieve (a function with one of them and no kind
 // with an end); the words of the function's text that say so are recorded beside them.
-const SHORT = 0.2; // radians each way: a travel this short is compared with the booklet's picture
+// (A travel of SHORT or less each way is compared with the booklet's picture; by hand see handTravel, both in by-hand.ts.)
 // Judgements made by hand where the sweep can't tell (a short travel against the booklet's
 // picture): data/viewer/judged.json, {"<set> <function>": {stop, why, page}}, stop "shown",
 // "not shown" or "not decided".
@@ -1550,8 +1550,8 @@ async function opens(file: string): Promise<string | null> {
 
 // The collision stops judged (decision 252): for each control a collision stopped, whether the real
 // part turns without end (then the function is not shown, however far its parts moved first), or
-// has an end with a travel of SHORT or less both ways (then the booklet decides, by hand, in
-// judged.json), or neither (the stop stands).
+// has an end with a travel of SHORT or less both ways, or by hand a slide of a stud or less (then the
+// booklet decides, by hand, in judged.json), or neither (the stop stands).
 // The check's collision stops for a function (its record's collisionStops: control by place, way,
 // the two parts, how far), read from the set's file; [] where it has none.
 function checkStopsOf(key: string): number[][] {
@@ -1572,7 +1572,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   // orchestrator's order of 2026-12-10, decision 723 (6b)), as the step past the check's stop does
   // for a control A turns. Its travel is the most the hand turned it (controlWent, degrees). The
   // 8002's functions 1 and 6 and the 8285's function 5, judged not shown by hand, were recorded as
-  // shown, since A, turning nothing, met no stop.
+  // shown, since A, turning nothing, met no stop. A control that slides is judged by its slide (see handTravel).
   const controls: string[] = [fn.control ?? []].flat();
   const checkStops = checkStopsOf(key);
   const byHandStops = ((line.B ?? []) as any[]).filter((b) => typeof b.control === 'string' && b.seen && b.stops?.length && !stoppedA.includes(b.control) && A.some((a) => a.control === b.control) && A.filter((a) => a.control === b.control).every((a) => Math.abs(a.went) < 0.01) && checkStops.some((c) => controls[c[0]] === b.control));
@@ -1583,15 +1583,16 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   const words = [...new Set(((fn.does as string).match(ENDLESS_WORDS) ?? []).map((w) => w.toLowerCase()))];
   const stopsJudged = stopped.map((control) => {
     const hand = byHandStops.find((b) => b.control === control);
+    const travel = hand ? handTravel(hand.controlWent) : null;
     const ways = hand ? [] : A.filter((a) => a.control === control);
-    const at = hand ? `${hand.controlWent[1]} degrees by hand (${hand.stops.join(', ')})` : ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
-    const short = hand ? hand.controlWent[1] <= (SHORT * 180) / Math.PI : ways.every((a) => Math.abs(a.went) <= SHORT);
+    const at = travel ? `${travel.went} by hand (${hand.stops.join(', ')})` : ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
+    const short = travel ? travel.short : ways.every((a) => Math.abs(a.went) <= SHORT);
     // Judged so only where the stopped control is itself a part that turns without end
     // (endlessPart, decision 282): a lever at the end of its travel stands.
     // A ground stop (a part would go below the ground) is named as one, not as two parts that met.
     const ground = hand ? hand.stops.some((x: string) => x.startsWith('ground')) : ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
     if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ') || kinds.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
-    if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
+    if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${travel ? travel.limit : `${SHORT} rad`} or less each way, stopped at ${at}` };
     return { control, judged: 'stands', ...(hand ? { byHand: true } : {}), why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
   });
   const byHand = judged[key];
