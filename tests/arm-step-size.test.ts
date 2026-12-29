@@ -16,7 +16,12 @@ const drag = async (part: number, step: number, to: number) => {
   const at = kin.poses[0].elements.slice(12, 15);
   kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
   let turned = 0;
-  for (let i = 0; i < Math.round(to / Math.abs(step)); i++) turned += kin.turnJoint(joint, step, () => kin.atLimit() === null);
+  for (let i = 0; i < Math.round(to / Math.abs(step)); i++) {
+    const went = kin.turnJoint(joint, step, () => kin.atLimit() === null);
+    turned += went;
+    // At its stop: a hand on the page isn't asked again there either, and each more step would look for a way on anew.
+    if (went === 0) break;
+  }
   return { turned: Math.abs(turned), rolled: Math.hypot(...kin.poses[0].elements.slice(12, 15).map((x, i) => x - at[i])) };
 };
 
