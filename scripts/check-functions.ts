@@ -1007,6 +1007,49 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.letGoAfterDrag();
       kin.restore(start);
     }
+    // KINEBRICK_PIECES_CUT="size,size,…": from where the drag begins in pieces of each size, asking again after each piece
+    // that is cut short: why it was (an end of travel and the slides at theirs, a limit, a contact, a dead point), which
+    // joints move after it that did not before, and how far open the loops stand. Until a piece brings nothing.
+    if (process.env.KINEBRICK_PIECES_CUT) {
+      const cuts: string[] = [];
+      const joined = (j: number) => {
+        const { bodyA, bodyB, range } = mech.joints[j];
+        const names = [bodyA, bodyB].map((b) => parts.findIndex((_, n) => mech.bodyOf[n] === b)).map((n) => (n < 0 ? 'ground' : `p${n + 1} ${parts[n].name}`));
+        return `j${j} ${names.join(' / ')}${range ? ` at ${kin.slideOffset(j).toFixed(2)} of ${range.map((r) => r.toFixed(2))}` : ''}`;
+      };
+      for (const size of process.env.KINEBRICK_PIECES_CUT.split(',').map(Number)) {
+        kin.letGoAfterDrag();
+        kin.restore(start);
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        const r = (size * Math.PI) / 180;
+        let at = 0;
+        let before = new Set<number>();
+        let cut = false;
+        for (let n = 0, idle = 0; at < (Math.abs(amount) * 180) / Math.PI - size && idle < 2 && n < 2000; n++) {
+          const joints = kin.jointAngles.slice();
+          const poses = kin.poses.map((m) => m.clone());
+          stoppedBy = null;
+          kin.endReached = false;
+          let refused: string | null = null;
+          const went = (Math.abs(kin.turnJoint(joint, Math.sign(amount) * r, () => mayGo() || ((refused = `${kin.atLimit() ?? 'contact'}`), false), r * (1 + 1e-9))) * 180) / Math.PI;
+          const moves = new Set(kin.jointAngles.flatMap((x, i) => (Math.abs(x - joints[i]) > 1e-6 ? [i] : [])));
+          at += went;
+          if (cut && moves.size) cuts.push(`   after it: joints that begin ${[...moves].filter((j) => !before.has(j)).slice(0, 6).map(joined).join('; ') || '-'} | that rest ${[...before].filter((j) => !moves.has(j)).slice(0, 6).map(joined).join('; ') || '-'}`);
+          cut = went < size - 1e-6;
+          if (cut)
+            cuts.push(
+              `${size}: at ${at.toFixed(2)} cut to ${went.toFixed(3)}: end ${kin.endReached} [${[...k.endHeld].map(joined).join('; ')}] refused ${refused ?? '-'} contact ${stoppedBy ?? '-'} dead point ${kin.atDeadPoint(joint)} loops open ${k.loopsOpen()} played ${JSON.stringify(k.played ?? null)?.slice(0, 80)} ${moves.size} joints moved, ${kin.poses.filter((m, i) => m.elements.some((e, q) => Math.abs(e - poses[i].elements[q]) > 1e-4)).length} bodies`,
+            );
+          idle = went < 1e-3 ? idle + 1 : 0;
+          if (moves.size) before = moves;
+        }
+        cuts.push(`${size}: ends at ${at.toFixed(2)}`);
+      }
+      appendFileSync(PIECES_TRIED!, JSON.stringify({ joint, amount, cuts }) + '\n');
+      kin.letGoAfterDrag();
+      kin.restore(start);
+      return;
+    }
     // KINEBRICK_PIECES_FIRST=1: which size of a first piece goes, from where the drag begins, what stands aside after it,
     // and whether one of 2 degrees goes after one of 20 that did not, with what the solver remembers of it taken away.
     if (process.env.KINEBRICK_PIECES_FIRST) {
@@ -1055,7 +1098,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
         const deep = pairs.map((x) => {
           const [a, b] = x.split(',').map(Number);
-          return g.overlap(a, b) ? [5, 2, 1, 0.5, 0.25, 0.1, 0.05, 0.02, 0.01, 0.001, 0].find((d) => d === 0 || g.deeper(d, a, b)) : '-';
+          return g.overlap(a, b) ? [5, 2, 1, 0.5, 0.3, 0.25, 0.2, 0.17, 0.15, 0.13, 0.11, 0.1, 0.09, 0.08, 0.07, 0.05, 0.02, 0.01, 0.001, 0].find((d) => d === 0 || g.deeper(d, a, b)) : '-';
         });
         const first = stopping.check(matricesNow(), kin.movedBy);
         lines.push(`${(i * Number(by)).toFixed(2)}: ${deep.join(' ')} first ${first ?? '-'}`);
