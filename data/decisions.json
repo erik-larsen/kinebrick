@@ -2257,12 +2257,5 @@
     }
   ],
   "qaNext": 24,
-  "qa": [
-    {
-      "n": 23,
-      "asked": "2026-12-28 20:10",
-      "q": "did you mean authorized_keys.before-limit instead of .open?",
-      "a": "Both names exist, on different machines, and I should have used one name for both.\n\n- **On the iMac** the old key file is `authorized_keys.before-limit`. I made it on 27 December, when I limited the key there; my log of that day has the name.\n- **On the PC** I made the same kind of copy today at 20:00 and named it `authorized_keys.open`. That is the file I meant in my message. My listing of the PC's `.ssh` folder at 20:00 showed two files: `authorized_keys`, 202 bytes, and `authorized_keys.open`, 133 bytes.\n\nSo if you see `authorized_keys.before-limit`, you are on the iMac, and it is the same kind of leftover there. Either can be deleted. Each holds the key's line without the limit, in a file that the login service does not read, so it opens nothing; and each is the easy way back if you ever want the limit off, by copying it over `authorized_keys`.\n\nOne thing I cannot check from here: the PC's drive dropped out four minutes after I made that copy, so it is possible that `authorized_keys.open` never reached the disk. The limited line did: I tried an ordinary command on the PC at 20:09, after your restart, and the runner's program refused it. If the PC's `.ssh` folder shows only `authorized_keys`, that is why, and nothing is missing."
-    }
-  ]
+  "qa": []
 }
