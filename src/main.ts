@@ -2603,7 +2603,7 @@ async function start() {
       const link = kin.parentLink(bodyAt(motorRunPart(mech, c.part)));
       const slides = !link || mech.joints[link.joint].kind === 'slide';
       const home = c.open && !slides ? () => seen.home() : undefined;
-      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: reachOf(c, slides), home, done });
+      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: reachOf(c, slides), home, done, paddle: row.paddle === true });
     };
     const done = () => {
       if (playing !== inTurn) return;

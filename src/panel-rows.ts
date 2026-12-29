@@ -124,6 +124,8 @@ export type PanelRow = {
   // Play keeps the push, and `way` gives only the push's direction, not a turn of the joint (ruled
   // 2026-12-10: the 8832's swing arm p58, pushed one way by the check, went 0 when its joint was turned).
   pushed?: boolean;
+  // Its control is a paddle, by its check's record: the end of its pull stepped a wheel (see letGoPaddle in interaction.ts).
+  paddle?: boolean;
   // The check's record gives no end for its control (each control of a `together` row): turned its
   // whole reach both ways, nothing stopped it (no limit, dead point or collision). A part kept
   // turning takes a frame in pieces only where it has an end to meet (see MOTOR_PIECE in
@@ -282,6 +284,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // pushed, the 42056's (fn3) shifted nothing.
     const isPushed = (k: number) => !!results[i]?.pushed?.[k] && !results[i].stepAsked;
     if (isPushed(0)) row.pushed = true;
+    if (results[i]?.stepAsked) row.paddle = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];

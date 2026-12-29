@@ -684,8 +684,9 @@ export function setUpInteraction(s: InteractionSetup) {
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
   type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
   // A control turned there and back, once (see Round in row-controls.ts), and what is called when it is back.
-  // `ranInto`: whether something stood in its way, for what is said where it never moved.
-  type MotorRound = { round: Round; done: () => void; ranInto?: boolean };
+  // `ranInto`: whether something stood in its way, for what is said where it never moved. `paddle`: its check found
+  // that it steps a wheel (see letGoPaddle).
+  type MotorRound = { round: Round; done: () => void; ranInto?: boolean; paddle?: boolean };
   let motorRound: MotorRound | null = null;
   let motorOnCard = false; // the part kept moving is a Mechanisms card row's, not one set going by hand
   // How far a card row's part turned on its joint has gone from where it began, where it has no round; and the
@@ -1671,7 +1672,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   // `once`: it goes there and back, once, as far as `reach` each way (see Round), and then `done` is called.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void; paddle?: boolean }): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1753,7 +1754,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorHooks = null;
     motorPush = null;
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done, paddle: once.paddle } : null;
     motorOnCard = endless !== undefined;
     motorSlips = SLIP_BY_HAND && !motorOnCard;
     motorTogether = togetherBodies;
@@ -2508,10 +2509,12 @@ export function setUpInteraction(s: InteractionSetup) {
   // `stopped`: it could go no further. A paddle carries a pawl, or its stop is a lobe of its wheel (see pawlStrike), so
   // one stopped that carries none and has met no lobe since it was set going is none, and is not asked: that costs a
   // step and the choice of the holds once more (at each end of the 42115's steering, 13 motions asked for where 9 do).
+  // One that has gone just as far as its round's leg goes has met nothing yet, a paddle neither: it is asked only where
+  // the record of its check says that it is one (the 42083's front suspension was, for a quarter of its time).
   function letGoPaddle(at: number, stopped: boolean): boolean {
     const { steppers, pinWheels } = s.mech;
     if (!motorOnCard || (!steppers?.length && !pinWheels?.length) || Math.abs(at) <= 1e-6) return false;
-    if (stopped && !motorMetLobe && (!steppers?.length || motorCarriesPawl === false)) return false;
+    if (!motorMetLobe && (!steppers?.length || motorCarriesPawl === false) && (stopped || !motorRound?.paddle)) return false;
     const body = bodyAt(motorPart);
     const joint = s.kin.parentLink(body)?.joint;
     if (joint === undefined) return false;
