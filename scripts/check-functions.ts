@@ -995,7 +995,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           at += Math.abs(went);
           return `${d}: at ${at.toFixed(2)} past ${kin.grazesPast - was[0]} gave ${kin.stopsGivenWay - was[1]} aside ${[...kin.aside.turns].map(([j, x]) => `j${j} ${((x * 180) / Math.PI).toFixed(2)}`).join(',') || '-'} let ${[...(stopping as any).letBy].map((n: number) => `${Math.floor(n / parts.length)},${n % parts.length}`)} met ${kin.met?.() ?? '-'} first ${stoppedBy ?? '-'} ${kin.jointAngles.reduce((n, x, i) => n + (Math.abs(x - joints[i]) > 1e-6 ? 1 : 0), 0)} joints moved`;
         };
-        while (at < Number(to) - 1e-6) if (go(Math.min(1, Number(to) - at)).includes('at 0.00')) break;
+        for (let before = -1; at < Number(to) - 1e-6 && at > before + 1e-3; ) {
+          before = at; // (a piece that brought nothing: it stands at a stop before `from`)
+          go(Math.min(1, Number(to) - at));
+        }
+        out.push(`${size}: at ${at.toFixed(2)} (reached in pieces of 1)`);
         for (let i = 0; i < (size < 1 ? 14 : 5); i++) out.push(go(size));
         out.push('--');
       }
