@@ -62,7 +62,9 @@ function primitivesAndPieces(text: string, roles: Record<string, string>) {
   return { primitives: [...primitives], pieces: own };
 }
 
-export async function rowsReadAhead(set: string, file: string, load = loadAfresh) {
+// `tell`: whether the helper is told with the model what the page's own reading asked about, as the page does; if
+// not, it has to ask for all of it.
+export async function rowsReadAhead(set: string, file: string, load = loadAfresh, tell = true) {
   const roles: Record<string, string> = json('data/roles.json');
   const { parts, paths, table, text } = readParts(file, true);
   const shapes: PartMesh[][] = (await partShapes(file, text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape));
@@ -94,9 +96,9 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const joinSet = joinSetOf(file);
   const joins = joinSet && existsSync(`data/joins/${joinSet}.json`) ? json(`data/joins/${joinSet}.json`) : null;
   const carriers: Carriers = json('data/carriers.json');
-  const touches = touching.prepare ? [] : [...touching(built, parts.map((_, i) => i), true)];
+  const touches = touching.prepare || !tell ? [] : [...touching(built, parts.map((_, i) => i), true)];
   let t = performance.now();
-  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, touches, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
+  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, touches, shapes: tell ? tellShapes(ownShapes.noted(), ownShapes, shapes) : null } });
   const modelMs = performance.now() - t;
 
   const record = json(`data/sets/${set}.json`);

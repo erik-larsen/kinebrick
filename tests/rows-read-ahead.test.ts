@@ -21,18 +21,19 @@ describe('the rows read ahead', () => {
     expect(rowsToRead([{ shift: [1], first: [{ slide: true }] }, { shift: [2], first: [{ place: 4 }] }, { shift: [3], first: [{}] }], new Set())).toEqual([[3]]);
   });
 
-  // The 42004: four rows, each after each other. The 42038: a rope, read from the shapes the helper asks for.
-  for (const [set, ropes] of [['42004-1', 0], ['42038-1', 1]] as const) {
-    it.skipIf(!fileOf(set) || !existsSync('ldraw/parts') || !existsSync('packed/pieces.json'))(`are the page's own readings (the ${set})`, async () => {
+  // The 42004: four rows, each after each other. The 42038: a rope, read from the parts' shapes, which the helper
+  // is told with the model, or else asks for.
+  for (const [set, ropes, tell] of [['42004-1', 0, true], ['42038-1', 1, true], ['42038-1', 1, false]] as const) {
+    it.skipIf(!fileOf(set) || !existsSync('ldraw/parts') || !existsSync('packed/pieces.json'))(`are the page's own readings (the ${set}${tell ? '' : ', told nothing beforehand'})`, async () => {
       const r = await rowsReadAhead(set, `omr/${fileOf(set)}`, () => {
         vi.resetModules();
         return import('../src/pinWorker.ts');
-      });
+      }, tell);
       expect(r.ropes).toBe(ropes);
       expect(r.found.length).toBeGreaterThan(0);
       for (const f of r.found) expect([f.before, f.lot, f.same, f.key]).toEqual([f.before, f.lot, true, true]);
-      // The rope's shapes were asked for.
-      if (ropes) expect(r.found[0].asked).toBeGreaterThan(0);
+      if (tell) expect(r.found[0].asked).toBe(0);
+      else expect(r.found[0].asked).toBeGreaterThan(0);
     }, 240_000);
   }
 });
