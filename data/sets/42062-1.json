@@ -69,24 +69,18 @@
         "mechanisms": [
           "catch: twist locks"
         ],
-        "source": "book: bag 2 step 20 (the yellow arrows on the locks); that long beams under the trailer link the locks so they turn together is inferred from the model",
+        "source": "none: book 1 step 20 (page 37, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=37) was read as locks; its yellow arrows push in the posts of the trailer's low side rails, which step 22 (page 38, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=38) lays on them",
         "control": [
           "p213 3749",
           "p214 3749"
         ],
-        "moves": [
-          "p215 6536 against p188 32525",
-          "p216 6536 against p188 32525"
-        ],
-        "stays": [
-          "p188 32525 against p0 6536"
-        ],
-        "note": "unsure how the locks are meant to be worked: by hand one by one, or linked. Each lock is an axle pin (p213, p214) with a connector under the trailer (p215, p216), turning in the trailer's beams (p188 is on the trailer); book 1 page 37, step 20 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=37), fits them. The trailer stays on its hitch to the truck (p0).",
+        "note": "The parts named here, the axle pins p213 and p214 with the connectors p215 and p216, fasten the front ends of the trailer's two long blue beams to its frame (steps 18 and 19, pages 35 and 36). The containers stand loose on the trailer (step 28, page 42, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=42).",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-09",
-          "words": "decision 714: each lock's connector listed as moving against the trailer and the trailer as staying on its hitch, from book 1 page 37, step 20, which fits the two locks; how the locks are worked stays unsure"
-        }
+          "date": "2026-12-28",
+          "words": "The row 'twist locks' is marked as not a function of the set: book 1, pages 36 to 38 and 42, show posts pushed in for the trailer's side rails and containers that stand loose on the trailer; the yellow arrows of step 20 are building arrows; the functions pages, page 85 of book 1 and page 83 of book 2, show no lock (second worker's look). My signature of 9 December under decision 714 (1) took the arrows for locks and was wrong. Looked at by me: pages 36, 37, 38 and 42 of book 1."
+        },
+        "skip": "not a function of the set: no page shows a lock; the parts are fasteners, and the containers stand loose on the trailer"
       },
       {
         "does": "The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles.",
@@ -187,14 +181,15 @@
     ]
   },
   "generated": {
-    "commit": "3cb6e9d4d",
+    "commit": "3b99adcbe",
     "freeParts": "wheels",
-    "date": "2026-12-26",
-    "seconds": 52,
+    "date": "2026-12-29",
+    "seconds": 28,
     "counts": {
       "works": 7,
       "partly": 1,
-      "no": 2
+      "skipped": 1,
+      "no": 1
     },
     "loose": [],
     "standing": [
@@ -299,7 +294,8 @@
             0.39
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.7,
+        "peak": 984
       },
       {
         "result": "works",
@@ -361,17 +357,26 @@
             0.35
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.9,
+        "peak": 984
       },
       {
         "result": "partly",
         "turned": [
           [
             1.5,
-            -0.75
+            -0.76
           ],
           [
-            0.75,
+            0.73,
+            -1.5
+          ],
+          [
+            1.5,
+            -0.76
+          ],
+          [
+            0.73,
             -1.5
           ],
           [
@@ -379,15 +384,7 @@
             -0.75
           ],
           [
-            0.75,
-            -1.5
-          ],
-          [
-            1.5,
-            -0.75
-          ],
-          [
-            0.7,
+            0.71,
             -1.5
           ]
         ],
@@ -402,124 +399,124 @@
         "back": [
           [
             [
-              0.05,
-              0.01
+              0,
+              0
             ],
             [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.05,
-              0.01
-            ]
-          ],
-          [
-            [
-              0.05,
-              0.01
-            ],
-            [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.05,
-              0.01
-            ]
-          ],
-          [
-            [
-              0.06,
-              0.01
-            ],
-            [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.07,
-              0.01
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.05,
-              0.01
+              0,
+              0
             ],
             [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.05,
-              0.01
-            ]
-          ],
-          [
-            [
-              0.05,
-              0.01
-            ],
-            [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.05,
-              0.01
-            ]
-          ],
-          [
-            [
-              0.06,
-              0.01
-            ],
-            [
-              0.03,
+              0,
               0
             ]
           ],
           [
             [
-              0.03,
+              0,
               0
             ],
             [
-              0.07,
-              0.01
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ]
         ],
@@ -558,45 +555,45 @@
           []
         ],
         "cause": "stopped-endless",
-        "detail": "p177 55982: p309 2780 against p623 2780",
+        "detail": "p177 55982: p309 2780 against p626 64179",
         "collisionStops": [
           [
             0,
             -1,
             309,
-            623,
-            0.75,
-            0.75
+            626,
+            0.76,
+            0.76
           ],
           [
             1,
             1,
             309,
-            623,
-            0.75,
-            0.75
+            626,
+            0.73,
+            0.73
           ],
           [
             2,
             -1,
             309,
-            623,
-            0.75,
-            0.75
+            626,
+            0.76,
+            0.76
           ],
           [
             3,
             1,
             309,
-            623,
-            0.75,
-            0.75
+            626,
+            0.73,
+            0.73
           ],
           [
             4,
             -1,
             309,
-            623,
+            626,
             0.75,
             0.75
           ],
@@ -604,127 +601,16 @@
             5,
             1,
             309,
-            623,
-            0.7,
-            0.7
+            626,
+            0.71,
+            0.71
           ]
         ],
-        "seconds": 10
+        "seconds": 6.4,
+        "peak": 984
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p215 6536 against p188 32525",
-          "p216 6536 against p188 32525"
-        ],
-        "rates": [
-          {
-            "p215 6536 against p188 32525": [
-              0,
-              0
-            ],
-            "p216 6536 against p188 32525": [
-              0,
-              0
-            ],
-            "p188 32525 against p0 6536": [
-              0,
-              0
-            ]
-          },
-          {
-            "p215 6536 against p188 32525": [
-              0,
-              0
-            ],
-            "p216 6536 against p188 32525": [
-              0,
-              0
-            ],
-            "p188 32525 against p0 6536": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 4.5
+        "result": "skipped"
       },
       {
         "result": "works",
@@ -810,7 +696,8 @@
             0.26
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.4,
+        "peak": 984
       },
       {
         "result": "works",
@@ -831,7 +718,7 @@
               6.32
             ],
             "p547 32524": [
-              8.43e-8,
+              5.62e-8,
               20.4
             ],
             "p508 32270": [
@@ -864,7 +751,8 @@
             ]
           ]
         ],
-        "seconds": 5.6
+        "seconds": 1.7,
+        "peak": 984
       },
       {
         "result": "works",
@@ -877,11 +765,11 @@
         "rates": [
           {
             "p511 18942 against p510 18940": [
-              5.27e-8,
+              2.63e-8,
               70.5
             ],
             "p547 32524 against p510 18940": [
-              5.27e-8,
+              2.63e-8,
               70.5
             ],
             "p510 18940": [
@@ -933,7 +821,8 @@
             0
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.5,
+        "peak": 984
       },
       {
         "result": "works",
@@ -951,7 +840,7 @@
             ],
             "p511 18942": [
               0,
-              3.7e-13
+              3.94e-13
             ]
           }
         ],
@@ -995,7 +884,8 @@
             0.26
           ]
         ],
-        "seconds": 4.2
+        "seconds": 1.2,
+        "peak": 984
       },
       {
         "result": "no",
@@ -1068,7 +958,8 @@
             0
           ]
         ],
-        "seconds": 15.7
+        "seconds": 6.9,
+        "peak": 984
       },
       {
         "result": "works",
@@ -1186,16 +1077,16 @@
           [],
           []
         ],
-        "seconds": 6.7
+        "seconds": 5.2,
+        "peak": 984
       }
     ],
-    "peak": 789,
     "replay": {
-      "code": "034ba84ad7041315b9a20fa26b4c82b385bd1b2711ac247d6b1f1538d0a354f2",
+      "code": "5e1da27efefb8bf721715f4586b3beb29a80c82691c14df7634c947c77c8867e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "c71a521a463a12b1dc193f9e4271712b8f60e7ef0347b45625394c72e6a1038b"
+      "plan": "functions",
+      "readings": "ea7b4199861e9e0ebd9228364b64b01ced136884ced3b1d3b95128591b01f980"
     }
   }
 }

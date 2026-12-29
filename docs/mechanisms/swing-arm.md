@@ -23,7 +23,7 @@ Each detail by the set it first appears in.
 | main landing gear | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
 | rear end | 1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1) | 1 |
 | rear axle | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 2 |
-| rear unit | 2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1) | 1 |
+| rear unit | 2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy) | 1 |
 
 ## Sets
 
@@ -87,7 +87,7 @@ Each detail by the set it first appears in.
 
 - *rear:* The rear wheel rides on the swing arm, which pivots on the gearbox's output shaft; the shock absorber between the swing arm's linkage and the frame lets the rear wheel rise and fall. (works)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
 - *rear unit:* The rear unit (motor, gears, differential and rear wheels) swings up and down on a pivot at its front, sprung by two soft shock absorbers from the roll cage. (works)
 

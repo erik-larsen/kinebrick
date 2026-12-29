@@ -253,7 +253,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel steers the front wheels: its column turns a cross shaft and a shaft with a constant velocity joint down to the front axle, where a 12 and a 20 tooth gear drive the steering rack under the axle. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - The knob on the roof, behind the windscreen, steers the front track units: an upright shaft with a universal joint comes down to bevel gears and a long shaft forward to a 12 tooth bevel gear on the steering rack, which swings both front track units on their turntables. (works)
 
