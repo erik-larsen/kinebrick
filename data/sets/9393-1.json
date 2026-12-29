@@ -96,10 +96,16 @@
         "mechanisms": [
           "hinge: tedder arms"
         ],
-        "source": "book: page 65 (panel 2 shows the arms swinging up, panel 3 folded)",
+        "source": "book: page 65 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015593.pdf#page=65: panel 2 shows the latch, two small grey beams on one axle, turned aside; panel 3 the arms swung up and the beams turned back)",
         "control": [
           "p299 48989",
           "p309 48989"
+        ],
+        "first": [
+          {
+            "control": "p293 60483",
+            "by": 1.57
+          }
         ],
         "moves": [
           "p301 6587",
@@ -107,7 +113,12 @@
         ],
         "stays": [
           "p93 32140"
-        ]
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-29",
+          "words": "Function 5 gets a first step: the latch's beam p293 turned aside by 1.57 rad before the arms swing. Page 65, panel 2, shows the two small grey beams turned aside and panel 3 the arms swung up and the beams turned back; with the latch as built an arm meets it at 0.65 rad (third worker's measurement). The source's words are corrected: panel 2 shows the latch, not the arms. Looked at by me: page 65."
+        }
       },
       {
         "does": "The small steering wheel in the cab turns freely on its pin; it doesn't steer.",
@@ -129,10 +140,10 @@
     ]
   },
   "generated": {
-    "commit": "edc1252",
+    "commit": "8b907a853",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 12,
+    "date": "2026-12-29",
+    "seconds": 5,
     "counts": {
       "works": 5,
       "pivoted": 1,
@@ -251,7 +262,8 @@
           "rise": 0.32,
           "tyre": "p285 55976"
         },
-        "seconds": 2.3
+        "seconds": 0.6,
+        "peak": 653
       },
       {
         "result": "works",
@@ -339,7 +351,8 @@
             0.35
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.5,
+        "peak": 653
       },
       {
         "result": "partly",
@@ -443,7 +456,8 @@
             0.7
           ]
         ],
-        "seconds": 2.1
+        "seconds": 0.8,
+        "peak": 653
       },
       {
         "result": "works",
@@ -485,7 +499,8 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.4,
+        "peak": 653
       },
       {
         "result": "works",
@@ -605,31 +620,16 @@
             0.1
           ],
           [
-            0,
-            -1,
-            293,
-            299,
-            0.66,
-            1.52
-          ],
-          [
             1,
             1,
             338,
             338,
             0.1,
             0.1
-          ],
-          [
-            1,
-            -1,
-            296,
-            309,
-            0.66,
-            1.52
           ]
         ],
-        "seconds": 1.9
+        "seconds": 0.7,
+        "peak": 653
       },
       {
         "result": "works",
@@ -675,16 +675,16 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3,
+        "peak": 653
       }
     ],
-    "peak": 525,
     "replay": {
-      "code": "fb410e5f837f9d782750d913510eedfcb9a130c4038110f8cc4767f214272803",
+      "code": "0b12aa4be3cc98af4d13e1ef265ef6b2718d8396c32b06bdd48dd35c19f02fe7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "0c3f18410d2941b29052fda4e9fa0979e6f5a928332e4d80c9baaee7f2d1a778"
+      "plan": "functions",
+      "readings": "d9e90b5e4dd39b58506e723d6d37f21c67580e6c7aa041df2aff630700fc2224"
     }
   }
 }
