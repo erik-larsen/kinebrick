@@ -97,6 +97,41 @@ describe('a push past a lock', () => {
     expect(drag(true)).toEqual(drag(false));
   });
 
+  // The holds chosen can tip a rank that lies at the cut, and leave the push no way to go (the 7745 train's car
+  // on a curve, 219 LDU on): it is asked again then. Here the third link's pin comes to lie off as they are chosen.
+  it('goes on where the holds chosen leave it no way but by a coarser cut', () => {
+    const kin = new Kinematics(threeLinks(0));
+    const grab = new Vector3(20, 40, 0);
+    const choose = kin.holdWhatTheDragDoesntNeed.bind(kin);
+    kin.holdWhatTheDragDoesntNeed = (...asked) => {
+      const held = choose(...asked);
+      for (const p of [kin.mech.joints[5].from, kin.mech.joints[5].to]) p.x += 0.002;
+      return held;
+    };
+    // The step that tries the coarser cut's way holds what the push holds, as copies: a way that goes only
+    // without them is none.
+    const tried: [number[], number[], boolean][] = [];
+    const past = kin.openPastLock.bind(kin);
+    kin.openPastLock = () => {
+      tried.push([[...kin.drag.held], [...kin.drag.heldToFrame], kin.drag.held === held]);
+      return past();
+    };
+    let held = new Set<number>();
+    const chosen = kin.holdWhatTheDragDoesntNeed.bind(kin);
+    kin.holdWhatTheDragDoesntNeed = (...asked) => {
+      const locked = chosen(...asked);
+      kin.drag.held.add(0); // the frame, that a hold of changes nothing here
+      held = kin.drag.held;
+      return locked;
+    };
+    expect(holdForPush(kin, 4, grab)).toBe(1);
+    expect(kin.drag.pushCut).toBe(true);
+    expect(pointDirections(kin, 4, grab)).toBe(1);
+    expect(tried.length).toBeGreaterThan(0);
+    expect(tried.at(-1)).toEqual([[...held], [...kin.drag.heldToFrame], false]);
+    expect(held.has(0)).toBe(true);
+  });
+
   // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
   // that opens them. The first has its black pins loose, as its file draws them (see pins-as-drawn.ts): read as holding,
   // they leave the arm no way for a coarser cut to find.

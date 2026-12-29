@@ -575,7 +575,7 @@ Each detail by the set it first appears in.
 
 - The front wheels and the left rear wheel roll freely. (works)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
 - The front wheels roll freely. (works)
 

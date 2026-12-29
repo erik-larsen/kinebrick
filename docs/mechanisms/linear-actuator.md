@@ -36,7 +36,7 @@ Each detail by the set it first appears in.
 | claws | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | wheelie | 2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer) | 1 |
 | crane lift | 2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) | 1 |
-| roof rack | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
+| roof rack | 2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure) | 1 |
 | outriggers | 2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck) | 2 |
 | ramp | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 2 |
 | crane arms | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
@@ -122,7 +122,7 @@ Each detail by the set it first appears in.
 
 - *boom:* The gear on the side of the chassis, between the wheels, raises and lowers the boom: its axle turns a bevel gear pair that drives a small linear actuator, which pushes the boom up about its pivot at the back. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - *roof rack:* The knob on the left side of the body raises the back of the roof, with its rack and jerry cans, on a linear actuator: the knob's 20 tooth bevel gear turns a cross shaft whose bevel gear turns the actuator's 12 tooth gear. (works)
 

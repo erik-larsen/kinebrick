@@ -1049,7 +1049,7 @@ A first step that goes under 0.9 of its figure leaves the model not set up as th
 **A part that doesn't spin on an axle** (a frame, a rack, a piston) is kept moving instead, as a push drag would move its middle:
 
 - it starts the way, of those it can go, nearest straight away from the camera; as a row of the Mechanisms card, of the ways it can go against what the model stands on, where it has one (`waysOnFrame` in `src/push.ts`), so that the 855's outriggers slide out and the crane does not roll along with them;
-- at a tenth of the model's size that way each second, in steps of up to 1 LDU;
+- at a tenth of the model's size that way each second, in steps of up to 1 LDU; a row of the Mechanisms card whose part is on a joint that turns, at the page's turns a minute by how far it turns, at that joint or itself (`pushSpeed` in `src/interaction.ts`), from a tenth to twenty times that speed;
 - each step the mix of the ways it can go nearest the way it was going, so a steered car rolls round its circle;
 - where it can go no further that way, it turns back, as a part kept turning does;
 - `autospin=` keeps it too, with `,cw` if it's going the other way from how it started.

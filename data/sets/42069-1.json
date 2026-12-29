@@ -177,8 +177,8 @@
         "note": "The tray (p722 and the trunk parts after it) isn't fastened: it only slides in.",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-28",
-          "words": "Page 389, middle inset on the right, shows the rear door swung open with a curved arrow and the tray drawn out with a straight arrow: the door is opened first. Shut, the door stops the tray after 16 LDU (first worker's measurement). Looked at by me."
+          "date": "2026-12-29",
+          "words": "28 December: Page 389, middle inset on the right, shows the rear door swung open with a curved arrow and the tray drawn out with a straight arrow: the door is opened first. Shut, the door stops the tray after 16 LDU (first worker's measurement). Looked at by me. 29 December: The hold is lifted: the list opens the rear door before the tray slides, as page 389 shows, and the function works under the hold, the door shutting to −1.50 rad. Whether the viewer shows it is for the sweep of gate 763 to say."
         }
       },
       {
@@ -212,14 +212,14 @@
     ]
   },
   "generated": {
-    "commit": "92fcca294",
+    "commit": "30c5c53eb",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-28",
-    "seconds": 147,
+    "date": "2026-12-29",
+    "seconds": 158,
     "counts": {
-      "works": 7,
-      "skipped": 2,
-      "partly": 1
+      "works": 8,
+      "skipped": 2
     },
     "loose": [
       "p877 87989",
@@ -480,8 +480,8 @@
             ]
           ]
         ],
-        "seconds": 5.9,
-        "peak": 1888
+        "seconds": 6.2,
+        "peak": 1554
       },
       {
         "result": "works",
@@ -567,8 +567,8 @@
             0.68
           ]
         ],
-        "seconds": 3.9,
-        "peak": 1555
+        "seconds": 4.1,
+        "peak": 1572
       },
       {
         "result": "skipped"
@@ -658,8 +658,8 @@
             0.33
           ]
         ],
-        "seconds": 3.8,
-        "peak": 1474
+        "seconds": 4.2,
+        "peak": 1561
       },
       {
         "result": "works",
@@ -715,8 +715,8 @@
             ]
           ]
         ],
-        "seconds": 36.7,
-        "peak": 1456
+        "seconds": 40.1,
+        "peak": 1435
       },
       {
         "result": "works",
@@ -1334,8 +1334,8 @@
             0.93
           ]
         ],
-        "seconds": 34.5,
-        "peak": 2071
+        "seconds": 43.6,
+        "peak": 2200
       },
       {
         "result": "works",
@@ -1477,140 +1477,125 @@
             0
           ]
         ],
-        "seconds": 8.2,
-        "peak": 1861
+        "seconds": 7.8,
+        "peak": 1755
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The tray meets the shut rear door after 16 LDU (parts 754 and 1300); page 389 shows the door open first and the tray well out. Held until the list opens the door first.",
-          "date": "2026-12-28"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.3,
-              -1.49
+        "result": "works",
+        "turned": [
+          [
+            0.3,
+            -1.5
+          ],
+          [
+            20,
+            -2
+          ]
+        ],
+        "rates": [
+          {
+            "p1306 57519": [
+              1,
+              223
             ],
-            [
-              20,
-              -2
+            "p743 32524": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p1306 57519": [
-                1,
-                223
-              ],
-              "p743 32524": [
-                0,
-                0
-              ]
-            },
-            {
-              "p1306 57519": [
-                0,
-                0
-              ],
-              "p743 32524": [
-                0,
-                1
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+          },
+          {
+            "p1306 57519": [
+              0,
+              0
             ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+            "p743 32524": [
+              0,
+              1
             ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              null,
-              "limit"
-            ]
-          ],
-          "movedBy": [
-            [
-              "p1306 57519"
-            ],
-            [
-              "p743 32524"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1296,
-              2273,
-              0.3,
-              0.3
+              0
             ],
             [
               0,
-              -1,
-              778,
-              1304,
-              1.49,
-              1.49
-            ],
-            [
-              1,
-              -1,
-              102,
-              728,
-              2,
-              2
+              0
             ]
           ],
-          "seconds": 18.5,
-          "peak": 1929
-        }
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ],
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p1306 57519"
+          ],
+          [
+            "p743 32524"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1296,
+            2273,
+            0.3,
+            0.3
+          ],
+          [
+            1,
+            -1,
+            102,
+            728,
+            2,
+            2
+          ]
+        ],
+        "seconds": 17.4,
+        "peak": 2063
       },
       {
         "result": "works",
@@ -1745,19 +1730,19 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 16.3,
-        "peak": 2069
+        "seconds": 15.2,
+        "peak": 2111
       },
       {
         "result": "skipped"
       }
     ],
     "replay": {
-      "code": "80ae3e47ddaba72aaec0742b4df29c8ea6e101946348f55ca6dd0fbc9886d32c",
+      "code": "0b12aa4be3cc98af4d13e1ef265ef6b2718d8396c32b06bdd48dd35c19f02fe7",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "a1784fda03e69dd839dd6a1f143fe27a34398d59556f4d1384e25799e83e0125"
+      "readings": "a7ce9864d188513aaf085f0f934b711f4461e509b8931c75171207084c2ef079"
     }
   }
 }

@@ -1131,7 +1131,10 @@ export class Kinematics {
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
   strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
 
-  constructor(mech: Mechanism, options: Partial<Options> = {}) {
+  // `standing`: made by another solver of the same mechanism to find something as built (see asBuilt). It
+  // stands on the ground, and its strings and air are, as that one's, and it is left as built: not settled
+  // on its tyres nor set on its rails, which closes the loops and asks for what is to be found.
+  constructor(mech: Mechanism, options: Partial<Options> = {}, standing: Kinematics | null = null) {
     this.options = { ...experiments, ...options };
     this.mech = mech;
     this.bodyCount = mech.bodies.length;
@@ -1148,6 +1151,11 @@ export class Kinematics {
     this.findCouplings();
     this.findMounts();
     this.reset();
+    if (standing) {
+      [this.contactTreads, this.hangingBears, this.slidersDown, this.strings] = [standing.contactTreads, standing.hangingBears, standing.slidersDown, standing.strings];
+      this.airHeld = new Map(standing.airAtStart?.map((j) => [j, 0]));
+      return;
+    }
     this.settleFooting();
     // The sliders still on the ground once the model has settled, each held at the height it then has.
     this.slidersDown = this.slidersDown.flatMap((s) => {
@@ -3732,35 +3740,27 @@ export class Kinematics {
     // The hanging tyres (see bearHangingTyres) count only in a drag where they bear (see bearsNow).
     if (this.hangingBears.length && !this.dragRolls()) {
       if (!this.keptSteeringHung) {
-        const all = this.contactTreads;
-        this.contactTreads = all.filter((i) => !this.hangingBears.includes(i));
-        try {
-          this.keptSteeringHung = this.steeringAsBuilt();
-        } finally {
-          this.contactTreads = all;
-        }
+        const built = this.asBuilt();
+        built.contactTreads = built.contactTreads.filter((i) => !built.hangingBears.includes(i));
+        this.keptSteeringHung = built.findSteeringBodies();
       }
       return this.keptSteeringHung;
     }
-    if (!this.keptSteering) this.keptSteering = this.steeringAsBuilt();
-    return this.keptSteering;
+    return (this.keptSteering ??= this.asBuilt().findSteeringBodies());
   }
   private keptSteeringHung: Set<number> | null = null;
-  private steeringAsBuilt(): Set<number> {
-    return this.asBuilt(() => this.findSteeringBodies());
-  }
-  // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
-  // cars on its rails, closing the loops, which asks for these again).
-  private asBuilt<T>(find: () => T): T {
-    const now = this.snapshot();
-    this.jointAngles = this.mech.joints.map(() => 0);
-    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
-    this.updatePoses();
-    try {
-      return find();
-    } finally {
-      this.restore(now);
-    }
+  // The model as built, in a solver of its own that no drag has touched: every joint at 0, nothing held
+  // but the loose pins, no working set. What is found once and kept for good is found in it, as it is the
+  // mechanism's, whatever first asks. Found in this solver, in the middle of the drag that asked first, it
+  // was that drag's: the 8859 Tractor's steering wheel sits on a loose mounting, its drag asked from within
+  // a working set of a few bodies, no steering was found, and none was held in any later drag.
+  // The loose pins (see loosePins.ts) are held as every drag holds them: free, their spin hides the
+  // steering of what hangs on them (the 8110 Unimog's and the 42082 crane's steering knuckles).
+  private asBuilt(): Kinematics {
+    const built = new Kinematics(this.mech, this.options, this);
+    if (this.options.loosePins) built.drag.loosePins = this.mech.loosePins ?? [];
+    built.syncHeldColumns();
+    return built;
   }
 
   // The bodies that steer and turn on no joint of the tree: a fork hung on ball joints alone (the
@@ -3774,7 +3774,7 @@ export class Kinematics {
       const tyred = new Set(this.mech.treads.map((t) => t.body));
       const balls = new Set(this.mech.joints.flatMap((j) => (j.kind === 'ball' ? [j.bodyA, j.bodyB] : [])));
       const roots = [...this.rootPoses.keys()].filter((b) => balls.has(b) && this.parentJoint[b] < 0 && !this.frames.includes(b) && !this.mounts.has(b) && !tyred.has(b));
-      this.keptSteeringRoots = roots.length ? this.asBuilt(() => this.findSteeringRoots(roots)) : [];
+      this.keptSteeringRoots = roots.length ? this.asBuilt().findSteeringRoots(roots) : [];
     }
     return this.keptSteeringRoots;
   }
@@ -3808,7 +3808,8 @@ export class Kinematics {
         // The shaft it is on turns in the frame, on the same line.
         return link.parent !== this.frameOf[b] && this.housing(b) === this.frameOf[b];
       });
-      this.keptSteeringOnShafts = forks.length ? this.asBuilt(() => this.wheeledAtLine(this.findSteeringRoots(forks))) : [];
+      const built = forks.length ? this.asBuilt() : null;
+      this.keptSteeringOnShafts = built ? built.wheeledAtLine(built.findSteeringRoots(forks)) : [];
     }
     return this.keptSteeringOnShafts;
   }

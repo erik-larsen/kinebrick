@@ -6,7 +6,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { Collisions, connectedPairs, pairNumber } from '../src/collisions.ts';
+import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
@@ -40,6 +40,14 @@ export function rowOf(set: string, number: number): { file: string; steps: First
   const { curated } = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
   const fn = curated.functions[number - 1];
   return { file: fn.model ?? curated.model, steps: fn.first.map((f: any) => ({ ...f, part: partOf(f.control) })), controls: [fn.control].flat().map(partOf) };
+}
+
+// The pairs of a model's parts that touch, or nearly, as built, from its kept file. With no such file it stops: taken for
+// no pairs, those parts would count as run into, and a row could stop where it need not.
+export function keptNear(model: string): [number, number][] {
+  const file = `data/collisions/${keptFileName(model)}.json`;
+  if (!existsSync(file)) throw new Error(`no kept collision pairs for ${model}: ${file} is missing`);
+  return JSON.parse(readFileSync(file, 'utf-8')).near;
 }
 
 // `within`: only the parts whose middles are so near, in LDU, to a part of `steps` or `controls` are read
@@ -107,8 +115,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   for (const key of collisions.faceToFace(mech, built).keys()) connected0.add(key);
   collisions.ignored = neverStops(mech);
   collisions.turning = turnsWithAWheel(mech, start.map((p) => p.matrix));
-  const pairs = `data/collisions/${file.replace(/^.*\//, '').replace(/\.mpd$/, '')}.json`;
-  const near: [number, number][] = existsSync(pairs) ? JSON.parse(readFileSync(pairs, 'utf-8')).near : [];
+  const near = keptNear(file);
   const place = new Map(kept.map((i, k) => [i, k]));
   const nearNow = near.flatMap(([a, b]) => (place.has(a) && place.has(b) ? [pairNumber(place.get(a)!, place.get(b)!, start.length)] : []));
   collisions.setNear(collisions.candidates(mech.bodyOf, connected0, built), new Set(nearNow), built, matrices());

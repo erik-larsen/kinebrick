@@ -83,7 +83,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 - The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 - The idler sprockets and the eight white road wheels turn freely as the tracks run round them. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - The four track units roll; each pivots on its axle to follow the ground. (works)
 

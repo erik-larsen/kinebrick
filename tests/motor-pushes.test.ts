@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { AirPlay } from '../src/airPlay.ts';
-import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { pushSpeed, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
 import { pointDirections, sparingDirections } from '../src/push.ts';
 
@@ -107,6 +107,8 @@ const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const CHARGER = "omr/42111-1 Dom's Dodge Charger.mpd";
+const LOADER = 'omr/42094-1 Tracked Loader.mpd';
+const BACKHOE = 'omr/42004-1 Mini Backhoe.mpd';
 const PORSCHE = 'omr/42056-1 Porsche 911 GT3 RS.mpd';
 const BUGATTI = 'omr/42083-1 Bugatti Chiron.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
@@ -162,6 +164,53 @@ describe('a part kept moving by a push', () => {
     expect(v.interaction.motorEnded()).toBeNull();
     expect(most).toBeGreaterThan(1.5);
   }, 60_000);
+
+  // At the turns a minute the page asks for, at its joint: at a tenth of the car's size a second the 42111's front
+  // (p959, function 9) took 9.8 seconds there and back. A push by hand goes at that speed still.
+  it.skipIf(missing(CHARGER))("turns its joint at the page's speed as a card row, and not as a part set going by hand (the 42111's front)", async () => {
+    const fastest = async (row: boolean, rpm: number) => {
+      const v = await viewer(CHARGER);
+      const link = v.s.kin.parentLink(v.mech.bodyOf[959])!;
+      v.interaction.setMotorRpm(rpm);
+      expect(row ? v.interaction.startMotor(959, v.seenFrom, false, undefined, false, -1, [], true, false) : v.interaction.startMotor(959, v.seenFrom, false)).toBeNull();
+      const at: number[] = [];
+      await v.run(70, () => at.push(v.s.kin.jointAngles[link.joint]));
+      return (Math.abs(at[69] - at[49]) / 20) * 60; // radians a second, once under way
+    };
+    expect(await fastest(true, 15)).toBeCloseTo(Math.PI / 2, 1);
+    expect(await fastest(true, 5)).toBeCloseTo(Math.PI / 6, 1);
+    expect(await fastest(false, 15)).toBeLessThan(0.8);
+  }, 60_000);
+
+  // The 42094's p1064 (function 5) turns 1.6 times as far as its joint; the 42004's p159 (function 9) turns while its
+  // own joint stands.
+  it.skipIf(missing(LOADER) || missing(BACKHOE))("goes by the part's own turn where that is more than its joint's (the 42094, the 42004)", async () => {
+    const speed = async (file: string, part: number, freed: number[]) => {
+      const v = await viewer(file, false, freed);
+      const joint = v.s.kin.parentLink(v.mech.bodyOf[part])!.joint;
+      const facing = () => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(v.pose(part)));
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false)).toBeNull();
+      await v.run(30);
+      const [angle, faced] = [v.s.kin.jointAngles[joint], facing()];
+      await v.run(1);
+      return [Math.abs(v.s.kin.jointAngles[joint] - angle) * 60, facing().angleTo(faced) * 60];
+    };
+    for (const [file, part, freed, most] of [[LOADER, 1064, [1116], 1.2], [BACKHOE, 159, [153, 180], 0.01]] as const) {
+      const [joint, turned] = await speed(file, part, [...freed]);
+      expect(joint).toBeLessThan(most);
+      expect(turned).toBeCloseTo(Math.PI / 2, 1);
+    }
+  }, 60_000);
+
+  it('goes within bounds of the speed of a push by hand, both at the pace the page asks for', () => {
+    const turn = Math.PI / 2; // 15 turns a minute
+    expect(pushSpeed(50, turn, 0.01)).toBeCloseTo(50 * Math.PI);
+    expect(pushSpeed(50, turn, 3)).toBeCloseTo(5); // the point stands nearly still
+    expect(pushSpeed(50, turn, 1e-6)).toBeCloseTo(1000); // the part does
+    expect(pushSpeed(50, turn, 0)).toBeCloseTo(50);
+    expect(pushSpeed(50, turn, undefined)).toBeCloseTo(50); // its first step
+    for (const each of [0.01, 3, 1e-6, undefined]) expect(pushSpeed(50, 3 * turn, each)).toBeCloseTo(3 * pushSpeed(50, turn, each));
+  });
 
   // The 8838's p225, half a front shock absorber (function 2): pushed away from the camera with the shocks
   // held still, it steered the fork.
