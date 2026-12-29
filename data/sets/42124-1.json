@@ -18,18 +18,18 @@
           "electric-motor",
           "linkage-steering"
         ],
-        "source": "book: step 17 (page 12, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=12) sets the arm, with the beam pinned to it, on the motor's axle; step 19 (page 14, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=14) adds the second fixed beam; 18-38 (front suspension and steering links). Inferred: that the beam slides, since it lies between the two",
+        "source": "book: step 17 (page 12, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=12) sets the arm, with the beam pinned to it, on the motor's axle; step 19 (page 14, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=14) adds the second fixed beam; 18-38 (front suspension and steering links); page 79 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=79), the functions page, shows the front wheels steered to two places in two photographs. Inferred: that the beam slides, since it lies between the two",
         "control": "p0 22169",
         "moves": [
           "p318 32524",
           "p343 15460",
           "p345 15460"
         ],
-        "note": "The motor is one part. The sliding beam is p318 32524 with p315 32316; the fixed beams beside it are p265 and p327; the arm is p313 on the axle p264.",
+        "note": "The motor is one part. The sliding beam is p318 32524 with p315 32316; the fixed beams beside it are p265 and p327; the arm is p313 on the axle p264. The steering ends at 0.38 rad of the motor one way, where the end of the sliding beam meets the fixed beam over it (p265), and at 0.28 the other, where the steering link p321 meets the small beam p303. The arm's pin lifts the sliding beam as it swings, by 1.4 LDU at 0.38 rad, so the whole way runs on play, within the 2 LDU drawn between the beams; the booklet shows the wheels at two places about 21 degrees apart and no stop, so the end is not proven.",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-26",
-          "words": "the list's wording was wrong: a beam that slides, pushed by a short arm on the motor's axle; control, parts and mechanisms unchanged; the row stays 'no' until the solver can start the slide"
+          "date": "2026-12-28",
+          "words": "Replaces my signature of 26 December on this row, which held it at 'no' until the solver could start the slide: Page 79, the functions page, shows the front wheels steered to two places in two photographs; looked at by me."
         }
       },
       {
@@ -84,6 +84,7 @@
         "note": "lifted: the text has the wheel or arm moved (\"each front wheel moves up and down on its own pair of suspension arms\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Spring: front suspension",
         "does": "The front shock absorbers' springs hold the front of the buggy up.",
         "mechanisms": [
           "spring: suspension"
@@ -98,7 +99,12 @@
           "p359 4254 against p983 4255",
           "p361 4254 against p985 4255"
         ],
-        "springBack": true
+        "springBack": true,
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Two rows of one card must not read alike; named by the axle each springs."
+        }
       },
       {
         "does": "The rear unit (motor, gears, differential and rear wheels) swings up and down on a pivot at its front, sprung by two soft shock absorbers from the roll cage.",
@@ -115,6 +121,7 @@
         "note": "lifted: the text has the wheel or arm moved (\"swings up and down on a pivot at its front\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Spring: rear suspension",
         "does": "The rear shock absorbers' springs hold the back of the buggy up.",
         "mechanisms": [
           "spring: suspension"
@@ -126,7 +133,12 @@
           "p423 4254 against p987 4255",
           "p440 4254 against p989 4255"
         ],
-        "springBack": true
+        "springBack": true,
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Two rows of one card must not read alike; named by the axle each springs."
+        }
       },
       {
         "does": "The front wheels roll freely.",
