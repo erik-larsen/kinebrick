@@ -154,4 +154,12 @@ describe.skipIf(!existsSync(file) || !existsSync('ldraw/parts'))("the 8081's lef
     plain.turn(0.5, 0.02);
     expect(steps).toBe(without);
   }, 60_000);
+
+  // The look past a contact goes in steps of 0.01 radians, and the turn may have stopped further off than that: found
+  // clear of each other before they had touched, the two were let by, into the end of the travel (the 8275's blade).
+  it('takes a stop it has not come to yet for no contact it brushes', async () => {
+    const { kin, turn } = await door(true);
+    turn(0.5, 0.1);
+    expect(kin.grazesPast).toBe(0);
+  }, 60_000);
 });

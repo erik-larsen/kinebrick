@@ -948,3 +948,65 @@ describe("a pushed card row's aim", () => {
     expect((await play(99, false)).rolled).toBeGreaterThan(1);
   });
 });
+
+// A turn stopped at an end of travel, asked on from there: the slide stands right at its end, and held there it found
+// another way on, on play. The page asks again at every frame, and a motor's frame a few times over. The function check
+// can't see it, as it ends a way at the first turn that falls short.
+describe('an end of travel, asked on again', () => {
+  // The part turned, the way looked at, and how far it goes at most (degrees).
+  const ROWS: [string, string, number, 1 | -1, number][] = [
+    ["the 42037's function 4", 'omr/42037-1 Formula Off-Roader.mpd', 58, 1, 2.3],
+    ["the 42115's function 7", 'omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd', 1468, -1, 29],
+    ["the 42056's function 6", PORSCHE, 757, 1, 7.2],
+  ];
+  const degrees = (x: number) => (x * 180) / Math.PI;
+  for (const [name, file, part, way, end] of ROWS) {
+    it.skipIf(missing(file))(`stands under a hand (${name})`, async () => {
+      const { mech, kin } = await loadModel(file, true);
+      const body = mech.bodyOf[part];
+      const { joint } = kin.parentLink(body)!;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      const allowed = () => kin.atLimit() === null;
+      while (Math.abs(kin.turnJoint(joint, way * 0.1, allowed) - way * 0.1) < 1e-9);
+      const stopped = kin.jointAngles[joint];
+      expect(Math.abs(degrees(stopped))).toBeLessThan(end);
+      for (let k = 0; k < 3; k++) expect(kin.turnJoint(joint, way * 0.1, allowed)).toBe(0);
+      expect(kin.jointAngles[joint]).toBe(stopped);
+      expect(Math.abs(kin.turnJoint(joint, -way * 0.01, allowed))).toBeGreaterThan(0.009); // and turns back from there
+    }, 60_000);
+
+    it.skipIf(missing(file))(`stands under the motor (${name})`, async () => {
+      const v = await viewer(file);
+      const kin = v.s.kin;
+      const { joint } = kin.parentLink(v.mech.bodyOf[part])!;
+      let refused = false;
+      const blockedBy = v.s.blockedBy;
+      v.s.blockedBy = () => {
+        const pair = blockedBy();
+        if (pair) refused = true;
+        return pair;
+      };
+      let ended: { way: number; angles: number[] } | null = null;
+      let [ends, wentOn, most] = [0, 0, 0];
+      const turnJoint = kin.turnJoint.bind(kin);
+      kin.turnJoint = (j, by, allowed, maxStep) => {
+        const again = ended && ended.way === Math.sign(by) && ended.angles.every((a, k) => a === kin.jointAngles[k]);
+        refused = false;
+        const went = turnJoint(j, by, allowed, maxStep);
+        if (again && Math.abs(went) > 1e-7) wentOn++;
+        ended = refused && Math.abs(went - by) > 1e-9 ? { way: Math.sign(by), angles: kin.jointAngles.slice() } : null;
+        if (ended) ends++;
+        return went;
+      };
+      v.interaction.setMotorRpm(10);
+      expect(v.interaction.startMotor(part, v.seenFrom, false)).toBeNull();
+      await v.run(120, () => (most = Math.max(most, degrees(way * kin.jointAngles[joint]))), 1 / 20, 1 / 20);
+      expect(v.interaction.motorRunning()).toBe(true);
+      expect(ends).toBeGreaterThan(1);
+      expect(wentOn).toBe(0);
+      // (Not the 42056's: a step that begins within END_CLOSE of the slide's end holds it there and goes on another way,
+      // in a hand's pieces of a degree too. That hangs on where the steps fall, not on being asked again.)
+      if (file !== PORSCHE) expect(most).toBeLessThan(end);
+    }, 120_000);
+  }
+});
