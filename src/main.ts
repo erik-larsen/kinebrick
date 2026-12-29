@@ -54,7 +54,8 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
-import { ShapesNoted, tellShapes } from './shapes-told.ts';
+import { canReadEarly, EarlyHelper } from './early-helper.ts';
+import { type ShapesAnswer, ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
 import { BentShape } from './bentShapes.ts';
@@ -248,6 +249,8 @@ const PREPARE_SLICE = 8;
 // How many of the card's rows have their reading made ahead at a time (see readRowsAhead): half of what is kept
 // (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than four such rows.
 const ROWS_AHEAD = 6;
+// The key of the reading asked for before the page can tell what to file it by (see startEarly).
+const EARLY = 'early';
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -628,7 +631,7 @@ async function start() {
   const panelSet = readAsSet ? setOfModel[panelName(pivotsName)] : undefined;
   const mechanisms: Panel | null = panelSet ? ((await loadSet[panelSet]()).default[panelName(pivotsName)] ?? null) : null;
   // The rule's pins for a reading of the parts as built with the pins `freed`, where kept.
-  const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : keptPins);
+  const keptFor = (freed: Set<number>) => (freed.size ? (keptPress?.pivots[freedKey(freed)] ?? null) : (keptPins?.pins ?? null));
   // The mechanism is worked out once the parts' shapes are loaded (below), for what its loose
   // parts touch as built (see touchingFrom, decision 259 of 2026-11-20). A model with a string
   // (a path that isn't looped, with circles: a crane's rope) is also worked out here, before
@@ -641,6 +644,33 @@ async function start() {
   }
   const copyPoint = (p: PathPoint) => ({ ...p, center: p.center.clone(), axis: p.axis.clone() });
   const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length)))).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
+
+  // The model's kept first collision pass, if its key matches (see keptPairs.ts), asked for once.
+  let firstPass: ReturnType<typeof keptPairs> | null = null;
+  const keptFirstPass = () => (firstPass ??= keyFor(startParts).then((key) => keptPairs(pivotsName, key)));
+  // The model as the helper beside the page reads it (see pinWorker.ts), with what is known of what its parts
+  // touch and of their shapes.
+  const modelForHelper = (touches: [number, number[]][], shapes: ShapesAnswer | null) => ({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), touches, shapes } });
+  // The helper started now, for the reading that Play on the first row will need, where it can be asked for
+  // before the model's shapes are loaded (see early-helper.ts); null where it can't, or there is none to make.
+  const startEarly = async (): Promise<EarlyHelper | null> => {
+    const pins = mechanisms ? rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set())[0] : undefined;
+    if (!pins || FREE.length || SLIDE.length || !canReadEarly(keptPins, paths, roles)) return null;
+    const pass = await keptFirstPass();
+    if (!pass?.all) return null;
+    try {
+      const worker = new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
+      const [free, given] = [new Set([...pins, ...keptPins.pins]), keptFor(new Set(pins))];
+      const early = new EarlyHelper(worker, { pins, asked: readingKey(startParts, paths, free, new Set(), given) });
+      const places = startParts.map((p) => p.matrix);
+      worker.postMessage(modelForHelper([...keptTouching(pass.near)(places, startParts.map((_, i) => i), true)], null));
+      worker.postMessage({ reading: readingAsked(startParts, paths, free, new Set(), given, null), key: EARLY });
+      return early;
+    } catch {
+      return null;
+    }
+  };
+  const early = await startEarly();
 
   // Loading, with how far the download has got.
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
@@ -752,9 +782,7 @@ async function start() {
   await shown();
   // From the model's kept first collision pass where its key matches (see keptPairs.ts): its near
   // pairs are the touches, by the same test, and nothing need be tested (decision 274's open point).
-  const keptKey = await keyFor(startParts);
-  const keptName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
-  const keptPass = await keptPairs(keptName, keptKey);
+  const keptPass = await keptFirstPass();
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
   const ownShapes = new ShapesNoted(shapesFrom(shapes));
@@ -843,6 +871,7 @@ async function start() {
   };
   let pinWorker: Worker | null = null;
   let helperMayStart = false; // once the first collision pass has its answer (see startPinWorker)
+  let earlyKey = ''; // what the reading asked for early is filed by (see startEarly); empty: not to be used
   let helperReady = false; // told to get ready for questions about pins (see readRowsAhead)
   let asked = 0;
   const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | null) => void>();
@@ -851,8 +880,10 @@ async function start() {
   // drag asks for pins before then.
   function startPinWorker() {
     if (pinWorker) return;
+    // The one started early, if there is one, is taken over the first time (see early-helper.ts).
+    const begun = early?.takeOver();
     try {
-      pinWorker = new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
+      pinWorker = begun?.worker ?? new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
     } catch {
       return;
     }
@@ -873,8 +904,9 @@ async function start() {
       }
       // A reading made ahead (see readAhead). Null: the page reads it itself when it needs it.
       if (e.data.key !== undefined) {
-        aside.delete(e.data.key);
-        if (e.data.answer) keptReadings.keep(e.data.key, readingBack(e.data.answer, paths));
+        const key = e.data.key === EARLY ? earlyKey : e.data.key;
+        aside.delete(key);
+        if (e.data.answer && key) keptReadings.keep(key, readingBack(e.data.answer, paths));
         setTimeout(readRowsAhead, 0);
         return;
       }
@@ -889,9 +921,20 @@ async function start() {
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
+    if (begun) {
+      // Its reading is filed as the page's own would be now, if it was made from the very same.
+      const { pins, asked } = early!.reading;
+      const [free, given] = [readFree(pins), keptForFree(pins)];
+      if (readingKey(parts, paths, free, slid, given) === asked) {
+        earlyKey = keyOfReading(parts, free, given);
+        aside.add(earlyKey);
+      }
+      for (const e of begun.said) pinWorker.onmessage!(e);
+      return;
+    }
     // What the parts touch as built, told at once where the kept collision pass has it; else the helper asks.
     const touches = touching.prepare ? [] : [...touching(startParts.map((p) => p.matrix), startParts.map((_, i) => i), true)];
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), touches, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
+    pinWorker.postMessage(modelForHelper(touches, tellShapes(ownShapes.noted(), ownShapes, shapes)));
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):

@@ -13,10 +13,14 @@
 //   npm run pivots -- --check        worked out again, and each told where it differs from its
 //                                    kept file, nothing written: for a change to the reading
 //                                    that the key doesn't see
+//   npm run pivots -- --more         only whether other friction pins turn in the model as loaded
+//                                    besides (`more`), told anew in each file whose key matches:
+//                                    a reading each, the rule not worked out
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { keptFileName, touchingFrom } from '../src/collisions.ts';
-import { actuatorPivots } from '../src/mechanism.ts';
+import { keptFileName, shapesFrom, touchingFrom } from '../src/collisions.ts';
+import { pinOf } from '../src/inference/pins.ts';
+import { actuatorPivots, inferMechanism } from '../src/mechanism.ts';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { keptModels } from './collision-pairs.ts';
 import { readParts } from './load-model.ts';
@@ -28,6 +32,7 @@ if (process.argv[1]?.endsWith('kept-pivots.ts')) {
   const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   const force = process.argv.includes('--force');
   const check = process.argv.includes('--check');
+  const moreOnly = process.argv.includes('--more');
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
   mkdirSync(PIVOTS_DIR, { recursive: true });
   let differ = 0;
@@ -37,17 +42,23 @@ if (process.argv[1]?.endsWith('kept-pivots.ts')) {
     const key = pivotsKey(parts, table, roles);
     const file = `${PIVOTS_DIR}/${keptFileName(model)}.json`;
     const kept = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
-    if (!force && !check && kept?.key === key) continue;
-    const pins = actuatorPivots(parts, table, roles, paths, touchingFrom((await partShapes(model, text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape))));
+    if (moreOnly ? kept?.key !== key : !force && !check && kept?.key === key) continue;
+    const shapes = (await partShapes(model, text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape));
+    const touching = touchingFrom(shapes);
+    const pins: number[] = moreOnly ? kept.pins : actuatorPivots(parts, table, roles, paths, touching);
+    // Whether others turn too in the model as the page reads it, with its parts' shapes.
+    touching.shapes = shapesFrom(shapes);
+    const named = new Set(pins);
+    const more = inferMechanism(parts, table, roles, paths, new Set(), false, pins, new Set(), touching).connections.some((c) => c.freed && !named.has(pinOf(c)));
     const seconds = ((Date.now() - start) / 1000).toFixed(1);
     if (check) {
-      const same = kept?.key === key && JSON.stringify(kept.pins) === JSON.stringify(pins);
+      const same = kept?.key === key && JSON.stringify(kept.pins) === JSON.stringify(pins) && !!kept.more === more;
       if (!same) differ++;
       console.log(`${keptFileName(model)}: ${same ? 'as kept' : `kept ${kept ? JSON.stringify(kept.pins) + (kept.key === key ? '' : ' (stale key)') : 'nothing'}, now ${JSON.stringify(pins)}`} (${seconds} s)`);
       continue;
     }
-    writeFileSync(file, JSON.stringify({ key, pins }) + '\n');
-    console.log(`${keptFileName(model)}: ${pins.length ? `frees ${pins.map((p) => 'p' + p).join(', ')}` : 'frees none'} (${seconds} s)`);
+    writeFileSync(file, JSON.stringify({ key, pins, ...(more ? { more } : {}) }) + '\n');
+    console.log(`${keptFileName(model)}: ${pins.length ? `frees ${pins.map((p) => 'p' + p).join(', ')}` : 'frees none'}${more ? ', and others turn too' : ''} (${seconds} s)`);
   }
   if (check) {
     console.log(differ ? `${differ} differ from their kept files` : 'every kept file as worked out now');

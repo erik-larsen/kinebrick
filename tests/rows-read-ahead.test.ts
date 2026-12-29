@@ -32,6 +32,8 @@ describe('the rows read ahead', () => {
       expect(r.ropes).toBe(ropes);
       expect(r.found.length).toBeGreaterThan(0);
       for (const f of r.found) expect([f.before, f.lot, f.same, f.key]).toEqual([f.before, f.lot, true, true]);
+      // Early, without the shapes: the 42004's first row, not the 42038, which has a rope.
+      expect(r.early && { ...r.early, ms: 0 }).toEqual(ropes ? null : { same: true, key: true, asked: 0, ms: 0 });
       if (tell) expect(r.found[0].asked).toBe(0);
       else expect(r.found[0].asked).toBeGreaterThan(0);
     }, 240_000);

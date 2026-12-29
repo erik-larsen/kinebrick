@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keptFileName } from '../src/collisions.ts';
+import { pinOf } from '../src/inference/pins.ts';
 import { actuatorPivots } from '../src/mechanism.ts';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { keptModels } from '../scripts/collision-pairs.ts';
 import { PIVOTS_DIR } from '../scripts/kept-pivots.ts';
-import { readParts } from '../scripts/load-model.ts';
+import { loadModel, readParts } from '../scripts/load-model.ts';
 import { touchingOf } from './touching.ts';
 
 // The kept results of the rule for stuck actuators (npm run pivots) are filed under a key made
@@ -37,6 +38,18 @@ describe('the kept pins of stuck actuators', () => {
       const { text, parts, table, paths } = readParts(model!, true);
       const kept = JSON.parse(readFileSync(`${PIVOTS_DIR}/${keptFileName(model!)}.json`, 'utf-8'));
       expect(actuatorPivots(parts, table, roles, paths, await touchingOf(model!, text, parts))).toEqual(kept.pins);
+    }, 60000);
+  }
+  // Whether other friction pins turn too in the model as loaded (`more`), so that a reading is not asked for
+  // before the page has read it (see early-helper.ts): told so on the 42032, whose bucket's pins do, and not on
+  // the 42004. (npm run pivots -- --more tells it anew for every model.)
+  for (const [set, more] of [['42032-1', true], ['42004-1', false]] as const) {
+    const model = models.find((m) => m.includes(`/${set} `));
+    it.skipIf(!model || !existsSync(model) || !existsSync('ldraw/parts'))(`says whether others turn too as loaded: ${set}`, async () => {
+      const kept = JSON.parse(readFileSync(`${PIVOTS_DIR}/${keptFileName(model!)}.json`, 'utf-8'));
+      const { mech } = await loadModel(model!, true);
+      expect(mech.connections.some((c) => c.freed && !kept.pins.includes(pinOf(c)))).toBe(more);
+      expect(!!kept.more).toBe(more);
     }, 60000);
   }
 });

@@ -6,15 +6,24 @@
 
 import { keptFileName } from './collisions.ts';
 
-const keptFiles = import.meta.glob('../data/pivots/*.json', { import: 'default' }) as Record<string, () => Promise<{ key: string; pins: number[] }>>;
+// `more`: friction pins that the rule doesn't name turn in the model as loaded too (see onePinLinks), so
+// that `pins` are not all that turn: a reading with pins freed is not to be asked for by them alone (see
+// EarlyHelper in early-helper.ts).
+export interface KeptPivots {
+  key: string;
+  pins: number[];
+  more?: true;
+}
+
+const keptFiles = import.meta.glob('../data/pivots/*.json', { import: 'default' }) as Record<string, () => Promise<KeptPivots>>;
 
 // The kept pins for the model named `name` (its file's name, without .mpd or .ldr), if its key is `key`.
-export async function keptPivots(name: string, key: string): Promise<number[] | null> {
+export async function keptPivots(name: string, key: string): Promise<KeptPivots | null> {
   const load = keptFiles[`../data/pivots/${keptFileName(name)}.json`];
   if (!load) return null;
   try {
     const kept = await load();
-    return kept.key === key ? kept.pins : null;
+    return kept.key === key ? kept : null;
   } catch {
     return null;
   }
