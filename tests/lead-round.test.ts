@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs';
 import { Ray, Vector3 } from 'three';
 import { expect, test } from 'vitest';
-import { leadRound, type Page } from '../scripts/drags/lead.ts';
+import { driven, leadRound, type Page, type Place } from '../scripts/drags/lead.ts';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
 import { knobTurn } from '../src/turn.ts';
 
 // A page with one wheel that rolls along the ground as it turns, owed its turn by the viewer's own rule (knobTurn).
@@ -63,3 +66,52 @@ test('it counts the moves a page did not take in', async () => {
   const stuck: Page = { hub: async () => null, moveTo: async () => {}, takenIn: async () => false };
   expect(await leadRound(stuck, start, 2, 12)).toBe(12);
 });
+
+test('a wheel driven round a circle was driven its whole way, though it ends where it began', () => {
+  const at = (angle: number, radius: number): Place => ({ middle: [radius * Math.cos(angle), 0, radius * Math.sin(angle)], axle: [Math.cos(angle), 0, Math.sin(angle)] });
+  const steps = Array.from({ length: 145 }, (_, i) => i / 144);
+  const circle = driven(steps.map((s) => at(2 * Math.PI * s, 100)));
+  expect(circle.drove).toBeGreaterThan(2 * Math.PI * 100 * 0.999);
+  expect(circle.round).toBeCloseTo(360, 6);
+  // There and back is no way, and neither is a slide along its axle.
+  expect(driven(steps.map((s) => at(Math.sin(2 * Math.PI * s), 100))).drove).toBeCloseTo(0, 6);
+  expect(driven(steps.map((s) => ({ middle: [500 * s, 0, 0], axle: [1, 0, 0] }))).drove).toBeCloseTo(0, 6);
+  // Straight on, it is the way from start to end.
+  expect(driven(steps.map((s) => ({ middle: [0, 0, 500 * s], axle: [1, 0, 0] }))).drove).toBeCloseTo(500, 6);
+});
+
+// Each of the 8275's tracks is geared to a motor of its own, which holds it while the other is turned: the model goes
+// in a circle about the track that stands. The way from start to end is then the luck of where the turn stops.
+const BULLDOZER = 'omr/8275-1 Motorized Bulldozer.mpd';
+test.skipIf(!existsSync(BULLDOZER))('the 8275, one track turned until it has gone full circle, was driven all that way and ends where it began', async () => {
+  const { mech } = await loadModel(BULLDOZER, true);
+  const kin = new Kinematics(mech);
+  const wheel = 2612; // the left track's front wheel, as the locomotion test turns it
+  const link = kin.parentLink(mech.bodyOf[wheel])!;
+  const tread = kin.contactTreads.find((i) => mech.treads[i].body === mech.bodyOf[wheel])!;
+  const place = (): Place => {
+    // The wheel's own middle on its axle, over where its track touches the ground.
+    const { point, dir } = kin.jointAxisNow(link.joint);
+    const under = kin.contactPoint(tread)!;
+    return { middle: point.clone().addScaledVector(dir, under.sub(point).dot(dir)).toArray(), axle: dir.toArray() };
+  };
+  // Its tracks run 320 LDU apart and its wheels roll on 47.5: a full circle is 2 pi x 320 / 47.5 radians of the wheel.
+  const full = (2 * Math.PI * 320) / 47.5;
+  kin.holdWhatTheDragDoesntNeed(mech.bodyOf[wheel], () => kin.jointMotion(link.joint) !== null, link.joint);
+  const start = new Vector3().setFromMatrixPosition(kin.poses[0]);
+  const places = [place()];
+  let half = 0;
+  const steps = 400;
+  for (let i = 1; i <= steps; i++) {
+    kin.turnJoint(link.joint, full / steps, () => true);
+    places.push(place());
+    if (i === steps / 2) half = new Vector3().setFromMatrixPosition(kin.poses[0]).distanceTo(start);
+  }
+  const least = 2 * Math.PI * 47.5; // one turn of the wheel, which way (b) asks for
+  expect(half).toBeGreaterThan(least); // the old measure passes it half way round
+  expect(new Vector3().setFromMatrixPosition(kin.poses[0]).distanceTo(start)).toBeLessThan(least); // and fails it here
+  const way = driven(places);
+  expect(way.drove).toBeGreaterThan(0.95 * full * 47.5);
+  expect(way.round).toBeGreaterThan(350);
+  expect(way.round).toBeLessThan(370);
+}, 240_000);

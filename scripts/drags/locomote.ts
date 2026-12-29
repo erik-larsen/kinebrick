@@ -49,7 +49,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY, workedOff } from './drag.ts';
-import { leadRound } from './lead.ts';
+import { driven, leadRound, type Place } from './lead.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { bears, gapsUnder, listedWheels } from './bears.ts';
@@ -644,8 +644,21 @@ async function wheel(page: Page, info: Info) {
         const v = point.addScaledVector(dir, ${along}).applyMatrix4(s.ldrawSpace.matrixWorld).project(s.camera);
         return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
       })()`) as Promise<[number, number] | null>;
+    const places: Place[] = [];
+    const stands = async () => {
+      places.push(
+        (await page.evaluate(`(() => {
+          const k = window.kinebrick, { point, dir } = k.kin.jointAxisNow(k.kin.parentLink(k.mech.bodyOf[${w.part}]).joint);
+          const at = point.clone().setFromMatrixPosition(k.matrices()[${w.part}]);
+          return { middle: point.clone().addScaledVector(dir, at.sub(point).dot(dir)).toArray(), axle: dir.toArray() };
+        })()`)) as Place,
+      );
+    };
     const hand = {
-      hub,
+      hub: async () => {
+        await stands();
+        return hub();
+      },
       moveTo: (x: number, y: number) => page.mouse.move(x, y),
       takenIn: () => page.evaluate(workedOff(MOVE_SETTLE_MS)) as Promise<boolean>,
     };
@@ -653,10 +666,12 @@ async function wheel(page: Page, info: Info) {
     const caughtUp = await waitCaughtUp(page);
     await page.mouse.up();
     await page.waitForTimeout(300);
+    await stands();
+    const way = driven(places); // (named in the record, not judged)
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
