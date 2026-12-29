@@ -2016,7 +2016,7 @@ async function start() {
   showRpm(rpm);
   const rowRpm = (part: number, way: number | undefined, value: number | undefined) => {
     if (rpmChosen) return;
-    // A part that is pushed along (see startPush in interaction.ts) goes at a speed of its own.
+    // A part that is pushed along (see startPush in interaction.ts) goes at the usual speed.
     const turned = way !== undefined || kin.turnsLikeAKnob(bodyAt(motorRunPart(mech, part)));
     showRpm((turned ? value : undefined) ?? DEFAULT_RPM);
   };

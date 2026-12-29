@@ -34,7 +34,7 @@ import {
   MeshBasicMaterial,
   Object3D,
   Ray,
-  Raycaster,
+  Quaternion, Raycaster,
   Sphere,
   TorusGeometry,
   Vector2,
@@ -155,6 +155,13 @@ const HOOK_PIECE = (2 * Math.PI) / 180; // the least a piece turns where a winch
 export function motorPiece(all: number, speed: number, whole: boolean): number {
   return whole ? all : Math.min(all, MOTOR_PIECE / speed);
 }
+// How fast a card row's push goes, in LDU a second, so that its part turns `turn` radians a second: `each`, how far it
+// turned for each LDU of the step before (none, or not known yet: at `usual`, the speed of a push by hand, which is
+// that of DEFAULT_RPM).
+export function pushSpeed(usual: number, turn: number, each: number | undefined): number {
+  const pace = turn / ((DEFAULT_RPM / 60) * 2 * Math.PI);
+  return each ? Math.min(Math.max(turn / each, pace * usual * PUSH_SLOWEST), pace * usual * PUSH_FASTEST) : pace * usual;
+}
 // Steps are full solves, and a frame's turn may need more than one. On a big model (the 6990
 // monorail, 36 ms a step) that makes the frame longer, so the next frame's turn bigger, so more
 // steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame turns
@@ -264,6 +271,14 @@ export function motorSteps(angle: number, cost: MotorCost | null, big = MOTOR_BI
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
+// A Mechanisms card row's push of a part on a joint that turns goes at the speed of a turn instead (see pushSpeed), by
+// its joint or by the part itself, whichever turns more: the 42066's p994 (function 7) swings on a joint above its own.
+// the 42111's front (function 9) took 9.8 seconds there and back, 3.3 at 15 rpm, and the 42106's legs (function 4)
+// a seventh of a second, a flutter. But within these bounds, times MOVE_SPEED's: where the point that is pushed stands
+// nearly still as the part turns, it would creep, and where the part hardly turns, race. (The 42021's suspension arms,
+// function 2, need 15 times.)
+const PUSH_SLOWEST = 0.1;
+const PUSH_FASTEST = 20;
 // How long a frame goes on with weight steps, once it has done one (ms; see weighFrame).
 const WEIGH_FRAME_MS = 4;
 // A spring row's push (see startSpring): its step (LDU, one a frame), and the most it pushes a control.
@@ -661,7 +676,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // round, how far its joint went for each LDU of its last step. `row`: a card row whose check pushed its
   // control, which may be grabbed elsewhere once (see grabAgain). `alongSlide`: it goes along its own
   // slide, a spring's or not, so no spring is held still for it (see ownSlide).
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2590,8 +2605,9 @@ export function setUpInteraction(s: InteractionSetup) {
     const joint = aim ?? s.kin.parentLink(body)?.joint ?? s.mech.joints.findIndex((j) => j.kind === 'slide' && (j.bodyA === body || j.bodyB === body));
     const slides = s.mech.joints[joint]?.kind === 'slide';
     const jointAt = () => (joint < 0 ? 0 : slides ? s.kin.slideOffset(joint) * (s.mech.joints[joint].bodyB === body ? 1 : -1) : s.kin.jointAngles[joint]);
+    const facing = () => new Quaternion().setFromRotationMatrix(s.kin.poses[0].clone().invert().multiply(s.kin.poses[body]));
     const from = jointAt();
-    const distance = push.speed * seconds;
+    const distance = (motorOnCard && joint >= 0 && !slides ? pushSpeed(push.speed, motorSpeed, push.turnEach) : push.speed) * seconds;
     let moved = 0;
     // A round's push ends where its leg does, however long the frame was: after a slow frame the next asks
     // for up to MOTOR_MOST_SECONDS, and the 42069's track unit (p1799) went 8 LDU past home (gate 760).
@@ -2616,7 +2632,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), aim);
         if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
         // As far as its leg goes, by how far its joint went for each LDU of the step before.
-        const jointWas = jointAt();
+        const [jointWas, facedWas] = [jointAt(), facing()];
         const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
         const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
         const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {
@@ -2637,6 +2653,7 @@ export function setUpInteraction(s: InteractionSetup) {
         motorMoved = true;
         push.triedBack = false;
         push.jointEach = Math.abs(jointAt() - jointWas) / step;
+        push.turnEach = Math.max(push.jointEach, facing().angleTo(facedWas) / step);
         legDone = !!motorRound && toEnd(motorRound.round, jointAt() - from) <= 1e-9;
         if (legDone) break;
       }
