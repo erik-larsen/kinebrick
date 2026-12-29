@@ -1109,10 +1109,32 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     const sizes: any[] = [];
     // The first run only warms the solver, and is not kept.
-    // The last two by the rule the page would have: after a piece that was taken again in short steps, or that did not
-    // go its whole way, 15 pieces of 2 degrees before the next large one; the turn has ended where one of 2 does not go.
-    // Then: whether a shorter step asks again where nothing gave way, and how far apart (degrees) contacts are tested inside a step.
-    for (const [degrees, rule, byLength, every] of [[6, false, true, 0], [2, false, true, 0], [6, true, true, 0], [6, true, true, 3], [6, true, true, 2], [9, true, true, 0], [9, true, true, 3], [9, true, true, 2.25]] as [number, boolean, boolean, number][]) {
+    // The larger ones by the rule agreed with the solver owner (29 December 2026): a piece that falls short, by what it met, an
+    // end of travel or a dead point, is undone and taken again from where it began in pieces of 2 degrees, 15 of them before
+    // the next large one; the first of 2 degrees that falls short ends the turn. So too, but not undone, after a piece that
+    // was taken again in short steps. Then: whether a shorter step asks again where nothing gave way, and how far apart
+    // (degrees) contacts are tested inside a step. Last, the rest of the way in pieces of 2, so that all sizes end at one angle.
+    const copied = (v: any) => (v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v);
+    const kept = ['ws', 'stopsGivenWay', 'noWay', 'refusedAt', 'refusedMotion', 'endAt', 'contactsHeld'];
+    const keep = () => {
+      const was = { step: k.stepState(), drag: Object.fromEntries(Object.entries(k.drag).map(([x, v]) => [x, copied(v)])), own: kept.map((x) => copied(k[x])), let: new Set((stopping as any).letBy) };
+      return () => {
+        Object.assign(k.drag, was.drag);
+        k.restoreStepState(was.step);
+        k.syncHeldColumns();
+        kept.forEach((x, i) => (k[x] = was.own[i]));
+        k.lastSearch = null;
+        const letBy = (stopping as any).letBy;
+        letBy.clear();
+        for (const x of was.let) letBy.add(x);
+      };
+    };
+    // KINEBRICK_PIECES_TURNS=<n>: n whole turns of a control in place of the way it is asked, for how far one without an end drifts.
+    if (process.env.KINEBRICK_PIECES_TURNS) amount = Math.sign(amount) * 2 * Math.PI * Number(process.env.KINEBRICK_PIECES_TURNS);
+    if (process.env.KINEBRICK_PIECES_TO) amount = Math.sign(amount) * (Math.PI / 180) * Number(process.env.KINEBRICK_PIECES_TO); // (degrees: how far the parts are apart there)
+    const most = Number(process.env.KINEBRICK_PIECES_MOST ?? 20_000);
+    let where: number[][] | null = null; // the parts at the end in pieces of 2 degrees, where nothing stopped it
+    for (const [degrees, rule, byLength, every] of [[6, false, true, 0], [2, false, true, 0], [6, true, true, 2], [9, true, true, 2.25]] as [number, boolean, boolean, number][]) {
       const large = (degrees * Math.PI) / 180;
       const small = (2 * Math.PI) / 180;
       let size = large;
@@ -1128,15 +1150,22 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
       const holdMs = performance.now() - t0;
       const [ms, steps, angles]: [number[], number[], number[]] = [[], [], []];
+      const falls: [number, number, number, string][] = []; // where a piece fell short: from, its size, how far it went (degrees), by what
       let [turned, again, spent, last]: [number, number, number, number | null] = [0, 0, 0, null];
-      while (Math.abs(amount) - Math.abs(turned) > size - 1e-9 && spent < (sizes.length ? 20_000 : 3_000)) {
+      while (Math.abs(amount) - Math.abs(turned) > size - 1e-9 && spent < (sizes.length ? most : 3_000)) {
+        const undo = rule && size === large ? keep() : null;
+        stoppedBy = null;
         const [a, n, t] = [counted.again, counted.steps, performance.now()];
         const went = kin.turnJoint(joint, Math.sign(amount) * size, mayGo, size * (1 + 1e-9));
         const took = performance.now() - t;
-        turned += went;
         spent += took;
-        if (Math.abs(went) < size - 1e-9) {
-          if (rule && size === large) {
+        const short = Math.abs(went) < size - 1e-9;
+        const by = short ? (stoppedBy ? `met ${(stoppedBy as number[]).join('/')}` : k.endRefused ? 'end' : 'no way on') : '';
+        if (short) falls.push([Math.round((1800 * turned) / Math.PI) / 10, Math.round((180 * size) / Math.PI), Math.round((1800 * went) / Math.PI) / 10, by]);
+        if (!(short && undo)) turned += went;
+        if (short) {
+          if (undo) {
+            undo();
             [size, left] = [small, 15];
             ms.push(took);
             continue;
@@ -1155,7 +1184,25 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const sorted = [...ms].sort((x, y) => x - y);
       const at = (share: number) => (sorted.length ? Math.round(10 * sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]) / 10 : null);
       const inner = inside as any;
-      sizes.push({ degrees, byLength, every, ...(inner ? { insideMs: Math.round(inner.ms), insideTests: inner.tests, insideHits: inner.hits } : {}), ...(rule ? { rule, smalls } : {}), pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * turned) / 1e5, stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
+      const end = turned;
+      let drift: [number, number, string] | null = null;
+      if (last === null && spent < most) {
+        const rest = Math.abs(amount) - Math.abs(turned);
+        const n = Math.ceil(rest / small - 1e-6);
+        let went = 0;
+        for (let i = 0; i < n; i++) went += kin.turnJoint(joint, (Math.sign(amount) * rest) / n, mayGo, (rest / n) * (1 + 1e-9));
+        if (Math.abs(Math.abs(went) - rest) < 1e-6) {
+          const now = matricesNow().map((m) => m.elements.slice());
+          if (degrees === 2) where = now;
+          // How far the part farthest from where it ended in pieces of 2 is from there (LDU), and turned (radians, at most).
+          else if (where) {
+            const apart = now.map((m, i) => [Math.hypot(...[12, 13, 14].map((x) => m[x] - where![i][x])), Math.hypot(...[0, 1, 2, 4, 5, 6, 8, 9, 10].map((x) => m[x] - where![i][x])) / Math.SQRT2]);
+            const far = apart.reduce((x, m, i) => (m[0] > apart[x][0] ? i : x), 0);
+            drift = [Math.round(1e3 * apart[far][0]) / 1e3, Math.round(1e4 * Math.max(...apart.map((m) => m[1]))) / 1e4, `p${far}`];
+          }
+        }
+      }
+      sizes.push({ degrees, falls: falls.slice(0, 40), fell: falls.length, drift, byLength, every, ...(inner ? { insideMs: Math.round(inner.ms), insideTests: inner.tests, insideHits: inner.hits } : {}), ...(rule ? { rule, smalls } : {}), pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * end) / 1e5, cut: spent >= (sizes.length ? most : 3_000), stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
     }
     inside = null;
     [kin.stepFrom, kin.hitAt] = [null, null];
