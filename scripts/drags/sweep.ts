@@ -72,6 +72,9 @@
 //   What the page does as the pointer lets go is measured apart (letGoFigures in drag.ts): `letGo`, of
 //   each control and of the function (its control with the longest gap then), printed beside the row's
 //   worst second and longest gap. For one gate it counts for nothing (the orchestrator, 2026-12-26).
+// How far a hand moved the parts is read just before the pointer lets go. Records of code before 457c234bf (2026-12-29)
+//   were read after it, when the springs had begun to settle: their distances of sprung parts read shorter for the same
+//   motion, so where a newer record's reads further, that by itself is no change of the model.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
