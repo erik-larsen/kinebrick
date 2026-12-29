@@ -2351,7 +2351,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // Nothing turned, and no end or dead point to say why: the motor would stop here. Never by the limit alone: it
     // asks once more, with fresh holds and as many tries as it takes (the 8081's steering, on its way back from its
     // lock, stopped, saying that its tyres would scrub).
-    if (tries !== null && !blocked && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
+    if (tries !== null && !blocked && !s.kin.endReached && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
       tries = null;
       freshHolds();
       turned += timedTurn(angle, largest);
@@ -2389,7 +2389,9 @@ export function setUpInteraction(s: InteractionSetup) {
       turned = again.gone;
     }
     const looksOn = !ended && unfinished;
-    const atDeadPoint = () => ended || s.kin.atDeadPoint(link.joint);
+    // (An end of travel is one too, by the solver's word: it names neither a contact nor a dead point there, and would
+    // else be taken for the tyres' scrub, or for a place the part is stuck at.)
+    const atDeadPoint = () => ended || s.kin.endReached || s.kin.atDeadPoint(link.joint);
     // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
     if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
     // A frame that ran into something and, on its way, held more of the model to go on another way
@@ -2448,7 +2450,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // An end found now, on the way there: remembered, but only where something says that it is one (it met something, or
     // came to a dead point).
     const remember = () => {
-      if (!atKnown && motorMoved && !grounded && (blocked || s.kin.endReached || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
+      if (!atKnown && motorMoved && !grounded && (blocked || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
     };
     let done: (() => void) | null = null;
     if (motorRound && blocked) motorRound.ranInto = true;
