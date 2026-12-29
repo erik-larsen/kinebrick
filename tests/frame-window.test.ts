@@ -101,9 +101,10 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
 // A stroke of `moves` moves on the made page, as push and turn make it, and its windows, the let-go's
 // closed as the viewer's letGoDone closes it, or not (`done`). `after` is told the page's time as the
 // stroke returns, when the sweep measures how far the parts went.
-async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0, done = true, after: (now: number, released: number) => void = () => {}): Promise<FrameWindow[]> {
+async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0, done = true, after: (now: number, released: number, kept: number | null) => void = () => {}): Promise<FrameWindow[]> {
   const page = madePage(asked);
   let released = 0;
+  let kept: number | null = null;
   const caughtUp = (frames = 0) => page.evaluate(workedOff(10_000, frames)) as Promise<boolean>;
   await page.evaluate('window.kbFrames.openWindow(false)');
   let caught = true;
@@ -112,11 +113,13 @@ async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0, done =
     caught = await caughtUp();
   }
   const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`), letGoOpen: () => page.evaluate('window.kbFrames.openLetGo()') };
-  await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), letGo: async () => {
+  await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), keep: async () => {
+    kept = page.now();
+  }, letGo: async () => {
     released = page.now();
     await page.letGo();
   } }, caught);
-  after(page.now(), released);
+  after(page.now(), released, kept);
   if (done && (await page.evaluate('window.kbFrames.letGoIsOpen()'))) {
     const worked = await page.evaluate(workedOff(10_000, 2));
     await page.evaluate(`window.kbFrames.closeLetGo(${!worked})`);
@@ -182,6 +185,15 @@ describe('the frame window round a stroke', () => {
     let [now, released] = [NaN, NaN];
     await stroke({ moves: 40, late: 0 }, 0, true, (a, b) => ([now, released] = [a, b]));
     expect(now).toBe(released);
+  });
+  it('keeps where the parts stand once all is worked off, before the pointer lets go, and not for a valve’s lever', async () => {
+    let [released, kept] = [NaN, null as number | null];
+    await stroke({ moves: 40, late: 900 }, 0, true, (_, b, c) => ([released, kept] = [b, c]));
+    expect(kept).not.toBeNull();
+    expect(kept!).toBeLessThanOrEqual(released);
+    expect(kept!).toBeGreaterThan(released - 100);
+    await stroke({ moves: 40, late: 0 }, 5000, true, (_, b, c) => ([released, kept] = [b, c])).catch(() => {});
+    expect(kept).toBeNull();
   });
   it('closes the let-go’s window by itself, with nothing waiting for it', async () => {
     const page = madePage({ moves: 0, late: 0, atLetGo: 1500 });
