@@ -80,6 +80,7 @@ describe('Collisions.watch keeps what was built', () => {
 describe('Collisions.check passes over what moved together', () => {
   it('works out how two bodies sit only where they moved apart since nothing touched, and answers as a fresh one does', () => {
     const one = build();
+    one.keepDistances = false; // (which would pass over bodies far apart before that: see clear-distance.test.ts)
     const placedBy = (p: Matrix4[]) => {
       const before = one.placed;
       expect(one.check(p)).toEqual(build().check(p));
