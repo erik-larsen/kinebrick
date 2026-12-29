@@ -9,7 +9,7 @@ const placed = [new Matrix4().setPosition(5, 0, 0), new Matrix4().makeRotationX(
 const turned = (degrees: number) => new Matrix4().makeRotationZ((degrees * Math.PI) / 180);
 
 function page() {
-  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()), jointAngles: [0], parentLink: (body: number) => (body === bodyOf[1] ? { joint: 0, parent: 0 } : null), housing: () => 0 }, built });
+  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()), jointAngles: [0, 0], parentLink: (body: number) => (body > 0 ? { joint: body === bodyOf[1] ? 0 : 1, parent: 0 } : null), housing: () => 0 }, built });
   let now = read([0, 1, 2], placed);
   const w: any = {
     kbFrames: { onFrame: null },
@@ -86,8 +86,8 @@ describe('how far the parts that should stay go in any one frame', () => {
       frame();
     }
     w.kbEach.stop();
-    // Up 8, back 1, on to 10, then back to 13 the other way; part 2 has no joint of its own.
-    expect(w.kbEach.turned()).toEqual([[1, 13]]);
+    // Up 8, back 1, on to 10, then back to 13 the other way.
+    expect(w.kbEach.turned()).toEqual([[1, 13], [2, 0]]);
   });
 
   it('keeps where a pushed control turns back, by its pose, on through a new reading and after the stop', () => {
@@ -106,6 +106,22 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect(w.kbEach.ends()[0][1].map((x: number) => +x.toFixed(6))).toEqual([0.71, -4, 0.5]);
     w.kbEach.done();
     expect(w.kbFrames.onFrame).toBe(null);
+  });
+
+  it('keeps the ends of a control in its own turns alone, and home as the other end of one that goes one way', () => {
+    const { w, pose, frame } = page();
+    const to = (one: number, other: number) => (pose(1, new Matrix4().makeRotationZ(one)), pose(2, new Matrix4().makeRotationZ(other)), frame());
+    w.kbEach.watch([], [], [[1, 0.02], [2, 0.02]]);
+    for (let round = 0; round < 3; round++) {
+      w.kinebrick.interaction.startMotor(1); // both ways, and moves the other
+      for (const a of [0.15, 0.3, 0.1, -0.2, 0]) to(a, a / 2);
+      w.kinebrick.interaction.startMotor(2); // one way, and moves the first
+      for (const a of [0.2, 0.4, 0.2, 0]) to(-a, a);
+    }
+    w.kinebrick.interaction.startMotor(1);
+    const [[, one], [, other]] = w.kbEach.ends();
+    expect(one.map((x: number) => +x.toFixed(6))).toEqual([0.3, -0.2, 0.3, -0.2, 0.3, -0.2]);
+    expect(other.map((x: number) => +x.toFixed(6))).toEqual([0.4, 0, 0.4, 0, 0.4, 0]);
   });
 
   it('gives nothing where no motor started', () => {
