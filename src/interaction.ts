@@ -83,6 +83,12 @@ const MAX_STEPS = 60;
 // How much nearer the pointer (pixels) a hand's step must promise to bring the point, for it to be tried again shorter
 // after it went past the nearest place (see nearestShare). Less, and the part rests.
 const NEARER_LEAST = 0.02;
+// And how much farther (pixels) a step must end than it began to have gone past at all. Less, and it stands, HAIRS_PAST
+// times for one place of the pointer: where the way of the point is level for a while, steps come to nothing and one ends
+// a hair farther, and the hand still gets on from there (the 42121 rolled along by its cab, half a pixel nearer at each
+// move of the pointer). A part that can't come nearer ends a hair farther again and again, and rests (the 8258's p2368).
+const PAST_LEAST = 0.001;
+const HAIRS_PAST = 2;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
 const TURN_STEP = 0.035;
 // Most time spent moving the mechanism in one frame of a drag, in milliseconds. Pointer
@@ -1083,6 +1089,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
     d.tow ??= toScreen(grabPoint(d));
     const heading = towedBy(d.tow, target);
+    let hairs = 0; // the steps that ended a hair farther (see HAIRS_PAST)
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
       const g = grabPoint(d);
@@ -1154,7 +1161,7 @@ export function setUpInteraction(s: InteractionSetup) {
           for (;;) {
             step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
             const came = gap.length() - target.distanceTo(toScreen(grabPoint(d)));
-            if (!step || came > -1e-6) break;
+            if (!step || came > -1e-6 || (came > -PAST_LEAST && ++hairs <= HAIRS_PAST)) break;
             // Past the place nearest the pointer: undone, and taken as far as that place.
             s.kin.restore(before);
             const share = nearestShare(step.nears, came);
