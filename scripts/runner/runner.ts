@@ -374,19 +374,25 @@ export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessE
   return failed ? 1 : 0;
 }
 
-// Ends every process whose command names a folder, and says how many there were. A test browser is in a process
-// group of its own, which a signal to its script's group does not reach; its profile is in the script's temporary
-// folder, and its command names that. The script ends its browser itself, but not where it is killed.
-function endAllIn(folder: string): number {
+// Ends every process of one of the viewer's runs, and says how many there were: its server and its scripts, which are
+// started by their whole path in the checkout, and its browsers, whose profiles are in the job's folder. A browser is
+// in a process group of its own, which a signal to its script's group does not reach. The script ends its browser
+// itself, but not where it is killed; and where this script is killed, all of them stay, until the next job.
+function endViewing(checkout: string): number {
   if (process.platform === 'win32') return 0;
-  const rows = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter((line) => line.includes(folder));
+  const words = [join(checkout, 'scripts', 'drags') + '/', join(checkout, 'node_modules', 'vite') + '/', VIEWING + '/'];
   let ended = 0;
-  for (const row of rows) {
-    try {
-      process.kill(Number.parseInt(row), 'SIGKILL');
-      ended++;
-    } catch {
-      // Gone already.
+  // Again until none is there: a script can start another browser before its turn comes.
+  for (let round = 0; round < 5; round++) {
+    const rows = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter((line) => words.some((word) => line.includes(word)));
+    if (!rows.length) break;
+    for (const row of rows) {
+      try {
+        process.kill(Number.parseInt(row), 'SIGKILL');
+        ended++;
+      } catch {
+        // Gone already.
+      }
     }
   }
   return ended;
@@ -407,17 +413,18 @@ const freePort = () => new Promise<number>((resolve) => {
 export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string }> {
   const stage = STAGES[job.stage!];
   const log = (text: string) => emit({ type: 'log', text });
-  const own = mkdtempSync(join(tmpdir(), 'kinebrick-viewer-'));
-  const [folder, temporary] = [join(own, 'records'), join(own, 'tmp')];
-  for (const f of [folder, temporary]) mkdirSync(f);
+  const [folder, temporary] = [join(VIEWING, 'records'), join(VIEWING, 'tmp')];
+  rmSync(VIEWING, { recursive: true, force: true });
+  for (const f of [folder, temporary]) mkdirSync(f, { recursive: true });
   const stored = join(checkout, 'data', stage.records);
   if (existsSync(stored)) cpSync(stored, folder, { recursive: true });
   const port = await freePort();
   const address = `http://127.0.0.1:${port}`;
-  const server = start(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], checkout, env, (line) => log(`viewer: ${line}`));
-  // Each command of this job is told to the runner together with the viewer's server, so that both are stopped.
-  const both = (running: Running) => onStart({ ...running, stop: () => [running, server].forEach((its) => its.stop()) });
-  onStart(server);
+  const server = start(process.execPath, [join(checkout, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], checkout, env, (line) => log(`viewer: ${line}`));
+  // Each command of this job is told to the runner together with the viewer's server, so that both are stopped, and
+  // as this process: what it leaves behind if it is killed is ended by the next job, which it must not hold up.
+  const both = (running: Running) => onStart({ ...running, pid: process.pid, stop: () => [running, server].forEach((its) => its.stop()) });
+  onStart({ ...server, pid: process.pid });
   let gone = false;
   server.done.then(() => (gone = true));
   try {
@@ -428,7 +435,7 @@ export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessE
     }
     if (gone) return { code: 1, problem: 'its viewer did not start' };
     const settings = { ...env, ...(job.angle ? { KINEBRICK_ANGLE: job.angle } : {}), ...stage.env, [stage.out]: folder, KB_SWEEP_PAGES: String(job.processes), TMPDIR: temporary };
-    const script = (name: string, args: string[], onLine: (line: string) => void) => start(process.execPath, ['node_modules/tsx/dist/cli.mjs', `scripts/drags/${name}.ts`, address, ...args], checkout, settings, onLine);
+    const script = (name: string, args: string[], onLine: (line: string) => void) => start(process.execPath, ['node_modules/tsx/dist/cli.mjs', join(checkout, `scripts/drags/${name}.ts`), address, ...args], checkout, settings, onLine);
     // Nothing is played where the browser is not there or draws in software: that takes most of a machine, and a
     // verdict can hang on it. It opens the viewer once, so that the server has made ready what a page asks for.
     let last = '';
@@ -463,9 +470,9 @@ export async function runViewer(checkout: string, job: Job, env: NodeJS.ProcessE
   } finally {
     server.stop();
     await server.done;
-    const left = endAllIn(own);
+    const left = endViewing(checkout);
     if (left) log(`${left} processes of its browsers were still there, and were ended`);
-    rmSync(own, { recursive: true, force: true, maxRetries: 5 });
+    rmSync(VIEWING, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
@@ -476,6 +483,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CLONE = join(HERE, 'kinebrick');
 const BARE = join(HERE, 'bare');
 const LOCK = join(HERE, 'job.json');
+// The folder of one of the viewer's runs, while it goes on.
+const VIEWING = join(HERE, 'viewing');
 
 // The commands a job needs (npm, npx, node) lie beside Node, which a plain SSH command has no path to.
 function environment(): NodeJS.ProcessEnv {
@@ -602,6 +611,8 @@ async function takeJob() {
   const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : job.kind === 'viewer' ? `the viewer's ${job.stage} for ${job.sets!.length} sets` : job.kind === 'browser' ? 'the test browser' : `the check of ${job.sets!.length} sets`;
   const taken = take(what);
   if (taken) return end(3, taken);
+  const left = endViewing(CLONE);
+  if (left) emit({ type: 'log', text: `${left} processes of a viewer's run that was killed were still there, and were ended` });
   let current: Running | null = null;
   let stopped: string | null = null;
   const stop = (why: string) => {

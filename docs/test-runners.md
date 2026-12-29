@@ -124,22 +124,49 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join play --on imac,linux
 npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 --on linux
 ```
 
-- **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first. The main machine takes no share; it can play other sets by name meanwhile.
-- **Verdicts only.** The report names every verdict that is not the one the commit stores, and gives the command that plays those sets again on the main machine. A difference in the reason alone is left out.
+- **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
+- **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
-- **The menu and the pairs** list a row only where the commit's own sweep and Play records say that it plays. So run them on a commit that has the new records of these two.
+- **The order.** Play has a row only where the commit's own sweep record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So run Play on a commit that has the sweep's new records, and the other two on one that has both. The menu and the pairs are short, and by default stay on the main machine.
 - **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. A set is stopped after 60 minutes, or after `--limit`.
 - **No software drawing.** Before it plays, the runner opens the viewer once and asks which graphics card draws it. Without a card, or without the browser, it plays nothing and says why.
+- **Nothing is left running.** When the job ends or is stopped, the runner ends its viewer and every browser. Where the runner's script itself is killed, the next job of any kind does so before it begins.
 
-What a runner needs for this, beyond the rest:
+### What the main machine plays itself
 
-1. **The test browser**, which is a download of its own and not part of `npm ci`. It goes into the runner's account and needs no administrator, but it needs Erik's yes, and again when the lock file has another version of Playwright. Any set's name will do:
+The records in `data/` come from the main machine alone. So after a run the report gives it a list of its own, in single rows for the sweep and Play and in whole sets for the others:
+
+- every row whose verdict differs, a row that newly works too, and every set for which nothing came back;
+- every row whose stored frames are under 20 a second in their worst second;
+- every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names;
+- every row of the twelve functions whose figures differ by chip;
+- a tenth of the rows that the runners found the same, drawn by chance each time, as an audit. `--audit 0.3` draws three tenths.
+
+The report gives three commands: one for the rows known beforehand, which can start at once beside the runners (the list is in `here-first.json` in the run's folder), one for those that the results call for, and one that takes both into the records:
+
+```bash
+npx tsx scripts/runner/dispatch.ts take ~/.cache/kinebrick/runs/2026-12-30T01-00-00
+```
+
+It puts each row that was played into its set's record in `data/`, with `from`: the commit, the time and the machine. The other rows of that record are marked with where they are from too, so that old frames never pass for new ones; a record without `from` was made as a whole at its own `commit`. It names every verdict that changed, says how many stored rows are from which commit, and lists every audited row that came out otherwise here than on the runner: a finding, which widens the audit. A row does not go into a record that was made in another way (its `mode`): then the whole set is to be played.
+
+`share` makes the same report again from the records kept, without a run, with another `--base` or `--audit`:
+
+```bash
+npx tsx scripts/runner/dispatch.ts share claude/some-join play --base 6845be051 --audit 0.3
+```
+
+### What a runner needs for it
+
+Beyond the rest:
+
+1. **The test browser**, which is a download of its own and not part of `npm ci`. It is the version that the lock file's Playwright names, Chrome Headless Shell, from `cdn.playwright.dev` into the account's cache folder. It needs no administrator, but it needs Erik's yes, and again when the lock file has another Playwright:
 
    ```bash
-   npx tsx scripts/runner/dispatch.ts script claude/some-join scripts/drags/install-browser.ts 1972-1 --processes 1 --on linux
+   npx tsx scripts/runner/dispatch.ts browser claude/some-join --on linux
    ```
 
-2. **Its account logged in at the screen**, and a machine that does not go to sleep.
+2. **Its account logged in at the screen**, again after each restart, and a machine that does not go to sleep.
 3. **On Linux, `angle` in its entry**: the way the browser takes to the graphics card. Without it the browser draws in software there. A Mac needs none.
 4. **`viewer` in its `uses`.**
 

@@ -664,6 +664,29 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     for (const pid of pids()) expect(() => process.kill(pid, 0)).toThrow();
   });
 
+  it.concurrent('are ended by the next job where the runner itself was killed', async () => {
+    const w = viewerWorld();
+    writeFileSync(join(w.runner.folder, 'stay'), '');
+    const transport = transportOf(w.runner);
+    await transport.push(w.checkout, w.commit);
+    const runner = transport.start('job');
+    runner.stdin!.write(`${JSON.stringify({ commit: w.commit, kind: 'viewer', stage: 'play', sets: ['1-1'], processes: 1, minutes: 5 })}\n`);
+    let said = '';
+    const pids = () => [...said.matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
+    await new Promise<void>((resolve) => {
+      runner.stdout!.on('data', (d) => {
+        said += d;
+        if (pids().length === 3) runner.kill('SIGKILL');
+      });
+      runner.on('exit', () => resolve());
+    });
+    for (const pid of pids()) expect(process.kill(pid, 0)).toBe(true);
+    // Any job, not one in the viewer only.
+    expect(start(w, 'tests', w.commit).stdout).toMatch(/tests passed/);
+    expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/processes of a viewer's run that was killed were still there/);
+    for (const pid of pids()) expect(() => process.kill(pid, 0)).toThrow();
+  });
+
   it('are jobs of a kind of their own, with a run that is known', () => {
     const job: Job = { commit: 'a'.repeat(40), kind: 'viewer', stage: 'sweep', sets: ['1-1'], processes: 1, minutes: 5 };
     expect(wrongWith(job)).toBeNull();
