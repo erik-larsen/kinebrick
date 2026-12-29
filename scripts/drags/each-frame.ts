@@ -13,20 +13,28 @@
 //     how many frames it was 1 or more; null if no motor started.
 // `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
 //   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
+// `watch(pairs, controls, pushed)`: where each pushed control turns back too, for ends() to give at any time, after
+//   stop() as well, until done(): [part, the places it turned back at, the furthest it has come since], in
+//   radians from where it stood when its own motor first started (see push-rounds.ts). `pushed`: [part, how far
+//   back it must come to count]. Measured by its pose, as a joint of a loose pin's reads 0: against what it turns
+//   in (Kinematics.housing), or, where it does not turn in that, what the first joint above it that turns turns in,
+//   as the check does (its aim joint: the 42069's track units). Only while its own motor runs: the 42021's two
+//   suspension arms (function 2) move each other, and each came to other ends in the other's turn than in its own.
 export const EACH_FRAME = `(() => {
   const w = window;
   if (w.kbEach) return;
   const k = w.kinebrick;
-  let frame = -1, pairs = [], turns = [], waiting = false, watched = null, reading = null;
+  let frame = -1, pairs = [], turns = [], waiting = false, watched = null, reading = null, pushed = [], playing = null;
   // Each part from its body's pose: the places of all the parts (matrices) take too long for each frame, and
   // are asked for only where the mechanism has been read afresh.
+  const needed = () => [...pairs.flat(), ...pushed.flatMap((c) => (c.against ? [c.part, ...c.against.map((a) => a.part)] : []))];
   const places = (all) => {
     const poseOf = (part) => k.kin.poses[k.mech.bodyOf[part]].clone();
     if (reading?.kin !== k.kin) {
       all ??= k.matrices();
-      reading = { kin: k.kin, inBody: new Map(pairs.flat().map((part) => [part, poseOf(part).invert().multiply(all[part])])) };
+      reading = { kin: k.kin, inBody: new Map(needed().map((part) => [part, poseOf(part).invert().multiply(all[part])])) };
     }
-    return new Map(pairs.flat().map((part) => [part, poseOf(part).multiply(reading.inBody.get(part))]));
+    return new Map(needed().map((part) => [part, poseOf(part).multiply(reading.inBody.get(part))]));
   };
   const against = (at, part, ref) => at.get(ref).clone().invert().multiply(at.get(part));
   // (A mechanism read afresh counts its joints' angles from there.)
@@ -39,8 +47,57 @@ export const EACH_FRAME = `(() => {
       [t.kin, t.angle, t.most] = [k.kin, angle, Math.max(t.most, Math.abs(t.at))];
     }
   };
+  // A motor starts, on a control of its own turn: the turn before is over. A control that can go only one way came to
+  // one end in it, and home is its other.
+  const begins = (part) => {
+    for (const a of playing?.against ?? []) {
+      if (a.way && a.ends.length % 2) a.ends.push(a.way > 0 ? a.most : a.least);
+      a.way = 0;
+    }
+    const c = (playing = pushed.find((c) => c.part === part) ?? null);
+    for (const a of c?.against ?? []) a.most = a.least = a.at;
+    if (!c || c.against) return;
+    // For the first time: what it is measured against, and where it stands.
+    const bodies = [];
+    for (let body = k.mech.bodyOf[part]; k.kin.parentLink(body); body = k.kin.parentLink(body).parent) bodies.push(k.kin.housing(body));
+    c.against = [...new Set(bodies)].map((body) => ({ part: k.mech.bodyOf.indexOf(body), axis: null, at: 0, way: 0, most: 0, least: 0, ends: [] }));
+    reading = null;
+    const at = places();
+    for (const a of c.against) a.start = against(at, part, a.part).invert();
+  };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (a) => a.map((x) => x / Math.hypot(...a));
+  // How far it has turned from its start, about the line it first turned about, whole turns and all.
+  const turnOf = (a, now) => {
+    const m = a.start.clone().multiply(now).elements;
+    if (!a.axis) {
+      const twice = [m[6] - m[9], m[8] - m[2], m[1] - m[4]];
+      if (Math.hypot(...twice) < 0.01) return 0;
+      a.axis = unit(twice);
+      a.across = unit(cross(a.axis, Math.abs(a.axis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
+    }
+    const [x, y, z] = a.across;
+    const to = [m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z];
+    const angle = Math.atan2(dot(a.axis, cross(a.across, to)), dot(a.across, to));
+    return angle + 2 * Math.PI * Math.round((a.at - angle) / (2 * Math.PI));
+  };
+  const lookAtEnds = () => {
+    if (!pushed.some((c) => c.against)) return;
+    const at = places();
+    for (const c of pushed) for (const a of c.against ?? []) {
+      a.at = turnOf(a, against(at, c.part, a.part));
+      if (c !== playing) continue;
+      [a.most, a.least] = [Math.max(a.most, a.at), Math.min(a.least, a.at)];
+      const turnedBack = a.way >= 0 && a.most - a.at > c.back ? -1 : a.way <= 0 && a.at - a.least > c.back ? 1 : 0;
+      if (!turnedBack) continue;
+      if (a.way) a.ends.push(a.way > 0 ? a.most : a.least);
+      [a.way, a.most, a.least] = [turnedBack, a.at, a.at];
+    }
+  };
   const look = () => {
     lookAtTurns();
+    lookAtEnds();
     const at = places();
     pairs.forEach(([part, ref], i) => {
       const before = watched[i].before;
@@ -68,11 +125,13 @@ export const EACH_FRAME = `(() => {
     const start = k.interaction[name];
     k.interaction[name] = (...args) => {
       started();
+      begins(args[0]);
       return start(...args);
     };
   }
   w.kbEach = {
-    watch: (list, controls = []) => {
+    watch: (list, controls = [], ends = []) => {
+      [pushed, playing] = [ends.map(([part, back]) => ({ part, back, against: null })), null];
       turns = controls.map((part) => ({ part, kin: null, angle: 0, at: 0, most: 0 }));
       frame = k.mech.bodyOf.indexOf(0);
       pairs = list.map(([part, ref]) => [part, ref < 0 ? frame : ref]);
@@ -81,9 +140,14 @@ export const EACH_FRAME = `(() => {
     stop: () => {
       if (watched) look();
       const out = watched && watched.map((x) => [x.most, x.frames]);
-      [waiting, watched, w.kbFrames.onFrame] = [false, null, null];
+      [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtEnds : null];
       return out;
     },
+    ends: () => pushed.map((c) => {
+      const a = c.against?.find((a) => a.way || a.ends.length);
+      return [c.part, a?.ends ?? [], a?.way ? (a.way > 0 ? a.most : a.least) : 0];
+    }),
+    done: () => { w.kbFrames.onFrame = null; },
     turned: () => turns.filter((t) => t.kin).map((t) => [t.part, t.most]),
   };
 })()`;
