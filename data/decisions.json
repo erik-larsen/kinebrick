@@ -2256,7 +2256,7 @@
       "what": "Four measures that ask more of a row, each found because a row read \"works\" for the wrong reason: the way a control goes (two winches wound their hooks the wrong way); steering also run on the floor (two of eleven lifted rows turn less there); a stop that a first step has reached; and a report of rows that pass by turning little. Corrections: decision 67 on the 42122's steering crank was wrong in its ground; the 41999's body shell is a function, freed by opening both doors; a pawl is no function of its own where LEGO shows it as a step of the winch it locks."
     }
   ],
-  "qaNext": 22,
+  "qaNext": 23,
   "qa": [
     {
       "n": 20,
@@ -2269,6 +2269,12 @@
       "asked": "2026-12-28 19:54",
       "q": "still have not rebooted it - perhaps you could invoke that when it is next ready?  also, does the imac need claude desktop?  if not, I'll uninstall it",
       "a": "I cannot reboot the iMac from here as it is set up today. And no, the iMac does not need Claude Desktop; you can uninstall it.\n\n**Why I cannot reboot it**\n- **The key can start one program only.** Since 27 December the runner's key on the iMac is limited to the runner's program, which knows five requests: status, a job, receiving a commit, renewing itself, and sending files. A restart is not among them. That limit is on purpose, and I set it with your yes.\n- **A restart needs an administrator's rights.** The runner's account would have to give a password for it, and I type no passwords.\n\n**Two ways to get what you want**\n1. **You name a time, and I hold the gap for it.** For example \"20:35 tonight\" or \"09:00 tomorrow\". The runners start nothing from the job before that time, and you restart it at the machine or from your own account over the network. I hold such a gap for 20 minutes and then let the queue go on, so that the iMac does not stand idle as it did twice today, for an hour each time.\n2. **A one-time setup that lets me do it from then on.** It has two parts. You add one line to the iMac's administrator settings that lets the runner's account run the restart command, and nothing else, without a password; I give you the exact line. And the runner's program gets a sixth request, \"restart\", which I read before it is installed. After that I restart it at a clean gap whenever you ask. This is worth it only if you expect to restart it often.\n\nFor one restart I would take the first. If you simply restart it now, that costs the job then running, about an hour of the iMac's work, and nothing else: the runners send that job again.\n\n**Claude Desktop on the iMac: not needed.** Nothing of Claude runs there for the runner. It uses four things, and uninstalling the app touches none of them as long as these stay:\n- the account `claude` with Remote Login on;\n- Node at `/usr/local/bin/node`;\n- the runner's folder, `/Users/claude/runner`;\n- the key's line in that account's `.ssh/authorized_keys`.\n\nOne thing I cannot see from here: whether you use the app on that iMac for anything else. For Kinebrick it is not needed."
+    },
+    {
+      "n": 22,
+      "asked": "2026-12-28 19:58",
+      "q": "when is the next good stopping point for the imac, I'll set a reminder for myself at that time and do it then",
+      "a": "**20:35 tonight,** as near as I can say it: that is when the job now running on the iMac is due to end. Set your reminder for 20:35 and restart it any time between 20:35 and 20:55.\n\n- **What is running:** the second step of the next join, a check of all 186 sets and then both test suites. It started at 19:15 and takes about an hour and 20 minutes.\n- **What I have arranged:** the runners start nothing when that job ends, and hold the iMac idle for 20 minutes from then. I write \"now\" here the moment they report it idle, with the time, in case the job ends a few minutes early or late.\n- **If you restart it in those 20 minutes:** nothing is lost. The runners ask it for its status when it is up and go on.\n- **If the 20 minutes pass:** the queue goes on, so that the iMac does not stand idle. A restart after that costs the job then running, about an hour, and nothing else.\n\nThe good stopping points after this one are about 21:55 and about 23:15, at the ends of the next two jobs; say so if you would rather have one of those, and I hold it in the same way."
     }
   ]
 }
