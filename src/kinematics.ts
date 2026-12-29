@@ -1035,6 +1035,12 @@ export class Kinematics {
   // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
   private endSlack = END_CLOSE;
   endReached = false;
+  // Whether what last refused a turn's step was an end of travel, and where a turn stopped at one so: asked on that way
+  // with nothing moved since, it stands. The slide is brought right to its end, and the next turn, which begins with it
+  // held there, found another way on: the 42115's function 7 stopped at 28.9 degrees and, asked again as the page asks
+  // at every frame, went on to 34.6 on play.
+  private endRefused = false;
+  private endAt: { joint: number; way: number; angles: number[]; frozen: string } | null = null;
   // Where a turn last stopped at one (see turnJoint), and whether that turn was hurried (see inFull).
   private deadPoint: { joint: number; way: number; angles: number[]; hurried: boolean } | null = null;
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
@@ -7775,10 +7781,18 @@ export class Kinematics {
     const back = this.turnBackOnTrail(joint, angle, allowed);
     // What rounding leaves of a turn back to the trail's start isn't worked out as a turn.
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
+    const way = Math.sign(angle - back);
+    const end = this.endAt;
+    if (allowed && end && end.joint === joint && end.way === way && end.frozen === [...this.frozen].join() && this.jointAngles.every((a, k) => a === end.angles[k])) {
+      this.endReached = true;
+      return back;
+    }
     const from = this.snapshot();
     const onPlay = this.onPlay;
+    this.endRefused = false;
     const turned = this.turnPastGrazes(joint, angle - back, allowed, maxStep);
     this.noteTrail(joint, turned, from, this.onPlay - onPlay);
+    if (allowed && this.endRefused && Math.abs(angle - back - turned) > 1e-9) this.endAt = { joint, way, angles: this.jointAngles.slice(), frozen: [...this.frozen].join() };
     return back + turned;
   }
 
@@ -8862,6 +8876,7 @@ export class Kinematics {
       gripped: this.gripped,
       stepByTiers: this.stepByTiers,
       endReached: this.endReached,
+      endRefused: this.endRefused,
       moving: this.moving,
       scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as const,
       drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), wormJoints: new Set(d.wormJoints), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
@@ -8872,6 +8887,7 @@ export class Kinematics {
   private restoreStepState(s: ReturnType<Kinematics['stepState']>) {
     this.restore(s.state);
     [this.deadPoint, this.lastStep, this.onPlay, this.aheadKept, this.played, this.gripped, this.stepByTiers, this.endReached] = [s.deadPoint, s.lastStep, s.onPlay, s.aheadKept, s.played, s.gripped, s.stepByTiers, s.endReached];
+    this.endRefused = s.endRefused;
     // The drag is as much under way as it was (restore clears it): a turn taken again from here closes
     // in on a contact within its first step.
     this.moving = s.moving;
@@ -9337,6 +9353,7 @@ export class Kinematics {
       step1 = { motion: ahead, played: this.played, stepByTiers: this.stepByTiers, gripped: this.gripped, endHeld: [...this.endHeld], endSlack: this.endSlack };
       this.refusedAt = tried.size;
       this.sayRefused?.(tried.hanging);
+      this.endRefused = tried.toEnd !== null;
       closeOn(tried.size, tried.toEnd);
       halved = true;
     }
@@ -9681,6 +9698,7 @@ export class Kinematics {
         // 9 tries of about 1.3 s each).
         const moved = Math.abs(turned) > 1e-12 || underWay;
         const passed = this.triesLeft !== null ? null : this.endPassed();
+        this.endRefused = passed !== null;
         const hanging = turned === 0 && meetsHanging(this);
         if ((moved || this.closesFirst) && most > LEAST_TURN_STEP * (1 + 1e-6) && !this.outOfTries(step)) {
           if (TRACE) trace({ event: 'undone', joint, turned, step, why: 'not allowed', met: this.met?.() ?? this.atLimit() });

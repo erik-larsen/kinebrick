@@ -122,6 +122,21 @@ describe('a turn that comes to an end of travel', () => {
     // Two steps on the working set, the second refused, the same two in full, and the one to the end.
     expect(asked).toHaveLength(5);
   });
+
+  // The slide or lever stands right at its end: a turn begun there could hold it and find another way on (the 42115's
+  // function 7, 5.7 degrees on by play).
+  it('stands there when asked again, and turns back', () => {
+    const kin = new Kinematics(lever([-0.012, 0.012]));
+    const allowed = () => kin.atLimit() === null;
+    const first = kin.turnJoint(0, 0.1, allowed);
+    expect(first).toBeGreaterThan(0);
+    let asked = 0;
+    expect(kin.turnJoint(0, 0.1, () => (asked++, allowed()))).toBe(0);
+    expect(asked).toBe(0);
+    expect(kin.endReached).toBe(true);
+    expect(kin.turnJoint(0, -first, allowed)).toBeCloseTo(-first, 9);
+    expect(kin.turnJoint(0, 0.1, allowed)).toBeCloseTo(first, 9);
+  });
 });
 
 describe("a turn's first step met by something", () => {
