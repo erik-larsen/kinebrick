@@ -37,8 +37,10 @@
 //       --limit <n>       stop a set after so many minutes (default: 60)
 //       --base <commit>   the gate before: a runner's frames are held against its own there
 //       --audit <share>   so much of what the runners found the same is played here too (default: 0.1)
+//       --slow moved      from the second shared gate on: of the rows with few frames, this machine plays only those at
+//                         the bar and those whose frames moved on the runner since --base (default: all of them)
 //   npx tsx scripts/runner/dispatch.ts share <branch or commit> sweep|play|… [set …]   the same report again, from the
-//       records kept, with another --base or --audit
+//       records kept, with another --base, --audit or --slow
 //   npx tsx scripts/runner/dispatch.ts take <folder of the run>   puts the rows that this machine then played into data/
 //   npx tsx scripts/runner/dispatch.ts browser <branch or commit>   installs the test browser on the runners that may do
 //       the viewer's runs: the version of the commit's lock file. A download, so only with Erik's yes.
@@ -75,7 +77,7 @@ import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, st
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
-import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, onlyList, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
+import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, onlyList, type Slow, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -716,6 +718,7 @@ interface ViewerRun {
   kept: string; // the runners' records: <kept>/<machine>/<commit>/<stage>
   base?: string; // the gate before, whose frames a runner's are held against
   audit: number;
+  slow: Slow; // which slow rows this machine plays (see viewer.ts)
   out: string;
 }
 
@@ -725,8 +728,8 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const all = storedAt(checkout, commit, o.sets);
   const sets = [...all.keys()];
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
-  const first = knownHere(stage, sets, stored);
-  const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, found: found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() })) });
+  const first = knownHere(stage, sets, stored, o.slow);
+  const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() })) });
   const functions = new Map([...all].map(([set, file]) => [set, file.curated!.functions!.length]));
   const command = (name: string, rows: Here[]) => {
     writeFileSync(join(out, `here-${name}.json`), JSON.stringify(onlyList(rows, functions)));
@@ -969,13 +972,13 @@ export function setsOf(checkout: string, named: string[]): Work[] {
 
 async function main() {
   const [what, ...args] = process.argv.slice(2);
-  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes', '--audit'];
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes', '--audit', '--slow'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
   if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'viewer', 'share', 'take', 'browser', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare', 'take', 'browser'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (['viewer', 'share'].includes(what) && !Object.hasOwn(STAGES, named[1] ?? '')) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | viewer <branch or commit> ${Object.keys(STAGES).join('|')} [set …] [--processes n] [--limit n] [--base commit] [--audit share] | share <branch or commit> <run> [set …] [--base commit] [--audit share] | take <folder of a run> | browser <branch or commit> | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | viewer <branch or commit> ${Object.keys(STAGES).join('|')} [set …] [--processes n] [--limit n] [--base commit] [--audit share] [--slow moved] | share <branch or commit> <run> [set …] [--base commit] [--audit share] [--slow moved] | take <folder of a run> | browser <branch or commit> | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const bare = args.includes('--without-models');
@@ -1014,7 +1017,10 @@ async function main() {
     return finish(proofOf({ checkout, commit: proven!, sets: named.slice(1), runner: r.name, chip: r.chip, kept, out, base }));
   }
 
-  const inViewer = { checkout, commit: proven!, stage: named[1], sets: named.slice(2), kept: join(dirname(kept), 'viewer'), base, audit: Number(value('--audit') ?? AUDIT), out };
+  const slow = value('--slow') ?? 'all';
+  if (slow !== 'all' && slow !== 'moved') throw new Error('--slow is all or moved');
+  if (slow === 'moved' && !base) throw new Error('--slow moved goes with --base: the gate before, which the runners played too');
+  const inViewer: ViewerRun = { checkout, commit: proven!, stage: named[1], sets: named.slice(2), kept: join(dirname(kept), 'viewer'), base, audit: Number(value('--audit') ?? AUDIT), slow, out };
   if (what === 'share') {
     mkdirSync(out, { recursive: true });
     return finish(shareAgain(inViewer, wanted.map((r) => r.name)));

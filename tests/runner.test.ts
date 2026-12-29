@@ -743,6 +743,22 @@ describe("what this machine plays after the runners", () => {
     expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }], audit: 0 }).then.some((h) => h.why.startsWith('its frames'))).toBe(false);
   });
 
+  it('takes fewer of the slow rows once a runner has frames of its own to compare with', () => {
+    const slow = (worst: number[]) => records({ '1-1': worst.map((w, i) => row(i + 1, 'plays', w)) });
+    //                       at the bar  not moved  up     down   fast   no frames before
+    const stored = slow([12, /*       */ 13, /*  */ 4, /**/ 15, /**/ 30, /**/ 5]);
+    const before = slow([20, 21, 10, 20, 30]);
+    const there = slow([20, 20, 11, 18, 25, 9]);
+    const first = knownHere('play', ['1-1'], stored, 'moved');
+    expect(first.map((h) => h.row)).toEqual(['function 1']);
+    const c = compareRecords({ stage: 'play', sets: ['1-1'], stored, nothing: [], first, audit: 0, slow: 'moved', found: [{ machine: 'm', records: there, before }] });
+    expect(c.then.map((h) => [h.row, h.why])).toEqual([
+      ['function 3', 'stored slow, and its frames on m moved from 10 to 11'],
+      ['function 4', 'stored slow, and its frames on m moved from 20 to 18'],
+      ['function 6', 'stored slow, and the runner has no frames of its own to compare with'],
+    ]);
+  });
+
   it('is told to the scripts as rows, or as whole sets', () => {
     const rows = [{ set: '1-1', row: 'function 3', why: '' }, { set: '1-1', row: 'roll', why: '' }, { set: '2-1', row: null, why: '' }];
     expect(onlyList(rows, new Map([['2-1', 2]]))).toEqual(['1-1 3', '1-1 roll', '2-1 1', '2-1 2', '2-1 roll']);

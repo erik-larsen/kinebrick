@@ -1,7 +1,9 @@
 // What the runners found in one of the viewer's runs (see STAGES in runner.ts), held against the records that the commit
 // stores, and what the main machine then plays itself (the orchestrator's rules, 29 December 2026):
 // - every row whose verdict differs, a gain too, and every set for which nothing came back;
-// - every row whose stored frames are under UNDER in their worst second, as the green rule's figures come from here;
+// - every row whose stored frames are under UNDER in their worst second, as the green rule's figures come from here. From
+//   the second shared gate on (`moved`), when a runner has frames of its own to compare with, only those that stand
+//   right at the bar, or that moved on that runner by MOVED or more, either way, against the gate before;
 // - every row whose frames on a runner fell by FELL or more against the same runner's at the gate before;
 // - every row whose figures differ by chip (CHIP_ROWS);
 // - a tenth of the rows that the runners found the same, drawn by chance each time: an audit.
@@ -14,6 +16,10 @@ import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
 const FELL = 1 / 3;
+const AT_BAR = [8, 12]; // the bar is 10
+const MOVED = 0.1;
+// Which slow rows the main machine plays: all of them, or by the rule for the second shared gate and later.
+export type Slow = 'all' | 'moved';
 export const AUDIT = 0.1;
 // The functions whose figures differ between this machine's chip and the runners', by the check's records at the close
 // of join 763 (12 of 1,232; no result differs).
@@ -138,7 +144,7 @@ function framesOf(record: ViewerRecord): Map<string, number> {
 const keyOf = (h: { set: string; row: string | null }) => `${h.set} ${h.row ?? ''}`;
 
 // The rows that the main machine plays whatever the runners find, so that it can start with them at once.
-export function knownHere(stage: string, sets: string[], stored: ViewerRecords): Here[] {
+export function knownHere(stage: string, sets: string[], stored: ViewerRecords, slow: Slow = 'all'): Here[] {
   const found = new Map<string, Here>();
   const add = (set: string, row: string, why: string) => {
     const h: Here = { set, row: BY_ROW.includes(stage) ? row : null, why };
@@ -148,7 +154,10 @@ export function knownHere(stage: string, sets: string[], stored: ViewerRecords):
     const record = stored.get(set);
     if (!record) continue;
     for (const row of CHIP_ROWS) if (row.startsWith(`${set} `)) add(set, `function ${row.split(' ')[1]}`, 'its figures differ by chip');
-    for (const [row, worst] of framesOf(record)) if (worst < UNDER) add(set, row, `stored under ${UNDER} frames a second`);
+    for (const [row, worst] of framesOf(record)) {
+      if (slow === 'all' && worst < UNDER) add(set, row, `stored under ${UNDER} frames a second`);
+      if (slow === 'moved' && worst >= AT_BAR[0] && worst <= AT_BAR[1]) add(set, row, `stored at ${AT_BAR.join(' to ')} frames a second, at the bar`);
+    }
   }
   return [...found.values()];
 }
@@ -168,7 +177,7 @@ export interface Compared {
 }
 
 // Holds the runners' records against the stored ones. `nothing` are the sets for which the run has nothing to do.
-export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; random?: () => number }): Compared {
+export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
   const result: Compared = { differ: [], same: 0, fresh: [], missing: [], then: [] };
@@ -192,8 +201,13 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
       result.same += same;
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
       const earlier = framesOf(before.get(set) ?? {});
+      const storedFrames = framesOf(was);
       for (const [row, worst] of byRow ? framesOf(record) : []) {
         const once = earlier.get(row);
+        if (o.slow === 'moved' && (storedFrames.get(row) ?? UNDER) < UNDER) {
+          if (once === undefined) add({ set, row, why: 'stored slow, and the runner has no frames of its own to compare with' });
+          else if (Math.abs(worst - once) >= once * MOVED && worst !== once) add({ set, row, why: `stored slow, and its frames on ${machine} moved from ${once} to ${worst}` });
+        }
         if (once !== undefined && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
       }
       const differing = new Set(differ.map((d) => d.what));
@@ -241,7 +255,7 @@ export function viewerReport(stage: string, c: Compared, first: Here[], commands
   const what = BY_ROW.includes(stage) ? 'rows' : 'sets';
   const counts = new Map<string, number>();
   for (const h of [...first, ...c.then]) {
-    const why = h.why.startsWith('its frames on') ? 'its frames on a runner fell by a third or more' : h.why;
+    const why = h.why.startsWith('its frames on') ? 'its frames on a runner fell by a third or more' : h.why.startsWith('stored slow, and its') ? 'stored slow, and its frames on a runner moved by a tenth or more' : h.why;
     counts.set(why, (counts.get(why) ?? 0) + 1);
   }
   lines.push('', `**This machine plays ${first.length + c.then.length} ${what} itself:** ${[...counts].map(([why, n]) => `${n} ${why}`).join('; ') || 'none'}.`);
