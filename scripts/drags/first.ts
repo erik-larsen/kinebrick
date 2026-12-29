@@ -63,7 +63,23 @@ export async function firstSteps(v: Viewer, first: { control: string; by?: numbe
       const k = (window as any).kinebrick;
       return k.firstSteps.heldByPins(k, part);
     }, part);
-    if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
+    if (held) {
+      if ((await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
+    } else {
+      // One that goes only by turning a worm from its gear's side, which locks: the pins that let it go with the worm
+      // still, asked for and freed, as the card's Play does before such a step (see prepareRow in main.ts) and the check
+      // too. Without them the 8289's gear p794, which raises the ladder before it slews, went 0.36 of its 4 radians.
+      const freed = await v.page.evaluate(async (part) => {
+        const { setup } = (window as any).kinebrick;
+        const pins: number[] = setup.againstWorm(part) ? await setup.pinsToFree(part) : [];
+        if (pins.length) setup.freePins(pins);
+        return pins.length > 0;
+      }, part);
+      if (freed) {
+        await frames(v.page);
+        await collisionsReady(v);
+      }
+    }
     // (src/first-steps.ts: workFirst, the same for the Mechanisms card's Play.)
     // Measured as the check measures it: how far its joint went, the pair that stopped it if it went less than
     // 0.9 of `by` (the 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam

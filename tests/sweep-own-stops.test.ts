@@ -3,13 +3,18 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { type Matrix4, Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { handTravel } from '../scripts/drags/by-hand.ts';
 import { firstSteps } from '../scripts/drags/first.ts';
 import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
+import { loadModel } from '../scripts/load-model.ts';
 import * as steps from '../src/first-steps.ts';
+import { onlyAgainstWorm } from '../src/inference/friction.ts';
+import { pinsBehindWorm } from '../src/pinSearch.ts';
+import { turnFar } from '../src/pieces.ts';
 
-// Two faults of gate 763's sweep, each seen in its records (29 December 2026).
+// Three faults of gate 763's sweep, each seen in its records (29 December 2026).
 
 afterEach(() => {
   delete (globalThis as any).window;
@@ -52,6 +57,7 @@ describe('the stops a first step met are not those of the turn after it', () => 
   it.skipIf(!existsSync('ldraw/parts') || !existsSync(rowOf('9393-1', 5).file))("the 9393's latch meets p291 on its way, and its arms are given no stop", async () => {
     const k: any = await firstStepsViewer(rowOf('9393-1', 5));
     k.firstSteps = steps;
+    k.setup.againstWorm = (part: number) => onlyAgainstWorm(k.mech, k.kin, part);
     const turned = k.interaction.turnPartSteps;
     k.interaction.turnPartSteps = (part: number, by: number, from: unknown, slice: number) => turned(part, -by, from, slice);
     const v = viewerOf(k);
@@ -62,11 +68,60 @@ describe('the stops a first step met are not those of the turn after it', () => 
 
   // The same with no model, for a checkout that has none.
   it('whatever the step met', async () => {
-    const k: any = { setup: { blockedBy: () => [291, 293] }, firstSteps: { heldByPins: () => false, stoppedShort: () => false, workFirst: () => (k.setup.blockedBy(), { done: true, went: 1.57, asked: 1.57, met: null, shifted: [] }) } };
+    const k: any = { setup: { againstWorm: () => false, blockedBy: () => [291, 293] }, firstSteps: { heldByPins: () => false, stoppedShort: () => false, workFirst: () => (k.setup.blockedBy(), { done: true, went: 1.57, asked: 1.57, met: null, shifted: [] }) } };
     const v = viewerOf(k);
     await firstSteps(v as any, [{ control: 'p293 60483', by: 1.57 }]);
     expect([...v.met]).toEqual(['291/293']);
     expect(await v.stops()).toEqual([]);
+  });
+});
+
+describe('a first step that goes only against a worm has its pins freed, as Play frees them', () => {
+  // The truck's side gear p794 raises the ladder before it slews (its function 5). As read it could only slew the
+  // turntable, whose worm locks, so it goes a little way on what gives and no further.
+  const truck = 'omr/8289-1 Fire Truck.mpd';
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(truck))("the 8289's gear p794 goes its whole 4 radians", async () => {
+    const { parts, mech, kin, read, allFree } = await loadModel(truck, true);
+    const freed = new Set<number>();
+    const matrices = (): Matrix4[] => parts.map((p, i) => k.kin.poses[k.mech.bodyOf[i]].clone().multiply(p.matrix));
+    const k: any = {
+      mech, kin, parts, matrices, firstSteps: steps,
+      setup: {
+        camera: { position: new Vector3() },
+        blockedBy: () => null,
+        onDragEnded: () => {},
+        againstWorm: (part: number) => onlyAgainstWorm(k.mech, k.kin, part),
+        pinsToFree: async (part: number) => pinsBehindWorm((pins) => read(parts, pins).mech, allFree(parts), part, new Vector3().setFromMatrixPosition(parts[part].matrix), freed),
+        freePins: (pins: number[]) => {
+          pins.forEach((pin) => freed.add(pin));
+          const now = read(parts, freed);
+          Object.assign(k, { mech: now.mech, kin: now.kin });
+        },
+      },
+      interaction: {
+        *turnPartSteps(part: number, by: number, _from: unknown, slice: number) {
+          const body = k.kin.whole(k.mech.bodyOf[part]);
+          const { joint } = k.kin.parentLink(body);
+          k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+          yield* turnFar(k.kin, joint, by, () => true, slice, matrices);
+          k.kin.letGoAfterDrag();
+        },
+      },
+    };
+    expect(await firstSteps(viewerOf(k) as any, [{ control: 'p794 32270', by: 4 }])).toEqual({ notDone: [], failed: false });
+    expect([...freed]).toEqual([921, 925]);
+  }, 120_000);
+
+  // With no model: asked and freed before the step, and nothing asked for a control that is not so locked.
+  it('and only such a one', async () => {
+    const done = async (locked: boolean) => {
+      const order: string[] = [];
+      const setup = { blockedBy: () => null, againstWorm: () => locked, pinsToFree: async () => (order.push('asked'), [921, 925]), freePins: (pins: number[]) => order.push(`freed ${pins}`) };
+      await firstSteps(viewerOf({ setup, firstSteps: { heldByPins: () => false, stoppedShort: () => false, workFirst: () => (order.push('turned'), { done: true, went: 4, asked: 4, met: null, shifted: [] }) } }) as any, [{ control: 'p794 32270', by: 4 }]);
+      return order;
+    };
+    expect(await done(true)).toEqual(['asked', 'freed 921,925', 'turned']);
+    expect(await done(false)).toEqual(['turned']);
   });
 });
 
