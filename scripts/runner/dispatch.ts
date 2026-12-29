@@ -2,7 +2,7 @@
 // them and this machine, collects what comes back, and does here what a runner did not finish.
 //
 //   npx tsx scripts/runner/dispatch.ts status
-//       Asks every runner on the list who it is and whether it can take a job.
+//       Asks every runner on the list who it is, how long it has been up, and whether it can take a job.
 //   npx tsx scripts/runner/dispatch.ts functions 8022-1 855-1 …    the function check of these sets
 //   npx tsx scripts/runner/dispatch.ts functions --all             of every set with functions
 //       --skip         leave out the sets whose check can't have changed (the check's own --skip)
@@ -197,6 +197,13 @@ export function hereMachine(checkout: string, processes: number, testsMb: number
       return { code, seconds: Math.round((Date.now() - began) / 1000) };
     },
   };
+}
+
+// How long a machine has been up, from its minutes: "5 min", "3 h 5 min", "7 days 4 h".
+export function upFor(minutes: number): string {
+  const [days, hours] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60)];
+  if (days) return `${days} ${days === 1 ? 'day' : 'days'} ${hours} h`;
+  return `${hours ? `${hours} h ` : ''}${minutes % 60} min`;
 }
 
 export async function askStatus(r: Runner, wait = STATUS_WAIT): Promise<Status> {
@@ -926,7 +933,7 @@ async function main() {
       }
     }),
   );
-  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
+  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}${status.up === undefined ? '' : `, up for ${upFor(status.up)}`}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
   if (what === 'status') return;
   const minutes = Number(value('--minutes') ?? 180);
   const ready = asked.flatMap((a) => (a.status && !a.why ? [runnerMachine(a.r, processesOf(a.r, a.status), checkout)] : []));

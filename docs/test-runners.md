@@ -24,7 +24,7 @@ npx tsx scripts/runner/dispatch.ts functions --all --limit 240
 npx tsx scripts/runner/dispatch.ts tests
 ```
 
-- `status` asks every runner who it is, and says why one can't be used now.
+- `status` asks every runner who it is and how long it has been up since its start, and says why one can't be used now.
 - `functions` takes whole set names, or `--all`. `--skip` and `--limit` are the function check's own options.
 - `tests` gives each machine an equal share of the test files. `--shard 1/3` runs only that share, on one machine.
 - `--on imac,here` uses only these machines; `here` is the main machine. Without it, every runner on the list that may do the job takes a share, and so does the main machine.
