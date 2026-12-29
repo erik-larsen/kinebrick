@@ -4,8 +4,11 @@
 // with them free.
 //
 // The page sends two kinds of message:
-//   { model: { text, primitives, pieces, table, roles } }  the model as the page read it: this
-//       builds it with every friction pin free, once, which on a big model takes seconds
+//   { model: { text, primitives, pieces, table, roles, shapes } }  the model as the page read it, with
+//       the shapes its own reading asked about
+//   { ready: true }  time to build it with every friction pin free, once, which on a big model takes
+//       seconds: the page sends it once the readings its card's rows need are made (see readRowsAhead
+//       in main.ts). A question about pins that comes first builds it then
 //   { ask: number, part: number, freed: number[], shift: true }  which pins a press with Shift
 //       frees (see pinsForShift): the answer is { ask, pins, why }
 //   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held?, worm? }  which pins to free so
@@ -83,9 +86,18 @@ function handle(message: any) {
   answer(message);
   if (missing.size || shapesAsked) {
     asking = true;
-    if (message.model) allFree = null;
     self.postMessage({ need: [...missing], shapes: shapesAsked, retry: message });
   }
+}
+
+// The model with every friction pin free, for the questions about pins. Null too where the page has to be
+// asked first (see missing).
+function withAllFree(): Mechanism | null {
+  if (!allFree && model) {
+    const built = inferMechanism(model.parts, model.table, model.roles, model.paths, new Set(), true, null, new Set(), touching);
+    if (!missing.size) allFree = built;
+  }
+  return allFree;
 }
 
 function answer(message: any) {
@@ -96,14 +108,18 @@ function answer(message: any) {
     // As the page reads them (see carriers.ts and joins.ts).
     applyCarriers(parts, carriers);
     applyJoins(parts, joins, proposed);
-    allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
+    if (message.model.shapes) shapes.tell(message.model.shapes);
+  } else if (message.ready) {
+    withAllFree();
   } else if (message.reading) {
     const read = model && readAside(message.reading, model, touchingWithShapes);
     shapesAsked = shapes.asked();
     if (!missing.size && !shapesAsked) self.postMessage({ key: message.key, answer: read });
   } else if (message.ask !== undefined) {
     const m = model;
+    const allFree = withAllFree();
+    if (missing.size) return;
     if (message.shift) {
       const found = allFree && m ? pinsForShift(inferMechanism(m.parts, m.table, m.roles, m.paths, new Set<number>(message.freed ?? []), false, null, new Set(), touching), allFree, message.part) : { pins: [], why: 'more' };
       if (!missing.size) self.postMessage({ ask: message.ask, ...found });

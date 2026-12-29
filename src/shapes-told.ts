@@ -40,6 +40,24 @@ export function tellShapes(asked: ShapesAsked, shapes: PartShapes, meshes: PartM
   };
 }
 
+// The page's own shapes, noting which parts its readings ask about: those the helper's will ask about too,
+// but for a few, so they are told with the model, and a reading seldom has to be made again.
+export class ShapesNoted implements PartShapes {
+  private seen = { boxes: new Set<number>(), meshes: new Set<number>() };
+  constructor(private readonly own: PartShapes) {}
+  box(part: number, matrix: Matrix4) {
+    this.seen.boxes.add(part);
+    return this.own.box(part, matrix);
+  }
+  round(part: number, ...where: [Matrix4, Vector3, Vector3, number, number, number, number]) {
+    this.seen.meshes.add(part);
+    return this.own.round(part, ...where);
+  }
+  noted(): ShapesAsked {
+    return { boxes: [...this.seen.boxes], meshes: [...this.seen.meshes] };
+  }
+}
+
 export class ShapesTold implements PartShapes {
   private boxes = new Map<number, Box3 | null>();
   private meshes: PartMesh[][] = [];

@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { Carriers } from '../src/carriers.ts';
-import { keptFileName, type PartMesh, shapesFrom, touchingFrom } from '../src/collisions.ts';
+import { keptFileName, type PartMesh, shapesFrom } from '../src/collisions.ts';
 import { pinOf } from '../src/inference/pins.ts';
 import { ropesOf } from '../src/inference/ropes.ts';
 import { joinSetOf } from '../src/joins.ts';
@@ -19,8 +19,8 @@ import { drawnDirectly, libraryCopy, piecesLines, piecesRole } from '../src/pack
 import { panelsOf } from '../src/panel-rows.ts';
 import { freedKey } from '../src/pinsKey.ts';
 import { readingAsked, readingBack, readingKey, rowsToRead } from '../src/readings.ts';
-import { tellShapes } from '../src/shapes-told.ts';
-import { keptPivots, keptPressPins, readParts } from './load-model.ts';
+import { ShapesNoted, tellShapes } from '../src/shapes-told.ts';
+import { keptPivots, keptPressPins, readParts, touchingFor } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf-8'));
@@ -67,9 +67,10 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const { parts, paths, table, text } = readParts(file, true);
   const shapes: PartMesh[][] = (await partShapes(file, text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape));
   const built = parts.map((p) => p.matrix);
-  // As the page has them: the shapes always (see main.ts).
-  const touching = touchingFrom(shapes, built);
-  touching.shapes = shapesFrom(shapes);
+  // As the page has them: the touches from the kept collision pass where there is one, the shapes always.
+  const touching = await touchingFor(file, parts, async () => shapes, paths);
+  const ownShapes = new ShapesNoted(shapesFrom(shapes));
+  touching.shapes = ownShapes;
   const press = keptPressPins(file, parts, table, roles);
   const asLoaded = keptPivots(file, parts, table, roles);
   const given = (pins: Iterable<number>) => (freedKey(pins) ? (press?.pivots[freedKey(pins)] ?? null) : asLoaded);
@@ -86,7 +87,7 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
     if (!message.need) return void (answered = message);
     asked++;
     const t = performance.now();
-    const answer = { touches: [...touching(built, message.need, true)], shapes: message.shapes && tellShapes(message.shapes, touching.shapes!, shapes), retry: message.retry };
+    const answer = { touches: [...touching(built, message.need, true)], shapes: message.shapes && tellShapes(message.shapes, ownShapes, shapes), retry: message.retry };
     paid += performance.now() - t;
     helper.send(answer);
   };
@@ -94,7 +95,7 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const joins = joinSet && existsSync(`data/joins/${joinSet}.json`) ? json(`data/joins/${joinSet}.json`) : null;
   const carriers: Carriers = json('data/carriers.json');
   let t = performance.now();
-  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false } });
+  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
   const modelMs = performance.now() - t;
 
   const record = json(`data/sets/${set}.json`);
@@ -125,7 +126,10 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
     const own = read(freed, pins);
     found.push({ before, lot, same: back !== null && whole(back) === whole(own), key: key() === asKey, ms: Math.round(ms), asked, pageMs: Math.round(pageMs) });
   }
-  return { ropes: ropesOf(paths, roles).length, paths: paths.length, modelMs: Math.round(modelMs), found };
+  t = performance.now();
+  helper.send({ ready: true });
+  const readyMs = performance.now() - t;
+  return { ropes: ropesOf(paths, roles).length, readyMs: Math.round(readyMs), paths: paths.length, modelMs: Math.round(modelMs), found };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -143,7 +147,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     models++;
     readings += r.found.length;
     bad += r.found.filter((f) => !f.same || !f.key).length;
-    console.log(`${set}: ${r.ropes} ropes, ${r.paths} paths; helper ready in ${r.modelMs} ms; ${r.found.map((f) => `${f.before.length ? `${f.before.length} pins before, ` : ''}${f.lot.length} freed: ${f.same ? 'same' : 'DIFFERS'}${f.key ? '' : ', ANOTHER KEY'} (${f.ms} ms, asked ${f.asked}, page ${f.pageMs})`).join('; ')}`);
+    console.log(`${set}: ${r.ropes} ropes, ${r.paths} paths; the model in ${r.modelMs} ms, with all pins free in ${r.readyMs}; ${r.found.map((f) => `${f.before.length ? `${f.before.length} pins before, ` : ''}${f.lot.length} freed: ${f.same ? 'same' : 'DIFFERS'}${f.key ? '' : ', ANOTHER KEY'} (${f.ms} ms, asked ${f.asked}, page ${f.pageMs})`).join('; ')}`);
   }
   console.log(`${models} models, ${readings} readings made ahead: ${bad} differ from the page's own or would not be used`);
   process.exit(bad ? 1 : 0);

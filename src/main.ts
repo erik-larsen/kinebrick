@@ -54,7 +54,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
-import { tellShapes } from './shapes-told.ts';
+import { ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
 import { BentShape } from './bentShapes.ts';
@@ -757,7 +757,8 @@ async function start() {
   const keptPass = await keptPairs(keptName, keptKey);
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
-  touching.shapes = shapesFrom(shapes);
+  const ownShapes = new ShapesNoted(shapesFrom(shapes));
+  touching.shapes = ownShapes;
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE). The kept pins are for the model as loaded, with none
   // asked to slide (see isLoaded).
@@ -842,6 +843,7 @@ async function start() {
   };
   let pinWorker: Worker | null = null;
   let helperMayStart = false; // once the first collision pass has its answer (see startPinWorker)
+  let helperReady = false; // told to get ready for questions about pins (see readRowsAhead)
   let asked = 0;
   const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | null) => void>();
   // Started once the first collision pass has its answer (see read), so the two helpers don't
@@ -864,7 +866,7 @@ async function start() {
         const slice = () => {
           if (!worker || pinWorker !== worker) return;
           if (touching.prepare && !touching.prepare(built, need, PREPARE_SLICE)) setTimeout(slice, 0);
-          else worker.postMessage({ touches: [...touching(built, need, true)], shapes: asked && tellShapes(asked, touching.shapes!, shapes), retry });
+          else worker.postMessage({ touches: [...touching(built, need, true)], shapes: asked && tellShapes(asked, ownShapes, shapes), retry });
         };
         slice();
         return;
@@ -882,11 +884,12 @@ async function start() {
     };
     pinWorker.onerror = () => {
       pinWorker = null;
+      helperReady = false;
       aside.clear();
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed') } });
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
@@ -1011,10 +1014,18 @@ async function start() {
   // for one at a time, and none while a question about pins waits, as the helper answers in turn.
   let rowsAhead: number[][] | null = null; // the pins of each still to ask for; null: not planned yet
   function readRowsAhead() {
-    if (!mechanisms || !helperMayStart || aside.size || answers.size || slid.size || !isLoaded(parts)) return;
-    rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
-    const pins = rowsAhead.shift();
-    if (pins && !readAhead(pins)) setTimeout(readRowsAhead, 0); // known already: the next, in a task of its own
+    if (!helperMayStart || aside.size || answers.size) return;
+    if (mechanisms && !slid.size && isLoaded(parts)) {
+      rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
+      const pins = rowsAhead.shift();
+      if (pins) {
+        if (!readAhead(pins)) setTimeout(readRowsAhead, 0); // known already: the next, in a task of its own
+        return;
+      }
+    }
+    // Then the helper gets ready for questions about pins (see pinWorker.ts).
+    if (!helperReady) pinWorker?.postMessage({ ready: true });
+    helperReady = true;
   }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
