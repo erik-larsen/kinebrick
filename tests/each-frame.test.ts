@@ -9,7 +9,7 @@ const placed = [new Matrix4().setPosition(5, 0, 0), new Matrix4().makeRotationX(
 const turned = (degrees: number) => new Matrix4().makeRotationZ((degrees * Math.PI) / 180);
 
 function page() {
-  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()), jointAngles: [0], parentLink: (body: number) => (body === bodyOf[1] ? { joint: 0, parent: 0 } : null) }, built });
+  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()), jointAngles: [0], parentLink: (body: number) => (body === bodyOf[1] ? { joint: 0, parent: 0 } : null), housing: () => 0 }, built });
   let now = read([0, 1, 2], placed);
   const w: any = {
     kbFrames: { onFrame: null },
@@ -88,6 +88,24 @@ describe('how far the parts that should stay go in any one frame', () => {
     w.kbEach.stop();
     // Up 8, back 1, on to 10, then back to 13 the other way; part 2 has no joint of its own.
     expect(w.kbEach.turned()).toEqual([[1, 13]]);
+  });
+
+  it('keeps where a pushed control turns back, by its pose, on through a new reading and after the stop', () => {
+    const { w, pose, readAgain, frame } = page();
+    // Its joint reads 0 throughout, as a loose pin's does.
+    const to = (radians: number) => (pose(1, new Matrix4().makeRotationZ(radians)), frame());
+    w.kbEach.watch([], [], [[1, 0.05], [2, 0.05]]);
+    w.kinebrick.interaction.startMotor(1);
+    for (const a of [0.2, 0.7, 0.68, 0.71, 0.6, 0, -1, -2.5, -4, -3.9]) to(a); // a hair back is no end; past half a turn
+    expect(w.kbEach.ends()).toEqual([[1, [expect.closeTo(0.71, 6), expect.closeTo(-4, 6)], expect.closeTo(-3.9, 6)], [2, [], 0]]);
+    w.kbEach.stop();
+    readAgain([0, 1, 2]); // read where it stands: its poses begin again
+    w.kinebrick.interaction.startMotor(1); // its next round, counted from where the first began
+    for (const a of [2, 3.9 + 0.5]) to(a);
+    to(3.9);
+    expect(w.kbEach.ends()[0][1].map((x: number) => +x.toFixed(6))).toEqual([0.71, -4, 0.5]);
+    w.kbEach.done();
+    expect(w.kbFrames.onFrame).toBe(null);
   });
 
   it('gives nothing where no motor started', () => {
