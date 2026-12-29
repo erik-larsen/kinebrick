@@ -24,7 +24,7 @@ npx tsx scripts/runner/dispatch.ts functions --all --limit 240
 npx tsx scripts/runner/dispatch.ts tests
 ```
 
-- `status` asks every runner who it is, and says why one can't be used now.
+- `status` asks every runner who it is and how long it has been up since its start, and says why one can't be used now.
 - `functions` takes whole set names, or `--all`. `--skip` and `--limit` are the function check's own options.
 - `tests` gives each machine an equal share of the test files. `--shard 1/3` runs only that share, on one machine.
 - `--on imac,here` uses only these machines; `here` is the main machine. Without it, every runner on the list that may do the job takes a share, and so does the main machine.
@@ -118,6 +118,10 @@ An Intel chip gives the same verdicts as an Apple chip, but not the same last di
 - **Another chip:** its results count for verdicts and tests only. Its records stay in the run's folder. They are never put into `data/sets/` and never compared digit for digit. Where a function's verdict is not the stored one, the main machine checks that set again, and the report shows all three: stored, there, and here. A test file that fails there is run again on the main machine too, and counts as a failure only if it fails there as well.
 
 Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 920 of 921 pass there. The other one, on the 8826's handlebars (steps of 0.035 radian), fails there and passes on an ARM machine: both chips agree for 29 of its 46 steps and part in the next one, where one rear wheel stops rolling and another goes on.
+
+Most of those plain differences are not the chip's. A commit may store records from before its own last change to the code, so compare two machines only where `generated.replay.code` is the same in both records. On 28 December 2026 the functions that differed plainly were run again on the main machine with the same code: 8 of 31 hang on the chip.
+
+Two x64 machines give the same digits. On the same day an Intel iMac and a Linux machine with an AMD chip checked all 186 sets at one commit: all 1,232 functions came out alike in every verdict, count and figure, and only times and memory differ. So the records of either can stand beside the other's.
 
 ## Set up a runner
 
@@ -218,6 +222,8 @@ npx tsx scripts/runner/dispatch.ts knee --on imac
 It checks the same middling sets at a rising number of processes, prints the time and the memory of each, and proposes the figure as a line to paste. It stores no record. Times within 2% count as the same. `--at 8,10,14` tries other numbers. Nothing else may run on that machine meanwhile. With `--on here` it measures the main machine: it refuses if anything is in the memory pool, books the whole pool until it is done, so that no other session's job starts, and then puts the records back.
 
 The Intel iMac (10 cores, 20 threads) was measured on 26 December 2026 with nothing else running: the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB. So its figure is 10. The numbers of cores and threads do not give it.
+
+A Linux machine with an AMD chip (8 cores, 16 threads) was measured on 28 December 2026: 37 sets took 119 s with 4 processes, 95 s with 6, 88 s with 8, 83 s with 10 and with 12, 81 s with 14 and 83 s with 16. Its figure is 10 too. Linux needed no change to the scripts.
 
 ## Limit the key to the runner's script
 

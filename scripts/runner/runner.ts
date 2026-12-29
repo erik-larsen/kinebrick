@@ -24,7 +24,7 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
-import { availableParallelism, hostname, loadavg, tmpdir } from 'node:os';
+import { availableParallelism, hostname, loadavg, tmpdir, uptime } from 'node:os';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -82,6 +82,7 @@ export interface Status {
   node: string;
   threads: number;
   load: number; // its load now, over the last minute
+  up?: number; // minutes since the machine was started; a runner with an older copy of this file does not say
   busy: string | null; // why it can't take a job now
   libraries: Libraries; // what is in its parts library and its models
 }
@@ -389,7 +390,7 @@ function take(what: string): string | null {
 }
 
 function status(): Status {
-  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, threads: availableParallelism(), load: Math.round(loadavg()[0] * 10) / 10, busy: busy(), libraries: librariesOf(CLONE) };
+  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, threads: availableParallelism(), load: Math.round(loadavg()[0] * 10) / 10, up: Math.round(uptime() / 60), busy: busy(), libraries: librariesOf(CLONE) };
 }
 
 // Makes a checkout beside the clone that holds what the repository holds and no more, as GitHub's machines have it for

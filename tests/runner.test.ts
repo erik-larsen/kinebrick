@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, uptime } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit } from '../scripts/runner/dispatch.ts';
+import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit, upFor } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
@@ -599,6 +599,8 @@ describe('the runner itself', () => {
     const status = await askStatus(w.runner);
     expect(status).toMatchObject({ protocol: PROTOCOL, chip: process.arch, node: process.version, busy: null });
     expect(unfit(w.runner, status, status.libraries)).toBeNull();
+    // This machine's own, as the runner is a folder on it.
+    expect(Math.abs(status.up! - uptime() / 60)).toBeLessThan(2);
     // Its measured figure, or its threads minus 2 until it has one.
     expect([undefined, 10, 19].map((processes) => processesOf({ ...w.runner, processes }, { ...status, threads: 20 }))).toEqual([18, 10, 19]);
     expect(unfit({ ...w.runner, chip: 'another' }, status, status.libraries)).toMatch(/its chip is/);
@@ -607,6 +609,10 @@ describe('the runner itself', () => {
     expect(unfit(w.runner, status, { ...status.libraries, ldraw: 'others' })).toMatch(/^its ldraw\/ has other files/);
     writeFileSync(join(w.runner.folder, 'job.json'), JSON.stringify({ pids: [process.pid], what: 'the tests' }));
     expect(unfit(w.runner, await askStatus(w.runner), status.libraries)).toMatch(/the tests/);
+  });
+
+  it('says in plain words how long it has been up', () => {
+    expect([0, 5, 60, 185, 1440, 10_360].map(upFor)).toEqual(['0 min', '5 min', '1 h 0 min', '3 h 5 min', '1 day 0 h', '7 days 4 h']);
   });
 
   it.concurrent('does a whole job over SSH with a key that may start this script only', async () => {
