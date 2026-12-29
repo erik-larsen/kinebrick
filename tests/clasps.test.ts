@@ -107,6 +107,16 @@ describe('a beam hung on ball joints, in a straight track (beamsInTracks)', () =
   it('slides hinged too, where the hinge stands upright on it', () => {
     expect(track([...below, ...front, ...behind], ['ball', 'revolute'], [], 0, new Vector3(0, 1, 0))).toHaveLength(1);
   });
+  it('slides between two opposite sides alone, where a hinge square to them and to the track carries it', () => {
+    const above: [number, number, number][] = [[-60, -20, 0], [60, -20, 0]];
+    expect(track([...front, ...behind], ['ball', 'revolute'], [], 0, new Vector3(0, 1, 0))).toEqual([{ ...slide, travel: [-120, 120] }]);
+    expect(track([...below, ...above], ['ball', 'revolute'])).toEqual([{ ...slide, travel: [-140, 140] }]);
+    // Not on ball joints alone, nor hinged along the track, nor with one side open.
+    expect(track([...below, ...above])).toEqual([]);
+    expect(track([...below, ...above], ['ball', 'revolute'], [], 0, new Vector3(1, 0, 0))).toEqual([]);
+    expect(track([...below, ...above], ['ball', 'revolute'], [], 0, new Vector3(0, 1, 0))).toEqual([]);
+    expect(track(below, ['ball', 'revolute'])).toEqual([]);
+  });
   it('is left to its own joints, where it is hinged another way, or slides, or hangs on no ball', () => {
     expect(track([...below, ...front, ...behind], ['ball', 'revolute'])).toEqual([]);
     expect(track([...below, ...front, ...behind], ['ball', 'slide'], [], 0, new Vector3(0, 1, 0))).toEqual([]);
@@ -122,6 +132,18 @@ describe('a beam hung on ball joints, in a straight track (beamsInTracks)', () =
     expect(slides).toHaveLength(1);
     expect([slides[0].bodyA, slides[0].bodyB]).toContain(frame);
     expect(Math.abs(slides[0].to.clone().sub(slides[0].from).normalize().x)).toBeCloseTo(1, 3);
+  }, 120_000);
+
+  // The 42124's steering beam, between a fixed beam over it and one under it.
+  const buggy = 'omr/42124-1 Off-Road Buggy.mpd';
+  it.skipIf(!existsSync(buggy) || !existsSync('ldraw/parts'))('has the 42124 steering beam slide across the chassis', async () => {
+    const { mech } = await loadModel(buggy, true);
+    const [beam, frame] = [mech.bodyOf[318], mech.bodyOf[265]];
+    const own = mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(beam));
+    expect(own.map((j) => j.kind).sort()).toEqual(['ball', 'ball', 'revolute', 'slide']);
+    const slide = own.find((j) => j.kind === 'slide')!;
+    expect([slide.bodyA, slide.bodyB]).toContain(frame);
+    expect(mech.bodyOf[327]).toBe(frame);
   }, 120_000);
 
   // The 42105's steering crossbar, on two blocks of the deck and between four round collars.

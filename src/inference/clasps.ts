@@ -107,6 +107,10 @@ export function onBeams(roles: string[], cyls: WorldCylinder[], connections: Con
 // Hinges that stand upright on it say no more than ball joints do: they let it swing. The 8272
 // Snowmobile's steering arm, a bent beam, hangs on its two link rods and is hinged to the link that
 // draws it, and runs between two plates in front of it and the end of a beam behind.
+// A hinge can also do the work of the side below: it keeps the beam from leaving the track along its own
+// line. So where every hinge stands square to the track, blocks on the two opposite sides square to the
+// hinge are enough. The 42124 Off-Road Buggy's steering beam runs between a fixed beam over it and one
+// under it, and hangs on its two link rods and on the pin of the motor's arm, which runs front to back.
 export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
   const body = groupIntoBodies(count, roles, connections);
   // What joins each body to the others.
@@ -159,15 +163,20 @@ export function beamsInTracks(count: number, roles: string[], cyls: WorldCylinde
     for (const [on, { part, sides }] of tracks) {
       if (body[part] !== on) continue;
       const keepsStraight = (s: { at: number[] }) => Math.max(...s.at) - Math.min(...s.at) >= BESIDE - BESIDE_TOLERANCE;
-      const below = sides.find((s) => s.way.y > 0.9 && keepsStraight(s)); // LDraw's y points down
-      const beside = sides.filter((s) => below && Math.abs(s.way.dot(below.way)) < ANGLE_TOLERANCE);
-      if (!below || beside.length !== 2) continue;
-      // One side with two blocks, and the other with a block between them.
+      // One side with two blocks, and the opposite one with a block between them.
       const between = (at: number, s: { at: number[] }) => at > Math.min(...s.at) - BESIDE_TOLERANCE && at < Math.max(...s.at) + BESIDE_TOLERANCE;
-      if (!beside.some((s) => keepsStraight(s) && beside.some((o) => o !== s && o.at.some((at) => between(at, s))))) continue;
-      const upright = (j: Connection) => Math.abs(new Vector3().subVectors(j.to, j.from).normalize().dot(below.way)) > 1 - ANGLE_TOLERANCE;
-      if (!joins.get(mine)!.every((j) => j.kind === 'ball' || upright(j))) continue;
-      const travel = [below, ...beside].map((s) => travelOf(s.at.map((at): [number, number] => [at - rail.length, at])));
+      const straightened = (pair: typeof sides) => pair.length === 2 && pair[0].way.dot(pair[1].way) < -0.99 && pair.some((s) => keepsStraight(s) && pair.some((o) => o !== s && o.at.some((at) => between(at, s))));
+      const hinges = joins.get(mine)!.filter((j) => j.kind !== 'ball').map((j) => new Vector3().subVectors(j.to, j.from).normalize());
+      // Between two opposite sides the beam can still leave them the third way (`up`), unless it lies on
+      // blocks that way (`bottom`) or a hinge stands that way. No hinge may stand another way.
+      const heldBy = (up: Vector3, bottom: typeof sides): typeof sides | null => {
+        const pair = sides.filter((s) => Math.abs(s.way.dot(up)) < ANGLE_TOLERANCE);
+        return straightened(pair) && hinges.every((h) => Math.abs(h.dot(up)) > 1 - ANGLE_TOLERANCE) ? [...bottom, ...pair] : null;
+      };
+      const below = sides.find((s) => s.way.y > 0.9 && keepsStraight(s)); // LDraw's y points down
+      const held = (below && heldBy(below.way, [below])) ?? (hinges.length && Math.abs(hinges[0].dot(rail.dir)) < ANGLE_TOLERANCE ? heldBy(hinges[0], []) : null);
+      if (!held) continue;
+      const travel = held.map((s) => travelOf(s.at.map((at): [number, number] => [at - rail.length, at])));
       const least = Math.max(...travel.map((r) => r![0]));
       const most = Math.min(...travel.map((r) => r![1]));
       found.push({ male: rail.part, female: part, kind: 'slide', from: rail.start.clone(), to: rail.start.clone().add(rail.dir), extents: { male: [0, 0], female: [least, most], overlap: 0 } });
