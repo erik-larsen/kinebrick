@@ -54,6 +54,19 @@ describe("a turn's first step refused", () => {
     expect(Math.max(...asked)).toBeLessThanOrEqual(0.1 / 3 + 1e-9);
   });
 
+  it('is closed on by the motion found for it, which is not worked out again', () => {
+    const kin = new Kinematics(lever());
+    const inside = kin as unknown as { jointMotion: (joint: number, ...rest: boolean[]) => number[] | null };
+    const search = inside.jointMotion.bind(kin);
+    const from: number[] = [];
+    inside.jointMotion = (joint, ...rest) => {
+      if (kin.jointAngles[0] === 0) from.push(joint);
+      return search(joint, ...rest);
+    };
+    expect(kin.turnJoint(0, 0.1, () => Math.abs(kin.jointAngles[0]) <= 0.012)).toBeGreaterThan(0);
+    expect(from).toHaveLength(1);
+  });
+
   it('stays where it is against something it touches already', () => {
     const { kin, turned } = turn(0, 0.1);
     expect(turned).toBe(0);
