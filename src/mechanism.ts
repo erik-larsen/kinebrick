@@ -60,7 +60,7 @@ export { jointLeftOpen, withoutSlidesOnCouplers } from './inference/joints.ts';
 export { lineUpBalls } from './inference/lineUp.ts';
 export { pinsToFree } from './inference/friction.ts';
 import { pinsToSlide } from './inference/friction.ts';
-export { movePaths } from './inference/loops.ts';
+export { movePaths, pathsBack } from './inference/loops.ts';
 export { restTouch } from './inference/rests.ts';
 
 // rigid     the parts turn together (an axle in an axle hole, a tyre on a rim)

@@ -52,7 +52,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, Pivots, turnsWithAWheel } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -824,9 +824,10 @@ async function start() {
   let handRpm = () => {}; // the box's speed for a part set turning by hand (set below)
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
-  // position or a first step's place visited before is not read again. Dropped when the friction
-  // pins freed or the parts asked to slide change: a reading made before is never right after
-  // that (their keys hold them too; this frees what can't be used again).
+  // position or a first step's place visited before is not read again, nor a row's freed pins at
+  // each Play: 0.3 to 1.0 s of every click on seven rows of 0.5 to 1.1 s (29 December 2026). Their
+  // keys hold the pins freed and the parts asked to slide, so those of before a Reset are right after
+  // it, and serve when the same pins are freed again. Dropped when a slide is asked or taken back.
   const keptReadings = new KeptReadings();
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
@@ -952,7 +953,6 @@ async function start() {
   // `row`: the row of the Mechanisms card they are freed for, whose pins hold again when another row
   // plays; -1, by hand.
   const freePins = (pins: number[], row = -1) => {
-    if (pins.some((pin) => !freed.has(pin) && !holding.has(pin))) keptReadings.clear();
     for (const pin of pins) {
       if (row < 0) rowPins.delete(pin);
       else if (!freed.has(pin)) rowPins.set(pin, row);
@@ -978,7 +978,7 @@ async function start() {
   // end the part kept turning met.
   const freeClutches = (parts: number[]) => {
     for (const p of parts) freed.add(p);
-    // (The kept readings stay: the one this needs was read ahead, see readAhead.)
+    // (The reading this needs was read ahead, see readAhead.)
     readAsBuilt(new Map());
   };
   // Has the helper read the model as freeClutches will, with those clutches freed too, while the part
@@ -988,12 +988,13 @@ async function start() {
   const readAhead = (clutches: number[]) => {
     if (ropesOf(paths, roles).length) return;
     const free = new Set([...readFree(), ...clutches]);
-    const key = keyOfReading(parts, free);
+    const given = keptForFree(clutches);
+    const key = keyOfReading(parts, free, given);
     if (keptReadings.has(key) || aside.has(key)) return;
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, keptForFree(clutches), lasting), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, given, lasting), key });
   };
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
@@ -1196,8 +1197,9 @@ async function start() {
     const pins = new Set([...freed, ...holding, ...more]);
     return isLoaded(parts) ? keptFor(pins) : (loadedPivots.get(freedKey(pins)) ?? null);
   };
-  // The key a reading of the parts so placed is kept by, with the pins `free` freed and the meshes that last.
-  const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)};m${[...lasting].filter((name) => !builtMeshes.has(name)).sort().join(',')}`;
+  // The key a reading of the parts so placed is kept by, with the pins `free` freed, the kept pins it is given and the
+  // meshes that last.
+  const keyOfReading = (placed: PlacedPart[], free: Set<number>, given: number[] | Pivots | null) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid, given)};m${[...lasting].filter((name) => !builtMeshes.has(name)).sort().join(',')}`;
   // `shifted` and `geared`: see Collisions.watch.
   function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     const wasMech = mech;
@@ -1208,7 +1210,8 @@ async function start() {
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, keptForFree(), slid, touching, lasting));
+    const given = keptForFree();
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free, given), () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
@@ -2186,8 +2189,7 @@ async function start() {
       obj.matrix.copy(loadedShapeMatrices[i]);
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     });
-    paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
-    if (freed.size || holding.size || slid.size) keptReadings.clear();
+    pathsBack(paths, startPaths);
     freed.clear();
     holding.clear();
     rowPins.clear();
