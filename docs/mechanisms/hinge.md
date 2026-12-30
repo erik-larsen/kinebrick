@@ -77,8 +77,8 @@ Each detail by the set it first appears in.
 | side stand | 2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) | 1 |
 | rear door | 2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure) | 1 |
 | side panels | 2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure) | 1 |
-| light mast | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
-| seats | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 1 |
+| light mast | 2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder) | 1 |
+| seats | 2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder) | 1 |
 | king pin | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | container doors | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | bucket | 2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1) | 1 |
@@ -343,7 +343,7 @@ Each detail by the set it first appears in.
 - *rear door:* The rear door, with the spare wheel on it, swings open, and the white tray inside slides out. (works)
 - *side panels:* The side panel at the back on each side flips up, showing the first aid kit and fire extinguisher stowed behind it. (works)
 
-**2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
+**2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder)**
 
 - *light mast:* The light mast, lying along the roof, swings up at the back of the truck to stand upright with its lamp on top. (works)
 - *bonnet:* The bonnet, with the grille and headlights, tips up and forward to show the engine. (works)

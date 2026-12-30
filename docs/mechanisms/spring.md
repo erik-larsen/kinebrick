@@ -192,7 +192,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* Shock absorbers on each axle let the track units rise and fall. (skipped)
 
-**2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
+**2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder)**
 
 - *suspension:* The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall. (works)
 
