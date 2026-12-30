@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, noteMet, placesOf, type Played, SPRING_PRESSED, springsOut, turnedHome, wentHome } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, offPlace, noteMet, placesOf, type Played, SPRING_PRESSED, springsOut, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -135,6 +135,13 @@ describe('how far the new row must work its controls', () => {
     expect(leastWays([0.3, 20])).toEqual([1, 8]);
     expect(leastWays([0])).toEqual([1]);
   });
+});
+
+it('a row lists what each of its controls moves', () => {
+  const one = (part: number, shows: number) => ({ part, ref: '', reach: [0, 1] as [number, number], open: [false, false] as [boolean, boolean], shows: [[shows, -1]] as [number, number][] });
+  const sticks = { control: 829, moves: [[576, -1]] as [number, number][], controls: [one(829, 576), one(840, 578)] };
+  expect([829, 840, 576, 578, 577].map((p) => lists(sticks, p))).toEqual([true, true, true, true, false]);
+  expect(lists({ control: 539, moves: [[578, -1]] }, 578)).toBe(true);
 });
 
 describe("an earlier row's control", () => {
