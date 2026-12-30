@@ -8285,6 +8285,7 @@ export class Kinematics {
     this.drag = new Drag(was.together);
     [this.drag.loosePins, this.drag.pinsLetGo] = [was.loosePins, was.pinsLetGo];
     if (was.pushCut) [this.drag.cut, this.drag.pushCut] = [was.cut, true];
+    if (this.lastStep?.drag === was) this.lastStep = { ...this.lastStep, drag: this.drag }; // the same pull goes on: a motor at its end chooses its holds afresh in each frame
   }
 
   // The free-parts rule's holds give way where they block (decision 319): a free part stays where it is
