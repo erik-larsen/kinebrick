@@ -674,9 +674,34 @@ async function wheel(page: Page, info: Info) {
         })()`)) as Place,
       );
     };
+    // The view goes round with the wheel, about the wheel's own middle, by as much as its axle went round on the ground: the
+    // face stays turned to the camera, and the wheel is drawn where it was. A model with one track or one wheel turned goes
+    // round (the 42095 most of a circle), and seen from where it began its wheel would come to stand edge-on, where the page
+    // takes the pointer's way for a push along the wheel, there and back again as it goes round, and then to show its other
+    // side, where the same way round on the screen turns it back.
+    let [axleAt, viewWent, leastSeen] = [null as number | null, 0, 1];
+    const goRound = async () => {
+      const [now, seen] = (await page.evaluate(`(() => {
+        const k = window.kinebrick, s = k.setup, { point, dir } = k.kin.jointAxisNow(k.kin.parentLink(k.mech.bodyOf[${w.part}]).joint);
+        const at = point.clone().setFromMatrixPosition(k.matrices()[${w.part}]);
+        const middle = point.clone().addScaledVector(dir, at.sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
+        const axle = dir.clone().transformDirection(s.ldrawSpace.matrixWorld), now = Math.atan2(axle.z, axle.x);
+        const by = ${axleAt} === null ? 0 : ${axleAt} - now;
+        if (Math.abs(by) > 1e-6) {
+          for (const p of [s.camera.position, s.controls.target]) p.sub(middle).applyAxisAngle(p.clone().set(0, 1, 0), by).add(middle);
+          s.controls.update();
+          s.camera.updateMatrixWorld(true);
+        }
+        return [now, Math.abs(middle.sub(s.camera.position).normalize().dot(axle))];
+      })()`)) as [number, number];
+      if (axleAt !== null) viewWent += Math.atan2(Math.sin(now - axleAt), Math.cos(now - axleAt));
+      axleAt = now;
+      leastSeen = Math.min(leastSeen, seen);
+    };
     const hand = {
       hub: async () => {
         await stands();
+        await goRound();
         return hub();
       },
       moveTo: (x: number, y: number) => page.mouse.move(x, y),
@@ -692,7 +717,7 @@ async function wheel(page: Page, info: Info) {
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(led.late ? { movesLate: led.late } : {}), mostAtAMove: round(led.most), turnedBack: led.turnedBack, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(led.late ? { movesLate: led.late } : {}), mostAtAMove: round(led.most), turnedBack: led.turnedBack, viewWent: Math.round((viewWent * 180) / Math.PI), leastSeen: Math.round(leastSeen * 100) / 100, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
