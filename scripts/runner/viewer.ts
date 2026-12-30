@@ -31,7 +31,7 @@ const CHIP_ROWS = ['8859-1 4', '42000-1 3', '42038-1 1', '42021-1 6', '42105-1 4
 // gets less far in that time (the 42113's motor 265 degrees here, 191 on a runner, and a part of its function 5 read
 // under 1 LDU so). The 42113's function 3 ends in time, but its part swings and is read where it is just then. Until the
 // sweep keeps the furthest turn and waits for a motor that still turns, only this machine's reading of them counts.
-const CLOCK_ROWS = ['42055-1 3', '42082-1 4', '42082-1 6', '42113-1 3', '42113-1 4', '42113-1 5', '42124-1 1'];
+const CLOCK_ROWS = ['42055-1 3', '42082-1 4', '42082-1 6', '42113-1 3', '42113-1 4', '42113-1 5', '42124-1 1', '42109-1 3'];
 // The runs whose records have a row for each function, so that single rows can be played. In the others a set is
 // played whole.
 const BY_ROW = ['sweep', 'play'];
