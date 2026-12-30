@@ -1,0 +1,54 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+
+// A step of a turn goes by the motion halfway through it (motionHalfway in src/kinematics.ts), so that a stroke out and the
+// stroke back are each other's mirror. Gone by the motion at each step's start, what the loops don't hold crept on with every
+// stroke, by more the longer the frames: an arm of the 42022's steering by 0.23 degrees a round at 17 ms a frame.
+const DEGREES = 180 / Math.PI;
+const rows = [
+  { name: "the 42022 Hot Rod's steering", set: '42022-1', fn: 1, swing: 0.2 },
+  { name: "the 42000 Grand Prix Racer's front arms", set: '42000-1', fn: 6, swing: 0.1 },
+];
+
+// The function's control, on the ground or lifted as its row is, turned `rounds` times up and down by `swing` radians, with no contacts: how far the joint that is
+// furthest from where it stood a round before is from there, in degrees, for each round; and the searches made for a step.
+async function strokes(set: string, fn: number, swing: number, step: number, rounds: number) {
+  const { model, functions } = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8')).curated;
+  const row = functions[fn - 1];
+  const part = Number(/^p(\d+)/.exec([row.control].flat()[0])![1]);
+  const { mech, kin: built } = await loadModel(row.model ?? model, true);
+  const kin = new Kinematics(mech, { lifted: !!row.lifted });
+  kin.scrub = built.scrub;
+  const body = mech.bodyOf[part];
+  const { joint } = kin.parentLink(body)!;
+  kin.drag.turning = { joint, grabbed: body };
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const search = kin.jointMotion.bind(kin);
+  let searches = 0;
+  kin.jointMotion = (...args) => (searches++, search(...args));
+  const n = Math.round(swing / step);
+  const crept: number[] = [];
+  for (let round = 0; round < rounds; round++) {
+    const was = kin.jointAngles.slice();
+    for (const way of [1, -1, -1, 1]) for (let i = 0; i < n; i++) expect(Math.abs(kin.turnJoint(joint, way * step, () => true))).toBeCloseTo(step, 9);
+    crept.push(Math.max(...kin.jointAngles.map((a, k) => (mech.joints[k].kind === 'revolute' ? Math.abs(a - was[k]) * DEGREES : 0))));
+  }
+  return { crept, searches: searches / (4 * n * rounds) };
+}
+
+describe.each(rows)('strokes there and back of $name', ({ set, fn, swing }) => {
+  const missing = !existsSync('ldraw/parts') || !existsSync('omr');
+  // The first round may settle what stood a little apart as built. What is left after it goes with the cube of the step: 0.002
+  // degrees for the 42000 at 0.027 radian, 0.011 at 0.05, two steps to a side. By the motion at each step's start it was 0.024 to 0.097.
+  it.skipIf(missing).each([0.007, 0.027, 0.05])('bring every joint back, in steps of %d radian', async (step) => {
+    const { crept } = await strokes(set, fn, swing, step, 4);
+    expect(Math.max(...crept.slice(1))).toBeLessThan(0.015);
+  }, 120_000);
+
+  it.skipIf(missing)('foretell the motion halfway from the last step: a search more only where a stroke begins', async () => {
+    const { searches } = await strokes(set, fn, swing, 0.01, 2);
+    expect(searches).toBeLessThan(1.4);
+  }, 120_000);
+});

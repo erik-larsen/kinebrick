@@ -786,6 +786,13 @@ interface SearchInputs {
 }
 
 // What tells a contact a turn only brushes from one that stops it (see Kinematics.brushesPast, Collisions.grazes).
+// What was found where a step of a turn began (see Kinematics.motionForetold): the motion, how fast each joint went in it, a slide
+// too, and by how much those rates had changed over the step before, for each unit of its way (null where that says nothing).
+interface StepStart {
+  motion: number[];
+  rates: number[];
+  bend: number[] | null;
+}
 export interface Grazes {
   let(a: number, b: number): void; // two parts are let by, as long as they are no deeper into each other than GRAZE_DEEP
   hold(a: number, b: number): void; // and no longer
@@ -795,6 +802,14 @@ export interface Grazes {
   forgetClear(): void; // those let by that no longer overlap are held again
   stands(): boolean; // whether the parts may stand where they are now, asked by the look past a contact alone: a refusal then is no stop the turn made
 }
+// The motion halfway through a step is foretold from the last one (see motionForetold) where no joint's rate has changed since by
+// more than this share of the fastest's: by more, it is another motion, and not the same one a step on.
+const FORETOLD_CHANGE = 0.1;
+// Nor where the rates now change by another measure than over the step before, by more than this share: a spring has come to its
+// end, or a part to a stop.
+const FORETOLD_BEND = 0.03;
+// Nor over a step more than this many times as long as the last: what a short step tells reaches no further.
+const FORETOLD_REACH = 4;
 // A contact that comes clear within this turn of the control (radians) is one it only brushes, looked for in steps of GRAZE_STEP.
 const GRAZE_REACH = 0.05;
 const GRAZE_STEP = 0.01;
@@ -1052,7 +1067,7 @@ export class Kinematics {
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
-  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, and how many before it running were exact too
+  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number; size: number; start: StepStart } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, how many before it running were exact too, how long it was, and what was found where it began
   private loopJoints: Set<number> | null = null;
   private turningRows: Int32Array | null = null; // each body's three turning rows of the tree basis, in order (see turningIn) // the joints in closed loops of joints (see inLoop), once worked out
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
@@ -9270,18 +9285,26 @@ export class Kinematics {
     return turned;
   }
 
-  // The motion for a step of a turn that carries the model about on the ground though no wheel is turned: as
-  // it is halfway through the step, where the step's own motion is the one at its start. Taken from the
-  // start, a step out and the step back over it are not each other's mirror, and the model doesn't come
-  // back to where it was: the 8826 ATX Sport Cycle, whose raked handlebars roll it as they turn, stood
-  // 0.54 LDU on and its wheels up to 0.8 degrees round after 0.8 radian out and back. A model held still
-  // while it is steered has no such error, and one with loops takes some of it out as they close: neither
-  // is worked so. Where the slip passes from one wheel to another in the step (as few parts move as can,
-  // see leastTiers), the halfway motion is of the same side both ways too. Null where there is none, or a
-  // joint runs wild in it.
-  private motionHalfway(joint: number, motion: number[], step: number): number[] | null {
-    if (this.contactTreads.length === 0 || this.options.lifted || this.drag.turning?.joint !== joint || this.wheelTurned(joint) || !this.mech.joints.every((_, j) => this.inTree(j))) return null;
-    if (this.frames.every((f) => this.drag.held.has(f) || motion.slice(6 * f, 6 * f + 6).every((x) => Math.abs(x * step) <= 1e-9))) return null;
+  // The motion for a step of a drag's turn: as it is halfway through the step, where the step's own motion is the one at its
+  // start. Taken from the start, a step ends a little off, by more the longer it is, and a step out and the step back over it are
+  // not each other's mirror. Closing the loops puts right what they hold, and nothing else: an arm that only hangs on one of the
+  // parts crept on by 0.23 degrees with each stroke of the 42022 Hot Rod's steering at 17 ms a frame, 0.05 at 4 ms, until it met
+  // a part and stopped the motor, and the 42000 Grand Prix Racer's front arms by 0.07 degrees, until the swing died away.
+  // Foretold from the last step where that tells it (see motionForetold), and else looked for halfway, which takes a search.
+  // A model with no loops that stands on its tyres is looked for halfway in each step that carries it about though no wheel is
+  // turned: the 8826 ATX Sport Cycle, whose raked handlebars roll it as they turn, stood 0.54 LDU on and its wheels up to 0.8
+  // degrees round after 0.8 radian out and back. Where the slip passes from one wheel to another in the step (as few parts move
+  // as can, see leastTiers), the halfway motion is of the same side both ways too. Null where there is none, or a joint runs
+  // wild in it: then the step goes by the motion at its start. `was`: the joints' rates in that (see ratesOf).
+  private motionHalfway(joint: number, motion: number[], step: number, was: number[]): number[] | null {
+    if (this.drag.turning?.joint !== joint) return null;
+    const carried = this.contactTreads.length > 0 && !this.options.lifted && !this.wheelTurned(joint) && this.mech.joints.every((_, j) => this.inTree(j));
+    if (carried) {
+      if (this.frames.every((f) => this.drag.held.has(f) || motion.slice(6 * f, 6 * f + 6).every((x) => Math.abs(x * step) <= 1e-9))) return null;
+    } else {
+      const foretold = this.motionForetold(joint, motion, step, was);
+      if (foretold) return foretold;
+    }
     const state = this.stepState();
     const flags = [this.played, this.stepByTiers, this.gripped] as const;
     try {
@@ -9290,27 +9313,68 @@ export class Kinematics {
       let half = this.jointMotion(joint);
       if (half && wild(half)) half = this.calmMotion(joint, wild, -1);
       if (!half || this.played) return null;
-      const now = this.mech.joints.map((_, j) => this.jointRate(half, j));
+      const rates = this.ratesOf(half);
       // Those joint rates, and the roots' motion, on the bodies where the step starts.
       this.restoreStepState(state);
-      const out = new Array(motion.length).fill(0);
-      for (const body of this.order) {
-        const link = this.parentLink(body);
-        if (!link) {
-          for (let c = 0; c < 6; c++) out[6 * body + c] = half[6 * body + c];
-          continue;
-        }
-        const j = this.mech.joints[link.joint];
-        const pose = this.poses[link.parent];
-        const w = axisOf(j.from, j.to).transformDirection(pose).multiplyScalar(j.bodyA === link.parent ? now[link.joint] : -now[link.joint]);
-        const v = j.from.clone().applyMatrix4(pose).cross(w);
-        [w.x, w.y, w.z, v.x, v.y, v.z].forEach((x, c) => (out[6 * body + c] = out[6 * link.parent + c] + x));
-      }
-      return out;
+      if (carried) return this.motionOf(rates, half);
+      return this.motionWith(motion, rates.map((x, j) => x - was[j]), half.map((x, c) => x - motion[c]));
     } finally {
       this.restoreStepState(state);
       [this.played, this.stepByTiers, this.gripped] = flags;
     }
+  }
+
+  // The motion halfway through a step, foretold with no search: what changed in the motion from where the last step began to where
+  // this one does goes on changing so. The joints' rates, and the roots' motion: the model as a whole moves on too. Null where the
+  // last step doesn't tell it: none before this one, or on play, or the other way, or from another place; a step much longer than
+  // it (FORETOLD_REACH); or a motion that changes at once (see bendSince). `rates`: the joints' in `motion`.
+  private motionForetold(joint: number, motion: number[], step: number, rates: number[]): number[] | null {
+    const last = this.lastStep;
+    if (!last || last.played || last.joint !== joint || last.way !== Math.sign(step) || Math.abs(step) > FORETOLD_REACH * last.size || !this.jointAngles.every((a, k) => a === last.angles[k])) return null;
+    const bend = this.bendSince(last, rates);
+    const most = Math.max(1, ...rates.map(Math.abs));
+    if (!bend || (last.start.bend && bend.some((x, j) => Math.abs(x - last.start.bend![j]) * last.size > FORETOLD_BEND * most))) return null;
+    const share = Math.abs(step) / 2 / last.size;
+    return this.motionWith(motion, rates.map((x, j) => share * (x - last.start.rates[j])), motion.map((x, c) => share * (x - last.start.motion[c])));
+  }
+
+  // By how much each joint's rate has changed since the last step began, for each unit of that step's way; null where one has
+  // changed by so much that it is another motion (FORETOLD_CHANGE).
+  private bendSince(last: { size: number; start: StepStart }, rates: number[]): number[] | null {
+    const most = Math.max(1, ...rates.map(Math.abs));
+    if (rates.some((x, j) => Math.abs(x - last.start.rates[j]) > FORETOLD_CHANGE * most)) return null;
+    return rates.map((x, j) => (x - last.start.rates[j]) / last.size);
+  }
+
+  // Each joint's rate in a motion (see anyJointRate).
+  private ratesOf(motion: number[]): number[] {
+    return this.mech.joints.map((_, j) => this.anyJointRate(motion, j));
+  }
+
+  // The motion in which each joint of the tree goes at `rates`, and each root as in `roots`, on the bodies where they are.
+  private motionOf(rates: number[], roots: number[]): number[] {
+    const out = new Array(roots.length).fill(0);
+    for (const body of this.order) {
+      const link = this.parentLink(body);
+      if (!link) {
+        for (let c = 0; c < 6; c++) out[6 * body + c] = roots[6 * body + c];
+        continue;
+      }
+      const j = this.mech.joints[link.joint];
+      const pose = this.poses[link.parent];
+      const along = axisOf(j.from, j.to).transformDirection(pose).multiplyScalar(j.bodyA === link.parent ? rates[link.joint] : -rates[link.joint]);
+      const w = j.kind === 'slide' ? new Vector3() : along;
+      const v = j.kind === 'slide' ? along : j.from.clone().applyMatrix4(pose).cross(w);
+      [w.x, w.y, w.z, v.x, v.y, v.z].forEach((x, c) => (out[6 * body + c] = out[6 * link.parent + c] + x));
+    }
+    return out;
+  }
+
+  // `motion` with each joint going faster by `rates`, and each root by `roots`. What else is in it, it keeps: a ball joint turns
+  // about more than the axis its rate is told by.
+  private motionWith(motion: number[], rates: number[], roots: number[]): number[] {
+    const more = this.motionOf(rates.map((x, j) => (this.mech.joints[j].kind === 'ball' ? 0 : x)), roots);
+    return motion.map((x, c) => x + more[c]);
   }
 
   // `kept`: the motion the last turn found for this one's first step (see turnJoint); `keep` hears
@@ -9509,7 +9573,8 @@ export class Kinematics {
       const asFound = motion;
       if (!halved) step1 = { motion, played, stepByTiers: this.stepByTiers, gripped: this.gripped, endHeld: [...this.endHeld], endSlack: this.endSlack };
       halved = false;
-      if (!played) motion = this.motionHalfway(joint, motion, step) ?? motion;
+      const startRates = this.ratesOf(motion); // read before the parts move
+      if (!played) motion = this.motionHalfway(joint, motion, step, startRates) ?? motion;
       // How far each joint should turn in the step, and how far it has. Not a resting body's.
       const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
       const largest = Math.max(...predicted.map(Math.abs));
@@ -9773,8 +9838,9 @@ export class Kinematics {
       strayHeld = [];
       this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
-      const ran = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep.exact + 1 : 1;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
+      const ranOn = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep : null;
+      const ran = ranOn ? ranOn.exact + 1 : 1;
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)), size: Math.abs(step), start: { motion: asFound, rates: startRates, bend: ranOn && this.bendSince(ranOn, startRates) } };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never
