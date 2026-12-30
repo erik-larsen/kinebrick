@@ -161,6 +161,41 @@ describe('what a row slid first, put back for the next row', () => {
     expect([...k.turnedHome]).toEqual([]); // a trial is no turn home
   }, 120_000);
 
+  // The page draws between two pauses: with more than one turn of a joint in a piece, one took half a second there.
+  it.skipIf(!ready('42055-1', 2))("the 42055's trial pauses after each turn of a joint", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 2));
+    runSteps(k.run(true));
+    workFirst(k, 3153, 32, null);
+    const steps = k.putBack([3153], []);
+    const kin = Object.getPrototypeOf(k.kin);
+    const turnJoint = kin.turnJoint;
+    let turns = 0;
+    let inside = false;
+    kin.turnJoint = function (...given: unknown[]) {
+      if (inside) return turnJoint.apply(this, given);
+      turns++;
+      inside = true;
+      try {
+        return turnJoint.apply(this, given);
+      } finally {
+        inside = false;
+      }
+    };
+    const most: number[] = [];
+    try {
+      for (let done = false; !done; ) {
+        const read = k.count.read;
+        turns = 0;
+        done = steps.next().done;
+        if (k.count.read === read) most.push(turns); // (else a piece of its own length: the lever's shift, read afresh)
+      }
+    } finally {
+      kin.turnJoint = turnJoint;
+    }
+    expect(most.length).toBeGreaterThan(50);
+    expect(Math.max(...most)).toBe(1);
+  }, 120_000);
+
   // Reset, or Play on another row, ends the steps between two pauses: the trial leaves nothing behind.
   it.skipIf(!ready('42055-1', 2))("the 42055's trial, ended half way, leaves the model as it stood and nothing held", async () => {
     const k: any = await firstStepsViewer(rowOf('42055-1', 2));

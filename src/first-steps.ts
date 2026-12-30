@@ -333,7 +333,11 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
   const from = slides ? 0 : fromAsBuilt(k, part, stepOffset(k, part));
   yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
   if (isBack(k, part)) return null;
+  // (A pause after each question to the solver, as after each piece of a turn: on the 42055 these made one piece of half
+  // a second with the barred turn before them and the first trial after.)
+  yield;
   const met = metGoingHome(k, part);
+  yield;
   // (Not isBack's 0.02: the 41999's shell bars its door from 0.01 radians on.)
   const inWay = worked.filter((control) => control !== part && Math.abs(stepOffset(k, control)) > 1e-3 && movesApart(k, control, held, met));
   // A control may be barred in its turn by the part, half way home: the 41999's shell by its door (function 7). Then
@@ -400,6 +404,7 @@ function* clearsTheWay(k: any, part: number, out: number | null, controls: numbe
     } finally {
       letGo();
     }
+    yield;
   }
   return { part: yield* turnTo(turned, 0), controls: all };
 }

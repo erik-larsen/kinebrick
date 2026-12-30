@@ -9,7 +9,7 @@ import type { Kinematics } from './kinematics.ts';
 
 // A joint turned `angle`, as kin.turnJoint turns it: in one call where `slice` is at least the
 // angle (Infinity: always), else in pieces of `slice`, with a yield after each but the last, till
-// it's turned or a piece falls short, and then the rest in one call. How far it turned.
+// it's turned or a piece falls short, and then, after one more, the rest in one call. How far it turned.
 export function* turnInPieces(kin: Kinematics, joint: number, angle: number, allowed: () => boolean, slice: number): Generator<void, number> {
   if (!(slice < Math.abs(angle))) return kin.turnJoint(joint, angle, allowed);
   // The pieces on the whole call's own grid: as many equal pieces as the whole call's steps of
@@ -26,8 +26,9 @@ export function* turnInPieces(kin: Kinematics, joint: number, angle: number, all
     if (Math.abs(angle - turned) < 1e-12) return turned;
     // A piece that fell short (it met something): the rest in one call, which goes on past it where
     // a whole turn would (giving way, see turnJointGivingWay), or not.
-    if (Math.abs(went - piece) > 1e-12) return turned + kin.turnJoint(joint, angle - turned, allowed);
+    const short = Math.abs(went - piece) > 1e-12;
     yield;
+    if (short) return turned + kin.turnJoint(joint, angle - turned, allowed);
   }
 }
 
