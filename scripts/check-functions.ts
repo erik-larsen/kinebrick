@@ -316,6 +316,7 @@ interface Checked {
   freedFor?: { pin: string; for: string }[]; // each pin freed, and the part it was freed for: the control, a part in `moves`, or the control after its first steps (decision 304)
   onPlay?: number; // how far its drags went on play, all ways together (radians, or LDU for a push; see Kinematics.onPlay): a record, read beside `turned`
   pivoted?: { slide: number; rise: number; tyre: string }; // a steered tyre on the ground pivoted about its steering axis, sliding and rising this much at most (LDU for each radian of the control; see Kinematics.pivoted): used, not needed, so read beside the result
+  guided?: string[]; // the contacts that only kept a loose part where it was, so that the control went on past them (see Kinematics.guidesPast): a record, nothing is judged by it
   plungedPast?: Record<string, number>; // each drive shaft's sliding end that went further along than its axles' holes give, and by how much at most (LDU; see Kinematics.notePlunged): a record, nothing stops it there
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
   detail?: string; // the part the cause is about
@@ -556,6 +557,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   let catches: Catch[] = [];
   let at: Vector3[] = [];
   let startMatrices: Matrix4[] = [];
+  // The contacts that kept a loose part where it was, for the function being checked, whichever solver met them (see `guided`).
+  const guided: Kinematics['guided'] = [];
   // Whether the function being checked has the model lifted off the ground (see Fn.lifted).
   let lifted = false;
   const use = (now: { parts: PlacedPart[]; mech: Mechanism; kin: Kinematics }) => {
@@ -571,6 +574,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin = new Kinematics(mech, { lifted });
       kin.scrub = scrub;
     }
+    kin.guided = guided;
     if (AIR_HELD) kin.holdByAir(airHeldAsBuilt(mech, parts, pairings));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
@@ -3070,12 +3074,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       k.scrub = modelScrub;
     }
     plungedPast.clear();
+    guided.length = 0;
     scrubRaised = 0;
     try {
       found = checkOne(fn, priors[i]);
       if (scrubRaised > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, scrub: scrubRaised };
       if (kin.onPlay > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, onPlay: round(kin.onPlay) };
       if (plungedPast.size && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, plungedPast: Object.fromEntries([...plungedPast].map(([i, ldu]) => [name(i), round(ldu)])) };
+      if (guided.length && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, guided: [...new Set(guided.map((g) => `${name(g.a)} against ${name(g.b)} at ${round(g.at)}, held between ${g.between.map(name).join(' and ')}`))] };
       const p = kin.pivoted as { slide: number; rise: number; tread: number } | null;
       if (p && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, pivoted: { slide: round(p.slide), rise: round(p.rise), tyre: name(mech.treads[p.tread].part) } };
     } catch (err) {
@@ -3838,8 +3844,9 @@ async function main() {
             const pivoted = shares.reduce<Checked['pivoted']>((most, c) => (c!.pivoted && (!most || Math.max(c!.pivoted.slide, c!.pivoted.rise) > Math.max(most.slide, most.rise)) ? c!.pivoted : most), undefined);
             const seconds = Math.round(shares.reduce((sum, c) => sum + (c!.seconds ?? 0), 0) * 10) / 10;
             const collisionStops = shares.flatMap((c) => c!.collisionStops ?? []);
+            const guided = [...new Set(shares.flatMap((c) => c!.guided ?? []))];
             const peak = Math.max(0, ...shares.map((c) => c!.peak ?? 0));
-            checked[i] = combined ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(Object.keys(past).length ? { plungedPast: past } : {}), ...(collisionStops.length ? { collisionStops } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
+            checked[i] = combined ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(Object.keys(past).length ? { plungedPast: past } : {}), ...(collisionStops.length ? { collisionStops } : {}), ...(guided.length ? { guided } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
           } else {
             // A control that failed as one process would have failed the function there too.
             const error = shares.find((c) => c && !c.way);

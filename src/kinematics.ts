@@ -8170,7 +8170,8 @@ export class Kinematics {
     if (TRACE) trace({ event: found === null ? 'not guided' : 'guided', joint, at, a, b, rocking: rocking.length, held: found });
     if (found === null) drag.unguided.set(key, at);
     else {
-      this.guided.push({ joint, way, at, a, b, held: found });
+      const { bodyA, bodyB } = this.mech.joints[found];
+      this.guided.push({ joint, way, at, a, b, held: found, between: [this.mech.bodies[bodyA].parts[0], this.mech.bodies[bodyB].parts[0]] });
       // It rocked for nothing on the way here too: the drag so far is taken again with it held from where it began, if it comes as
       // far so. Kept as it had tilted, the 42021 Snowmobile's beam p5 met the frame again at 0.12 radian, level at 0.22.
       const far = drag.wayFrom ? at - drag.wayFrom.state.state.jointAngles[joint] : 0;
@@ -8180,7 +8181,8 @@ export class Kinematics {
   }
 
   // The contacts that kept a loose part where it was and let the control go on (see guidesPast), for who counts them.
-  readonly guided: { joint: number; way: number; at: number; a: number; b: number; held: number }[] = [];
+  // `held`: the joint held for it, and `between`: a part of each body on it.
+  guided: { joint: number; way: number; at: number; a: number; b: number; held: number; between: [number, number] }[] = [];
 
   // A control turned back lets go of the joints held for it on its way out (see guidesPast): the loose parts rock back first.
   private letRockersGo(way: number) {
