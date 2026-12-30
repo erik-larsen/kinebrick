@@ -802,6 +802,9 @@ describe('the ends a part kept turning finds', () => {
   it.skipIf(missing(TELEHANDLER))("costs the frame that turns back no more either (the 8283's steering)", async () => {
     const { ends, most, running } = await played(TELEHANDLER, 264, 5);
     expect(ends.length).toBeGreaterThanOrEqual(2);
+    // At its end it chooses its holds afresh in each frame, and still tells its dead point by the step before.
+    expect(ends[0]).toBeCloseTo(7.713, 2);
+    expect(ends[1]).toBeCloseTo(-0.688, 2);
     expect(most).toBeLessThanOrEqual(10);
     expect(running).toBe(true);
   }, 120_000);
