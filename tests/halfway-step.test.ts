@@ -52,3 +52,22 @@ describe.each(rows)('strokes there and back of $name', ({ set, fn, swing }) => {
     expect(searches).toBeLessThan(1.4);
   }, 120_000);
 });
+
+// The 42122 Jeep Wrangler's steering linkage fits exactly only as built: halfway through its first step there is an exact motion
+// still, but another one, that swings a part 4 LDU off and leaves the gear at a dead point a step on.
+const jeep = '42122-1';
+it.skipIf(!existsSync('ldraw/parts') || !existsSync('omr')).each([0.01, 0.0267, 0.035])("the 42122 Jeep Wrangler's steering goes on past its first step, in steps of %d radian", async (step) => {
+  const { model, functions } = JSON.parse(readFileSync(`data/sets/${jeep}.json`, 'utf-8')).curated;
+  const { mech, kin: built } = await loadModel(functions[0].model ?? model, true);
+  for (const way of [1, -1]) {
+    const kin = new Kinematics(mech, { lifted: !!functions[0].lifted });
+    kin.scrub = built.scrub;
+    const body = mech.bodyOf[85];
+    const { joint } = kin.parentLink(body)!;
+    kin.drag.turning = { joint, grabbed: body };
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    let turned = 0;
+    for (let i = 0; i < Math.round(0.21 / step); i++) turned += kin.turnJoint(joint, way * step, () => kin.atLimit() === null);
+    expect(Math.abs(turned)).toBeGreaterThan(0.17);
+  }
+}, 120_000);

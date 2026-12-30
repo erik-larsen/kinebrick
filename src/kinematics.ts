@@ -808,6 +808,10 @@ const FORETOLD_CHANGE = 0.1;
 // Nor where the rates now change by another measure than over the step before, by more than this share: a spring has come to its
 // end, or a part to a stop.
 const FORETOLD_BEND = 0.03;
+// Nor is one looked for halfway taken where a joint's rate differs from the start's by more than this share of the fastest's. In
+// 23 rows of as many kinds none differed by more than 0.06; the 42122 Jeep Wrangler's steering, whose linkage fits exactly only as
+// built, had one halfway through its first step that differed by 3 to 8 times, swung a part 4 LDU off and stopped it a step on.
+const HALFWAY_CHANGE = 0.5;
 // Nor over a step more than this many times as long as the last: what a short step tells reaches no further.
 const FORETOLD_REACH = 4;
 // A contact that comes clear within this turn of the control (radians) is one it only brushes, looked for in steps of GRAZE_STEP.
@@ -9294,8 +9298,8 @@ export class Kinematics {
   // A model with no loops that stands on its tyres is looked for halfway in each step that carries it about though no wheel is
   // turned: the 8826 ATX Sport Cycle, whose raked handlebars roll it as they turn, stood 0.54 LDU on and its wheels up to 0.8
   // degrees round after 0.8 radian out and back. Where the slip passes from one wheel to another in the step (as few parts move
-  // as can, see leastTiers), the halfway motion is of the same side both ways too. Null where there is none, or a joint runs
-  // wild in it: then the step goes by the motion at its start. `was`: the joints' rates in that (see ratesOf).
+  // as can, see leastTiers), the halfway motion is of the same side both ways too. Null where there is none, a joint runs
+  // wild in it, or it is another motion (HALFWAY_CHANGE): then the step goes by the motion at its start. `was`: the joints' rates in that (see ratesOf).
   private motionHalfway(joint: number, motion: number[], step: number, was: number[]): number[] | null {
     if (this.drag.turning?.joint !== joint) return null;
     const carried = this.contactTreads.length > 0 && !this.options.lifted && !this.wheelTurned(joint) && this.mech.joints.every((_, j) => this.inTree(j));
@@ -9317,6 +9321,7 @@ export class Kinematics {
       // Those joint rates, and the roots' motion, on the bodies where the step starts.
       this.restoreStepState(state);
       if (carried) return this.motionOf(rates, half);
+      if (rates.some((x, j) => Math.abs(x - was[j]) > HALFWAY_CHANGE * Math.max(1, ...was.map(Math.abs)))) return null;
       return this.motionWith(motion, rates.map((x, j) => x - was[j]), half.map((x, c) => x - motion[c]));
     } finally {
       this.restoreStepState(state);
