@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, stopsOf } from '../scripts/drags/places.ts';
+import { cardStops, carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, stopsOf } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -161,4 +161,11 @@ describe('what the earlier row left in the way', () => {
     expect(broughtBy[0]).toBeGreaterThan(50);
     expect(broughtBy[1]).toBeLessThan(0.01);
   }, 60_000);
+
+  it("is told by the card, where it has a row of several controls", () => {
+    const blocked = [{ part: 242, met: [[244, 249], [38, 244]] }];
+    expect(seenBy({ cardTurn: () => ({ blocked }) }, cardStops)).toEqual(blocked);
+    expect(seenBy({ cardTurn: () => null }, cardStops)).toEqual([]);
+    expect(seenBy({}, cardStops)).toEqual([]);
+  });
 });

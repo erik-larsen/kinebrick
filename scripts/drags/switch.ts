@@ -61,7 +61,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
-import { carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, stopsOf } from './places.ts';
+import { cardStops, carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, stopsOf } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -173,13 +173,16 @@ async function measuredAgainst(page: Page, row: PanelRow, control: number): Prom
   return -1;
 }
 
-// The controls a row works, the first first, each as it is measured. A motor's housing does not turn, so a part of
+// The controls a row works, the first first.
+const controlParts = (row: PanelRow): number[] => [...new Set([row.control, ...(row.controls ?? []).map((c) => c.part)])];
+
+// Each of them as it is measured. A motor's housing does not turn, so a part of
 // what turns in it is measured in its place (as panel.ts measures such a row): the 42109's, 8258's and 9397's
 // switches failed on "the new row's control did not move" with the motor's output turning (18 December 2026). The
 // earlier row's control is still measured as listed, so a motor row played first is not seen to go on.
 async function controlsOf(page: Page, row: PanelRow): Promise<Seen[]> {
   const of: Seen[] = [];
-  for (const part of new Set([row.control, ...(row.controls ?? []).map((c) => c.part)])) {
+  for (const part of controlParts(row)) {
     const turned = (await page.evaluate(`(() => { const k = window.kinebrick; return k.mech.roles[${part}] === 'motor' ? k.mech.bodies[k.firstSteps.stepBody(k, ${part})].parts[0] : -1; })()`)) as number;
     of.push(turned >= 0 ? [turned, -1] : [part, await measuredAgainst(page, row, part)]);
   }
@@ -324,14 +327,16 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
   const short = controls.flatMap(([p], k) => (toMoved[k] < least[k] ? [`p${p} by ${toMoved[k].toFixed(1)}, alone by ${alone[k].toFixed(1)}`] : []));
   const note = short.length || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
-  // What stops the controls that come short, with the row paused.
+  // What stops the controls that come short: by the card's own word where it has one, else asked with the row paused.
   const inWay: string[] = [];
-  if (short.length && !unmarked) {
+  if (short.length) {
+    const told = (await page.evaluate(cardStops)) as { part: number; met: [number, number][] }[];
+    const named = controlParts(rows[to]);
     if ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].textContent.includes('⏸')`)) as boolean) await click(page, to);
     await page.waitForTimeout(300);
     for (const [k, [p]] of controls.entries()) {
       if (toMoved[k] >= least[k]) continue;
-      const pairs = (await page.evaluate(stopsOf(p, least[k]))) as [number, number][] | null;
+      const pairs = told.find((x) => x.part === named[k])?.met ?? ((await page.evaluate(stopsOf(p, least[k]))) as [number, number][] | null);
       for (const pair of pairs ?? []) {
         const [asLoaded, asLeft] = [(await page.evaluate(keptPlace('loaded', pair))) as number[], (await page.evaluate(keptPlace('left', pair))) as number[]];
         if (moved(asLoaded, asLeft) < MOVED) continue;
@@ -340,8 +345,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       }
     }
   }
+  // (A row whose every control is blocked stops itself and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay.join('; ') : '';
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !blocked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
   return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
 }
 

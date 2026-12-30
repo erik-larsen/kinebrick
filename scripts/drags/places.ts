@@ -55,6 +55,11 @@ export const stopsOf = (part: number, far: number) => `(() => {
   return pairs;
 })()`;
 
+// The controls that the card itself says ran into something both ways, each with the two pairs of parts, first the way
+// it went first (see cardTurn in src/interaction.ts). Of a row of one control it says none; nor of one that swung a
+// tenth or more of its way: for those the test asks stopsOf.
+export const cardStops = '(window.kinebrick.cardTurn?.()?.blocked ?? []).map(({ part, met }) => ({ part, met }))';
+
 // Every part's place now, kept in the page under `name`, and where part b then stood against part a.
 export const keepPlaces = (name: string) => `((window.keptPlaces ??= {}).${name} = window.kinebrick.matrices().map((m) => m.clone()), null)`;
 export const keptPlace = (name: string, [a, b]: [number, number]) => `(() => { const at = window.keptPlaces.${name}; return at[${a}].clone().invert().multiply(at[${b}]).elements.slice(); })()`;
