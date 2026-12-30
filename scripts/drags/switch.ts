@@ -277,6 +277,14 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       if (by >= MOVED) notBack.push(`p${p}'s place by ${by.toFixed(1)}`);
       continue;
     }
+    // One that a step slid is back once its place is, on the frame or on what carries it, however far it has turned
+    // since: the 8270's lock pins turn with the wheels on their ends as row 6, its free wheels, plays.
+    if ((rows[from].first ?? []).some((f) => f.slide && f.control === p)) {
+      const was = setAt.get(p)!;
+      const by = offPlace(was, (await placed(p)).map((q, k) => [...was[k].slice(0, 12), ...q.slice(12)]));
+      if (by >= MOVED) notBack.push(`p${p}'s place by ${by.toFixed(1)}`);
+      continue;
+    }
     const off = (await page.evaluate(`Math.abs(window.kinebrick.firstSteps.stepOffset(window.kinebrick, ${p}))`)) as number;
     if (off > BACK) notBack.push(`p${p} off ${off.toFixed(2)}`);
     // And where it is, for a turned one: the viewer counts its joint from 0 again where the step brought
