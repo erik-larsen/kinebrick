@@ -139,6 +139,9 @@ export function fromAsBuilt(k: any, part: number, angle: number): number {
   return otherWayRound(k.wayAsBuilt(part), now) ? -angle : angle;
 }
 
+// Where a turned control stands, counted as a list counts its steps.
+export const standsAsBuilt = (k: any, part: number): number => fromAsBuilt(k, part, stepOffset(k, part));
+
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
 export const BACK_TURN = 0.02;
 
