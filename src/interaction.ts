@@ -699,7 +699,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
   // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
-  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
+  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; moved: boolean; once: boolean };
   // A control turned there and back, once (see Round in row-controls.ts), and what is called when it is back.
   // `ranInto`: whether something stood in its way, for what is said where it never moved. `paddle`: its check found
   // that it steps a wheel (see letGoPaddle).
@@ -1800,7 +1800,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // away from rest, each the way it has more room, until each has gone half its travel or met its end,
   // or the push stops; then let go, and the springs bring it back, a settling step a frame
   // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
-  // control, and round again, until stopped.
+  // control, and round again, until stopped, or until a round moves nothing.
   function startSpring(controls: number[], shockParts: number[], once = false): string | null {
     const shocks = shockParts.flatMap((p) => {
       const b = s.mech.bodyOf[p];
@@ -1813,7 +1813,7 @@ export function setUpInteraction(s: InteractionSetup) {
     });
     if (!shocks.length) return 'This row names no shock absorber with a spring';
     setMotor(controls[0]);
-    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, once };
+    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, moved: false, once };
     s.onMotionStarted();
     return null;
   }
@@ -1833,6 +1833,10 @@ export function setUpInteraction(s: InteractionSetup) {
       if (run.k === 0) run.rounds++;
       // `once` (the sweep's judge): stopped as the round ends, every spring let settle.
       if (run.k === 0 && run.once) return setMotor(-1);
+      // A round in which neither a push nor the springs moved anything: the next would be the same (the 42124's front
+      // suspension, once its steering was turned, went round so for ever, marked as playing).
+      if (run.k === 0 && !run.moved) return endMotor(`Stopped: no push of ${run.controls.length > 1 ? 'these parts' : 'this part'} moves anything`);
+      if (run.k === 0) run.moved = false;
       run.phase = 'push';
       run.push = null;
       run.pushed = 0;
@@ -1840,7 +1844,10 @@ export function setUpInteraction(s: InteractionSetup) {
     if (run.phase === 'settle') {
       const went = kin.settleStep(Math.min(seconds, 1 / 20), allowed);
       run.settled++;
-      if (went > 0) s.onMoved();
+      if (went > 0) {
+        run.moved = true;
+        s.onMoved();
+      }
       run.idle = went > 0 ? 0 : run.idle + 1;
       if (kin.springTargets(1 / 30).length === 0 || run.idle >= 3) next();
       return;
@@ -1872,6 +1879,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const mine = push.mine.map((i) => run.shocks[i]);
     const how = mine.every(far) || run.pushed >= SPRING_PUSH_MOST ? 'done' : pushStep(kin, body, push.grab, push.dir, SPRING_PUSH_STEP, allowed);
     if (how === 'moved') {
+      run.moved = true;
       run.pushed += SPRING_PUSH_STEP;
       for (const sh of mine) sh.most = Math.max(sh.most, Math.abs(offset(sh)) / sh.length);
       s.onMoved();

@@ -237,6 +237,26 @@ describe('a spring row', () => {
     expect(account.rounds).toBe(1);
     for (const shock of account.shocks) expect(shock.most).toBeGreaterThan(0.45);
   }, 60_000);
+
+  // Every push refused: the row went from one control to the other for ever, marked as playing, and said nothing (the
+  // 42124's front suspension after its steering).
+  it.skipIf(missing(SHOCK_CYCLE))('stops and says so after a round in which nothing moved', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    v.s.blockedBy = () => [225, 167];
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236])).toBeNull();
+    for (let i = 0; i < 200 && v.interaction.motorPart() >= 0; i++) await v.run(1);
+    expect(v.interaction.motorPart()).toBe(-1);
+    expect(v.interaction.motorEnded()).toBe('Stopped: no push of these parts moves anything');
+    expect(v.interaction.springAccount()!.rounds).toBe(1);
+  }, 60_000);
+
+  it.skipIf(missing(SHOCK_CYCLE))('goes on for as long as its pushes move something', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236])).toBeNull();
+    for (let i = 0; i < 4000 && v.interaction.springAccount()!.rounds < 3; i++) await v.run(1);
+    expect(v.interaction.springAccount()!.rounds).toBe(3);
+    expect(v.interaction.motorEnded()).toBeNull();
+  }, 60_000);
 });
 
 // A paddle played there and back once: at the end of a pull its wheel clicks a step on, as when a drag is
