@@ -129,6 +129,16 @@ export function stepOffset(k: any, part: number): number {
   return link ? turnsOf(k, link.joint) : 0;
 }
 
+// An angle counted the way a part's joint turns as built, told as the joint runs now; and the other way about, since
+// the way is either the same or turned round (see way-as-built.ts).
+export function fromAsBuilt(k: any, part: number, angle: number): number {
+  const body = stepBody(k, part);
+  const link = k.kin.parentLink(body);
+  if (!link || !k.wayAsBuilt) return angle;
+  const now = wayOf(k.mech, link.joint, body, k.kin.poses[k.mech.joints[link.joint].bodyA], k.matrices()[part]);
+  return otherWayRound(k.wayAsBuilt(part), now) ? -angle : angle;
+}
+
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
 export const BACK_TURN = 0.02;
 
@@ -269,11 +279,16 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
   const letGo = holdThese(k, held);
   try {
-    const turns = turnsOf(k, link.joint) / (2 * Math.PI);
+    // Counted as built, as the end of the first try may read the mechanism afresh (see goesHomeSteps).
+    const stands = () => {
+      const now = k.kin.parentLink(stepBody(k, control));
+      return now ? fromAsBuilt(k, control, turnsOf(k, now.joint)) : 0;
+    };
+    const turns = stands() / (2 * Math.PI);
     const nearest = Math.round(turns);
     for (const target of rounds ? [nearest, nearest > turns ? nearest - 1 : nearest + 1] : [0]) {
-      yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice, false);
-      if (Math.abs(turnsOf(k, link.joint) - 2 * Math.PI * target) <= BACK_TURN) break;
+      yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice);
+      if (Math.abs(stands() - 2 * Math.PI * target) <= BACK_TURN) break;
     }
   } finally {
     letGo();
@@ -299,7 +314,10 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
 // hood that its row opened, where that stands 0.025 to 0.15 radians open, and the 42031's boom (function 2), raised
 // first and then slewed, cannot come down over what it then stands above (30 December 2026).
 export function* goesHomeSteps(k: any, part: number, worked: number[], held: number[], slice: number): Generator<void, string | null> {
-  const from = stepOffset(k, part);
+  // Counted as built: the end of a turn may read the mechanism afresh (a ring that a lever shifts), and its joint may
+  // run the other way after it.
+  const slides = !!k.setup.slideOf?.(part);
+  const from = slides ? 0 : fromAsBuilt(k, part, stepOffset(k, part));
   yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
   if (isBack(k, part)) return null;
   const met = metGoingHome(k, part);
@@ -311,10 +329,10 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
   // parts than it did, and five turns back left the knob p2253 barred as it was.
   // The second way helps only where a control was barred in the first, and a ring does not go out.
   for (const out of inWay.length ? [false, true] : []) {
-    const way = yield* unseen(k, clearsTheWay(k, part, out ? from : null, inWay, held, slice));
-    if (!way.part && (way.controls || k.setup.slideOf?.(part))) break;
+    const way = yield* unseen(k, clearsTheWay(k, part, out ? fromAsBuilt(k, part, from) : null, inWay, held, slice));
+    if (!way.part && (way.controls || slides)) break;
     if (!way.part) continue;
-    if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice, false);
+    if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
     for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
     yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
     if (isBack(k, part)) return null;
@@ -450,8 +468,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const link = k.kin.parentLink(body);
   if (!link) return { done: false, went: 0, asked: Math.abs(by), met: null, shifted: [] };
   // The list's way is the model's as built (see way-as-built.ts); an angle read on the joint as it is now is its own.
-  const wayNow = () => wayOf(k.mech, link.joint, body, k.kin.poses[k.mech.joints[link.joint].bodyA], k.matrices()[part]);
-  if (listed && k.wayAsBuilt && otherWayRound(k.wayAsBuilt(part), wayNow())) by = -by;
+  if (listed) by = fromAsBuilt(k, part, by);
   const a0 = k.kin.jointAngles[link.joint];
   // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had

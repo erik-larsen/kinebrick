@@ -123,4 +123,55 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   expect(gearAt()).toBeLessThan(0.02);
   // (Asked out the wrong way, it is barred, and the knob's second try takes it twice as far as it had stood.)
   expect(furthest).toBeCloseTo(0.3, 3);
+
+  // The same where the end of its first try reads the mechanism afresh, and the flap's joint then runs the other way:
+  // here from the reading with the pins in to the one with them freed, both moved to the same place.
+  const readings = [read(parts), freed()];
+  const jointsIn = readings.map((r) => [FLAP, GEAR].map((p) => r.kin.parentLink(r.mech.bodyOf[p])!.joint));
+  let at = 0;
+  const angle = (i: number) => {
+    const { kin: q } = readings[at];
+    const j = jointsIn[at][i];
+    return Math.abs(q.jointAngles[j]);
+  };
+  const meets = () => ((angle(1) > 0.01 && angle(0) < 0.15) || (angle(1) > 0.01 && angle(1) < 0.49 && angle(0) < 0.25) ? [GEAR, FLAP] : null);
+  const place = () => parts.map((p, i) => readings[at].kin.poses[readings[at].mech.bodyOf[i]].clone().multiply(p.matrix));
+  const turnIt = function* (part: number, turn: number, _from: unknown, slice: number): Generator<void, void> {
+    const { mech: m, kin: q } = readings[at];
+    const { joint: j } = q.parentLink(m.bodyOf[part])!;
+    q.holdWhatTheDragDoesntNeed(m.bodyOf[part], () => q.jointMotion(j) !== null, j);
+    yield* turnFar(q, j, turn, () => meets() === null, slice, place);
+    q.letGoAfterDrag();
+    out = Math.max(out, angle(0));
+  };
+  let out = 0;
+  const flapStands = () => place()[HOOD].clone().invert().multiply(place()[FLAP]).elements;
+  runSteps(turnIt(FLAP, 0.3, null, Infinity));
+  runSteps(turnIt(GEAR, 0.5, null, Infinity));
+  const stood = flapStands();
+  at = 1;
+  // Turned round: the one's 0.3 is the other's -0.3.
+  runSteps(turnIt(FLAP, -0.3, null, Infinity));
+  runSteps(turnIt(GEAR, 0.5, null, Infinity));
+  expect(off(flapStands(), stood)).toBeLessThan(0.05);
+  at = 0;
+  const afresh = {
+    get mech() { return readings[at].mech; }, get kin() { return readings[at].kin; }, matrices: place, wayAsBuilt,
+    setup: {
+      camera: { position: new Vector3() }, blockedBy: meets,
+      onDragEnded: () => {
+        if (at) return;
+        const stands = angle(0);
+        at = 1;
+        const { kin: q } = readings[1];
+        const j = jointsIn[1][0];
+        runSteps(turnFar(q, j, -stands - q.jointAngles[j], () => true, Infinity, place));
+      },
+    },
+    interaction: { turnPartSteps: turnIt },
+  };
+  out = 0;
+  expect(runSteps(goesHomeSteps(afresh, FLAP, [GEAR], [], Infinity))).toBe(null);
+  expect([at, angle(0) < 0.02, angle(1) < 0.02]).toEqual([1, true, true]);
+  expect(out).toBeCloseTo(0.3, 3);
 }, 120_000);
