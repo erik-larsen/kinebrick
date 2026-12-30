@@ -145,6 +145,7 @@ describe('what a row slid first, put back for the next row', () => {
     const stands = inFrame(k, 3153);
     expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
     expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
+    expect(k.turnedHome).toBeUndefined(); // a trial is no turn home
   }, 120_000);
 
   // Reset, or Play on another row, ends the steps between two pauses: the trial leaves nothing behind.

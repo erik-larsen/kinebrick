@@ -119,6 +119,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   runSteps(v.interaction.turnPartSteps(GEAR, 0.5, null, Infinity));
   expect([flapAt(), gearAt()].map((x) => Math.round(x * 100))).toEqual([30, 50]);
   expect(runSteps(goesHomeSteps(barred, FLAP, [GEAR], [], Infinity))).toBe(null);
+  expect([...(barred as any).turnedHome]).toEqual([GEAR]); // told to who asks what the page itself turned home
   expect(flapAt()).toBeLessThan(0.02);
   expect(gearAt()).toBeLessThan(0.02);
   // (Asked out the wrong way, it is barred, and the knob's second try takes it twice as far as it had stood.)
