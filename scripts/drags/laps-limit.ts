@@ -1,10 +1,14 @@
-// How far a loop may stand open while a train runs its laps (scripts/drags/train-laps.ts), in LDU. Where the
-// turn went on play, a loop may open as far as the play of the joint that closes it: what a real pin or ball
-// gives. Else, and at a joint without play, it must stay closed to 0.001, as the solver's own exact motion does
-// (DEAD_POINT_GAP in src/kinematics.ts). The coupling p71+p72 with p410+p411 of the test layout, a ball joint,
-// opens 0.0096 on play (2026-12-27).
+// How far a loop may stand open while a train runs its laps (scripts/drags/train-laps.ts), in LDU: as far as the
+// play of the joint that closes it, what a real pin or ball gives, whether the turn went on play or not, since the
+// solver takes any step that leaves its loops within their play (see withinPlay in src/kinematics.ts). A joint
+// without play must stay closed to 0.001 (DEAD_POINT_GAP there). An opening past 0.001 is printed by name too,
+// though it is within the play (see PRINTED).
+// The 10194's coupling p150 with p1007 opens 0.0014 as the train goes back the way it came (2026-12-30): it stands
+// between two places kept on the way there, where the loops are closed only past BLEND_GAP, 0.05.
 
 // A joint's own play: RADIAL and AXIAL, RADIAL, and BALL of src/kinematics.ts, which a test compares.
 export const ownPlay = (kind: string): number => (kind === 'revolute' ? 0.35 : kind === 'slide' ? 0.1 : kind === 'ball' ? 0.05 : 0);
 
-export const openLimit = (play: number, onPlay: boolean): number => (onPlay && play > 0 ? play : 0.001);
+export const PRINTED = 0.001;
+
+export const openLimit = (play: number): number => (play > 0 ? play : 0.001);

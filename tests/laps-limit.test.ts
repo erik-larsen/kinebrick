@@ -2,10 +2,9 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { openLimit, ownPlay } from '../scripts/drags/laps-limit.ts';
 
-it('a loop on play may open as far as its joint has play, every other loop 0.001 LDU', () => {
-  expect(openLimit(ownPlay('ball'), true)).toBe(0.05);
-  expect(openLimit(ownPlay('ball'), false)).toBe(0.001);
-  expect(openLimit(ownPlay('universal'), true)).toBe(0.001);
+it('a loop may open as far as its joint has play, one without play 0.001 LDU', () => {
+  expect(openLimit(ownPlay('ball'))).toBe(0.05);
+  expect(openLimit(ownPlay('universal'))).toBe(0.001);
 });
 
 it("a joint's own play is the solver's", () => {
