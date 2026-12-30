@@ -174,4 +174,55 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   expect(runSteps(goesHomeSteps(afresh, FLAP, [GEAR], [], Infinity))).toBe(null);
   expect([at, angle(0) < 0.02, angle(1) < 0.02]).toEqual([1, true, true]);
   expect(out).toBeCloseTo(0.3, 3);
+
+  // And the second try of a row's own control, turned back for the holes of the part beside it (controlHomeSteps): barred
+  // short of the nearest whole turn, it goes on to the next one the other way round, where the end of the first try read
+  // the mechanism afresh with the joint running the other way too. The stand-in's stop: the flap, one turn and 0.3 out,
+  // comes no nearer than 0.15 to one whole turn.
+  const again = [read(parts), freed()];
+  const hinge = again.map((r) => r.kin.parentLink(r.mech.bodyOf[FLAP])!.joint);
+  let reading = 0;
+  // The flap's angle, counted as built.
+  const turnedAsBuilt = () => {
+    const { kin: q } = again[reading];
+    const j = hinge[reading];
+    return (reading ? -1 : 1) * q.jointAngles[j];
+  };
+  const stop = () => (turnedAsBuilt() < 2 * Math.PI + 0.15 ? [GEAR, FLAP] : null);
+  const stands = () => parts.map((p, i) => again[reading].kin.poses[again[reading].mech.bodyOf[i]].clone().multiply(p.matrix));
+  const turnTo = (angle: number) => {
+    const { kin: q } = again[reading];
+    const j = hinge[reading];
+    runSteps(turnFar(q, j, (reading ? -1 : 1) * angle - q.jointAngles[j], () => true, Infinity, stands));
+  };
+  let tries = 0;
+  const control = {
+    get mech() { return again[reading].mech; }, get kin() { return again[reading].kin; }, matrices: stands, parts, wayAsBuilt,
+    setup: {
+      camera: { position: new Vector3() }, blockedBy: stop,
+      onDragEnded: () => {
+        tries++;
+        if (reading) return;
+        const angle = turnedAsBuilt();
+        expect(angle - 2 * Math.PI).toBeGreaterThan(0.149);
+        expect(angle - 2 * Math.PI).toBeLessThan(0.2);
+        reading = 1;
+        turnTo(angle);
+      },
+    },
+    interaction: {
+      *turnPartSteps(part: number, turn: number, _from: unknown, slice: number): Generator<void, void> {
+        const { mech: m, kin: q } = again[reading];
+        const { joint: j } = q.parentLink(m.bodyOf[part])!;
+        q.holdWhatTheDragDoesntNeed(m.bodyOf[part], () => q.jointMotion(j) !== null, j);
+        yield* turnFar(q, j, turn, () => stop() === null, slice, stands);
+        q.letGoAfterDrag();
+      },
+    },
+  };
+  turnTo(2 * Math.PI + 0.3);
+  expect(turnedAsBuilt()).toBeCloseTo(2 * Math.PI + 0.3, 3);
+  expect(runSteps(holesInLineSteps(control, loaded, beside, [FLAP], [], Infinity))).toBe(null);
+  expect([tries, reading]).toEqual([2, 1]);
+  expect(turnedAsBuilt()).toBeCloseTo(4 * Math.PI, 3);
 }, 120_000);
