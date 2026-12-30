@@ -121,6 +121,12 @@ export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], 
 // that keeps no such account).
 export const turnedHome = '[...(window.kinebrick.turnedHome ?? [])]';
 
+// A part a row works or lists to move; each control of a row that works several in turn (the 42113's row 1 turns its
+// levers p591 and then p594, which row 4's first step sets), and what that control moves, which the card keeps beside it
+// and not in the row's `moves` (the 42042's row 11, whose second stick slides the ring p578 that row 5's first step sets).
+export const lists = (row: Pick<PanelRow, 'control' | 'moves' | 'controls'>, part: number) =>
+  row.control === part || row.moves.some(([p]) => p === part) || !!row.controls?.some((c) => c.part === part || c.shows.some(([p]) => p === part));
+
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved
 // may be reached through that part (see Kinematics.parentLink), and has then not left its place on the frame.

@@ -64,7 +64,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
-import { carrierOf, leastWays, leftInWay, lockedBy, moved, MOVED, offPlace, noteMet, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
+import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, MOVED, offPlace, noteMet, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -116,9 +116,6 @@ for (const f of files) if (!models.some((m) => m.name === f)) console.log(`${f}:
 const poseOf = async (page: Page, part: number, against = -1) => ((await page.evaluate(placesOf([[part, against]]))) as number[][])[0];
 const marked = (page: Page, i: number) => page.evaluate(([sel, k]) => (document.querySelectorAll(sel as string)[k as number] as HTMLElement).classList.contains('on'), [buttons, i] as const);
 const click = (page: Page, i: number) => page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
-// A part a row works or lists to move; each control of a row that works several in turn (the 42113's row 1
-// turns its levers p591 and then p594, which row 4's first step sets).
-const lists = (row: PanelRow, part: number) => row.control === part || !!row.controls?.some((c) => c.part === part) || row.moves.some(([p]) => p === part);
 
 // Whether a row is still at what it does before its motor (its first steps, a search for pins), and a
 // wait until it is done: its note ends in "…" meanwhile.
