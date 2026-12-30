@@ -121,7 +121,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   expect(runSteps(goesHomeSteps(barred, FLAP, [GEAR], [], Infinity))).toBe(null);
   expect(flapAt()).toBeLessThan(0.02);
   expect(gearAt()).toBeLessThan(0.02);
-  // (Asked out the wrong way, it is barred, and the knob's second try takes it twice as far as it had stood.)
+  // (It goes out no further than it had stood.)
   expect(furthest).toBeCloseTo(0.3, 3);
 
   // The same where the end of its first try reads the mechanism afresh, and the flap's joint then runs the other way:

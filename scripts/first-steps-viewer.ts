@@ -218,11 +218,17 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }),
   };
   const interaction = {
-    *turnPartSteps(part: number, by: number, _from: Vector3, slice: number) {
+    // As interaction.ts's turnSense: 1 where the part, turned counter-clockwise as seen from there, turns as its joint counts.
+    turnSense(part: number, seenFrom: Vector3): number {
+      const body = kin.whole(mech.bodyOf[part]);
+      const { from, to, bodyB } = mech.joints[kin.parentLink(body)!.joint];
+      return (bodyB === body ? 1 : -1) * (to.clone().sub(from).dot(seenFrom.clone().sub(from)) < 0 ? -1 : 1);
+    },
+    *turnPartSteps(part: number, by: number, seenFrom: Vector3, slice: number) {
       const body = kin.whole(mech.bodyOf[part]);
       const { joint } = kin.parentLink(body)!;
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-      yield* turnFar(kin, joint, by, () => setup.blockedBy() === null, slice, matrices);
+      yield* turnFar(kin, joint, by * interaction.turnSense(part, seenFrom), () => setup.blockedBy() === null, slice, matrices);
       kin.letGoAfterDrag();
     },
   };
