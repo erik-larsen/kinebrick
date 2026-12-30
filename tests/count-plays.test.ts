@@ -7,16 +7,21 @@ const HOT_ROD = 'omr/42022-1 Hot Rod.mpd';
 
 describe('the strokes of a Play', () => {
   it('go from one turn back to the next, and name the first and last turn each way', () => {
-    expect(strokesOf([10, -5, 8, 7.5, 7.9, -4])).toEqual({ strokes: 5, short: 2, shortest: 0.40000000000000036, first: [10, -5], last: [7.9, -4] });
+    const { shortest, ...rest } = strokesOf([[10, -5, 8, 7.5, 7.9, -4].map((at) => [58, at])]);
+    expect(rest).toEqual({ strokes: 5, short: 2, first: [10, -5], last: [7.9, -4] });
+    expect(shortest).toBeCloseTo(0.4, 9);
   });
   it('are none where it never turned back, or once', () => {
     expect(strokesOf([])).toMatchObject({ strokes: 0, shortest: null, first: [null, null] });
-    expect(strokesOf([3])).toMatchObject({ strokes: 0, shortest: null });
+    expect(strokesOf([[[58, 3]]])).toMatchObject({ strokes: 0, shortest: null });
+  });
+  it('are counted within each start of a control, and the ends are the first control\'s', () => {
+    expect(strokesOf([[[58, 2], [58, -36]], [[60, 2.1], [60, -30]], [[58, 1], [58, -35]]])).toMatchObject({ strokes: 3, short: 0, first: [2, -36], last: [1, -35] });
   });
 });
 
 describe('two counts compared', () => {
-  const play = (more: Partial<Play>): Play => ({ row: '42037/4', part: 58, way: 1, ms: 20, rpm: 15, frames: 500, stop: null, strokes: 9, short: 0, shortest: 5, jumps: [], first: [2, -36], last: [2, -36], open: 0, ...more });
+  const play = (more: Partial<Play>): Play => ({ row: '42037/4', card: true, part: 58, way: 1, ms: 20, rpm: 15, frames: 500, stop: null, turns: [], strokes: 9, short: 0, shortest: 5, jumps: [], first: [2, -36], last: [2, -36], open: 0, ...more });
   it('name what is worse and what is better, by the same Play', () => {
     const before = [play({}), play({ way: -1, short: 4 }), play({ ms: 25 })];
     const after = [play({ stop: { frame: 152, why: 'Stopped' } }), play({ way: -1 }), play({ ms: 25, last: [2, -1] }), play({ ms: 33, short: 9 })];
