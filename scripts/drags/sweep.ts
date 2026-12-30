@@ -173,7 +173,7 @@ const modeDiffers = (set: string): string | null => {
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
   return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
-const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
+const only: Set<string> | null = new Set<string>(["42036-1 5", "42043-1 7", "42053-1 6", "42054-1 10", "42063-1 1", "42069-1 7", "42076-1 6", "42081-1 1", "42082-1 1", "42099-1 9", "8466-1 1", "8828-1 3", "8845-1 2", "8855-1 2", "9392-1 5", "42131-1 6"]); // TRIAL
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
 // A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
 // 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
