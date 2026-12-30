@@ -4,7 +4,8 @@
 // itself, run here with the messages copied as a worker's are. In between the row played before is turned, and
 // the key the answer was asked for by must still be the one the press looks for: else it would never be used.
 // Then the reading made early (startEarly in src/main.ts): the first row's, by a helper told of no shapes, with
-// the pins that turn as loaded taken from the kept file, where the page would start it so.
+// the pins that turn as loaded taken from the kept file, where the page would start it so; and whether the site's
+// list of the models that read early (earlyModels in src/panels-plugin.ts) names the model just then.
 // Prints too how long the helper takes: to build its own model, and for each reading, with what it had to ask.
 //   npx tsx scripts/rows-read-ahead.ts [set ...]     every set with a row that frees pins, or with a rope
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -19,9 +20,10 @@ import { Kinematics } from '../src/kinematics.ts';
 import { inferMechanism, type Mechanism, meshNames } from '../src/mechanism.ts';
 import { canReadEarly } from '../src/early-helper.ts';
 import { drawnDirectly, libraryCopy, piecesLines, piecesRole } from '../src/pack.ts';
-import { panelsOf } from '../src/panel-rows.ts';
+import { panelName, panelsOf, rowsToRead } from '../src/panel-rows.ts';
+import { panelsPlugin } from '../src/panels-plugin.ts';
 import { freedKey } from '../src/pinsKey.ts';
-import { readingAsked, readingBack, readingKey, rowsToRead } from '../src/readings.ts';
+import { readingAsked, readingBack, readingKey } from '../src/readings.ts';
 import { ShapesNoted, tellShapes } from '../src/shapes-told.ts';
 import type { KeptPivots } from '../src/keptPivots.ts';
 import { keptPivots, keptPressPins, readParts, touchingFor } from './load-model.ts';
@@ -162,6 +164,7 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const wanted = process.argv.slice(2);
+  const listed: string[] = JSON.parse(/earlyModels = (.*);/.exec((panelsPlugin(process.cwd()).load as any)('\0virtual:panels'))![1]);
   let [models, readings, bad, early] = [0, 0, 0, 0];
   for (const name of readdirSync('data/sets').filter((f) => f.endsWith('.json'))) {
     const set = name.replace(/\.json$/, '');
@@ -178,6 +181,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     if (r.early) early++;
     if (r.early && (!r.early.same || !r.early.key || r.early.asked)) bad++;
     const e = r.early;
+    if (listed.includes(panelName(file)) !== !!e) {
+      bad++;
+      console.log(`${set}: ${e ? 'reads early, and is not' : 'does not read early, and is'} on the site's list`);
+    }
     console.log(`${set}: early ${e ? `${e.same ? 'same' : 'DIFFERS'}${e.key ? '' : ', ANOTHER KEY'} (${e.ms} ms with the model, asked ${e.asked})` : 'not started'}`);
     console.log(`${set}: ${r.ropes} ropes, ${r.paths} paths; the model in ${r.modelMs} ms, with all pins free in ${r.readyMs}; ${r.found.map((f) => `${f.before.length ? `${f.before.length} pins before, ` : ''}${f.lot.length} freed: ${f.same ? 'same' : 'DIFFERS'}${f.key ? '' : ', ANOTHER KEY'} (${f.ms} ms, asked ${f.asked}, page ${f.pageMs})`).join('; ')}`);
   }

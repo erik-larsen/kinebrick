@@ -5,6 +5,12 @@
 // shapes, so no model with a rope, and not what turns as loaded, so only where the kept pins name all of that
 // (see `more` in keptPivots.ts).
 //
+// The browser starts a helper's script only once the page's own thread is free, and as it opens a model the page
+// works for 0.6 s and then 1.4 s without a pause: a helper made as soon as the model was known woke 0.13 s
+// before the model was ready (the 8275, 30 December 2026). So it is made as the page opens (`spareHelper` in
+// main.ts), where the address names a model that reads early (earlyModels in panels-plugin.ts); on every other page
+// the helper starts once the model is ready, as it did.
+//
 // The page takes the helper over once it would have started it (`takeOver`). What the helper has said until
 // then waits here. The reading is filed by what it was made from, and used only if the page would ask for the
 // very same then: else it is dropped, and asked for again in its turn.
@@ -13,10 +19,14 @@ import type { KeptPivots } from './keptPivots.ts';
 import { ropesOf } from './inference/ropes.ts';
 import type { PlacedPath } from './ldr.ts';
 
+// Whether the model has a string or a rope, whose reading needs the parts' shapes.
+export const hasString = (paths: PlacedPath[], roles: Record<string, string>): boolean =>
+  paths.some((path) => !path.looped && path.points.some((p) => p.circle)) || ropesOf(paths, roles).length > 0;
+
 // Whether a reading of the model with its first row's pins freed can be asked for before its shapes are
 // loaded (see above); its first collision pass must be kept too, for what its loose parts touch.
 export function canReadEarly(kept: KeptPivots | null, paths: PlacedPath[], roles: Record<string, string>): kept is KeptPivots {
-  return !!kept && !kept.more && !paths.some((path) => !path.looped && path.points.some((p) => p.circle)) && !ropesOf(paths, roles).length;
+  return !!kept && !kept.more && !hasString(paths, roles);
 }
 
 export interface EarlyReading {

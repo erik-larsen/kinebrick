@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keptFileName } from '../src/collisions.ts';
+import { hasString } from '../src/early-helper.ts';
 import { pinOf } from '../src/inference/pins.ts';
 import { actuatorPivots } from '../src/mechanism.ts';
 import { pivotsKey } from '../src/pivotsKey.ts';
@@ -24,7 +25,8 @@ describe('the kept pins of stuck actuators', () => {
     const model = byName.get(file.replace(/\.json$/, ''));
     it.skipIf(!model || !existsSync(model))(`has a key that matches its model, and names only its parts: ${file}`, () => {
       const kept = JSON.parse(readFileSync(`${PIVOTS_DIR}/${file}`, 'utf-8'));
-      const { parts, table } = readParts(model!, model!.startsWith('omr/'));
+      const { parts, table, paths } = readParts(model!, model!.startsWith('omr/'));
+      expect(!!kept.string).toBe(hasString(paths, roles)); // (npm run pivots -- --string)
       expect(kept.key).toBe(pivotsKey(parts, table, roles));
       expect((kept.pins as number[]).filter((p) => p >= parts.length)).toEqual([]);
     });

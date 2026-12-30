@@ -1,10 +1,11 @@
 // The Mechanisms panel's data (see panel-rows.ts), made from the records (the panel test's too) when the site is built or
 // served: the module "virtual:panels" gives, by model (its file's name, as panelName gives it),
-// the set it is of, and a loader for that set's panels, each set's in a small file of its own.
+// the set it is of, and a loader for that set's panels, each set's in a small file of its own; and the models
+// whose helper the page makes as it opens (`earlyModels`).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { type Panel, panelName, panelsOf } from './panel-rows.ts';
+import { type Panel, panelName, panelsOf, rowsToRead } from './panel-rows.ts';
 
 const INDEX = 'virtual:panels';
 const SET = 'virtual:panel/';
@@ -19,6 +20,16 @@ export function panelsPlugin(root: string): Plugin {
     const made = panelsOf(set, read(`data/sets/${set}.json`), viewer, read('data/holds.json'), read('data/mechanisms.json').kinds, played);
     return Object.fromEntries([...made].filter(([, p]) => p.rows.length || p.cannot.length || p.trial.length || p.hangs?.length).map(([model, p]) => [panelName(model), p]));
   };
+  // Whether the page may ask for the reading of the model's first row before it has loaded the model (see
+  // early-helper.ts): a row of its card frees pins, its first collision pass is kept, and its kept pins are all that
+  // turn as loaded, with no string. Made from the very files the page then reads, as the site is built or served,
+  // so it can't fall behind them. The page asks again once it has the model (canReadEarly).
+  const readsEarly = (model: string, panel: Panel): boolean => {
+    const kept = `data/pivots/${model}.json`;
+    if (!rowsToRead(panel.rows, new Set()).length || !existsSync(join(root, kept)) || !existsSync(join(root, `data/collisions/${model}.json`))) return false;
+    const { more, string } = read(kept);
+    return !more && !string;
+  };
   return {
     name: 'mechanisms-panels',
     // The dev server makes the modules afresh when a record they're made from changes, or is added
@@ -27,7 +38,7 @@ export function panelsPlugin(root: string): Plugin {
     // after that gets the new rows.
     configureServer(server) {
       const afresh = (file: string) => {
-        if (!/[\\/]data[\\/](sets[\\/]|viewer[\\/]|panel[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
+        if (!/[\\/]data[\\/](sets[\\/]|viewer[\\/]|panel[\\/]|pivots[\\/]|collisions[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
         for (const id of [...server.moduleGraph.idToModuleMap.keys()]) {
           if (id === '\0' + INDEX || id.startsWith('\0' + SET)) server.moduleGraph.invalidateModule(server.moduleGraph.getModuleById(id)!);
         }
@@ -39,13 +50,17 @@ export function panelsPlugin(root: string): Plugin {
       if (id === '\0' + INDEX) {
         const models: Record<string, string> = {};
         const loaders: string[] = [];
+        const early: string[] = [];
         for (const set of sets()) {
-          const own = Object.keys(panels(set));
+          const own = Object.entries(panels(set));
           if (!own.length) continue;
-          for (const model of own) models[model] = set;
+          for (const [model, panel] of own) {
+            models[model] = set;
+            if (readsEarly(model, panel)) early.push(model);
+          }
           loaders.push(`${JSON.stringify(set)}: () => import(${JSON.stringify(SET + set)})`);
         }
-        return `export const setOfModel = ${JSON.stringify(models)};\nexport const loadSet = {\n${loaders.join(',\n')}\n};\n`;
+        return `export const setOfModel = ${JSON.stringify(models)};\nexport const earlyModels = ${JSON.stringify(early)};\nexport const loadSet = {\n${loaders.join(',\n')}\n};\n`;
       }
       if (id.startsWith('\0' + SET)) {
         const set = id.slice(1 + SET.length);

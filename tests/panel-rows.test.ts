@@ -255,6 +255,16 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
+  it('names the models whose helper the page makes as it opens (see early-helper.ts), and no other', () => {
+    const load = panelsPlugin(process.cwd()).load as (this: unknown, id: string) => string | null;
+    const early: string[] = JSON.parse(/earlyModels = (.*);/.exec(load.call({}, '\0virtual:panels')!)![1]);
+    const has = (set: string) => early.some((model) => model.startsWith(set + ' '));
+    expect(['8275-1', '42078-1', '42043-1', '42100-1'].map(has)).toEqual([true, true, true, true]);
+    // The 42069 has a string; on the 42032 other pins turn as loaded than those kept; the 8094 frees no pins.
+    expect(['42069-1', '42032-1', '8094-1'].map(has)).toEqual([false, false, false]);
+    expect(early.length).toBeGreaterThan(30);
+  });
+
   it('makes the modules the page loads: an index of models and a small module for each set', async () => {
     const plugin = panelsPlugin(process.cwd());
     const load = plugin.load as (this: unknown, id: string) => string | null;

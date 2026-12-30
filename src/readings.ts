@@ -67,21 +67,6 @@ export class KeptReadings {
   }
 }
 
-// The friction pins that Play on each of the card's rows would free now, besides those free already
-// (`free`), each lot once, in the rows' order: what to read ahead (see readRowsAhead in main.ts). Those
-// that rows played before freed are in `free`: they hold again when another row plays, but the parts are
-// read with them free all the same (see read in main.ts), so a row's reading differs with what was played.
-// Not a row whose first steps slide or shift a part: the parts stand elsewhere by the time it frees its pins.
-export function rowsToRead(rows: { shift?: number[]; first?: { place?: number; slide?: boolean }[] }[], free: ReadonlySet<number>): number[][] {
-  const lots = new Map<string, number[]>();
-  for (const row of rows) {
-    if (row.first?.some((f) => f.slide || f.place !== undefined)) continue;
-    const pins = (row.shift ?? []).filter((pin) => !free.has(pin)).sort((a, b) => a - b);
-    if (pins.length) lots.set(pins.join(), pins);
-  }
-  return [...lots.values()];
-}
-
 // A reading made beside the page (pinWorker.ts), so that the page stays live: what a slip clutch's
 // slip will need, read while the part turned by hand is still on its way to its end (see HandSlip in
 // slip.ts; the 42054 took 2.5 s in one frame). The page sends what a reading is made from that its

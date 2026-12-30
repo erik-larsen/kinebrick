@@ -4,7 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { rowsReadAhead } from '../scripts/rows-read-ahead.ts';
-import { rowsToRead } from '../src/readings.ts';
+import { rowsToRead } from '../src/panel-rows.ts';
 
 const fileOf = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `) && f.endsWith('.mpd')) : undefined);
 

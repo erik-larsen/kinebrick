@@ -53,7 +53,7 @@ import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from 
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
-import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
+import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { canReadEarly, EarlyHelper } from './early-helper.ts';
 import { type ShapesAnswer, ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
@@ -77,9 +77,9 @@ import { turnedBefore } from './turned-before.ts';
 import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
-import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
+import { type Panel, type PanelRow, panelName, rowsToRead, type RowControl } from './panel-rows.ts';
 import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
-import { loadSet, setOfModel } from 'virtual:panels';
+import { earlyModels, loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
@@ -292,6 +292,25 @@ const FREE = (params.get('free') ?? '').split(',').filter((p) => /^\d+$/.test(p)
 // The parts asked to slide on their axles, by their places in the model file, as a press with
 // Shift asked for them (see slideOnAxle): e.g. ?slide=2643. Kept in the address as FREE is.
 const SLIDE = (params.get('slide') ?? '').split(',').filter((p) => /^\d+$/.test(p)).map(Number);
+// The helper beside the page (pinWorker.ts). Where the address names a model whose first reading it can make while
+// the page loads (see early-helper.ts), it is made now, before the page is busy, and waits; else it is made when it
+// is first wanted. Taken once: the next is another.
+const PIVOTS_NAME = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
+const makeHelper = () => new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
+let spareHelper: Worker | null = null;
+if (earlyModels.includes(panelName(PIVOTS_NAME)) && !FREE.length && !SLIDE.length) {
+  try {
+    spareHelper = makeHelper();
+    spareHelper.onerror = () => (spareHelper = null);
+  } catch {
+    // The page reads by itself.
+  }
+}
+function takeHelper(): Worker {
+  const helper = spareHelper ?? makeHelper();
+  spareHelper = null;
+  return helper;
+}
 
 // The address's query, from params, with commas left as they are (option=bodycolours,axes),
 // rather than written %2C.
@@ -622,7 +641,7 @@ async function start() {
   if (joinsRefused.length) console.warn(`Joins refused for ${joinSet}: ${joinsRefused.join('; ')}`);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
-  const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
+  const pivotsName = PIVOTS_NAME;
   const keptPins = await keptPivots(pivotsName, pivotsKey(startParts, table, roles));
   // The pins a press on a part frees, and the rule's pins with them, as kept for this model (see
   // keptPins.ts), if its kept file's key matches: else the helper finds them (see pinsToFree).
@@ -651,15 +670,15 @@ async function start() {
   // The model as the helper beside the page reads it (see pinWorker.ts), with what is known of what its parts
   // touch and of their shapes.
   const modelForHelper = (touches: [number, number[]][], shapes: ShapesAnswer | null) => ({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), touches, shapes } });
-  // The helper started now, for the reading that Play on the first row will need, where it can be asked for
-  // before the model's shapes are loaded (see early-helper.ts); null where it can't, or there is none to make.
+  // The helper made as the page opened, asked now for the reading that Play on the first row will need, where it can
+  // be asked for before the model's shapes are loaded (see early-helper.ts); null where there is none, or it can't.
   const startEarly = async (): Promise<EarlyHelper | null> => {
     const pins = mechanisms ? rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set())[0] : undefined;
-    if (!pins || FREE.length || SLIDE.length || !canReadEarly(keptPins, paths, roles)) return null;
+    if (!spareHelper || !pins || !canReadEarly(keptPins, paths, roles)) return null;
     const pass = await keptFirstPass();
-    if (!pass?.all) return null;
+    if (!pass?.all || !spareHelper) return null;
     try {
-      const worker = new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
+      const worker = takeHelper();
       const [free, given] = [new Set([...pins, ...keptPins.pins]), keptFor(new Set(pins))];
       const early = new EarlyHelper(worker, { pins, asked: readingKey(startParts, paths, free, new Set(), given) });
       const places = startParts.map((p) => p.matrix);
@@ -883,7 +902,7 @@ async function start() {
     // The one started early, if there is one, is taken over the first time (see early-helper.ts).
     const begun = early?.takeOver();
     try {
-      pinWorker = begun?.worker ?? new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
+      pinWorker = begun?.worker ?? takeHelper();
     } catch {
       return;
     }
