@@ -89,6 +89,7 @@ import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
+import { pinsShiftFrees, pressForPins } from './pins-press.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -832,24 +833,23 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // Shift is pressed where the check pressed it (shiftPressed), even on a control that turns
       // plainly: the 42082's cab door, welded to the cab by its two friction pins, "turned" by
       // slewing the whole superstructure, and its door never moved against the cab.
-      if (shiftFirst && g.freed && (g.shiftPressed?.length || !(await turnsPlain(v, control)))) {
-        // Not where Shift would free no pins and the check freed some for this control: a press that
-        // finds none asks the part to slide on its axle, and turnPart then turned the 42053's,
-        // 42078's and 8835's knobs not at all, their pins freed or not (see askedPins below).
-        const forControl = (g.freedFor ?? []).some((f: { for: string }) => f.for.startsWith(`p${control} `));
-        const shiftFinds: number[] = forControl ? await v.page.evaluate(async (control) => (await (window as any).kinebrick.setup.pinsToShift(control)).pins, control) : [1];
-        if (shiftFinds.length) {
-          const seen = (await v.reach(control)) >= 0 && (await v.aim(control));
-          shifted = seen ? { seen, ...(await v.press({ shift: true, release: true })) } : { seen };
-        }
+      const heldByPins = shiftFirst && !!g.freed && (!!g.shiftPressed?.length || !(await turnsPlain(v, control)));
+      // Not where Shift would free no pins: a press that finds none asks the part to slide on its axle, and
+      // turnPart then turned the 42053's, 42078's and 8835's knobs and the 42131's axle not at all (see pins-press.ts).
+      const shiftFinds = heldByPins ? await pinsShiftFrees(v, control) : [];
+      if (shiftFinds.length) {
+        const seen = (await v.reach(control)) >= 0 && (await v.aim(control));
+        shifted = seen ? { seen, ...(await v.press({ shift: true, release: true })) } : { seen };
       }
-      // Where the check freed pins for this control (freedFor) and Shift freed none, the pins a drag
+      // Where the check freed pins for this control (freedFor), or for its function while the control does not
+      // turn as it stands, and Shift freed none, the pins a drag
       // asks for when it can't move (setup.pinsToFree, the same search as the check's), freed:
       // turnPart doesn't ask for them as a drag does, and Shift's own search (pinsForShift) finds
       // none on a control with joints. The 8835's mast wheel and the 42053's cab knob stood still
       // so, on play; with the check's pins freed they turn their full way.
       let askedPins: number[] = [];
-      if (shiftFirst && (g.freedFor ?? []).some((f: { for: string }) => f.for.startsWith(`p${control} `)) && !shifted?.freed?.length) {
+      const forControl = (g.freedFor ?? []).some((f: { for: string }) => f.for.startsWith(`p${control} `));
+      if (shiftFirst && (forControl || (heldByPins && !shiftFinds.length)) && !shifted?.freed?.length) {
         askedPins = await v.page.evaluate(async (control) => {
           const k = (window as any).kinebrick;
           const pins: number[] = await k.setup.pinsToFree(control);
@@ -1184,22 +1184,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await measure(before);
       note(ref, 0, output);
     } else {
-      // Where Shift would free no pins and the check freed some for this control, no Shift: a press
-      // that finds none asks the part to slide on its axle, and the drag then pulled the 42078's
-      // steering knob 30 LDU off its axle while the wheels stood. A plain press instead, as a user
-      // makes (decision 367): on a control that can't move it asks the viewer for the pins that
-      // hold it, and frees them; what it freed is recorded as pinsAsked. Nothing is freed through
-      // the page.
-      if (g.freed && (g.shiftPressed?.length || !(await turnsPlain(v, control)))) {
-        const forControl = (g.freedFor ?? []).some((f: { for: string }) => f.for.startsWith(`p${control} `));
-        const shiftFinds: number[] = forControl ? await v.page.evaluate(async (control) => (await (window as any).kinebrick.setup.pinsToShift(control)).pins, control) : [1];
-        if (shiftFinds.length) shift = (await v.press({ shift: true, release: true })).said;
-        else if (await v.aim(control)) {
-          const pressed = await v.press({ release: true });
-          pinsAskedB = pressed.freed;
-          shift = pressed.said;
-        }
-      }
+      // With Shift only where it frees a pin, else plainly (see pins-press.ts); what a plain press freed is
+      // recorded as pinsAsked.
+      if (g.freed && (g.shiftPressed?.length || !(await turnsPlain(v, control)))) ({ said: shift, asked: pinsAskedB } = await pressForPins(v, control));
       // As a person drags (decision 329): round the control's middle where it turns like a knob,
       // and straight along the way its fastest point goes as its joint turns (as the check aims a
       // push, wayOnJoint), each way; the four fixed pushes only where neither applies.
