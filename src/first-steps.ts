@@ -295,6 +295,13 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
   }
 }
 
+// The same for the eye, not a trial: noted in k.turnedHome, by which the test of the pairs of rows (scripts/drags) tells
+// a control that the page turned home from one that went there by a fault.
+function* turnHomeSteps(k: any, control: number, held: number[], rounds: boolean, slice: number): Generator<void, void> {
+  (k.turnedHome ??= new Set<number>()).add(control);
+  yield* controlHomeSteps(k, control, held, rounds, slice);
+}
+
 // What must come before a part that a step slid goes back into its holes: they must stand in line again. Where
 // they do not, the row's own controls that the part held as loaded are turned back. The 8270's four lock pins (function
 // 5) went back in beside legs that the row had turned, which tied each leg to the chassis where it stood: every other
@@ -305,7 +312,7 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
   if (holesApart(k, loaded, part) <= HOLES_APART) return null;
   const own = loaded.bodyOf[part];
   const near = new Set([own, ...loaded.joints.flatMap((j) => (j.bodyA === own ? [j.bodyB] : j.bodyB === own ? [j.bodyA] : []))]);
-  for (const control of worked) if (control !== part && near.has(loaded.bodyOf[control])) yield* controlHomeSteps(k, control, held, true, slice);
+  for (const control of worked) if (control !== part && near.has(loaded.bodyOf[control])) yield* turnHomeSteps(k, control, held, true, slice);
   const { apart, mate } = worstHole(k, loaded, part);
   return apart <= HOLES_APART ? null : `, where p${part} and p${mate} stand out of line`;
 }
@@ -333,7 +340,7 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
     if (!way.part && (way.controls || slides)) break;
     if (!way.part) continue;
     if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
-    for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
+    for (const control of inWay) yield* turnHomeSteps(k, control, held, false, slice);
     yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
     if (isBack(k, part)) return null;
   }
