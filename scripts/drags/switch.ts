@@ -24,9 +24,10 @@
 // the list measures it against; and each control
 // the earlier row's first steps set, which the new row does not set or list, must be back at its
 // place as loaded: on the frame, or on the part that carries it, where the earlier row moved that (see carrierOf
-// and offPlace in places.ts), or on the part that carries it of those the new row moves. Two things may go home as the
+// and offPlace in places.ts), or on the part that carries it of those the new row moves. Three things may go home as the
 // new row plays, to their places as loaded and nowhere else: what the earlier row left pressed on a spring, where the
-// new row works a spring (see springsOut), and what a part that its first steps slid out goes through (see lockedBy).
+// new row works a spring (see springsOut), what a part that its first steps slid out goes through (see lockedBy), and its
+// own control, with what that carries, where its first steps are put back (see wentHome).
 // A verdict of its own, neither passed nor failed: "blocked by what the earlier row left", where each control that
 // comes short is stopped both ways by a contact, and one of the two does not stop it in the model as loaded, where it
 // goes further that way (see leftInWay in places.ts). What a motor moved stays where it is, so that is the model's own
@@ -63,7 +64,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
-import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, type Stop, stopsOf } from './places.ts';
+import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, type Stop, stopsOf, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -295,7 +296,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // What the earlier row left where it stood, and what it had set, once the new row plays.
   const settles = rows[to].spring === true && out >= SPRING_PRESSED;
   const endedAt = (await page.evaluate(placesOf(watched))) as number[][];
-  const home = watched.map((_, k) => (settles || locked[k]) && moved(loadedAt[k], endedAt[k]) < MOVED);
+  const home = wentHome(watched.map((_, k) => settles || locked[k]), loadedAt, endedAt, selectors.length > 0);
   const strayed = left.flatMap(([p], k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED && !home[k + 1] ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
   // Back at its place as loaded: by the viewer's own measure of a first step's control (stepOffset
   // in src/first-steps.ts: a ring's place along its slide in LDU, a turned control's joint in

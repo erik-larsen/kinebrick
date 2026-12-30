@@ -103,6 +103,15 @@ export const SPRING_PRESSED = 0.1;
 export const lockedBy = (row: Pick<PanelRow, 'first'>, parts: number[]) =>
   `(() => { const { mech } = window.kinebrick; const locks = ${JSON.stringify((row.first ?? []).filter((f) => f.slide).map((f) => f.control))}; return ${JSON.stringify(parts)}.map((p) => mech.connections.some((c) => (c.female === p && locks.includes(c.male)) || (c.male === p && locks.includes(c.female)))); })()`;
 
+// Which of the earlier row's control (the first) and what it moves went home by right, of where each stood in the model as
+// loaded and where it stands at the end: one that `may` (see springsOut and lockedBy); and, where Play had to put back
+// what that row's first steps set (`putBack`), the control, which is turned back where it bars their way (see
+// controlHomeSteps in src/first-steps.ts), and with it what it carries: the 42114's hood, which bars its grille.
+export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], putBack: boolean): boolean[] => {
+  const there = may.map((_, k) => moved(loaded[k], ended[k]) < MOVED);
+  return may.map((m, k) => there[k] && (m || (putBack && there[0])));
+};
+
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved
 // may be reached through that part (see Kinematics.parentLink), and has then not left its place on the frame.

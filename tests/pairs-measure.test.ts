@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, type Stop, stopsOf } from '../scripts/drags/places.ts';
+import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, type Stop, stopsOf, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -137,6 +137,22 @@ describe('how far the new row must work its controls', () => {
   });
 });
 
+describe("an earlier row's control", () => {
+  const at = (x: number) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, 0, 1];
+  const loaded = [at(0), at(5), at(9)];
+
+  it('may be turned home, with what it carries, where the first steps are put back', () => {
+    expect(wentHome([false, false, false], loaded, [at(0.5), at(5), at(20)], true)).toEqual([true, true, false]);
+    // Nothing to put back: it stays where the motor brought it.
+    expect(wentHome([false, false, false], loaded, loaded, false)).toEqual([false, false, false]);
+  });
+
+  it('is not home part of the way, and what it moves does not go home without it', () => {
+    expect(wentHome([false, false, false], loaded, [at(4), at(5), at(9)], true)).toEqual([false, false, false]);
+    expect(wentHome([false, true, true], loaded, [at(4), at(5), at(20)], false)).toEqual([false, true, false]);
+  });
+});
+
 describe('what the earlier row left in the way', () => {
   // A set's page, as far as the search for stops asks it, with a control of its earlier row to turn.
   const pageOf = async (set: string, control: number) => {
@@ -183,6 +199,17 @@ describe('what the earlier row left in the way', () => {
     expect(asLoaded).toEqual([null, null]);
     while (Math.abs(turn(0.025)) > 1e-9);
     expect([[555, 837], [557, 791]]).toContainEqual(leftInWay(stops(700, 16), asLoaded));
+  }, 60_000);
+
+  // The 42125's row 1 steers the front wheels to full lock, where row 4 cannot press them up, as each meets a part of the
+  // car; the other way a wheel hangs at the end of its spring's travel, as loaded, whichever two parts are named there.
+  it.skipIf(!fileOf('42125-1'))('is what steering brought to a wheel, beside the stop that it stands at as loaded', async () => {
+    for (const [way, left] of [[1, [[339, 431], [343, 435]]], [-1, [[339, 432], [339, 432]]]] as const) {
+      const { turn, stops } = await pageOf('42125-1', 675);
+      const asLoaded = [318, 326].map((part) => stops(part, Infinity));
+      while (Math.abs(turn(way * 0.025)) > 1e-9);
+      expect([318, 326].map((part, k) => leftInWay(stops(part, 2.4), asLoaded[k]))).toEqual(left);
+    }
   }, 60_000);
 
   it('is none that stops the control at the same place as loaded, nor any where it may go one way', () => {
