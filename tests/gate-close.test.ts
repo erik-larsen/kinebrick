@@ -186,7 +186,7 @@ describe("the gate's report", () => {
     const control = { control: 'p5 3700', went: 1.3, alone: 213, stops: [{ met: ['p38 3004', 'p5 3700'], left: true }, { met: ['p6 3002'], left: false }] };
     const by = (...blocked: object[]) => ({ ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2, 3], pairs: 2, fails: [], blocked }] }]]) });
     const old = { from: 1, to: 2, controls: [control] };
-    const words = 'p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700, and the other way p6 3002 meets the ground as loaded';
+    const words = 'p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700, and the other way p6 3002 meets the ground (its own stop)';
     // The same, whichever part is named first and however far it went.
     const again = { ...old, controls: [{ ...control, went: 2, stops: [control.stops[1], { met: ['p5 3700', 'p38 3004'], left: true }] }] };
     expect(blockedSection(by(old, { ...old, from: 3 }), by(again))).toEqual([

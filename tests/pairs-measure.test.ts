@@ -188,6 +188,10 @@ describe('what the earlier row left in the way', () => {
     const asLoaded = stops(242, Infinity);
     expect(asLoaded.map((s) => s?.met)).toEqual([[234, 242], [244, 249]]);
     expect(leftInWay(stops(242, Infinity), asLoaded)).toBeNull();
+    // Told the same way round where the joint, read afresh, counts the other way.
+    k.firstSteps = { ...firstSteps, fromAsBuilt: (_k: unknown, _part: number, angle: number) => -angle };
+    expect(stops(242, Infinity).map((s) => [s!.met, (-s!.at!).toFixed(6)])).toEqual([...asLoaded].reverse().map((s) => [s!.met, s!.at!.toFixed(6)]));
+    k.firstSteps = firstSteps;
     let short = 0;
     for (let rolled = 0, by = 1; by !== 0; rolled += Math.abs(by)) {
       by = Math.abs(turn(-0.025)) > 1e-9 ? 0.025 : 0;
@@ -228,6 +232,10 @@ describe('what the earlier row left in the way', () => {
     const at = (met: [number, number] | null, where: number | null): Stop => ({ met, at: where });
     expect(leftInWay([at(c, 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toEqual([true, false]);
     expect(leftInWay([at(c, 1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull(); // the next tooth of its own stop
+    // A stop that it reaches only now, as the one before it is out of the way, is its own: the 42068's upper boom, once
+    // row 3 has raised the boom (p985 on p1061 at -0.16 radians, where p427 stops it at -0.08 as loaded).
+    expect(leftInWay([at(b, 0), at(c, -0.16)], [null, at(a, -0.08)])).toEqual([true, false]);
+    expect(leftInWay([at(c, 1.5), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull();
     expect(leftInWay([at([2, 1], 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull();
     expect(leftInWay([at(c, 0.1), null], [at(a, 1), at(b, 0)])).toBeNull();
     // By the card's word, which says no place.

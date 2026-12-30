@@ -37,7 +37,9 @@ export const stopsOf = (part: number, far: number) => `(() => {
   const place = () => k.kin.poses[0].clone().invert().multiply(k.matrices()[${part}]).elements.slice();
   const from = place();
   const went = () => Math.max(...place().map((x, i) => Math.abs(x - from[i]) * (i >= 12 ? 1 : 20)));
-  return [1, -1].map((way) => {
+  // The first way is towards a greater angle as built: read afresh after a lever's shift, the joint may count the other way.
+  const sign = k.firstSteps.fromAsBuilt?.(k, ${part}, 1) ?? 1;
+  return [sign, -sign].map((way) => {
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
     try {
       for (let round = 0; round <= 2 * Math.PI; round += 0.025) {
@@ -49,7 +51,7 @@ export const stopsOf = (part: number, far: number) => `(() => {
           return pair === null;
         });
         if (went() >= ${far}) return null;
-        if (Math.abs(turned - way * 0.025) > 1e-9) return { met, at: k.firstSteps.stepOffset(k, ${part}) };
+        if (Math.abs(turned - way * 0.025) > 1e-9) return { met, at: sign * k.firstSteps.stepOffset(k, ${part}) };
       }
       return null;
     } finally {
@@ -64,10 +66,11 @@ export const stopsOf = (part: number, far: number) => `(() => {
 // a contact both ways, or by none that the earlier row left. (As loaded it is asked without what the later row does before
 // its motor: its first steps, freed pins, lift and held parts. A control that a pin holds until then goes no way there
 // that says anything, and any contact counts as left: to be thought of in reading scripts/gate-close.ts's list.)
-const NO_FURTHER = 0.02; // radians: how much further a control may go that is counted as stopped at the same place
+const NO_FURTHER = 0.02; // radians: how much further a control may go as loaded that is counted as no further
 export function leftInWay(stops: (Stop | null)[], asLoaded: (Stop | null)[]): boolean[] | null {
   const same = (a: Stop | null, b: Stop) => !!a?.met && !!b.met && Math.min(...a.met) === Math.min(...b.met) && Math.max(...a.met) === Math.max(...b.met);
-  const asFar = (s: Stop, way: number) => s.at !== null && !!asLoaded[way] && Math.abs(asLoaded[way].at! - s.at) <= NO_FURTHER;
+  // (The first way is towards a greater angle, the second towards a lesser one: see stopsOf.)
+  const asFar = (s: Stop, way: number) => s.at !== null && !!asLoaded[way] && (asLoaded[way].at! - s.at) * (way ? -1 : 1) <= NO_FURTHER;
   if (!stops.every((s) => s?.met)) return null;
   const left = stops.map((s, way) => !asFar(s!, way) && !asLoaded.some((l) => same(l, s!)));
   return left.includes(true) ? left : null;
