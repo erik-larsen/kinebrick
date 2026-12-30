@@ -1402,7 +1402,26 @@ export function setUpInteraction(s: InteractionSetup) {
         break;
       }
       stopped = false;
-      const turned = s.kin.turnJoint(d.joint, step, allowed);
+      const from = s.kin.snapshot();
+      const carried = s.kin.carriedOver();
+      let turned = s.kin.turnJoint(d.joint, step, allowed);
+      // The drag's first step refused at a contact: tried again in two halves, to the same place. A whole step leaves
+      // the parts a little off their way, and may meet there what they pass by: the 42022's steering knob, let go at
+      // -0.90 radian on the floor and pulled back, met p61 on p200 a step on, closed on it and stood at -0.87 for good.
+      // Not where the first half was refused already (it came less far): a drag begun at a stop costs no more. Where the
+      // second is refused, what the step came to stands.
+      if (stopped && Math.abs(turned - step) > 1e-12 && Math.abs(turned) >= Math.abs(step) / 2 - 1e-12 && Kinematics.sameState(d.startState, from)) {
+        const [came, left, struck] = [s.kin.snapshot(), s.kin.carriedOver(), d.struck];
+        s.kin.restore(from);
+        s.kin.carryOver(carried);
+        const halves = s.kin.turnJoint(d.joint, step / 2, allowed) + s.kin.turnJoint(d.joint, step / 2, allowed);
+        if (Math.abs(halves - step) <= 1e-12) turned = halves;
+        else {
+          s.kin.restore(came);
+          s.kin.carryOver(left);
+          d.struck = struck;
+        }
+      }
       const short = Math.abs(turned - step) > 1e-12;
       if (short) cut = true;
       else d.struck = null;
