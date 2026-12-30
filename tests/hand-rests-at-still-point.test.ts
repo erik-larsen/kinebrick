@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { nearestShare, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 
@@ -41,7 +41,8 @@ const page = globalThis as any;
 const was = { document: page.document, window: page.window, requestAnimationFrame: page.requestAnimationFrame };
 afterAll(() => Object.assign(page, was));
 
-it.skipIf(!existsSync(PORSCHE) || !existsSync('ldraw/parts'))("the 42056's wing rests at its still point while the hand pulls on", async () => {
+// The page with the wing on it: what the hand does, and a frame.
+async function wingOnThePage(least: number) {
   const { mech, kin, parts } = await loadModel(PORSCHE, true);
   const nothing = () => {};
   const listeners = new Map<string, ((e: any) => void)[]>();
@@ -81,22 +82,31 @@ it.skipIf(!existsSync(PORSCHE) || !existsSync('ldraw/parts'))("the 42056's wing 
     partTitle: async (name) => name,
     onMoved: nothing, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     allowScrub: () => null, scrubLimit: 0, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
-    blockedBy: () => (kin.jointAngles[JOINT] < LEAST || kin.jointAngles[JOINT] > MOST || kin.atLimit() !== null ? [WING, WING] : null),
+    blockedBy: () => (kin.jointAngles[JOINT] < least || kin.jointAngles[JOINT] > MOST || kin.atLimit() !== null ? [WING, WING] : null),
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
   };
+  const blockedBy = vi.spyOn(s, 'blockedBy');
   setUpInteraction(s);
   const send = (type: string, x: number, y: number) => {
     for (const f of listeners.get(type) ?? []) f({ clientX: x, clientY: y, pointerId: 1, button: 0, stopImmediatePropagation: nothing, preventDefault: nothing });
   };
   const at = new Vector3(...GRABBED).applyMatrix4(ldrawSpace.matrixWorld).project(camera);
   send('pointerdown', ((at.x + 1) / 2) * WIDTH, ((1 - at.y) / 2) * HEIGHT);
+  return { send, blockedBy, frame: () => frames.splice(0).forEach((f) => f()), angle: () => kin.jointAngles[JOINT] };
+}
+
+const there = existsSync(PORSCHE) && existsSync('ldraw/parts');
+afterEach(() => void vi.restoreAllMocks());
+
+it.skipIf(!there)("the 42056's wing rests at its still point while the hand pulls on", async () => {
+  const { send, frame, angle } = await wingOnThePage(LEAST);
   const stood: number[] = [];
   // The pointer goes a quarter of the way at each frame, as it was recorded.
   POINTER.slice(1).forEach(([x, y], k) => {
     for (let q = 1; q <= 4; q++) {
       send('pointermove', POINTER[k][0] + ((x - POINTER[k][0]) * q) / 4, POINTER[k][1] + ((y - POINTER[k][1]) * q) / 4);
-      for (const f of frames.splice(0)) f();
-      stood.push(kin.jointAngles[JOINT]);
+      frame();
+      stood.push(angle());
     }
   });
   // It gets there, and for the last half of the drag, all of it past the still point, it stands.
@@ -105,3 +115,55 @@ it.skipIf(!existsSync(PORSCHE) || !existsSync('ldraw/parts'))("the 42056's wing 
   expect(Math.max(...rest)).toBeLessThan(-0.9);
   expect(Math.max(...rest) - Math.min(...rest)).toBeLessThan(0.02);
 }, 60_000);
+
+// A push that meets something closes on it by halves of its step, six more pushes. On the 8110's axles each takes 20 to
+// 40 ms, and all in one frame the page stood for a quarter of a second at every stop.
+describe.skipIf(!there)("the 42056's wing pushed onto a stop half a radian on", () => {
+  const STOP = -0.5;
+  // The wing pulled as recorded, every test of a step taking so long (ms): where it stands after each frame, and how many steps the frame tried.
+  const pulled = async (takes: number) => {
+    const { send, frame, angle, blockedBy } = await wingOnThePage(STOP);
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now + takes * blockedBy.mock.calls.length);
+    const at: { angle: number; tried: number }[] = [];
+    for (const [x, y] of POINTER.slice(1)) {
+      send('pointermove', x, y);
+      for (let k = 0; k < 4; k++) {
+        const before = blockedBy.mock.calls.length;
+        frame();
+        now += 17;
+        at.push({ angle: angle(), tried: blockedBy.mock.calls.length - before });
+      }
+    }
+    return at;
+  };
+
+  it('is closed on to the end where the hand lets go in the midst of it', async () => {
+    const { send, frame, angle, blockedBy } = await wingOnThePage(STOP);
+    vi.spyOn(performance, 'now').mockImplementation(() => 30 * blockedBy.mock.calls.length);
+    let last = POINTER[0];
+    for (const point of POINTER.slice(1)) {
+      if (angle() < STOP + 0.02) break;
+      send('pointermove', point[0], point[1]);
+      frame();
+      last = point;
+    }
+    const before = angle();
+    send('pointerup', last[0], last[1]);
+    expect(angle()).toBeLessThan(before - 1e-3);
+    expect(angle()).toBeCloseTo(STOP, 2);
+  }, 60_000);
+
+  it('closes on it over frames where a step takes long, one step in each, and ends as near', async () => {
+    const [quick, slow] = [await pulled(0), await pulled(30)];
+    // Where a step takes no time, a frame does all there is to do.
+    expect(Math.max(...quick.map((a) => a.tried))).toBeGreaterThan(6);
+    expect(quick.at(-1)!.angle).toBeCloseTo(STOP, 2);
+    expect(Math.max(...slow.map((a) => a.tried))).toBe(1);
+    // It creeps to its stop: nowhere past it, never back, and as near as in one go.
+    const near = slow.map((a) => a.angle).filter((a) => a < STOP + 0.02);
+    expect(new Set(near).size).toBeGreaterThan(2);
+    expect(near.every((a, k) => a >= STOP && (k === 0 || a <= near[k - 1] + 1e-9))).toBe(true);
+    expect(slow.at(-1)!.angle).toBeCloseTo(quick.at(-1)!.angle, 3);
+  }, 60_000);
+});

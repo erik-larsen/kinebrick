@@ -372,6 +372,20 @@ interface Shift {
   lever: boolean; // a gear lever clicking between its gate positions, rather than a part sliding
 }
 
+// What is left of a push's closing on what stopped it (see pushTowards): the next half's share of a step, what it met first
+// (shown once it is done), the way the hand pulled, and where everything stood.
+interface Closing {
+  share: number;
+  pair: [number, number] | null;
+  way: number[];
+  state: KinematicsState;
+}
+// Whether a closing goes on: nothing has moved since, and the hand still pulls that way (as noWayHere tells it). Pulled
+// another way, a whole step is tried afresh.
+function goesOnClosing(kin: Kinematics, closing: Closing, way: number[]): boolean {
+  const along = way.reduce((sum, x, i) => sum + x * closing.way[i], 0);
+  return along > 0.99 * Math.hypot(...way) * Math.hypot(...closing.way) && Kinematics.sameState(closing.state, kin.snapshot());
+}
 interface Drag {
   pointerId: number;
   part: number; // the part grabbed
@@ -391,6 +405,7 @@ interface Drag {
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pushMost: number; // the push's next step at most, in LDU: MAX_STEP, or more where its steps have gone (see pushTowards)
+  closing: Closing | null; // what is left of closing on what a push met, for the next frame (push only; see pushTowards)
   heldBack: HeldPair[]; // the parts that swung into the push and are held back (push only; see heldBack.ts)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
@@ -1096,7 +1111,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // point would move on screen, and picks the mix of motions that best closes the gap
   // (least squares). Returns false if it ran out of time (`deadline`, from performance.now())
   // before getting there, else true (there, or as near as it can get).
-  function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
+  // With `whole`, a closing on what stops it is finished whatever it takes (the last movement, at release).
+  function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false, whole = false): boolean {
     d.tow ??= toScreen(grabPoint(d));
     const heading = towedBy(d.tow, target);
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
@@ -1215,7 +1231,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // mode decided) and the next try is half as long, down to MAX_STEP, which meets what is in the
       // way as every push step did before: so a contact, an end or the ground is still met within
       // MAX_STEP, by the same pair. Gone, the next may be twice as long.
-      if (d.pushMost > MAX_STEP) {
+      const closing = d.closing && goesOnClosing(s.kin, d.closing, way) ? d.closing : null;
+      d.closing = null;
+      if (d.pushMost > MAX_STEP && !closing) {
         s.longStep = true;
         let tried: ReturnType<typeof take>;
         try {
@@ -1246,7 +1264,7 @@ export function setUpInteraction(s: InteractionSetup) {
         [back, mustHold, met] = [parts, must, null];
         return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, (ok) => take(ok, most), allowed, (h) => h === 'moved') : take(allowed, most);
       }, () => met, search);
-      let how = step(MAX_STEP, !askedHere);
+      let how = closing ? 'blocked' : step(MAX_STEP, !askedHere);
       // Refused by the end of a slide's travel alone (no spring's, and no push of the whole model): as far as that end,
       // and the next step goes on from there, as the function check's push does (pushAsFarAs in push.ts).
       let short = false;
@@ -1257,14 +1275,24 @@ export function setUpInteraction(s: InteractionSetup) {
         });
         if (short) how = 'moved';
       }
-      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
+      if (stills.length && !closing) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       if (how === 'moved' && !short) d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
       // Refused otherwise: closed on by halves, as pushAsFarAs does, so that the part ends at what it meets and not
-      // up to a step short of it. Not again while the hand rests there (askedHere).
+      // up to a step short of it. Not again while the hand rests there (askedHere). Each half is a push of its own, 20 to
+      // 40 ms on a model like the 8110: where the frame's time is up the next frame goes on with the next half, at least
+      // one a frame, and the part creeps the last bit. All in one frame, the page stood for up to a quarter of a second.
       if (how === 'blocked' && !askedHere) {
-        const first = pairs[0];
-        for (let share = 0.5; share * MAX_STEP >= LEAST_SLIDE_STEP; share /= 2) step(share * MAX_STEP, false);
+        const first = closing ? closing.pair : pairs[0];
+        let due = closing !== null;
+        for (let share = closing?.share ?? 0.5; share * MAX_STEP >= LEAST_SLIDE_STEP; share /= 2) {
+          if (!due && !whole && performance.now() > deadline) {
+            d.closing = { share, pair: first, way, state: s.kin.snapshot() };
+            return false;
+          }
+          step(share * MAX_STEP, false);
+          due = false;
+        }
         pairs[0] = first;
       }
       if (how === 'blocked') noteNoWay(s.kin, d.body, way);
@@ -1422,7 +1450,7 @@ export function setUpInteraction(s: InteractionSetup) {
       } else turnOwed(d, deadline);
       updateArc(d);
     } else if (d.target) {
-      if (pushTowards(d, d.target, deadline)) d.target = null;
+      if (pushTowards(d, d.target, deadline, false, all)) d.target = null;
       updateArrow(d);
     }
     d.lastWork = now;
@@ -1530,7 +1558,7 @@ export function setUpInteraction(s: InteractionSetup) {
       d.struck = null;
       const reached = pushTowards(d, to, deadline, true);
       const went = toScreen(grabPoint(d)).distanceTo(from);
-      goOn = reached && !d.struck && went > 0.25 * Math.abs(turn);
+      goOn = d.closing !== null || (reached && !d.struck && went > 0.25 * Math.abs(turn));
     }
     s.onMoved();
     if (!goOn || speed === 0) return endCoast();
@@ -2946,7 +2974,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, closing: null, heldBack: [], pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
