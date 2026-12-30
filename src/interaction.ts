@@ -2434,6 +2434,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // (Nor a frame that looks for an end: it begins right beside it.)
     if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? motorAt };
     if (goodStart && !atKnown && !looksOn && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || atDeadPoint())) {
+      // (That may be its other end, one frame from here: then it turns round again, as the way it came is free. Taken for
+      // stuck both ways, the 42122's rear axle stopped there for good.)
+      motorTriedBack = false;
       s.kin.restore(goodStart.state);
       if (motorRound) motorRound.round.at = goodStart.at;
       else motorAt = goodStart.at;

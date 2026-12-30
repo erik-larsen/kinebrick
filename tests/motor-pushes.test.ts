@@ -503,6 +503,33 @@ describe('a part kept turning from a stop', () => {
     expect(v.interaction.motorEnded()).toContain('both ways');
   }, 60_000);
 
+  // Stuck one frame from its other end, it is put back to that end, where the last whole frame began, and turns round
+  // there: the way it came is free. The 42122's rear axle, whose shock absorber's end stopped it both ways halfway, was
+  // said to be stuck both ways there too, and its Play stopped for good after 196 frames.
+  it.skipIf(missing(TOW_TRUCK))('goes on from where it is put back, also where that is its other end', async () => {
+    const v = await viewer(TOW_TRUCK);
+    const { part, joint } = turning(v, 1);
+    const angle = () => v.s.kin.jointAngles[joint];
+    let [stuck, jams] = [NaN, 0]; // where it can go neither way, and how often it came there
+    v.s.blockedBy = () => {
+      if (angle() > 0.09) stuck = NaN; // put back
+      const free = Number.isNaN(stuck) ? angle() < 0.1 && angle() > 0.02 : Math.abs(angle() - stuck) < 1e-9;
+      return free ? null : [0, part];
+    };
+    v.interaction.setMotorRpm(20);
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    const seen: number[] = [];
+    await v.run(120, () => {
+      if (!jams && seen.length && angle() < 0.03 && angle() < seen.at(-1)!) [stuck, jams] = [angle(), 1];
+      seen.push(angle());
+    }, 0.033, 0.033);
+    expect(jams).toBe(1);
+    expect(v.interaction.motorRunning()).toBe(true);
+    // To and fro between its two ends to the last.
+    expect(Math.min(...seen.slice(-20))).toBeLessThan(0.03);
+    expect(Math.max(...seen.slice(-20))).toBeGreaterThan(0.09);
+  }, 60_000);
+
   // A row's control goes there and back once: one that never moves says what stopped it. It said "it's jammed"
   // where it met something too, which sent whoever read it to the wrong cause (27 December 2026).
   for (const meets of [true, false]) {
