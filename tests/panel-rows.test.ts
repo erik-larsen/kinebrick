@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keptFileName, packedFileName } from '../src/collisions.ts';
 import { functionName, panelName, panelsOf, partOf, playSpeed, type SetRecord } from '../src/panel-rows.ts';
+import { byItsMotor } from '../src/shown-by.ts';
 import { panelsPlugin } from '../src/panels-plugin.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
@@ -24,9 +25,9 @@ describe('the Mechanisms panel rows', () => {
           const fn = record.curated.functions[row.n - 1];
           // One worked by its motor is played by the test though the card greys it: its Play is what shows it (see shown-by.test.ts).
           const stored = record.generated?.functions?.[row.n - 1];
-          const checked = fn.byMotor && stored?.found ? stored.found : stored;
+          const checked = byItsMotor(fn) && stored?.found ? stored.found : stored;
           expect(checked?.result).toBe('works');
-          if (!fn.byMotor) {
+          if (!byItsMotor(fn)) {
             expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
             expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
           }

@@ -120,6 +120,7 @@ import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
 import { combine, solveSymmetric } from '../src/linalg.ts';
+import type { MotorMark } from '../src/shown-by.ts';
 import { FREE_PINS, freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
@@ -370,9 +371,9 @@ interface Fn {
   // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
   // Worked by its motor, not by a hand: its control is a motor or sits in one, so its Play shows it where the hand does
-  // not (see src/shown-by.ts). Signed, with why. On a function whose control sits in no motor it is wrong, and the
+  // not (see src/shown-by.ts). It counts once signed. On a function whose control sits in no motor it is wrong, and the
   // check says so.
-  byMotor?: { signedOff: { by: string; date: string; words: string } };
+  byMotor?: MotorMark;
   // Which way a part goes for which way the control turns, where a booklet's page shows both or the row's
   // text says them (see ways.ts): checked beside the rest, and a part that goes the other way, or no way,
   // is not "works" but "partly", with the cause wrong-way.

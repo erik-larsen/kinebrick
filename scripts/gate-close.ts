@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { shownBy } from '../src/shown-by.ts';
+import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
@@ -140,9 +140,11 @@ export function sweepSection(now: Records, then: Records): string[] {
   // The functions marked as worked by their motor: shown by Play alone (whose hand is a fault with an owner), or marked wrongly.
   const byPlay: string[] = [];
   const wrongMarks: string[] = [];
+  const unsigned: string[] = [];
   for (const set of now.sets.keys()) {
     listOf(now, set).forEach((fn, i) => {
       if (!fn.byMotor) return;
+      if (!byItsMotor(fn)) unsigned.push(`${set} fn ${i + 1}: ${fn.byMotor.proposed.words} (${fn.byMotor.proposed.by}, ${fn.byMotor.proposed.date})`);
       const wrong = foundOf(resultsOf(now, set)[i])?.wrongMark;
       if (wrong) wrongMarks.push(`${set} fn ${i + 1}: ${wrong}`);
       if (verdictOf(now, set, i + 1) === 'shown') wrongMarks.push(`${set} fn ${i + 1}: the hand shows it too, so the mark is not needed`);
@@ -173,6 +175,7 @@ export function sweepSection(now: Records, then: Records): string[] {
     ...listed('Holds of the ref that are gone here, their function still not shown', removed),
     ...listed('Shown by Play, not by hand (worked by their motor)', byPlay),
     ...listed('Marks "worked by its motor" that are wrong or not needed', wrongMarks),
+    ...listed('Marks "worked by its motor" that are proposed and not signed, and count for nothing yet', unsigned),
     ...(Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind])),
   ];
 }

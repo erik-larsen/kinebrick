@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { shownBy } from '../src/shown-by.ts';
+import { type MotorMark, shownBy } from '../src/shown-by.ts';
 import type { Beside } from './beside.ts';
 
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
@@ -49,7 +49,7 @@ export type Frames = { median: number; worst: number; pressMs: number | null; lo
 // Where a row's figures were taken, if not with the whole of its record: a gate that shares its runs with the test runners
 // plays only some rows on this Mac, and leaves the others as they are stored (takeRows in scripts/runner/viewer.ts).
 export type From = { commit: string; date: string; machine: string };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: unknown }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: MotorMark }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is the better of two plays from Reset; in records from gate 762 on.

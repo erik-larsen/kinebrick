@@ -21,7 +21,7 @@
 // verdict) are kept apart, for the panel to list greyed with Warnings on. A function worked by its motor
 // is shown by its Play, where the hand does not show it (see shown-by.ts).
 
-import { shownBy } from './shown-by.ts';
+import { byItsMotor, type MotorMark, shownBy } from './shown-by.ts';
 
 // How far the check turns a control each way where nothing stops it, in radians (its REACH).
 const REACH = 1.5;
@@ -176,7 +176,7 @@ type Fn = {
   together?: boolean;
   springBack?: boolean;
   hangs?: string[];
-  byMotor?: unknown; // see shown-by.ts
+  byMotor?: MotorMark; // see shown-by.ts
   model?: string;
   skip?: string;
 };
@@ -234,7 +234,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
   const panels = new Map<string, Panel>();
   const stored = record.generated?.functions ?? [];
   // A function worked by its motor is played by the Play test held or not, by what the check found of it.
-  const results: Checked[] = stored.map((r, i) => (record.curated.functions[i]?.byMotor && r?.found) || r);
+  const results: Checked[] = stored.map((r, i) => (byItsMotor(record.curated.functions[i]) && r?.found) || r);
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
   // The rows of each model by their control and play, for the groups that share a play state.
   const groups = new Map<string, PanelRow[]>();
@@ -258,10 +258,10 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (fn.skip) return; // not checked (an electrical function, a part left out): neither listed nor greyed
     const held = holds.some((h) => h.set === set && h.function === n);
     const verdict = verdicts.get(n);
-    const why = result !== 'works' ? `the check finds it ${result === 'partly' ? 'works only partly' : result === 'no' ? "doesn't work" : 'not checked'}` : held ? 'held: the viewer does not show it yet' : !fn.byMotor && !shownBy(fn, verdict, undefined) ? 'the viewer does not show it yet' : null;
+    const why = result !== 'works' ? `the check finds it ${result === 'partly' ? 'works only partly' : result === 'no' ? "doesn't work" : 'not checked'}` : held ? 'held: the viewer does not show it yet' : !byItsMotor(fn) && !shownBy(fn, verdict, undefined) ? 'the viewer does not show it yet' : null;
     if (why) panel.cannot.push({ n, name, does: fn.does, why });
     // The Play test plays a motor's row though the card greys it: its Play is what shows it (see shown-by.ts).
-    if (why && !(fn.byMotor && results[i]?.result === 'works')) return;
+    if (why && !(byItsMotor(fn) && results[i]?.result === 'works')) return;
     const controls = (Array.isArray(fn.control) ? fn.control : fn.control ? [fn.control] : []).map(partOf);
     // A function with no control has nothing for Play to work: no row, and it is not greyed either.
     // So a rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it

@@ -7,8 +7,8 @@ import { statusOf } from '../scripts/green.ts';
 import { panelsOf } from '../src/panel-rows.ts';
 import { shownBy } from '../src/shown-by.ts';
 
-const signedOff = { by: 'orchestrator', date: '2026-12-30', words: 'The control is the axle in the L motor.' };
-const byMotor = { signedOff };
+const proposed = { by: 'a session', date: '2026-12-30', words: 'The control is the axle in the L motor.' };
+const byMotor = { proposed, signedOff: { ...proposed, by: 'orchestrator' } };
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
 const kinds = read('data/mechanisms.json').kinds;
 
@@ -87,12 +87,22 @@ describe("a motor's function in the reports", () => {
     expect(report(record({ byMotor }), { functions: [{ function: 1, verdict: 'shown' }] })('Marks "worked by its motor"')).toEqual(['9-1 fn 1: the hand shows it too, so the mark is not needed']);
   });
 
-  it('has a signed mark in every list that marks one', () => {
+  it('counts a mark once it is signed: one only proposed changes nothing, and is reported', () => {
+    expect(shownBy({ byMotor: { proposed } }, 'not shown', 'plays')).toBeNull();
+    expect(shownBy({ byMotor: { proposed } }, 'shown', 'plays')).toBe('by hand');
+    const held = record({ byMotor: { proposed } }, { result: 'partly', hold: { reason: '', date: '' }, found: { result: 'works', turned: [[12, -46]] } });
+    expect(cardOf(held, 'all').rows).toHaveLength(0);
+    const says = report(record({ byMotor: { proposed } }));
+    expect(says('Shown by Play, not by hand')).toEqual([]);
+    expect(says('Marks "worked by its motor" that are proposed')).toEqual(['9-1 fn 1: The control is the axle in the L motor. (a session, 2026-12-30)']);
+  });
+
+  it('says who proposed each mark in the lists, when and why, and the same of its signature', () => {
     const marks = readdirSync('data/sets').filter((x) => x.endsWith('.json')).flatMap((f) => ((read(`data/sets/${f}`).curated?.functions ?? []) as any[]).flatMap((fn, i) => (fn.byMotor ? [[`${f} function ${i + 1}`, fn] as const] : [])));
     expect(marks.length).toBeGreaterThan(0);
     for (const [name, fn] of marks) {
       expect(fn.control, name).toBeTruthy();
-      for (const key of ['by', 'date', 'words']) expect(fn.byMotor.signedOff?.[key], `${name}: ${key}`).toBeTruthy();
+      for (const one of [fn.byMotor.proposed, ...(fn.byMotor.signedOff ? [fn.byMotor.signedOff] : [])]) for (const key of ['by', 'date', 'words']) expect(one?.[key], `${name}: ${key}`).toBeTruthy();
     }
   });
 });
