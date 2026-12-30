@@ -1,5 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { whichTells } from '../../src/givesWay.ts';
+import { alsoOnFloor } from '../on-floor.ts';
 import type { Viewer } from './drag.ts';
 
 // Whether a hand brings a control back (the orchestrator, 30 December 2026): the sweep pushed each control out and
@@ -65,10 +66,11 @@ export function sorted(pulls: Pull[]): 'home' | 'aimed' | 'none' | null {
 // some way: only such a control has a place to be brought back from. `g`: what the check found.
 export const hasEnd = (g: { stop?: (string | null)[][]; turned?: number[][] } | null | undefined, i: number): boolean =>
   !!g?.stop?.[i]?.some((end) => end) || !!g?.turned?.[i]?.some((x) => Math.abs(x) < 1.45);
-// Whether a function is also played on the floor (sweep.ts --floor): its list has the model lifted, and a hand works a control
-// of it that has an end. A wheel without one is left out, as the floor holds it still by right.
-export const onFloor = (fn: { lifted?: boolean; springBack?: boolean; hangs?: string[]; control?: unknown }, g: Parameters<typeof hasEnd>[0]): boolean =>
-  !!fn.lifted && !fn.springBack && !fn.hangs?.length && [fn.control ?? []].flat().some((_, i) => hasEnd(g, i));
+// Whether a function is also played on the floor by sweep.ts --floor --all-lifted: a steering that the check runs there too
+// (alsoOnFloor, which are all that --floor alone plays), or another whose list has the model lifted, where a hand works a
+// control that has an end. A wheel without one is left out, as the floor holds it still by right.
+export const onFloor = (fn: { lifted?: boolean; springBack?: boolean; hangs?: string[]; mechanisms?: string[]; skip?: string; control?: unknown }, g: Parameters<typeof hasEnd>[0]): boolean =>
+  alsoOnFloor(fn) || (!!fn.lifted && !fn.springBack && !fn.hangs?.length && [fn.control ?? []].flat().some((_, i) => hasEnd(g, i)));
 export const stayed = (pulls: Pull[]) => ['aimed', 'none'].includes(sorted(pulls) ?? '');
 
 // How far a pull came home, as a share of the way out. By the joint's turn, where it tells both; else by the three

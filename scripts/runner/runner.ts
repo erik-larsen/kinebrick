@@ -78,8 +78,9 @@ export interface Job {
 // records, and `out` the variable that sends them to another folder.
 export const STAGES: Record<string, { script: string; args: (set: string) => string[]; records: string; out: string; env?: Record<string, string> }> = {
   sweep: { script: 'sweep', args: (set) => ['--one', set, '--shift', '--listed', '--force'], records: 'viewer', out: 'KB_SWEEP_OUT' },
-  // The lifted functions with the model on the floor (sweep.ts --floor): a report only.
+  // The lifted steerings with the model on the floor (sweep.ts --floor), and all the lifted functions: a report only.
   floor: { script: 'sweep', args: (set) => ['--one', set, '--shift', '--listed', '--floor', '--force'], records: 'viewer-floor', out: 'KB_SWEEP_OUT' },
+  'floor-all': { script: 'sweep', args: (set) => ['--one', set, '--shift', '--listed', '--floor', '--all-lifted', '--force'], records: 'viewer-floor', out: 'KB_SWEEP_OUT' },
   play: { script: 'panel', args: (set) => [set], records: 'panel', out: 'KB_PANEL_OUT' },
   menu: { script: 'menu', args: (set) => [set], records: 'menu', out: 'KB_MENU_OUT' },
   pairs: { script: 'switch', args: (set) => [set, '--pairs'], records: 'pairs', out: 'KB_PAIRS_OUT' },

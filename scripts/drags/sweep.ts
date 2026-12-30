@@ -54,9 +54,11 @@
 //   … --new-mode  with --force, a record swept in another mode (its options --a, --shift, --listed,
 //      stored as `mode`) is written over; without both, such a run says so at its start and end and
 //      leaves the record as it is (decision 474).
-//   … --floor  the functions whose list has the model lifted, played with it standing on the floor (the orchestrator,
-//      30 December 2026: the 42022's steering stayed at its end on the floor only, where no test looked). Which: onFloor
-//      in pull-home.ts. As the check's run on the floor (scripts/on-floor.ts), what the list has to stay is not asked.
+//   … --floor  the steerings whose list has the model lifted, played with it standing on the floor (the orchestrator,
+//      30 December 2026: the 42022's steering stayed at its end on the floor only, where no test looked): those that the
+//      check runs there too (alsoOnFloor in scripts/on-floor.ts), at each gate. As there, what the list has to stay is
+//      not asked. With --all-lifted as well, the other lifted functions too (onFloor in pull-home.ts): when a join changes
+//      the hand's code or anything of the ground, or brings a piece of the stepping work.
 //      Its records are in data/viewer-floor, a report only: no verdict reads them, the gate's close prints them. They may
 //      be a runner's, each with the machine's name (madeOn).
 //      No roll, and no frames measured again.
@@ -94,7 +96,7 @@ import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetG
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
-import { floorRow } from '../on-floor.ts';
+import { alsoOnFloor, floorRow } from '../on-floor.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
@@ -153,6 +155,7 @@ const aOnly = args.includes('--a');
 const shiftFirst = args.includes('--shift');
 const listed = args.includes('--listed');
 const floor = args.includes('--floor');
+const allLifted = args.includes('--all-lifted');
 // After a way of part B, the control is pulled home (see pull-home.ts), which took the place of the stroke back of
 // decision 502 (--back). --no-pull leaves it out. Not in the mode (decision 474), as it turns no verdict.
 const pulled = !args.includes('--no-pull') && !args.includes('--frames-again');
@@ -189,6 +192,10 @@ if (mode.viewer && resolve(outDir) === resolve('data/viewer')) {
   console.error(`KB_VIEWER_SETTINGS=${mode.viewer} writes no records into data/viewer: give KB_SWEEP_OUT=<dir>`);
   process.exit(1);
 }
+if (allLifted && !floor) {
+  console.error('--all-lifted goes with --floor');
+  process.exit(1);
+}
 if (floor && resolve(outDir) === resolve('data/viewer')) {
   console.error('--floor writes no records into data/viewer');
   process.exit(1);
@@ -207,7 +214,7 @@ const own = (v: Viewer) => (fnViewers.add(v), v);
 const outFile = (set: string) => `${outDir}/${set}.json`;
 // A held function (data/holds.json) is swept by what the check found (decision 279): a sweep that
 // shows it is what may lift its hold.
-const plays = (fn: any, g: any): boolean => g?.result === 'works' && (!floor || onFloor(fn, g));
+const plays = (fn: any, g: any): boolean => g?.result === 'works' && (!floor || (allLifted ? onFloor(fn, g) : alsoOnFloor(fn)));
 const worksIn = (set: string): number => {
   const { curated, generated } = JSON.parse(readFileSync(setFile(set), 'utf-8'));
   return (generated?.functions ?? []).filter((g: any, i: number) => plays(curated.functions[i], foundOf(g))).length;
@@ -323,7 +330,7 @@ if (args[0] === '--judge') {
     if (differs) console.log(`${differs}; ${force && newMode ? 'its record will be written over (--force --new-mode)' : 'its record will not be written over (that takes --force --new-mode)'}`);
   }
   const queue = [...sets];
-  const modeArgs = [...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(pulled ? [] : ['--no-pull']), ...(settleMoves ? [] : ['--no-settle']), ...(floor ? ['--floor'] : [])];
+  const modeArgs = [...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(pulled ? [] : ['--no-pull']), ...(settleMoves ? [] : ['--no-settle']), ...(floor ? ['--floor'] : []), ...(allLifted ? ['--all-lifted'] : [])];
   await Promise.all(Array.from({ length: jobs }, async () => {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();

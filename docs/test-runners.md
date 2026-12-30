@@ -111,7 +111,8 @@ A gate plays every set in the viewer five times over, and some functions once mo
 | Run | Script in `scripts/drags/` | Its records |
 | --- | --- | --- |
 | `sweep` | `sweep.ts`, with `--shift --listed` | `data/viewer/` |
-| `floor` | `sweep.ts`, with `--shift --listed --floor`: the functions that a list plays lifted, with the model on the floor. A report only | `data/viewer-floor/` |
+| `floor` | `sweep.ts`, with `--shift --listed --floor`: the steerings that a list plays lifted, with the model on the floor. A report only | `data/viewer-floor/` |
+| `floor-all` | the same with `--all-lifted`: every function that a list plays lifted, but wheels without an end | `data/viewer-floor/` |
 | `play` | `panel.ts` | `data/panel/` |
 | `menu` | `menu.ts` | `data/menu/` |
 | `pairs` | `switch.ts --pairs` | `data/pairs/` |

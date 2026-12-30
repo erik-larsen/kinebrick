@@ -3,6 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { keepAtRelease } from '../scripts/drags/drag.ts';
 import { foundOf } from '../scripts/holds.ts';
+import { alsoOnFloor } from '../scripts/on-floor.ts';
 import { motionHome, onFloor, pathHome, pullHome, pullLines, pullsOf, shareHome, sorted } from '../scripts/drags/pull-home.ts';
 
 afterEach(() => { for (const name of ['window', 'location', 'requestAnimationFrame']) delete (globalThis as any)[name]; });
@@ -184,9 +185,18 @@ describe('the functions that are played on the floor too', () => {
   it('leave out a wheel that turns without end, which the floor holds by right', () => {
     expect(onFloor({ lifted: true, control: ['p1 1', 'p2 1'] }, { stop: [[null, null], [null, null]], turned: [[1.5, -1.5], [1.5, -1.5]] })).toBe(false);
   });
-  it('are found in the lists, the 42022\'s steering among them', () => {
-    const d = JSON.parse(readFileSync('data/sets/42022-1.json', 'utf-8'));
-    expect(onFloor(d.curated.functions[0], foundOf(d.generated.functions[0]))).toBe(true);
+  // The 42038's steering: the check finds no end for its gear, which goes on turning.
+  it('hold every steering that the check runs there too, with an end or without', () => {
+    const endless = { stop: [[null, null]], turned: [[1.5, -1.5]] };
+    expect(onFloor(steering, endless)).toBe(false);
+    expect(onFloor({ ...steering, mechanisms: ['rack-steering'] }, endless)).toBe(true);
+  });
+  it('are found in the lists, the steerings of the 42022 and the 42038 among them', () => {
+    for (const set of ['42022-1', '42038-1']) {
+      const d = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
+      expect(alsoOnFloor(d.curated.functions[0])).toBe(true);
+      expect(onFloor(d.curated.functions[0], foundOf(d.generated.functions[0]))).toBe(true);
+    }
   });
 });
 

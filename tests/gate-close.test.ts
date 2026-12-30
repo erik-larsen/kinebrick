@@ -269,6 +269,12 @@ describe('what the sweep finds on the floor', () => {
     const { madeOn, ...own } = floor;
     expect(sweepSection(records({ ...lifted, 'viewer-floor/9-1.json': own }), without).join('\n')).toContain('9-1 fn 2: not shown: B: no listed part moved by hand (on the main machine)');
   });
+  it('is not told again where the record is still the one of the gate before', () => {
+    const lines = sweepSection(played, played).join('\n');
+    expect(lines).toContain('ON THE FLOOR: not played.');
+    expect(lines).toContain('Not played on the floor again since the ref: 1 set.');
+    expect(lines).not.toContain('9-1 fn 2: not shown');
+  });
   it('is read by no verdict: the other sections say the same with it as without it', () => {
     for (const section of [checkSection, framesSection, locomotionSection, greenSection]) expect(section(played, without)).toEqual(section(without, without));
     expect(playSection(played, without, [])).toEqual(playSection(without, without, []));
