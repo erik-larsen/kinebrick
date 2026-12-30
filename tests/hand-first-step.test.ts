@@ -22,6 +22,7 @@ const there = existsSync(HOT_ROD) && existsSync('ldraw/parts');
 it.skipIf(!there)("the 42022's knob, let go at its end, is pulled back", async () => {
   const { text, mech, kin, parts } = await loadModel(HOT_ROD, true);
   const nothing = () => {};
+  const flashed: [number, number][] = []; // the parts shown as stopping the hand
   const listeners = new Map<string, ((e: any) => void)[]>();
   const frames: (() => void)[] = [];
   const element = () => ({ addEventListener: nothing, style: {}, textContent: '', offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: WIDTH, height: HEIGHT }) });
@@ -69,7 +70,7 @@ it.skipIf(!there)("the 42022's knob, let go at its end, is pulled back", async (
   stop.setNear(stop.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, parts.length))), built, built);
   const s: InteractionSetup = {
     renderer: { domElement: canvas } as any, camera, controls: { addEventListener: nothing } as any, ldrawSpace, model,
-    partNames: parts.map((p) => p.name), mech, kin, appearance: { update: nothing, flashBlocked: nothing } as any,
+    partNames: parts.map((p) => p.name), mech, kin, appearance: { update: nothing, flashBlocked: (pair: [number, number]) => void flashed.push(pair) } as any,
     partTitle: async (name) => name,
     onMoved: place, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     // The tyres may scrub as far as the turn needs, up to half, as on the page.
@@ -117,6 +118,10 @@ it.skipIf(!there)("the 42022's knob, let go at its end, is pulled back", async (
   };
   await pull(-1);
   expect(angle()).toBeCloseTo(-0.903, 2); // its end: p200 meets p201
+  expect(flashed.at(-1)).toEqual([200, 201]);
+  flashed.length = 0;
   await pull(1);
   expect(angle()).toBeGreaterThan(0.5); // as far as the pointer went
+  // p61 and p200, which the whole first step met, stopped nothing and are not shown.
+  expect(flashed).not.toContainEqual([61, 200]);
 }, 60_000);
