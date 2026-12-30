@@ -59,15 +59,18 @@ export const stopsOf = (part: number, far: number) => `(() => {
   });
 })()`;
 
-// The contact that the earlier row left in a control's way, of what stops it now (`stops`, each way) and what stops it in
+// Which of the contacts that stop a control now (`stops`, each way) the earlier row left, of those and of what stops it in
 // the model as loaded: one that does not stop it there, on a way that goes further there. Null where it is not stopped by
-// a contact both ways, or by none that the earlier row left.
+// a contact both ways, or by none that the earlier row left. (As loaded it is asked without what the later row does before
+// its motor: its first steps, freed pins, lift and held parts. A control that a pin holds until then goes no way there
+// that says anything, and any contact counts as left: to be thought of in reading scripts/gate-close.ts's list.)
 const NO_FURTHER = 0.02; // radians: how much further a control may go that is counted as stopped at the same place
-export function leftInWay(stops: (Stop | null)[], asLoaded: (Stop | null)[]): [number, number] | null {
+export function leftInWay(stops: (Stop | null)[], asLoaded: (Stop | null)[]): boolean[] | null {
   const same = (a: Stop | null, b: Stop) => !!a?.met && !!b.met && Math.min(...a.met) === Math.min(...b.met) && Math.max(...a.met) === Math.max(...b.met);
   const asFar = (s: Stop, way: number) => s.at !== null && !!asLoaded[way] && Math.abs(asLoaded[way].at! - s.at) <= NO_FURTHER;
   if (!stops.every((s) => s?.met)) return null;
-  return stops.find((s, way) => !asFar(s!, way) && !asLoaded.some((l) => same(l, s!)))?.met ?? null;
+  const left = stops.map((s, way) => !asFar(s!, way) && !asLoaded.some((l) => same(l, s!)));
+  return left.includes(true) ? left : null;
 }
 
 // The controls that the card itself says ran into something both ways, each with the two pairs of parts, first the way
@@ -104,13 +107,18 @@ export const lockedBy = (row: Pick<PanelRow, 'first'>, parts: number[]) =>
   `(() => { const { mech } = window.kinebrick; const locks = ${JSON.stringify((row.first ?? []).filter((f) => f.slide).map((f) => f.control))}; return ${JSON.stringify(parts)}.map((p) => mech.connections.some((c) => (c.female === p && locks.includes(c.male)) || (c.male === p && locks.includes(c.female)))); })()`;
 
 // Which of the earlier row's control (the first) and what it moves went home by right, of where each stood in the model as
-// loaded and where it stands at the end: one that `may` (see springsOut and lockedBy); and, where Play had to put back
-// what that row's first steps set (`putBack`), the control, which is turned back where it bars their way (see
-// controlHomeSteps in src/first-steps.ts), and with it what it carries: the 42114's hood, which bars its grille.
-export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], putBack: boolean): boolean[] => {
+// loaded and where it stands at the end: one that `may` (see springsOut and lockedBy); and, where the page itself says
+// that it turned the control home (`turned`, see turnedHome), the control, and with it what it carries: the 42114's hood,
+// which bars its grille. That first steps were put back is not enough: Play that wrongly takes a control home does that
+// too, as the 8258's crane once went back to where it was loaded, the row's lever with it (Erik, 18 December 2026).
+export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], turned: boolean): boolean[] => {
   const there = may.map((_, k) => moved(loaded[k], ended[k]) < MOVED);
-  return may.map((m, k) => there[k] && (m || (putBack && there[0])));
+  return may.map((m, k) => there[k] && (m || (turned && there[0])));
 };
+
+// The controls that the page has turned home since this was last asked, as they barred the way of what a first step set
+// (kinebrick.turnedHome, see src/first-steps.ts; none on a page that keeps no such account).
+export const turnedHome = '(() => { const all = [...(window.kinebrick.turnedHome ?? [])]; window.kinebrick.turnedHome?.clear(); return all; })()';
 
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved

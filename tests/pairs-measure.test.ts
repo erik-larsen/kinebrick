@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, type Stop, stopsOf, wentHome } from '../scripts/drags/places.ts';
+import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, type Stop, stopsOf, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -141,10 +141,17 @@ describe("an earlier row's control", () => {
   const at = (x: number) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, 0, 1];
   const loaded = [at(0), at(5), at(9)];
 
-  it('may be turned home, with what it carries, where the first steps are put back', () => {
+  it('may be home, with what it carries, where the page says that it turned it there', () => {
     expect(wentHome([false, false, false], loaded, [at(0.5), at(5), at(20)], true)).toEqual([true, true, false]);
-    // Nothing to put back: it stays where the motor brought it.
+    // Home, and the page did not turn it there for a first step: a fault, as the 8258's crane was.
     expect(wentHome([false, false, false], loaded, loaded, false)).toEqual([false, false, false]);
+  });
+
+  it("is turned home by the page's own word, asked once for each switch", () => {
+    const k = { turnedHome: new Set([2637]) };
+    expect(seenBy(k, turnedHome)).toEqual([2637]);
+    expect(seenBy(k, turnedHome)).toEqual([]);
+    expect(seenBy({}, turnedHome)).toEqual([]);
   });
 
   it('is not home part of the way, and what it moves does not go home without it', () => {
@@ -171,6 +178,8 @@ describe('what the earlier row left in the way', () => {
     return { k, turn, stops: (part: number, far: number) => new Function('window', `return ${stopsOf(part, far)}`)({ kinebrick: k }) as (Stop | null)[] };
   };
 
+  const leftOf = (stops: (Stop | null)[], asLoaded: (Stop | null)[]) => (leftInWay(stops, asLoaded) ?? []).flatMap((left, way) => (left ? [stops[way]!.met!] : []));
+
   // The 8245's row 2 rolls the buggy to where its p38 meets the arm p244, which row 8 turns at p242; the other way the
   // arm stands at its own stop, p249, as loaded. Short of there the arm has a little way to go, and its last step is cut
   // off to where nothing meets any more.
@@ -184,7 +193,8 @@ describe('what the earlier row left in the way', () => {
       by = Math.abs(turn(-0.025)) > 1e-9 ? 0.025 : 0;
       if (rolled < 2.6) continue;
       const before = k.matrices()[244].elements.slice();
-      expect(leftInWay(stops(242, 85), asLoaded)).toEqual([38, 244]); // 85 of the 213 LDU that it goes alone
+      const now = stops(242, 85); // of the 213 LDU that it goes alone
+      expect(leftOf(now, asLoaded)).toEqual([[38, 244]]);
       expect(moved(before, k.matrices()[244].elements)).toBeLessThan(1e-6); // asked, and left as it was
       short++;
     }
@@ -198,7 +208,7 @@ describe('what the earlier row left in the way', () => {
     const asLoaded = stops(700, Infinity);
     expect(asLoaded).toEqual([null, null]);
     while (Math.abs(turn(0.025)) > 1e-9);
-    expect([[555, 837], [557, 791]]).toContainEqual(leftInWay(stops(700, 16), asLoaded));
+    expect([[555, 837], [557, 791]]).toContainEqual(leftOf(stops(700, 16), asLoaded)[0]);
   }, 60_000);
 
   // The 42125's row 1 steers the front wheels to full lock, where row 4 cannot press them up, as each meets a part of the
@@ -209,19 +219,21 @@ describe('what the earlier row left in the way', () => {
       const { turn, stops } = await pageOf('42125-1', 675);
       const asLoaded = [318, 326].map((part) => stops(part, Infinity));
       while (Math.abs(turn(way * 0.025)) > 1e-9);
-      for (const [k, part] of [318, 326].entries()) expect(left).toContainEqual(leftInWay(stops(part, 2.4), asLoaded[k]));
+      for (const [k, part] of [318, 326].entries()) expect(left).toContainEqual(leftOf(stops(part, 2.4), asLoaded[k])[0]);
     }
   }, 60_000);
 
   it('is none that stops the control at the same place as loaded, nor any where it may go one way', () => {
     const [a, b, c]: [number, number][] = [[1, 2], [3, 4], [5, 6]];
     const at = (met: [number, number] | null, where: number | null): Stop => ({ met, at: where });
-    expect(leftInWay([at(c, 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toEqual(c);
+    expect(leftInWay([at(c, 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toEqual([true, false]);
     expect(leftInWay([at(c, 1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull(); // the next tooth of its own stop
     expect(leftInWay([at([2, 1], 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull();
     expect(leftInWay([at(c, 0.1), null], [at(a, 1), at(b, 0)])).toBeNull();
     // By the card's word, which says no place.
-    expect(leftInWay([at(b, null), at(c, null)], [at(a, 1), at(b, 0)])).toEqual(c);
+    expect(leftInWay([at(b, null), at(c, null)], [at(a, 1), at(b, 0)])).toEqual([false, true]);
+    // Both, where neither stops it as loaded.
+    expect(leftInWay([at(b, 0.1), at(c, 0.2)], [null, null])).toEqual([true, true]);
     expect(leftInWay([at(b, null), at(a, null)], [at(a, 1), at(b, 0)])).toBeNull();
   });
 
