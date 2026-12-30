@@ -76,6 +76,42 @@ describe('what a row slid first, put back for the next row', () => {
     turn(k, 73, 1);
     turn(k, 75, 1);
     k.kin.unfreezeAll();
-    expect(runSteps(k.putBack([], [64, 65]))).toBe(false);
+    // The row says which two stand out of line: the last pin undone first, and what it goes into.
+    expect(runSteps(k.putBack([], [64, 65]))).toMatch(/^, where p(88|89|90|91) and p\d+ stand out of line$/);
   }, 60_000);
+
+  // Its hood (function 7), p2928, over the grille p2650, which the row tips forward by 1.2 once its long axle is out.
+  // The hood stands in the grille's way where it is a little open, and not where it is shut or further up.
+  it.skipIf(!ready('42114-1', 7))("the 42114's grille goes home from under the hood, which closes first where they meet", async () => {
+    for (const [open, closes] of [[0, false], [0.025, true], [0.05, true], [0.1, true], [0.15, true], [0.2, false], [0.26, false]] as const) {
+      const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+      const built = [2650, 2928, 2956].map((p) => inFrame(k, p));
+      runSteps(k.run(true));
+      expect(turn(k, 2928, -open)).toBeCloseTo(-open, 1);
+      const opened = inFrame(k, 2928);
+      expect(runSteps(k.putBack([2928], []))).toBe(true);
+      expect(moved(built[0], inFrame(k, 2650))).toBeLessThan(0.5);
+      expect(moved(built[2], inFrame(k, 2956))).toBeLessThan(0.5);
+      expect(moved(closes ? built[1] : opened, inFrame(k, 2928))).toBeLessThan(0.1);
+    }
+  }, 120_000);
+
+  it.skipIf(!ready('42114-1', 7))('and where nothing of the row can clear its way, the row names the two parts that meet', async () => {
+    const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+    runSteps(k.run(true));
+    turn(k, 2928, -0.05);
+    expect(runSteps(k.putBack([], []))).toBe(', where p2650 meets p2947');
+  }, 60_000);
+
+  // Its boom (function 2): raised by p139, then slewed by p101 to where it cannot come down again.
+  it.skipIf(!ready('42031-1', 2))("the 42031's boom slews back before it comes down, where it stands over something", async () => {
+    for (const slew of [0.025, 0.1, 0.3, -0.3]) {
+      const k: any = await firstStepsViewer(rowOf('42031-1', 2));
+      const built = inFrame(k, 139);
+      runSteps(k.run(true));
+      expect(turn(k, 101, slew)).toBeCloseTo(slew, 2);
+      expect(runSteps(k.putBack([101], []))).toBe(true);
+      expect(moved(built, inFrame(k, 139))).toBeLessThan(0.5);
+    }
+  }, 120_000);
 });
