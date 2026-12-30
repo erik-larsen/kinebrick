@@ -296,10 +296,16 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
 }
 
 // The same for the eye, not a trial: noted in k.turnedHome, by which the test of the pairs of rows (scripts/drags) tells
-// a control that the page turned home from one that went there by a fault.
+// a control that the page turned home from one that went there by a fault. The note holds what the putting back before
+// the row now playing turned home, and nothing older: see forgetTurnedHome.
 function* turnHomeSteps(k: any, control: number, held: number[], rounds: boolean, slice: number): Generator<void, void> {
-  (k.turnedHome ??= new Set<number>()).add(control);
+  k.turnedHome.add(control);
   yield* controlHomeSteps(k, control, held, rounds, slice);
+}
+
+// Empties that note: called as the putting back for another row begins, and at Reset. (A model is loaded with an empty one.)
+export function forgetTurnedHome(k: any) {
+  k.turnedHome.clear();
 }
 
 // What must come before a part that a step slid goes back into its holes: they must stand in line again. Where

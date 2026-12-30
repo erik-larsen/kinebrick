@@ -94,6 +94,19 @@ describe('what a row slid first, put back for the next row', () => {
       expect(moved(built[0], inFrame(k, 2650))).toBeLessThan(0.5);
       expect(moved(built[2], inFrame(k, 2956))).toBeLessThan(0.5);
       expect(moved(closes ? built[1] : opened, inFrame(k, 2928))).toBeLessThan(0.1);
+      expect([...k.turnedHome]).toEqual(closes ? [2928] : []);
+    }
+  }, 120_000);
+
+  // The page's note of what it turned home is of one putting back only: a third row, before which the hood is not turned
+  // home, finds it empty. Else a hood that then went home by a fault would pass in the test of the pairs of rows.
+  it.skipIf(!ready('42114-1', 7))("the 42114's hood, turned home for one row, is not noted so for the next", async () => {
+    const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+    for (const [open, noted] of [[0.05, [2928]], [0.26, []]] as const) {
+      runSteps(k.run(true));
+      expect(turn(k, 2928, -open)).toBeCloseTo(-open, 1);
+      expect(runSteps(k.putBack([2928], []))).toBe(true);
+      expect([...k.turnedHome]).toEqual(noted);
     }
   }, 120_000);
 
@@ -145,7 +158,7 @@ describe('what a row slid first, put back for the next row', () => {
     const stands = inFrame(k, 3153);
     expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
     expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
-    expect(k.turnedHome).toBeUndefined(); // a trial is no turn home
+    expect([...k.turnedHome]).toEqual([]); // a trial is no turn home
   }, 120_000);
 
   // Reset, or Play on another row, ends the steps between two pauses: the trial leaves nothing behind.
