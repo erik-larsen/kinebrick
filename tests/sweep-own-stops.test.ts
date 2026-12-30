@@ -51,15 +51,19 @@ function viewerOf(k: any) {
 }
 
 describe('the stops a first step met are not those of the turn after it', () => {
-  // The booklet's page 65: the latch p293 is turned aside, then the tedder's arms swing. The sweep turns it as the
-  // camera sees it, here the wrong way first, where it meets p291. The arm p299 is no knob, so the viewer's turn takes it 0,
-  // and given that stop it was "not shown", though the hand swung both arms.
+  // The booklet's page 65: the latch p293 is turned aside, then the tedder's arms swing. Up to 30 December 2026 the
+  // latch, seen by the camera the other way round, went the wrong way first and met p291. The arm p299 is no knob, so the
+  // viewer's turn takes it 0, and given that stop it was "not shown", though the hand swung both arms. A step that meets
+  // something on its way still can: here that wrong turn comes before the right one.
   it.skipIf(!existsSync('ldraw/parts') || !existsSync(rowOf('9393-1', 5).file))("the 9393's latch meets p291 on its way, and its arms are given no stop", async () => {
     const k: any = await firstStepsViewer(rowOf('9393-1', 5));
     k.firstSteps = steps;
     k.setup.againstWorm = (part: number) => onlyAgainstWorm(k.mech, k.kin, part);
     const turned = k.interaction.turnPartSteps;
-    k.interaction.turnPartSteps = (part: number, by: number, from: unknown, slice: number) => turned(part, -by, from, slice);
+    k.interaction.turnPartSteps = function* (part: number, by: number, from: unknown, slice: number) {
+      yield* turned(part, -by, from, slice);
+      yield* turned(part, by - (k.kin.jointAngles[k.kin.parentLink(k.kin.whole(k.mech.bodyOf[part])).joint]) * k.interaction.turnSense(part, from), from, slice);
+    };
     const v = viewerOf(k);
     expect(await firstSteps(v as any, [{ control: 'p293 60483', by: 1.57 }], ['p299 48989', 'p309 48989'])).toEqual({ notDone: [], failed: false });
     expect([...v.met]).toContain('291/293');

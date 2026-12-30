@@ -326,14 +326,12 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const want = by - turnsOf(k, link.joint);
   if (Math.abs(want) < 1e-9) return { done: false, went: Math.abs(by), asked: Math.abs(by), met: null, shifted: [] };
   if (!motor && k.kin.turnsLikeAKnob(body)) {
-    yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
-    // A knob turns as the camera sees it, which may be the other way round: then the rest of the way
-    // to its place is turned the other way. Counted from where the first turn left it, which may
-    // have stopped short on something: a lever at 0.4 of a travel of 0.5, asked back to 0, went 0.1
-    // the wrong way to its end, and "twice the turn back" then carried it to -0.3 (the 42000's p246,
-    // the 42054's p825 and the 42070's p1770 would not go back, gate 754's card test).
-    const went = k.kin.jointAngles[link.joint] - a0;
-    if (Math.sign(went) !== Math.sign(want)) yield* k.interaction.turnPartSteps(part, -(want - went), k.setup.camera.position, slice);
+    // A knob turns as the camera sees it, which may be the other way round than its joint counts: asked first
+    // (turnSense), and turned once. Turned and then looked at, as it was until 30 December 2026, it could go the whole
+    // way wrong and come back; and barred at once the right way, it was turned the other way as far (the 41999's door
+    // p1235, asked home from 1.05, swung out to 1.73).
+    const eye = k.setup.camera.position;
+    yield* k.interaction.turnPartSteps(part, want * (k.interaction.turnSense?.(part, eye) ?? 1), eye, slice);
   } else {
     // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
     // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,

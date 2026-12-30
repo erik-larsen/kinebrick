@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { holesInLineSteps, isBack, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { pinOf } from '../src/inference/pins.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -70,8 +71,9 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   }
   const start = whole ? all : kept.map((i) => ({ ...all[i] }));
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  const freed = new Set<number>(); // the friction pins freed (see freePins)
   const readModel = (placed: PlacedPart[], slid: Set<number>, built: Set<string> | null = null) => {
-    if (whole) return (model as any).read(placed, new Set(), new Set(slid), built);
+    if (whole) return (model as any).read(placed, new Set(freed), new Set(slid), built);
     const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid), null, built);
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
@@ -216,11 +218,17 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }),
   };
   const interaction = {
-    *turnPartSteps(part: number, by: number, _from: Vector3, slice: number) {
+    // As interaction.ts's turnSense: 1 where the part, turned counter-clockwise as seen from there, turns as its joint counts.
+    turnSense(part: number, seenFrom: Vector3): number {
+      const body = kin.whole(mech.bodyOf[part]);
+      const { from, to, bodyB } = mech.joints[kin.parentLink(body)!.joint];
+      return (bodyB === body ? 1 : -1) * (to.clone().sub(from).dot(seenFrom.clone().sub(from)) < 0 ? -1 : 1);
+    },
+    *turnPartSteps(part: number, by: number, seenFrom: Vector3, slice: number) {
       const body = kin.whole(mech.bodyOf[part]);
       const { joint } = kin.parentLink(body)!;
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-      yield* turnFar(kin, joint, by, () => setup.blockedBy() === null, slice, matrices);
+      yield* turnFar(kin, joint, by * interaction.turnSense(part, seenFrom), () => setup.blockedBy() === null, slice, matrices);
       kin.letGoAfterDrag();
     },
   };
@@ -263,6 +271,13 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     return true;
   }
   const loaded = mech;
+  // The friction pins of a row's `shift` freed, as the card frees them before the row's motor starts, with those that
+  // turn as the model is loaded.
+  const freePins = (pins: number[]) => {
+    for (const c of loaded.connections) if (c.freed) freed.add(pinOf(c));
+    for (const pin of pins) freed.add(pin);
+    readAsBuilt(new Map());
+  };
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
@@ -272,7 +287,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),
-    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack,
+    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack, freePins,
   };
   return k;
 }
