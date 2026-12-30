@@ -65,6 +65,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
+import { openModel, viewerAt } from './open-page.ts';
 import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
@@ -76,7 +77,7 @@ const LOAD_MS = 600_000;
 const STEER_MS = 8000; // how long a steering row may take to its furthest
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 
-const base = process.argv[2] ?? 'http://localhost:5174';
+const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
 const jobs = process.argv.includes('--jobs') ? Number(process.argv[process.argv.indexOf('--jobs') + 1]) : 1;
 const asked = process.argv.slice(3).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--jobs');
 const files = asked.filter((a) => a.includes('/'));
@@ -369,8 +370,7 @@ async function playModel(m: (typeof models)[number]) {
   const browser = await chromium.launch(LAUNCH);
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
-    await page.goto(`${base}/?${m.address}&option=debug${process.env.KB_SWITCH_OPTIONS ?? ""}`);
-    await page.waitForFunction(`!!window.kinebrick && window.kinebrick.kin.poses.length > 0`, null, { timeout: LOAD_MS });
+    await openModel(page, `${base}/?${m.address}&option=debug${process.env.KB_SWITCH_OPTIONS ?? ""}`, LOAD_MS);
     await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
     stage('loaded');
     const rows = m.rows;
