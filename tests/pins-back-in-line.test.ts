@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
+import { goesHomeSteps, workFirst } from '../src/first-steps.ts';
 import { runSteps } from '../src/pieces.ts';
 
 // Play on another row puts back what a row's first steps slid. Where the row's motor has turned one of the parts
@@ -76,6 +77,88 @@ describe('what a row slid first, put back for the next row', () => {
     turn(k, 73, 1);
     turn(k, 75, 1);
     k.kin.unfreezeAll();
-    expect(runSteps(k.putBack([], [64, 65]))).toBe(false);
+    // The row says which two stand out of line: the last pin undone first, and what it goes into.
+    expect(runSteps(k.putBack([], [64, 65]))).toMatch(/^, where p(88|89|90|91) and p\d+ stand out of line$/);
   }, 60_000);
+
+  // Its hood (function 7), p2928, over the grille p2650, which the row tips forward by 1.2 once its long axle is out.
+  // The hood stands in the grille's way where it is a little open, and not where it is shut or further up.
+  it.skipIf(!ready('42114-1', 7))("the 42114's grille goes home from under the hood, which closes first where they meet", async () => {
+    for (const [open, closes] of [[0, false], [0.025, true], [0.05, true], [0.1, true], [0.15, true], [0.2, false], [0.26, false]] as const) {
+      const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+      const built = [2650, 2928, 2956].map((p) => inFrame(k, p));
+      runSteps(k.run(true));
+      expect(turn(k, 2928, -open)).toBeCloseTo(-open, 1);
+      const opened = inFrame(k, 2928);
+      expect(runSteps(k.putBack([2928], []))).toBe(true);
+      expect(moved(built[0], inFrame(k, 2650))).toBeLessThan(0.5);
+      expect(moved(built[2], inFrame(k, 2956))).toBeLessThan(0.5);
+      expect(moved(closes ? built[1] : opened, inFrame(k, 2928))).toBeLessThan(0.1);
+    }
+  }, 120_000);
+
+  it.skipIf(!ready('42114-1', 7))('and where nothing of the row can clear its way, the row names the two parts that meet', async () => {
+    const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+    runSteps(k.run(true));
+    turn(k, 2928, -0.05);
+    expect(runSteps(k.putBack([], []))).toBe(', where p2650 meets p2947');
+  }, 60_000);
+
+  // Its boom (function 2): raised by p139, then slewed by p101 to where it cannot come down again.
+  it.skipIf(!ready('42031-1', 2))("the 42031's boom slews back before it comes down, where it stands over something", async () => {
+    for (const slew of [0.025, 0.1, 0.3, -0.3]) {
+      const k: any = await firstStepsViewer(rowOf('42031-1', 2));
+      const built = inFrame(k, 139);
+      runSteps(k.run(true));
+      expect(turn(k, 101, slew)).toBeCloseTo(slew, 2);
+      expect(runSteps(k.putBack([101], []))).toBe(true);
+      expect(moved(built, inFrame(k, 139))).toBeLessThan(0.5);
+    }
+  }, 120_000);
+
+  // Its two front doors (function 7), opened for the shell p1351, which its row then tilts with the pins 1434 and 1462
+  // freed. Up to 0.05 the shell stands in the way of the door p1235 (p1338 meets p1242), from 0.075 on no more.
+  it.skipIf(!ready('41999-1', 7))("the 41999's shell comes down before its doors close, where it stands in their way", async () => {
+    for (const [tilt, comesDown] of [[-0.01, true], [-0.05, true], [-0.1, false], [-0.3, false]] as const) {
+      const k: any = await firstStepsViewer(rowOf('41999-1', 7));
+      const built = [1190, 1235, 1351].map((p) => inFrame(k, p));
+      runSteps(k.run(true));
+      k.freePins([1434, 1462]);
+      const body = k.kin.whole(k.mech.bodyOf[1351]);
+      const { joint } = k.kin.parentLink(body);
+      k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+      expect(k.kin.turnJoint(joint, tilt, () => k.setup.blockedBy() === null)).toBeCloseTo(tilt, 6);
+      k.kin.letGoAfterDrag();
+      const tilted = inFrame(k, 1351);
+      expect(runSteps(k.putBack([1351], []))).toBe(true);
+      [0, 1].forEach((i) => expect(moved(built[i], inFrame(k, [1190, 1235][i]))).toBeLessThan(comesDown ? 0.5 : Infinity));
+      expect(moved(comesDown ? built[2] : tilted, inFrame(k, 1351))).toBeLessThan(0.1);
+    }
+  }, 120_000);
+
+  // Its motor p3153 (function 2), run on by about five turns with the knob p2253 and the gear lever p3250 set first. With
+  // the lever home again the motor drives other parts than it did, and nothing brings the knob home.
+  it.skipIf(!ready('42055-1', 2))("the 42055's motor is not turned back for nothing, and the row names what meets", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 2));
+    runSteps(k.run(true));
+    expect(workFirst(k, 3153, 32, null).went).toBeGreaterThan(31);
+    const stands = inFrame(k, 3153);
+    expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
+    expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
+  }, 120_000);
+
+  // Reset, or Play on another row, ends the steps between two pauses: the trial leaves nothing behind.
+  it.skipIf(!ready('42055-1', 2))("the 42055's trial, ended half way, leaves the model as it stood and nothing held", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 2));
+    runSteps(k.run(true));
+    workFirst(k, 3153, 32, null);
+    const held = k.kin.frozenBodies().slice();
+    const steps = goesHomeSteps(k, 2253, [3153], [], 0.05);
+    for (let n = 0; n < 60; n++) expect(steps.next().done).toBe(false);
+    const stood = k.matrices().map((m: any) => m.elements.slice());
+    expect(k.setup.longStep).toBe(false);
+    steps.return(null);
+    k.matrices().forEach((m: any, i: number) => expect(moved(stood[i], m.elements)).toBeLessThan(1e-9));
+    expect(k.kin.frozenBodies()).toEqual(held);
+  }, 120_000);
 });
