@@ -29,12 +29,13 @@ export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >
 // counted as its joint turns as built. (Looked at every 200 ms, the 42096's push of 0.1 radian there and back was seen
 // as 0.1 to 0.4 LDU after row 2, and as 1.6 alone.) And the pairs of parts that stopped the motor, each with
 // the least and the greatest place that they refused each control (null for one that was not on its way then). One part
-// twice: the ground. Asked for once more, it starts afresh.
+// twice: the ground. On every frame on which `before` still holds (asked in the page: the row is at its first steps, which
+// are not its motor's doing) it starts afresh, and so it does where it is asked for once more.
 // (Turning the control about once the row is paused is no such note: it chooses afresh what else is to hold still, and the
 // 8063, steered hard over, then went round and round where its row's motor turned back at the trailer each time.)
 type Ends = [number, number];
 export type Played = { went: number[]; ends: Ends[]; met: { pair: [number, number]; at: (Ends | null)[] }[] };
-export const notePlayed = (controls: Seen[]) => `(() => {
+export const notePlayed = (controls: Seen[], before = 'false') => `(() => {
   const k = window.kinebrick;
   const parts = ${JSON.stringify(controls.map(([p]) => p))};
   const itself = (k.setup.blockedByItself ??= k.setup.blockedBy);
@@ -46,15 +47,21 @@ export const notePlayed = (controls: Seen[]) => `(() => {
     return parts.map((p, i) => signs[i] * k.firstSteps.stepOffset(k, p));
   };
   const poses = () => ${placesOf(controls)};
-  const from = poses();
+  let from = poses();
   let stood = places();
   const wide = (ends, at) => (ends ? [Math.min(ends[0], at), Math.max(ends[1], at)] : [at, at]);
   const seen = (window.asPlayed = { went: parts.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
   const look = () => {
     if (window.asPlayed !== seen) return;
     stood = places();
-    seen.ends = seen.ends.map((ends, i) => wide(ends, stood[i]));
-    poses().forEach((now, i) => (seen.went[i] = Math.max(seen.went[i], (${moved})(from[i], now))));
+    const now = poses();
+    if (${before}) {
+      from = now;
+      Object.assign(seen, { went: parts.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
+    } else {
+      seen.ends = seen.ends.map((ends, i) => wide(ends, stood[i]));
+      now.forEach((at, i) => (seen.went[i] = Math.max(seen.went[i], (${moved})(from[i], at))));
+    }
     requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
@@ -72,7 +79,8 @@ export const notePlayed = (controls: Seen[]) => `(() => {
 // What stopped control `k` (its place in what notePlayed was given) at the two ends of its way, the greater first, as the
 // later row played after the earlier one (`after`), by how far it goes and what it meets played `alone`. A contact is
 // 'left' by the earlier row where the control goes further that way alone, and is not stopped by those two parts then;
-// its 'own' where it is stopped by them alone too; and 'unseen' where it does not come so far alone, so that nobody saw
+// its 'own' where alone too it is stopped by them at an end of its way (not where it only got past them, as a loose
+// part gave way or a smaller step went through); and 'unseen' where it does not come so far alone, so that nobody saw
 // whether it would meet them. Nothing met (null) is an end too where alone it goes just as far that way: a row that
 // pushes its control one way and lets it come back asks no more of it (the 42125's wheels). Null where an end is
 // none of these, or where the earlier row left none of them.
@@ -81,12 +89,14 @@ const NO_FURTHER = 0.02; // radians: how much further a control may go alone tha
 export type Stop = { met: [number, number] | null; why: 'left' | 'own' | 'unseen' };
 export function leftInWay(after: Played, alone: Played, k: number): Stop[] | null {
   const key = (pair: [number, number]) => [...pair].sort((a, b) => a - b).join();
-  const own = new Set(alone.met.filter((m) => m.at[k]).map((m) => key(m.pair)));
+  // Whether a contact refused control `k` a place past that end of its way, or short of it by next to nothing.
+  const atEnd = (played: Played, m: Played['met'][number], end: number) => !!m.at[k] && (end ? 1 : -1) * (m.at[k][end] - played.ends[k][end]) >= -AT_ITS_END;
+  const own = new Set(alone.met.filter((m) => atEnd(alone, m, 0) || atEnd(alone, m, 1)).map((m) => key(m.pair)));
   const stops = [1, 0].flatMap((end): Stop[] => {
     const sign = end ? 1 : -1;
     const furthest = sign * after.ends[k][end];
     const more = sign * alone.ends[k][end] - furthest;
-    const met = after.met.filter((m) => m.at[k] && sign * m.at[k][end] >= furthest - AT_ITS_END).sort((a, b) => sign * (b.at[k]![end] - a.at[k]![end]))[0];
+    const met = after.met.filter((m) => atEnd(after, m, end)).sort((a, b) => sign * (b.at[k]![end] - a.at[k]![end]))[0];
     if (!met) return Math.abs(more) <= NO_FURTHER ? [{ met: null, why: 'own' }] : [];
     return [{ met: met.pair, why: own.has(key(met.pair)) ? 'own' : more > NO_FURTHER ? 'left' : 'unseen' }];
   });
