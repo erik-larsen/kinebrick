@@ -1,11 +1,18 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, moved, offPlace, placesOf } from '../scripts/drags/places.ts';
+import { carrierOf, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut } from '../scripts/drags/places.ts';
 import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { motorRunPart } from '../src/mechanism.ts';
 import { placements } from '../src/placed.ts';
 
 // What the card's switching test measures a first step's control against (scripts/drags/places.ts).
-const file = existsSync('omr') && existsSync('ldraw/parts') ? readdirSync('omr').find((f) => f.startsWith('42031-1 ')) : undefined;
+const fileOf = (set: string) => (existsSync('omr') && existsSync('ldraw/parts') ? readdirSync('omr').find((f) => f.startsWith(`${set} `) && f.endsWith('.mpd')) : undefined);
+const file = fileOf('42031-1');
+const [crane, truck, buggy] = ['8270-1', '42078-1', '42124-1'].map(fileOf);
+// An expression for the page, worked out as the page would.
+const seenBy = (kinebrick: unknown, text: string) => new Function('window', `return ${text}`)({ kinebrick });
+const slid = (...parts: number[]) => ({ first: parts.map((control) => ({ control, by: -20, slide: true })) });
 
 describe('a control that the first steps set', () => {
   // The 42031's boom row: its first step raises the boom with the knob p139, which sits on the boom; its motor then slews
@@ -50,4 +57,54 @@ describe('a control that the first steps set', () => {
     expect(offPlace([at(0), at(5)], [at(90), at(5)])).toBe(0);
     expect(offPlace([at(0), at(5)], [at(90), at(25)])).toBe(20);
   });
+
+  // The 8270's lock pin p88 (row 5) sits in the chassis p61, which row 1 turns under the frame, the upper works.
+  it.skipIf(!crane)('is at its place on what the new row turns under the frame', async () => {
+    const { mech, kin, parts } = await loadModel(`omr/${crane}`, true);
+    const placeMoved = placements();
+    const page = { mech, kin, matrices: () => placeMoved(kin.poses, mech.bodyOf, parts.map((p) => p.matrix)) };
+    const row = { control: 0, moves: [[30, 61], [60, 61]] as [number, number][] };
+    expect(seenBy(page, carrierOf(row, 88))).toBe(0); // the row's control, which is of the frame
+    expect(seenBy(page, carrierOf(row, 88, true))).toBe(61);
+    const places = () => seenBy(page, placesOf([[88, -1], [88, 61]])) as number[][];
+    const loaded = places();
+    const { joint } = kin.parentLink(mech.bodyOf[61])!;
+    expect(Math.abs(kin.turnJoint(joint, 1))).toBeCloseTo(1);
+    expect(moved(loaded[0], places()[0])).toBeGreaterThan(20);
+    expect(offPlace(loaded, places())).toBeLessThan(0.01);
+  });
+});
+
+describe('what may go home as the next row plays', () => {
+  it.skipIf(!crane || !truck)("is what a slid lock pin goes through: the 8270's legs, and not the 42078's door", async () => {
+    const { mech } = await loadModel(`omr/${crane}`, true);
+    // The legs' controls and listed parts, and an arm.
+    expect(seenBy({ mech }, lockedBy(slid(88, 89, 90, 91), [73, 75, 76, 77, 64]))).toEqual([true, true, true, true, false]);
+    expect(seenBy({ mech }, lockedBy({ first: [{ control: 88, by: 1 }] }, [73]))).toEqual([false]);
+    const door = await loadModel(`omr/${truck}`, true);
+    expect(seenBy({ mech: door.mech }, lockedBy(slid(2641, 2675), [2631, 2665]))).toEqual([false, false]);
+  }, 60_000);
+
+  it.skipIf(!buggy)("is what stands on a pressed spring: the 42124's rear unit pushed in, and not its steering turned", async () => {
+    const model = await loadModel(`omr/${buggy}`, true);
+    const out = (mech: unknown, kin: unknown) => seenBy({ mech, kin }, springsOut) as number;
+    const turn = (mech: typeof model.mech, kin: Kinematics, part: number, by: number) => {
+      const body = kin.whole(mech.bodyOf[motorRunPart(mech, part)]);
+      const { joint } = kin.parentLink(body)!;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      let went = 0;
+      for (let n = 0; n < Math.abs(by) / 0.025; n++) went += kin.turnJoint(joint, Math.sign(by) * 0.025, () => kin.atLimit() === null);
+      kin.letGoAfterDrag();
+      return went;
+    };
+    const rear = new Kinematics(model.mech, { lifted: true });
+    expect(out(model.mech, rear)).toBeLessThan(0.001);
+    expect(turn(model.mech, rear, 470, -0.1)).toBeCloseTo(-0.1);
+    expect(out(model.mech, rear)).toBeGreaterThan(SPRING_PRESSED);
+    // Function 1 frees two pins.
+    const { mech } = model.read(model.parts, new Set([358, 360]));
+    const front = new Kinematics(mech);
+    expect(turn(mech, front, 0, 1)).toBeGreaterThan(0.3);
+    expect(out(mech, front)).toBeLessThan(SPRING_PRESSED);
+  }, 60_000);
 });

@@ -22,7 +22,10 @@
 // the list measures it against; and each control
 // the earlier row's first steps set, which the new row does not set or list, must be back at its
 // place as loaded: on the frame, or on the part that carries it, where the earlier row moved that (see carrierOf
-// and offPlace in places.ts). The page must show the model asked for, and its card the rows expected: else the
+// and offPlace in places.ts), or on the part that carries it of those the new row moves. Two things may go home as the
+// new row plays, to their places as loaded and nowhere else: what the earlier row left pressed on a spring, where the
+// new row works a spring (see springsOut), and what a part that its first steps slid out goes through (see lockedBy).
+// The page must show the model asked for, and its card the rows expected: else the
 // model fails.
 //
 //   npx tsx scripts/drags/switch.ts <viewer> [<set>... | <file>...] [--settings | --pairs] [--jobs <n>]
@@ -52,7 +55,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
-import { carrierOf, moved, offPlace, placesOf, type Seen } from './places.ts';
+import { carrierOf, lockedBy, moved, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -200,13 +203,17 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const leftCoupled = left.map((x) => alones.get(to)!.get(String(x))!);
   await page.click('#reset', { timeout: LOAD_MS });
   await page.waitForTimeout(300);
-  const carriers = new Map<number, number>();
-  const setAt = new Map<number, number[][]>(); // each against the frame, and against what carries it
-  const placed = async (p: number) => (await page.evaluate(placesOf([[p, -1], [p, carriers.get(p)!]]))) as number[][];
+  const carriers = new Map<number, number[]>();
+  const setAt = new Map<number, number[][]>(); // each against the frame, and against what carries it: of the earlier row, and of the new
+  const placed = async (p: number) => (await page.evaluate(placesOf([-1, ...carriers.get(p)!].map((on): Seen => [p, on])))) as number[][];
   for (const p of selectors) {
-    carriers.set(p, (await page.evaluate(carrierOf(rows[from], p))) as number);
+    carriers.set(p, [(await page.evaluate(carrierOf(rows[from], p))) as number, (await page.evaluate(carrierOf(rows[to], p, true))) as number]);
     setAt.set(p, await placed(p));
   }
+  // The earlier row's control and what it moves, as loaded, and which of them a part it slides out goes through.
+  const watched: Seen[] = [[rows[from].control, -1], ...left];
+  const loadedAt = (await page.evaluate(placesOf(watched))) as number[][];
+  const locked = (await page.evaluate(lockedBy(rows[from], watched.map(([p]) => p)))) as boolean[];
   await click(page, from);
   await ready(page, from);
   if (far) await playFar(page, rows[from].control);
@@ -218,10 +225,10 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const toAgainst = await measuredAgainst(page, rows[to]);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
-  const [fromAt, toAt, ...leftAt] = (await page.evaluate(`(() => {
+  const { at: [fromAt, toAt, ...leftAt], out } = (await page.evaluate(`(() => {
     document.querySelectorAll('${buttons}')[${to}].click();
-    return ${placesOf([[rows[from].control, -1], [rows[to].control, toAgainst], ...left])};
-  })()`)) as number[][];
+    return { at: ${placesOf([[rows[from].control, -1], [rows[to].control, toAgainst], ...left])}, out: ${springsOut} };
+  })()`)) as { at: number[][]; out: number };
   const leftMoved = left.map(() => 0);
   const asked = Date.now();
   let t0 = asked;
@@ -254,7 +261,10 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
   // What the earlier row left where it stood, and what it had set, once the new row plays.
-  const strayed = left.flatMap(([p], k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
+  const settles = rows[to].spring === true && out >= SPRING_PRESSED;
+  const endedAt = (await page.evaluate(placesOf(watched))) as number[][];
+  const home = watched.map((_, k) => (settles || locked[k]) && moved(loadedAt[k], endedAt[k]) < MOVED);
+  const strayed = left.flatMap(([p], k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED && !home[k + 1] ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
   // Back at its place as loaded: by the viewer's own measure of a first step's control (stepOffset
   // in src/first-steps.ts: a ring's place along its slide in LDU, a turned control's joint in
   // radians), not by its body's pose, which turns with the shaft a ring sits on (the 42039's ring
@@ -279,7 +289,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   }
   const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
   const note = toMoved < MOVED || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? `the new row's control did not move (the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? `the new row's control did not move (the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
   return why.length ? why.join('; ') : null;
 }
 
