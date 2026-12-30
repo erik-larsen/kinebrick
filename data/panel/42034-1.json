@@ -1,76 +1,80 @@
 {
   "set": "42034-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T05:40:11.935Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T20:55:59.698Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42034-1 Quad Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 43,
-      "load": 3.6,
+      "freezeMs": 46,
+      "load": 7.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
+        "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 7,
+        "stallAt": 13,
         "gaps200": 0,
-        "steps": 314,
-        "frames": 314,
-        "seconds": 5.2,
+        "steps": 316,
+        "frames": 317,
+        "seconds": 5.3,
         "calib": 1,
-        "load": 3.6,
+        "load": 7.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:39:43.408Z",
-          "to": "2026-12-28T05:39:48.675Z",
+          "from": "2026-12-29T20:55:31.025Z",
+          "to": "2026-12-29T20:55:36.325Z",
           "load": [
-            3.5,
-            3.6
+            6.5,
+            7.2
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, closing 0"
+            "first worker: first steps against a worm, 8110-1",
+            "where Play turns back, 42037-1",
+            "third worker: motor's ends on two heads, named rows"
           ],
-          "othersSeconds": 8.3,
-          "othersCores": 1.6
+          "othersSeconds": 27.2,
+          "othersCores": 5.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 7,
+        "stallAt": 13,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:39:43.408Z",
-          "to": "2026-12-28T05:39:48.675Z",
+          "from": "2026-12-29T20:55:31.025Z",
+          "to": "2026-12-29T20:55:36.325Z",
           "load": [
-            3.5,
-            3.6
+            6.5,
+            7.2
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, closing 0"
+            "first worker: first steps against a worm, 8110-1",
+            "where Play turns back, 42037-1",
+            "third worker: motor's ends on two heads, named rows"
           ],
-          "othersSeconds": 8.3,
-          "othersCores": 1.6
+          "othersSeconds": 27.2,
+          "othersCores": 5.1
         }
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.4,
+          "controlMoved": 164.7,
           "moves": [
             [
               137,
-              165.4
+              164.7
             ],
             [
               139,
-              165.4
+              164.7
             ]
           ],
           "stays": [
@@ -87,21 +91,31 @@
             "played": [
               {
                 "part": 137,
-                "moved": 179.3,
+                "moved": 179.8,
                 "shows": [
                   [
                     137,
-                    179.3
+                    179.8
                   ],
                   [
                     139,
-                    179.3
+                    179.8
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              137,
+              7.92
+            ],
+            [
+              139,
+              7.92
+            ]
+          ],
           "eachFrame": [
             [
               18,
@@ -109,50 +123,52 @@
               0
             ]
           ],
-          "freezeMs": 43,
-          "load": 3.6,
+          "freezeMs": 46,
+          "load": 7.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
+            "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 7,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
+            "steps": 316,
+            "frames": 317,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 3.6,
+            "load": 7.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:39:43.408Z",
-              "to": "2026-12-28T05:39:48.675Z",
+              "from": "2026-12-29T20:55:31.025Z",
+              "to": "2026-12-29T20:55:36.325Z",
               "load": [
-                3.5,
-                3.6
+                6.5,
+                7.2
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, closing 0"
+                "first worker: first steps against a worm, 8110-1",
+                "where Play turns back, 42037-1",
+                "third worker: motor's ends on two heads, named rows"
               ],
-              "othersSeconds": 8.3,
-              "othersCores": 1.6
+              "othersSeconds": 27.2,
+              "othersCores": 5.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
+          "controlMoved": 165.1,
           "moves": [
             [
               137,
-              165.3
+              165.1
             ],
             [
               139,
-              165.3
+              165.1
             ]
           ],
           "stays": [
@@ -169,21 +185,31 @@
             "played": [
               {
                 "part": 137,
-                "moved": 179.3,
+                "moved": 179.5,
                 "shows": [
                   [
                     137,
-                    179.3
+                    179.5
                   ],
                   [
                     139,
-                    179.3
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              137,
+              7.92
+            ],
+            [
+              139,
+              7.92
+            ]
+          ],
           "eachFrame": [
             [
               18,
@@ -191,36 +217,38 @@
               0
             ]
           ],
-          "freezeMs": 37,
-          "load": 3.5,
+          "freezeMs": 25,
+          "load": 7.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
+            "pressMs": 12,
             "stallMs": 17,
-            "stallAt": 1,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 3.4,
+            "load": 7.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:39:50.648Z",
-              "to": "2026-12-28T05:39:55.897Z",
+              "from": "2026-12-29T20:55:38.295Z",
+              "to": "2026-12-29T20:55:43.586Z",
               "load": [
-                3.6,
-                3.4
+                7.2,
+                7.2
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, closing 0"
+                "where Play turns back, 42037-1",
+                "third worker: motor's ends on two heads, named rows",
+                "first worker: first steps against a worm, 8258-1"
               ],
-              "othersSeconds": 10.9,
-              "othersCores": 2.1
+              "othersSeconds": 27.3,
+              "othersCores": 5.2
             }
           },
           "reason": null
@@ -232,65 +260,69 @@
       "model": "omr/42034-1 Quad Bike.mpd",
       "verdict": "plays",
       "freezeMs": 32,
-      "load": 3.4,
+      "load": 7.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 4,
+        "pressMs": 10,
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 8,
         "gaps200": 0,
-        "steps": 313,
-        "frames": 313,
+        "steps": 314,
+        "frames": 314,
         "seconds": 5.2,
         "calib": 1,
-        "load": 3.4,
+        "load": 7.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:39:57.863Z",
-          "to": "2026-12-28T05:40:03.102Z",
+          "from": "2026-12-29T20:55:45.564Z",
+          "to": "2026-12-29T20:55:50.823Z",
           "load": [
-            3.5,
-            3.4
+            7.2,
+            7.1
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, closing 0",
-            "42052-1 function 3 at step 0.00875, closing 1"
+            "first worker: first steps against a worm, 8258-1",
+            "where Play turns back, 42037-1",
+            "third worker: motor's ends on two heads, named rows",
+            "first worker: first steps against a worm, 8448-1"
           ],
-          "othersSeconds": 9.7,
-          "othersCores": 1.9
+          "othersSeconds": 26.7,
+          "othersCores": 5.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 8,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:39:57.863Z",
-          "to": "2026-12-28T05:40:03.102Z",
+          "from": "2026-12-29T20:55:45.564Z",
+          "to": "2026-12-29T20:55:50.823Z",
           "load": [
-            3.5,
-            3.4
+            7.2,
+            7.1
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, closing 0",
-            "42052-1 function 3 at step 0.00875, closing 1"
+            "first worker: first steps against a worm, 8258-1",
+            "where Play turns back, 42037-1",
+            "third worker: motor's ends on two heads, named rows",
+            "first worker: first steps against a worm, 8448-1"
           ],
-          "othersSeconds": 9.7,
-          "othersCores": 1.9
+          "othersSeconds": 26.7,
+          "othersCores": 5.1
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 166.3,
+          "controlMoved": 166.6,
           "moves": [
             [
               85,
-              165
+              165.1
             ]
           ],
           "stays": [
@@ -318,6 +350,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              135,
+              7.87
+            ],
+            [
+              141,
+              7.87
+            ]
+          ],
           "eachFrame": [
             [
               128,
@@ -326,46 +368,48 @@
             ]
           ],
           "freezeMs": 32,
-          "load": 3.4,
+          "load": 7.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
+            "pressMs": 10,
             "stallMs": 17,
-            "stallAt": 2,
+            "stallAt": 8,
             "gaps200": 0,
-            "steps": 313,
-            "frames": 313,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.2,
             "calib": 1,
-            "load": 3.4,
+            "load": 7.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:39:57.863Z",
-              "to": "2026-12-28T05:40:03.102Z",
+              "from": "2026-12-29T20:55:45.564Z",
+              "to": "2026-12-29T20:55:50.823Z",
               "load": [
-                3.5,
-                3.4
+                7.2,
+                7.1
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, closing 0",
-                "42052-1 function 3 at step 0.00875, closing 1"
+                "first worker: first steps against a worm, 8258-1",
+                "where Play turns back, 42037-1",
+                "third worker: motor's ends on two heads, named rows",
+                "first worker: first steps against a worm, 8448-1"
               ],
-              "othersSeconds": 9.7,
-              "othersCores": 1.9
+              "othersSeconds": 26.7,
+              "othersCores": 5.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.4,
+          "controlMoved": 166.9,
           "moves": [
             [
               85,
-              165.4
+              166.9
             ]
           ],
           "stays": [
@@ -393,6 +437,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              135,
+              7.86
+            ],
+            [
+              141,
+              7.86
+            ]
+          ],
           "eachFrame": [
             [
               128,
@@ -400,36 +454,39 @@
               0
             ]
           ],
-          "freezeMs": 27,
-          "load": 3.7,
+          "freezeMs": 30,
+          "load": 6.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 1,
+            "pressMs": 8,
             "stallMs": 17,
-            "stallAt": 1,
+            "stallAt": 8,
             "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
             "calib": 1,
-            "load": 3.7,
+            "load": 6.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:40:05.064Z",
-              "to": "2026-12-28T05:40:10.306Z",
+              "from": "2026-12-29T20:55:52.797Z",
+              "to": "2026-12-29T20:55:58.067Z",
               "load": [
-                3.4,
-                3.7
+                7.1,
+                6.8
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, closing 1"
+                "where Play turns back, 42037-1",
+                "first worker: first steps against a worm, 8466-1",
+                "third worker: motor's ends on two heads, named rows",
+                "first worker: first steps against a worm, 8865-1"
               ],
-              "othersSeconds": 8.7,
-              "othersCores": 1.7
+              "othersSeconds": 25.7,
+              "othersCores": 4.9
             }
           },
           "reason": null

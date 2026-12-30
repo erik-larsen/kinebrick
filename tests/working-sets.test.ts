@@ -25,10 +25,10 @@ describe('the Working sets menu', () => {
     }
   });
 
-  // The 8275 since gate 762, when the 9397's figures rose over the bar: its functions 5 and 7 stand still for over a
-  // second at the click, and nothing else keeps it from green.
-  it('holds back a set that works in full but is below the bar of 10 frames a second (the 8275)', () => {
-    const s = statusOfSet('8275-1');
+  // The 42100 since gate 763, when the 8275's rows 5 and 7 rose over the bar (26 and 55 frames in their worst second,
+  // where 1: the readings kept when friction pins are freed): its functions 5, 6, 7 and 9 are under 10 frames a second.
+  it('holds back a set that works in full but is below the bar of 10 frames a second (the 42100)', () => {
+    const s = statusOfSet('42100-1');
     expect(s.share).toBe(1);
     expect(s.slow.below.length).toBeGreaterThan(0);
     expect(s.bucket).toBe(3);

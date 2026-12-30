@@ -4,7 +4,7 @@ A worm turns a gear, slowly, and holds it where it's left. (Drivetrain.)
 
 First appears in 1986, in [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor): The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.
 
-Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 77 works, 4 partly, 2 skipped.
+Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 78 works, 3 partly, 2 skipped.
 
 ## By decade
 
@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 **2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
-- The 12-tooth gears low on the truck's sides beside the turntable slew the ladder round, all the way round: a worm on their cross shaft turns an 8-tooth gear on a vertical shaft, whose 24-tooth gear on top drives the turntable's teeth. (partly)
+- The 12-tooth gears low on the truck's sides beside the turntable slew the ladder round, all the way round: a worm on their cross shaft turns an 8-tooth gear on a vertical shaft, whose 24-tooth gear on top drives the turntable's teeth. (works)
 - The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
 
 **2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
@@ -112,7 +112,7 @@ Each detail by the set it first appears in.
 
 - The 20-tooth gear on top at the front raises and lowers the header: its shaft runs down to a knob gear, which turns a worm, which turns a 24-tooth gear that lifts the feeder holding the header. (works)
 
-**2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1)**
+**2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer)**
 
 - One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame. (works)
 - The other M motor raises and lowers the ripper at the back: an 8 tooth gear on its shaft drives a 24 tooth clutch gear whose shaft runs back through a universal joint to a worm, which turns a 24 tooth gear that swings the ripper's parallel arms up and down. (works)

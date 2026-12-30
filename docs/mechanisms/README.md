@@ -63,9 +63,9 @@ Each kind by the year it first appears, the newest last.
 | 2001 | [Articulated steering](articulated-steering.md) | Steering | [8464 Pneumatic Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8464-1%20Pneumatic%20Front%20End%20Loader) |
 | 2005 | [Telescopic mast](telescopic-mast.md) | Moving and lifting | [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift) |
 | 2006 | [Linkage steering](linkage-steering.md) | Steering | [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)) |
-| 2007 | [Skid steering](skid-steering.md) | Steering | [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) |
+| 2007 | [Skid steering](skid-steering.md) | Steering | [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer) |
 | 2007 | [Bogie suspension](bogie.md) | Suspension | [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) |
-| 2007 | [Remote control](remote-control.md) | Power | [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) |
+| 2007 | [Remote control](remote-control.md) | Power | [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer) |
 | 2009 | [Linear actuator](linear-actuator.md) | Moving and lifting | [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer), [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) |
 | 2011 | [Sprung live axle suspension](sprung-axle.md) | Suspension | [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser) |
 | 2011 | [Portal axle](portal-axle.md) | Drivetrain | [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) |
@@ -132,7 +132,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Belt drive](belt-drive.md) | 7 | 1980 |  | 3 | 3 |  | 1 |  | 12 works |
 | [Crawler tracks](crawler-tracks.md) | 22 | 1979 | 1 | 1 | 1 | 4 | 13 | 2 | 29 works |
 | [Track tensioner](track-tensioner.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 skipped |
-| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 77 works, 4 partly, 2 skipped |
+| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 78 works, 3 partly, 2 skipped |
 | [Slip clutch](slip-clutch.md) | 10 | 1989 |  | 1 |  | 1 | 7 | 1 | 12 works, 3 skipped |
 | [Swinging idler clutch](swinging-idler-clutch.md) | 1 | 1998 |  |  | 1 |  |  |  | 1 skipped |
 | [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 13 works, 1 partly |
@@ -157,7 +157,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 3 works |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 works |
 | [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 30 works |
-| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 37 works, 2 partly |
+| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 38 works, 1 partly |
 | [Three-point hitch](three-point-hitch.md) | 7 | 1977 | 2 | 2 |  | 1 | 2 |  | 7 works, 1 not checked |
 | [Telescopic mast](telescopic-mast.md) | 2 | 2005 |  |  |  | 1 | 1 |  | 2 works |
 | [Hook lift](hook-lift.md) | 1 | 2018 |  |  |  |  | 1 |  | 1 works |

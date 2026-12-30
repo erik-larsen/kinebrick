@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | rear | 1988, [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster) | 11 |
 | main landing gear | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
 | rear end | 1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1) | 1 |
-| rear axle | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 2 |
+| rear axle | 2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder) | 2 |
 | rear unit | 2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy) | 1 |
 
 ## Sets
@@ -71,7 +71,7 @@ Each detail by the set it first appears in.
 
 - *rear:* The rear wheel has suspension: it rides on a swing arm pivoted under the seat, with a shock absorber between the swing arm and the frame. (works)
 
-**2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
+**2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder)**
 
 - *rear axle:* The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall. (works)
 

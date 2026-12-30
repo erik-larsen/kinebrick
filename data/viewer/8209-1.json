@@ -1,8 +1,8 @@
 {
   "set": "8209-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T04:29:56.472Z",
-  "load": 10.2,
+  "commit": "6845be051",
+  "date": "2026-12-29T19:59:30.856Z",
+  "load": 4.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -12,7 +12,7 @@
   },
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "parts": 47,
-  "seconds": 59,
+  "seconds": 57,
   "functions": [
     {
       "function": 1,
@@ -21,49 +21,45 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 59.4,
+        "worst": 60,
         "longestMs": 17,
         "pressMs": 16,
         "stallMs": 17,
-        "stallAt": 11,
+        "stallAt": 1,
         "gaps200": 0,
         "steps": 56,
-        "frames": 253,
+        "frames": 251,
         "seconds": 4.2,
-        "calib": 1,
-        "load": 10.5,
+        "calib": 1.08,
+        "load": 4.1,
         "cores": 12,
         "pages": 2,
-        "loaded": true,
+        "loaded": false,
         "beside": {
-          "from": "2026-12-28T04:29:58.221Z",
-          "to": "2026-12-28T04:30:07.902Z",
+          "from": "2026-12-29T19:59:32.154Z",
+          "to": "2026-12-29T19:59:41.649Z",
           "load": [
-            10.2,
-            10.5
+            4.1,
+            4.1
           ],
           "jobs": [
-            "42110-1",
-            "42082 function 6, rounds printed, three minutes",
-            "third worker: all turned controls against no reading, 186 sets",
-            "sweep 8810-1",
-            "8855-1",
-            "sweep 42105-1"
+            "42131-1 7, step part 0.5, cut-off 0.001",
+            "sweep 8810-1"
           ],
-          "othersSeconds": 89.8,
-          "othersCores": 9.3
+          "othersSeconds": 28.3,
+          "othersCores": 3
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 49
+        "ms": 46
       },
-      "msOneCall": 8,
+      "msOneCall": 9,
       "msNextCall": 1,
       "msPerStep": 1,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -78,8 +74,8 @@
           "way": 1,
           "asked": 0.5,
           "went": 0.5,
-          "ms": 16,
-          "msOneCall": 8,
+          "ms": 17,
+          "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -163,43 +159,39 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 59.4,
+            "worst": 60,
             "longestMs": 17,
             "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 11,
+            "stallAt": 1,
             "gaps200": 0,
             "steps": 56,
-            "frames": 253,
+            "frames": 251,
             "seconds": 4.2,
-            "calib": 1,
-            "load": 10.5,
+            "calib": 1.08,
+            "load": 4.1,
             "cores": 12,
             "pages": 2,
-            "loaded": true,
+            "loaded": false,
             "beside": {
-              "from": "2026-12-28T04:29:58.221Z",
-              "to": "2026-12-28T04:30:07.902Z",
+              "from": "2026-12-29T19:59:32.154Z",
+              "to": "2026-12-29T19:59:41.649Z",
               "load": [
-                10.2,
-                10.5
+                4.1,
+                4.1
               ],
               "jobs": [
-                "42110-1",
-                "42082 function 6, rounds printed, three minutes",
-                "third worker: all turned controls against no reading, 186 sets",
-                "sweep 8810-1",
-                "8855-1",
-                "sweep 42105-1"
+                "42131-1 7, step part 0.5, cut-off 0.001",
+                "sweep 8810-1"
               ],
-              "othersSeconds": 89.8,
-              "othersCores": 9.3
+              "othersSeconds": 28.3,
+              "othersCores": 3
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 49
+            "ms": 46
           },
           "shift": [],
           "drags": [
@@ -223,8 +215,8 @@
             }
           ],
           "controlWent": [
-            46.49,
-            30.13
+            46.6,
+            30.2
           ],
           "moved": [
             "p46 32193",
@@ -234,19 +226,19 @@
           ],
           "went": {
             "p46 32193": [
-              31.19,
-              30.13
+              31.26,
+              30.2
             ],
             "p45 32193": [
-              31.19,
-              30.13
+              31.26,
+              30.2
             ],
             "p25 32073": [
-              65.75,
-              30.13
+              65.9,
+              30.2
             ],
             "p11 4254 against p10 4255": [
-              18.51,
+              18.56,
               0
             ]
           },
@@ -279,41 +271,40 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 59.6,
+        "worst": 59.8,
         "longestMs": 17,
-        "pressMs": 33,
+        "pressMs": 17,
         "stallMs": 17,
-        "stallAt": 7,
+        "stallAt": 9,
         "gaps200": 0,
-        "steps": 190,
-        "frames": 257,
-        "seconds": 4.3,
-        "calib": 1.08,
-        "load": 9.2,
+        "steps": 182,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 1.02,
+        "load": 3.5,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T04:30:19.995Z",
-          "to": "2026-12-28T04:30:29.668Z",
+          "from": "2026-12-29T20:00:13.465Z",
+          "to": "2026-12-29T20:00:22.934Z",
           "load": [
-            9.5,
-            9.2
+            3.5,
+            3.5
           ],
           "jobs": [
-            "sweep 42105-1",
-            "42110-1",
-            "42082 function 6, rounds printed, three minutes",
-            "third worker: all turned controls against no reading, 186 sets"
+            "42131-1 7, step part 0.5, cut-off 0.001",
+            "sweep 8810-1",
+            "sweep 42105-1"
           ],
-          "othersSeconds": 71.5,
-          "othersCores": 7.4
+          "othersSeconds": 30.9,
+          "othersCores": 3.3
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 48
+        "ms": 36
       },
       "msOneCall": 11,
       "msNextCall": 2,
@@ -324,7 +315,7 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 39
+        "B": 38
       },
       "stop": null,
       "stops": [],
@@ -334,7 +325,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 39,
+          "ms": 34,
           "msOneCall": 11,
           "msNextCall": 2,
           "stops": [],
@@ -345,7 +336,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 16,
+          "ms": 17,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -389,7 +380,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 14,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -411,7 +402,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 12,
+          "ms": 11,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -429,39 +420,37 @@
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
+            "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 14,
+            "stallAt": 7,
             "gaps200": 0,
             "steps": 199,
-            "frames": 255,
-            "seconds": 4.2,
-            "calib": 1.02,
-            "load": 9.5,
+            "frames": 249,
+            "seconds": 4.1,
+            "calib": 1.07,
+            "load": 4.1,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T04:30:09.529Z",
-              "to": "2026-12-28T04:30:19.129Z",
+              "from": "2026-12-29T19:59:43.055Z",
+              "to": "2026-12-29T19:59:52.487Z",
               "load": [
-                10.5,
-                9.5
+                4.1,
+                4.1
               ],
               "jobs": [
-                "sweep 42105-1",
-                "42110-1",
-                "42082 function 6, rounds printed, three minutes",
-                "third worker: all turned controls against no reading, 186 sets"
+                "42131-1 7, step part 0.5, cut-off 0.001",
+                "sweep 8810-1"
               ],
-              "othersSeconds": 72,
-              "othersCores": 7.5
+              "othersSeconds": 20,
+              "othersCores": 2.1
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 48
+            "ms": 36
           },
           "shift": [],
           "drags": [
@@ -502,41 +491,39 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 59.6,
+            "worst": 59.9,
             "longestMs": 17,
-            "pressMs": 33,
+            "pressMs": 17,
             "stallMs": 17,
-            "stallAt": 7,
+            "stallAt": 0,
             "gaps200": 0,
             "steps": 190,
-            "frames": 257,
-            "seconds": 4.3,
-            "calib": 1.08,
-            "load": 9.2,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 1.1,
+            "load": 3.9,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T04:30:19.995Z",
-              "to": "2026-12-28T04:30:29.668Z",
+              "from": "2026-12-29T19:59:53.138Z",
+              "to": "2026-12-29T20:00:02.584Z",
               "load": [
-                9.5,
-                9.2
+                4.1,
+                3.9
               ],
               "jobs": [
-                "sweep 42105-1",
-                "42110-1",
-                "42082 function 6, rounds printed, three minutes",
-                "third worker: all turned controls against no reading, 186 sets"
+                "42131-1 7, step part 0.5, cut-off 0.001",
+                "sweep 8810-1"
               ],
-              "othersSeconds": 71.5,
-              "othersCores": 7.4
+              "othersSeconds": 19.8,
+              "othersCores": 2.1
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 46
+            "ms": 41
           },
           "shift": [],
           "drags": [
@@ -584,34 +571,32 @@
             "stallAt": 13,
             "gaps200": 0,
             "steps": 189,
-            "frames": 252,
+            "frames": 250,
             "seconds": 4.2,
-            "calib": 0.99,
-            "load": 9,
+            "calib": 1.12,
+            "load": 3.5,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T04:30:30.466Z",
-              "to": "2026-12-28T04:30:40.078Z",
+              "from": "2026-12-29T20:00:03.371Z",
+              "to": "2026-12-29T20:00:12.826Z",
               "load": [
-                9.2,
-                9
+                3.9,
+                3.5
               ],
               "jobs": [
-                "sweep 42105-1",
-                "42110-1",
-                "42082 function 6, rounds printed, three minutes",
-                "third worker: all turned controls against no reading, 186 sets"
+                "42131-1 7, step part 0.5, cut-off 0.001",
+                "sweep 8810-1"
               ],
-              "othersSeconds": 72.4,
-              "othersCores": 7.5
+              "othersSeconds": 18,
+              "othersCores": 1.9
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 50
+            "ms": 38
           },
           "shift": [],
           "drags": [
@@ -652,35 +637,34 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 60,
+            "worst": 59.8,
             "longestMs": 17,
-            "pressMs": 16,
+            "pressMs": 17,
             "stallMs": 17,
             "stallAt": 9,
             "gaps200": 0,
             "steps": 182,
-            "frames": 253,
+            "frames": 251,
             "seconds": 4.2,
-            "calib": 1,
-            "load": 8.6,
+            "calib": 1.02,
+            "load": 3.5,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T04:30:40.774Z",
-              "to": "2026-12-28T04:30:50.327Z",
+              "from": "2026-12-29T20:00:13.465Z",
+              "to": "2026-12-29T20:00:22.934Z",
               "load": [
-                9.1,
-                8.6
+                3.5,
+                3.5
               ],
               "jobs": [
-                "sweep 42105-1",
-                "42110-1",
-                "42082 function 6, rounds printed, three minutes",
-                "third worker: all turned controls against no reading, 186 sets"
+                "42131-1 7, step part 0.5, cut-off 0.001",
+                "sweep 8810-1",
+                "sweep 42105-1"
               ],
-              "othersSeconds": 64.8,
-              "othersCores": 6.8
+              "othersSeconds": 30.9,
+              "othersCores": 3.3
             }
           },
           "letGo": {
@@ -720,7 +704,7 @@
           "stops": []
         }
       ],
-      "seconds": 42
+      "seconds": 41
     }
   ],
   "roll": {
@@ -733,37 +717,34 @@
     "median": 60,
     "worst": 60,
     "longestMs": 17,
-    "pressMs": 9,
+    "pressMs": 8,
     "stallMs": 17,
-    "stallAt": 2,
+    "stallAt": 4,
     "gaps200": 0,
     "steps": 1,
     "frames": 242,
     "seconds": 4,
-    "calib": 0.99,
-    "load": 9.3,
+    "calib": 1.05,
+    "load": 3.6,
     "cores": 12,
     "pages": 2,
     "loaded": false,
     "beside": {
-      "from": "2026-12-28T04:30:51.179Z",
-      "to": "2026-12-28T04:30:55.236Z",
+      "from": "2026-12-29T20:00:23.554Z",
+      "to": "2026-12-29T20:00:27.609Z",
       "load": [
-        9.3,
-        9.3
+        3.5,
+        3.6
       ],
       "jobs": [
-        "second worker: 42114's upright hinges",
-        "sweep 42105-1",
-        "42110-1",
-        "third worker: all turned controls against no reading, 186 sets",
-        "42082 function 6, rounds printed, three minutes"
+        "42131-1 7, step part 0.5, cut-off 0.001",
+        "sweep 42105-1"
       ],
-      "othersSeconds": 23,
-      "othersCores": 5.7
+      "othersSeconds": 7.8,
+      "othersCores": 1.9
     },
     "moved": 149.877,
     "caughtUp": true,
-    "ms": 4026
+    "ms": 4028
   }
 }

@@ -474,7 +474,7 @@ Each detail by the set it first appears in.
 
 - The yacht stands on four small wheels under its hull, which roll freely so it can be pushed along a table. (works)
 
-**2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
+**2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder)**
 
 - The front wheels roll freely; only the rear ones are driven. (works)
 

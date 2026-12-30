@@ -1,64 +1,64 @@
 {
   "set": "42093-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T07:48:13.688Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T23:08:56.200Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 2,
       "model": "omr/42093-1 Chevrolet Corvette ZR1.mpd",
       "verdict": "plays",
-      "freezeMs": 399,
-      "load": 5.1,
+      "freezeMs": 145,
+      "load": 4.1,
       "fps": {
         "median": 60,
-        "worst": 58,
-        "longestMs": 33,
+        "worst": 56,
+        "longestMs": 50,
         "pressMs": 9,
-        "stallMs": 33,
-        "stallAt": 92,
+        "stallMs": 50,
+        "stallAt": 70,
         "gaps200": 0,
-        "steps": 497,
-        "frames": 315,
+        "steps": 500,
+        "frames": 313,
         "seconds": 5.3,
-        "calib": 0.99,
-        "load": 5.1,
+        "calib": 1.01,
+        "load": 4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:47:37.648Z",
-          "to": "2026-12-28T07:47:42.966Z",
+          "from": "2026-12-29T23:08:20.164Z",
+          "to": "2026-12-29T23:08:25.476Z",
           "load": [
-            5.2,
-            5.1
+            4.1,
+            4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42029-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 17.8,
-          "othersCores": 3.3
+          "othersSeconds": 16,
+          "othersCores": 3
         }
       },
       "stall": {
         "stallMs": 67,
-        "stallAt": 130,
+        "stallAt": 129,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:47:29.959Z",
-          "to": "2026-12-28T07:47:35.285Z",
+          "from": "2026-12-29T23:08:12.770Z",
+          "to": "2026-12-29T23:08:18.105Z",
           "load": [
-            4.8,
-            5.2
+            4,
+            4.1
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42029-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.2,
-          "othersCores": 3.4
+          "othersSeconds": 17.2,
+          "othersCores": 3.2
         }
       },
       "seconds": 15,
@@ -84,11 +84,11 @@
             ],
             [
               179,
-              22.4
+              22.3
             ],
             [
               180,
-              22.4
+              22.3
             ]
           ],
           "stays": [
@@ -105,6 +105,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              545,
+              0.36
+            ]
+          ],
           "eachFrame": [
             [
               114,
@@ -117,67 +123,67 @@
               0
             ]
           ],
-          "freezeMs": 138,
-          "load": 5.2,
+          "freezeMs": 145,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 54,
             "longestMs": 67,
             "pressMs": 22,
             "stallMs": 67,
-            "stallAt": 130,
+            "stallAt": 129,
             "gaps200": 0,
-            "steps": 495,
-            "frames": 312,
+            "steps": 494,
+            "frames": 313,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.2,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:47:29.959Z",
-              "to": "2026-12-28T07:47:35.285Z",
+              "from": "2026-12-29T23:08:12.770Z",
+              "to": "2026-12-29T23:08:18.105Z",
               "load": [
-                4.8,
-                5.2
+                4,
+                4.1
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42029-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 18.2,
-              "othersCores": 3.4
+              "othersSeconds": 17.2,
+              "othersCores": 3.2
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 20.9,
+          "controlMoved": 15.8,
           "moves": [
             [
               80,
-              20.8
+              15.8
             ],
             [
               128,
-              20.8
+              15.8
             ],
             [
               194,
-              20.8
+              15.8
             ],
             [
               189,
-              15.5
+              11.8
             ],
             [
               179,
-              22.3
+              17
             ],
             [
               180,
-              22.3
+              17
             ]
           ],
           "stays": [
@@ -194,6 +200,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              545,
+              0.36
+            ]
+          ],
           "eachFrame": [
             [
               114,
@@ -206,37 +218,37 @@
               0
             ]
           ],
-          "freezeMs": 399,
-          "load": 5.1,
+          "freezeMs": 59,
+          "load": 4,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
+            "worst": 56,
+            "longestMs": 50,
             "pressMs": 9,
-            "stallMs": 33,
-            "stallAt": 92,
+            "stallMs": 50,
+            "stallAt": 70,
             "gaps200": 0,
-            "steps": 497,
-            "frames": 315,
+            "steps": 500,
+            "frames": 313,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.1,
+            "calib": 1.01,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:47:37.648Z",
-              "to": "2026-12-28T07:47:42.966Z",
+              "from": "2026-12-29T23:08:20.164Z",
+              "to": "2026-12-29T23:08:25.476Z",
               "load": [
-                5.2,
-                5.1
+                4.1,
+                4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42029-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 17.8,
-              "othersCores": 3.3
+              "othersSeconds": 16,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -247,38 +259,37 @@
       "function": 3,
       "model": "omr/42093-1 Chevrolet Corvette ZR1.mpd",
       "verdict": "plays",
-      "freezeMs": 71,
-      "load": 5,
+      "freezeMs": 67,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 9,
+        "pressMs": 8,
         "stallMs": 33,
         "stallAt": 1,
         "gaps200": 0,
-        "steps": 316,
-        "frames": 316,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 0.99,
-        "load": 5,
+        "calib": 1.01,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:47:45.006Z",
-          "to": "2026-12-28T07:47:50.314Z",
+          "from": "2026-12-29T23:08:27.533Z",
+          "to": "2026-12-29T23:08:32.823Z",
           "load": [
-            5.1,
-            5
+            4,
+            4.2
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42029-1, slides held only where they stood at their end",
-            "42006-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 17.5,
-          "othersCores": 3.3
+          "othersSeconds": 15.8,
+          "othersCores": 3
         }
       },
       "stall": {
@@ -286,25 +297,24 @@
         "stallAt": 1,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:47:45.006Z",
-          "to": "2026-12-28T07:47:50.314Z",
+          "from": "2026-12-29T23:08:27.533Z",
+          "to": "2026-12-29T23:08:32.823Z",
           "load": [
-            5.1,
-            5
+            4,
+            4.2
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42029-1, slides held only where they stood at their end",
-            "42006-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 17.5,
-          "othersCores": 3.3
+          "othersSeconds": 15.8,
+          "othersCores": 3
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.4,
+          "controlMoved": 167.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -315,55 +325,64 @@
             "played": [
               {
                 "part": 567,
-                "moved": 180,
+                "moved": 179.7,
                 "shows": [
                   [
                     567,
-                    180
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 71,
-          "load": 5,
+          "turned": [
+            [
+              567,
+              7.89
+            ],
+            [
+              574,
+              7.89
+            ]
+          ],
+          "freezeMs": 67,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 9,
+            "pressMs": 8,
             "stallMs": 33,
             "stallAt": 1,
             "gaps200": 0,
-            "steps": 316,
-            "frames": 316,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5,
+            "calib": 1.01,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:47:45.006Z",
-              "to": "2026-12-28T07:47:50.314Z",
+              "from": "2026-12-29T23:08:27.533Z",
+              "to": "2026-12-29T23:08:32.823Z",
               "load": [
-                5.1,
-                5
+                4,
+                4.2
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42029-1, slides held only where they stood at their end",
-                "42006-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 17.5,
-              "othersCores": 3.3
+              "othersSeconds": 15.8,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.9,
+          "controlMoved": 166.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -374,48 +393,58 @@
             "played": [
               {
                 "part": 567,
-                "moved": 179.4,
+                "moved": 179.6,
                 "shows": [
                   [
                     567,
-                    179.4
+                    179.6
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 54,
-          "load": 4.9,
+          "turned": [
+            [
+              567,
+              7.9
+            ],
+            [
+              574,
+              7.9
+            ]
+          ],
+          "freezeMs": 51,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 9,
+            "pressMs": 12,
             "stallMs": 33,
-            "stallAt": 5,
+            "stallAt": 10,
             "gaps200": 0,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 4.9,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:47:52.318Z",
-              "to": "2026-12-28T07:47:57.612Z",
+              "from": "2026-12-29T23:08:34.824Z",
+              "to": "2026-12-29T23:08:40.121Z",
               "load": [
-                5,
-                4.9
+                4.2,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42006-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 16.4,
-              "othersCores": 3.1
+              "othersSeconds": 16.7,
+              "othersCores": 3.2
             }
           },
           "reason": null
@@ -426,34 +455,34 @@
       "function": 4,
       "model": "omr/42093-1 Chevrolet Corvette ZR1.mpd",
       "verdict": "plays",
-      "freezeMs": 53,
-      "load": 4.3,
+      "freezeMs": 52,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
+        "pressMs": 12,
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 10,
         "gaps200": 0,
         "steps": 311,
         "frames": 311,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 4.7,
+        "calib": 1.01,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:47:59.613Z",
-          "to": "2026-12-28T07:48:04.830Z",
+          "from": "2026-12-29T23:08:42.123Z",
+          "to": "2026-12-29T23:08:47.337Z",
           "load": [
-            4.9,
-            4.7
+            4.4,
+            4.3
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42006-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
           "othersSeconds": 16.2,
           "othersCores": 3.1
@@ -461,18 +490,18 @@
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 10,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:47:59.613Z",
-          "to": "2026-12-28T07:48:04.830Z",
+          "from": "2026-12-29T23:08:42.123Z",
+          "to": "2026-12-29T23:08:47.337Z",
           "load": [
-            4.9,
-            4.7
+            4.4,
+            4.3
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42006-1, slides held only where they stood at their end"
+            "third worker: ends known by the parts' own places, a trial",
+            "42114-1 2, step part 0.25, cut-off 0.003"
           ],
           "othersSeconds": 16.2,
           "othersCores": 3.1
@@ -481,41 +510,47 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 176.5,
+          "controlMoved": 176.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              293,
+              30.59
+            ]
+          ],
           "freezeMs": 51,
-          "load": 4.5,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 12,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 10,
             "gaps200": 0,
             "steps": 311,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.7,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:47:59.613Z",
-              "to": "2026-12-28T07:48:04.830Z",
+              "from": "2026-12-29T23:08:42.123Z",
+              "to": "2026-12-29T23:08:47.337Z",
               "load": [
-                4.9,
-                4.7
+                4.4,
+                4.3
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42006-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
               "othersSeconds": 16.2,
               "othersCores": 3.1
@@ -524,44 +559,50 @@
           "reason": null
         },
         {
-          "controlMoved": 176,
+          "controlMoved": 175.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 53,
-          "load": 4.3,
+          "turned": [
+            [
+              293,
+              30.58
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
+            "pressMs": 13,
             "stallMs": 17,
-            "stallAt": 7,
+            "stallAt": 11,
             "gaps200": 0,
             "steps": 311,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.3,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:48:06.832Z",
-              "to": "2026-12-28T07:48:12.045Z",
+              "from": "2026-12-29T23:08:49.338Z",
+              "to": "2026-12-29T23:08:54.551Z",
               "load": [
-                4.5,
-                4.3
+                4.3,
+                4.1
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "8063-1, slides held only where they stood at their end"
+                "third worker: ends known by the parts' own places, a trial",
+                "42114-1 2, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 17.6,
-              "othersCores": 3.4
+              "othersSeconds": 15.7,
+              "othersCores": 3
             }
           },
           "reason": null
