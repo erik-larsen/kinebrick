@@ -1,17 +1,29 @@
 {
   "set": "8094-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T11:44:17.519Z",
+  "commit": "6845be051",
+  "date": "2026-12-30T03:13:21.700Z",
   "mode": "?model=<name>&option=debug; Reset, then Play on each row of the card; 30 s to move, 1500 ms more for a message",
   "models": [
     {
       "model": "8094-1 Control Center",
       "rows": [
         {
+          "name": "Belt drive: turntable",
+          "passes": true,
+          "why": null,
+          "moved": 2.6
+        },
+        {
+          "name": "Belt drive: gripper",
+          "passes": false,
+          "why": "it said: Stopped: it ran into something, both ways",
+          "moved": 634.8
+        },
+        {
           "name": "Worm drive: arm",
           "passes": true,
           "why": null,
-          "moved": 1.4
+          "moved": 177.8
         }
       ]
     }

@@ -1,76 +1,78 @@
 {
   "set": "42059-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T06:40:23.510Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T21:55:58.767Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42059-1 Stunt Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 139,
-      "load": 4.7,
+      "freezeMs": 141,
+      "load": 6.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 5,
+        "pressMs": 11,
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 5,
         "gaps200": 0,
         "steps": 314,
         "frames": 314,
         "seconds": 5.2,
-        "calib": 1.05,
-        "load": 4.7,
+        "calib": 1.01,
+        "load": 6.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:39:54.983Z",
-          "to": "2026-12-28T06:40:00.236Z",
+          "from": "2026-12-29T21:55:30.153Z",
+          "to": "2026-12-29T21:55:35.414Z",
           "load": [
-            4.5,
-            4.7
+            6.1,
+            6.3
           ],
           "jobs": [
-            "952-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "42107-1"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 13",
+            "tests of ends asked on",
+            "42110-1 function 4"
           ],
-          "othersSeconds": 17.9,
-          "othersCores": 3.4
+          "othersSeconds": 25.2,
+          "othersCores": 4.8
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 5,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:39:54.983Z",
-          "to": "2026-12-28T06:40:00.236Z",
+          "from": "2026-12-29T21:55:30.153Z",
+          "to": "2026-12-29T21:55:35.414Z",
           "load": [
-            4.5,
-            4.7
+            6.1,
+            6.3
           ],
           "jobs": [
-            "952-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "42107-1"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 13",
+            "tests of ends asked on",
+            "42110-1 function 4"
           ],
-          "othersSeconds": 17.9,
-          "othersCores": 3.4
+          "othersSeconds": 25.2,
+          "othersCores": 4.8
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.3,
+          "controlMoved": 165.1,
           "moves": [
             [
               30,
-              165.3
+              165.1
             ]
           ],
           "stays": [],
@@ -82,113 +84,135 @@
             "played": [
               {
                 "part": 126,
-                "moved": 179.3,
+                "moved": 179.4,
                 "shows": [
                   [
                     30,
-                    179.3
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 139,
-          "load": 4.7,
+          "turned": [
+            [
+              126,
+              7.87
+            ],
+            [
+              128,
+              7.87
+            ]
+          ],
+          "freezeMs": 141,
+          "load": 6.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 6.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T21:55:30.153Z",
+              "to": "2026-12-29T21:55:35.414Z",
+              "load": [
+                6.1,
+                6.3
+              ],
+              "jobs": [
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 13",
+                "tests of ends asked on",
+                "42110-1 function 4"
+              ],
+              "othersSeconds": 25.2,
+              "othersCores": 4.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.9,
+          "moves": [
+            [
+              30,
+              166.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 126,
+                "moved": 179.4,
+                "shows": [
+                  [
+                    30,
+                    179.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              126,
+              7.86
+            ],
+            [
+              128,
+              7.86
+            ]
+          ],
+          "freezeMs": 40,
+          "load": 6.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 5,
             "stallMs": 17,
-            "stallAt": 2,
+            "stallAt": 3,
             "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 4.7,
+            "calib": 1.01,
+            "load": 6.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:39:54.983Z",
-              "to": "2026-12-28T06:40:00.236Z",
+              "from": "2026-12-29T21:55:37.405Z",
+              "to": "2026-12-29T21:55:42.665Z",
               "load": [
-                4.5,
-                4.7
+                6.3,
+                6.1
               ],
               "jobs": [
-                "952-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "42107-1"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 8",
+                "tests of ends asked on",
+                "42110-1 function 12"
               ],
-              "othersSeconds": 17.9,
-              "othersCores": 3.4
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 166.5,
-          "moves": [
-            [
-              30,
-              166.5
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 126,
-                "moved": 179.5,
-                "shows": [
-                  [
-                    30,
-                    179.5
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 29,
-          "load": 4.8,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
-            "stallMs": 17,
-            "stallAt": 10,
-            "gaps200": 0,
-            "steps": 313,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1.05,
-            "load": 4.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T06:40:02.208Z",
-              "to": "2026-12-28T06:40:07.461Z",
-              "load": [
-                4.7,
-                4.8
-              ],
-              "jobs": [
-                "8851-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "8270-1"
-              ],
-              "othersSeconds": 18.3,
-              "othersCores": 3.5
+              "othersSeconds": 26.5,
+              "othersCores": 5
             }
           },
           "reason": null
@@ -200,61 +224,133 @@
       "model": "omr/42059-1 Stunt Truck.mpd",
       "verdict": "plays",
       "freezeMs": 40,
-      "load": 4.6,
+      "load": 6.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
+        "pressMs": 7,
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 5,
         "gaps200": 0,
         "steps": 313,
         "frames": 313,
         "seconds": 5.2,
-        "calib": 1.05,
-        "load": 4.6,
+        "calib": 1.01,
+        "load": 6.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:40:09.443Z",
-          "to": "2026-12-28T06:40:14.682Z",
+          "from": "2026-12-29T21:55:44.653Z",
+          "to": "2026-12-29T21:55:49.896Z",
           "load": [
-            4.8,
-            4.6
+            6.1,
+            6.3
           ],
           "jobs": [
-            "8837-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "42095-1"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 12",
+            "tests of ends asked on",
+            "42110-1 function 7"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.5
+          "othersSeconds": 26.8,
+          "othersCores": 5.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 5,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:40:09.443Z",
-          "to": "2026-12-28T06:40:14.682Z",
+          "from": "2026-12-29T21:55:44.653Z",
+          "to": "2026-12-29T21:55:49.896Z",
           "load": [
-            4.8,
-            4.6
+            6.1,
+            6.3
           ],
           "jobs": [
-            "8837-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "42095-1"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 12",
+            "tests of ends asked on",
+            "42110-1 function 7"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.5
+          "othersSeconds": 26.8,
+          "othersCores": 5.1
         }
       },
       "seconds": 14,
       "runs": [
+        {
+          "controlMoved": 166.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 0,
+                "moved": 179.3,
+                "shows": [
+                  [
+                    0,
+                    179.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              0,
+              7.84
+            ],
+            [
+              124,
+              7.84
+            ]
+          ],
+          "freezeMs": 38,
+          "load": 6.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "stallMs": 17,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 6.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T21:55:44.653Z",
+              "to": "2026-12-29T21:55:49.896Z",
+              "load": [
+                6.1,
+                6.3
+              ],
+              "jobs": [
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 12",
+                "tests of ends asked on",
+                "42110-1 function 7"
+              ],
+              "othersSeconds": 26.8,
+              "othersCores": 5.1
+            }
+          },
+          "reason": null
+        },
         {
           "controlMoved": 166.5,
           "moves": [],
@@ -267,106 +363,60 @@
             "played": [
               {
                 "part": 0,
-                "moved": 179.5,
+                "moved": 179.7,
                 "shows": [
                   [
                     0,
-                    179.5
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              0,
+              7.85
+            ],
+            [
+              124,
+              7.85
+            ]
+          ],
           "freezeMs": 40,
-          "load": 4.6,
+          "load": 6.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
+            "pressMs": 12,
             "stallMs": 17,
-            "stallAt": 8,
+            "stallAt": 9,
             "gaps200": 0,
             "steps": 313,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 4.6,
+            "calib": 1.01,
+            "load": 6.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:40:09.443Z",
-              "to": "2026-12-28T06:40:14.682Z",
+              "from": "2026-12-29T21:55:51.881Z",
+              "to": "2026-12-29T21:55:57.129Z",
               "load": [
-                4.8,
-                4.6
+                6.3,
+                6.5
               ],
               "jobs": [
-                "8837-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "42095-1"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 7",
+                "tests of ends asked on",
+                "42110-1 function 5"
               ],
-              "othersSeconds": 18.3,
-              "othersCores": 3.5
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 167.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 0,
-                "moved": 179.6,
-                "shows": [
-                  [
-                    0,
-                    179.6
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 31,
-          "load": 4.3,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 16,
-            "stallMs": 17,
-            "stallAt": 13,
-            "gaps200": 0,
-            "steps": 312,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 1.05,
-            "load": 4.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T06:40:16.654Z",
-              "to": "2026-12-28T06:40:21.883Z",
-              "load": [
-                4.6,
-                4.6
-              ],
-              "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
-              ],
-              "othersSeconds": 9.9,
-              "othersCores": 1.9
+              "othersSeconds": 25.9,
+              "othersCores": 4.9
             }
           },
           "reason": null

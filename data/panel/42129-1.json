@@ -1,185 +1,93 @@
 {
   "set": "42129-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T08:51:55.843Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "f8d9507bb",
+  "date": "2026-12-30T04:49:42.546Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 821,
-      "load": 5.1,
+      "freezeMs": 911,
+      "load": 7.6,
       "fps": {
-        "median": 31,
-        "worst": 29,
-        "longestMs": 100,
-        "pressMs": 37,
-        "stallMs": 100,
+        "median": 37,
+        "worst": 33,
+        "longestMs": 117,
+        "pressMs": 47,
+        "stallMs": 117,
         "stallAt": 4,
         "gaps200": 0,
-        "steps": 393,
-        "frames": 393,
-        "seconds": 12.9,
-        "calib": 1.06,
-        "load": 5.5,
+        "steps": 421,
+        "frames": 421,
+        "seconds": 11.7,
+        "calib": 1.03,
+        "load": 7.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:49:15.171Z",
-          "to": "2026-12-28T08:49:28.151Z",
+          "from": "2026-12-30T04:46:18.689Z",
+          "to": "2026-12-30T04:46:30.475Z",
           "load": [
-            5.1,
-            5.5
+            7.6,
+            7.4
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 8, step part 0.25, cut-off 0.0003",
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 40.3,
-          "othersCores": 3.1
+          "othersSeconds": 58,
+          "othersCores": 4.9
         }
       },
       "stall": {
-        "stallMs": 183,
-        "stallAt": 0,
+        "stallMs": 167,
+        "stallAt": 3,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:48:59.546Z",
-          "to": "2026-12-28T08:49:12.611Z",
+          "from": "2026-12-30T04:46:04.173Z",
+          "to": "2026-12-30T04:46:16.159Z",
           "load": [
-            5.6,
-            5.1
+            7.8,
+            7.6
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 8, step part 0.25, cut-off 0.001",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "42131-1 8, step part 0.25, cut-off 0.0003",
+            "second worker: rows with a slide first, put back as now and with the control turned back first"
           ],
-          "othersSeconds": 39.7,
-          "othersCores": 3
+          "othersSeconds": 63.8,
+          "othersCores": 5.3
         }
       },
-      "seconds": 32,
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 167.1,
+          "controlMoved": 148.7,
           "moves": [
             [
               468,
-              176.3
+              173.5
             ],
             [
               1309,
-              179.3
+              168.3
             ],
             [
               1032,
-              178.1
+              168.5
             ],
             [
               2930,
-              83.6
+              76.4
             ],
             [
               2932,
-              83.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 20,
-                "moved": 179.4,
-                "shows": [
-                  [
-                    468,
-                    179.3
-                  ],
-                  [
-                    1309,
-                    179.3
-                  ],
-                  [
-                    1032,
-                    179.4
-                  ],
-                  [
-                    2930,
-                    86.6
-                  ],
-                  [
-                    2932,
-                    86.6
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 821,
-          "load": 5.1,
-          "fps": {
-            "median": 30,
-            "worst": 26,
-            "longestMs": 183,
-            "pressMs": 61,
-            "stallMs": 183,
-            "stallAt": 0,
-            "gaps200": 0,
-            "steps": 391,
-            "frames": 391,
-            "seconds": 13,
-            "calib": 1.06,
-            "load": 5.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T08:48:59.546Z",
-              "to": "2026-12-28T08:49:12.611Z",
-              "load": [
-                5.6,
-                5.1
-              ],
-              "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 39.7,
-              "othersCores": 3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 169.1,
-          "moves": [
-            [
-              468,
-              173.8
-            ],
-            [
-              1309,
-              177.7
-            ],
-            [
-              1032,
-              176.5
-            ],
-            [
-              2930,
-              83.6
-            ],
-            [
-              2932,
-              83.8
+              76.6
             ]
           ],
           "stays": [],
@@ -195,7 +103,7 @@
                 "shows": [
                   [
                     468,
-                    179.7
+                    179.2
                   ],
                   [
                     1309,
@@ -207,48 +115,146 @@
                   ],
                   [
                     2930,
-                    86.6
+                    79.3
                   ],
                   [
                     2932,
-                    86.6
+                    79.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 480,
-          "load": 5.5,
+          "freezeMs": 911,
+          "load": 7.6,
           "fps": {
-            "median": 31,
-            "worst": 29,
-            "longestMs": 100,
-            "pressMs": 37,
-            "stallMs": 100,
-            "stallAt": 4,
+            "median": 36,
+            "worst": 30,
+            "longestMs": 167,
+            "pressMs": 57,
+            "stallMs": 167,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 393,
-            "frames": 393,
-            "seconds": 12.9,
-            "calib": 1.06,
-            "load": 5.5,
+            "steps": 415,
+            "frames": 415,
+            "seconds": 11.9,
+            "calib": 1.03,
+            "load": 7.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:49:15.171Z",
-              "to": "2026-12-28T08:49:28.151Z",
+              "from": "2026-12-30T04:46:04.173Z",
+              "to": "2026-12-30T04:46:16.159Z",
               "load": [
-                5.1,
-                5.5
+                7.8,
+                7.6
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "42131-1 8, step part 0.25, cut-off 0.001",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "42131-1 8, step part 0.25, cut-off 0.0003",
+                "second worker: rows with a slide first, put back as now and with the control turned back first"
               ],
-              "othersSeconds": 40.3,
-              "othersCores": 3.1
+              "othersSeconds": 63.8,
+              "othersCores": 5.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.9,
+          "moves": [
+            [
+              468,
+              171.6
+            ],
+            [
+              1309,
+              166.5
+            ],
+            [
+              1032,
+              167.5
+            ],
+            [
+              2930,
+              75.7
+            ],
+            [
+              2932,
+              75.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 20,
+                "moved": 180,
+                "shows": [
+                  [
+                    468,
+                    179
+                  ],
+                  [
+                    1309,
+                    180
+                  ],
+                  [
+                    1032,
+                    179.9
+                  ],
+                  [
+                    2930,
+                    78.3
+                  ],
+                  [
+                    2932,
+                    78.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 423,
+          "load": 7.4,
+          "fps": {
+            "median": 37,
+            "worst": 33,
+            "longestMs": 117,
+            "pressMs": 47,
+            "stallMs": 117,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 421,
+            "frames": 421,
+            "seconds": 11.7,
+            "calib": 1.03,
+            "load": 7.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:46:18.689Z",
+              "to": "2026-12-30T04:46:30.475Z",
+              "load": [
+                7.6,
+                7.4
+              ],
+              "jobs": [
+                "42131-1 8, step part 0.25, cut-off 0.0003",
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+              ],
+              "othersSeconds": 58,
+              "othersCores": 4.9
             }
           },
           "reason": null
@@ -259,74 +265,79 @@
       "function": 2,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 483,
-      "load": 6.1,
+      "freezeMs": 402,
+      "load": 8.3,
       "fps": {
-        "median": 34,
-        "worst": 31,
+        "median": 38,
+        "worst": 34,
         "longestMs": 133,
         "pressMs": 62,
         "stallMs": 133,
         "stallAt": 4,
         "gaps200": 0,
-        "steps": 228,
-        "frames": 228,
-        "seconds": 6.7,
-        "calib": 1.06,
-        "load": 5.6,
+        "steps": 245,
+        "frames": 245,
+        "seconds": 6.6,
+        "calib": 1.03,
+        "load": 8.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:49:30.683Z",
-          "to": "2026-12-28T08:49:37.519Z",
+          "from": "2026-12-30T04:46:42.120Z",
+          "to": "2026-12-30T04:46:48.821Z",
           "load": [
-            5.3,
-            5.6
+            7.6,
+            8.3
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 8, step part 0.25, cut-off 0.0003",
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "42131-1 8, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 23.4,
-          "othersCores": 3.4
+          "othersSeconds": 42.3,
+          "othersCores": 6.3
         }
       },
       "stall": {
         "stallMs": 133,
-        "stallAt": 4,
+        "stallAt": 3,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:49:30.683Z",
-          "to": "2026-12-28T08:49:37.519Z",
+          "from": "2026-12-30T04:46:32.956Z",
+          "to": "2026-12-30T04:46:39.667Z",
           "load": [
-            5.3,
-            5.6
+            7.4,
+            7.7
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "42131-1 8, step part 0.25, cut-off 0.0003",
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "the runners' test file"
           ],
-          "othersSeconds": 23.4,
-          "othersCores": 3.4
+          "othersSeconds": 41.3,
+          "othersCores": 6.2
         }
       },
-      "seconds": 19,
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 174.7,
+          "controlMoved": 169.1,
           "moves": [
             [
               1309,
-              178.5
+              173
             ],
             [
               471,
-              173.3
+              158.7
             ],
             [
               1032,
-              174.6
+              136.9
             ]
           ],
           "stays": [],
@@ -334,55 +345,63 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 457,
-          "load": 5.6,
+          "turned": [
+            [
+              2930,
+              38.06
+            ]
+          ],
+          "freezeMs": 385,
+          "load": 7.7,
           "fps": {
-            "median": 34,
-            "worst": 31,
+            "median": 38,
+            "worst": 33,
             "longestMs": 133,
-            "pressMs": 62,
+            "pressMs": 65,
             "stallMs": 133,
-            "stallAt": 4,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 228,
-            "frames": 228,
-            "seconds": 6.7,
-            "calib": 1.06,
-            "load": 5.6,
+            "steps": 244,
+            "frames": 244,
+            "seconds": 6.6,
+            "calib": 1.03,
+            "load": 7.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:49:30.683Z",
-              "to": "2026-12-28T08:49:37.519Z",
+              "from": "2026-12-30T04:46:32.956Z",
+              "to": "2026-12-30T04:46:39.667Z",
               "load": [
-                5.3,
-                5.6
+                7.4,
+                7.7
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "42131-1 8, step part 0.25, cut-off 0.0003",
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "the runners' test file"
               ],
-              "othersSeconds": 23.4,
-              "othersCores": 3.4
+              "othersSeconds": 41.3,
+              "othersCores": 6.2
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 172.7,
+          "controlMoved": 164,
           "moves": [
             [
               1309,
-              173.6
+              166
             ],
             [
               471,
-              177
+              143.9
             ],
             [
               1032,
-              178.7
+              147.3
             ]
           ],
           "stays": [],
@@ -390,37 +409,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 483,
-          "load": 6.1,
+          "turned": [
+            [
+              2930,
+              38.02
+            ]
+          ],
+          "freezeMs": 402,
+          "load": 8.3,
           "fps": {
-            "median": 34,
-            "worst": 31,
+            "median": 38,
+            "worst": 34,
             "longestMs": 133,
-            "pressMs": 60,
+            "pressMs": 62,
             "stallMs": 133,
             "stallAt": 4,
             "gaps200": 0,
-            "steps": 226,
-            "frames": 226,
-            "seconds": 6.7,
-            "calib": 1.06,
-            "load": 6.1,
+            "steps": 245,
+            "frames": 245,
+            "seconds": 6.6,
+            "calib": 1.03,
+            "load": 8.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:49:40.071Z",
-              "to": "2026-12-28T08:49:46.891Z",
+              "from": "2026-12-30T04:46:42.120Z",
+              "to": "2026-12-30T04:46:48.821Z",
               "load": [
-                5.6,
-                6.1
+                7.6,
+                8.3
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "42131-1 8, step part 0.25, cut-off 0.0003",
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "42131-1 8, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 25,
-              "othersCores": 3.7
+              "othersSeconds": 42.3,
+              "othersCores": 6.3
             }
           },
           "reason": null
@@ -431,66 +459,70 @@
       "function": 3,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 479,
-      "load": 5.6,
+      "freezeMs": 426,
+      "load": 8.2,
       "fps": {
-        "median": 33,
-        "worst": 30,
+        "median": 42,
+        "worst": 38,
         "longestMs": 117,
-        "pressMs": 60,
+        "pressMs": 65,
         "stallMs": 117,
-        "stallAt": 5,
+        "stallAt": 3,
         "gaps200": 0,
-        "steps": 266,
-        "frames": 266,
-        "seconds": 8.2,
-        "calib": 1.06,
-        "load": 5.6,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 7.6,
+        "calib": 1.03,
+        "load": 8.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:49:49.421Z",
-          "to": "2026-12-28T08:49:57.672Z",
+          "from": "2026-12-30T04:46:51.335Z",
+          "to": "2026-12-30T04:46:59.061Z",
           "load": [
-            6.1,
-            5.6
+            8.3,
+            8.2
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "42131-1 8, step part 0.25, cut-off 0.003",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 25.8,
-          "othersCores": 3.1
+          "othersSeconds": 48.5,
+          "othersCores": 6.3
         }
       },
       "stall": {
-        "stallMs": 133,
-        "stallAt": 2,
+        "stallMs": 117,
+        "stallAt": 3,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:50:00.242Z",
-          "to": "2026-12-28T08:50:08.491Z",
+          "from": "2026-12-30T04:46:51.335Z",
+          "to": "2026-12-30T04:46:59.061Z",
           "load": [
-            5.6,
-            5.8
+            8.3,
+            8.2
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "42131-1 8, step part 0.25, cut-off 0.003",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 26.6,
-          "othersCores": 3.2
+          "othersSeconds": 48.5,
+          "othersCores": 6.3
         }
       },
-      "seconds": 22,
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 175.7,
+          "controlMoved": 168.5,
           "moves": [
             [
               2936,
-              177.6
+              166
             ]
           ],
           "stays": [],
@@ -502,58 +534,70 @@
             "played": [
               {
                 "part": 2930,
-                "moved": 179.2,
+                "moved": 179.8,
                 "shows": [
                   [
                     2936,
-                    179.4
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 479,
-          "load": 5.6,
+          "turned": [
+            [
+              2930,
+              11.23
+            ],
+            [
+              2932,
+              0.01
+            ]
+          ],
+          "freezeMs": 426,
+          "load": 8.2,
           "fps": {
-            "median": 33,
-            "worst": 30,
+            "median": 42,
+            "worst": 38,
             "longestMs": 117,
-            "pressMs": 60,
+            "pressMs": 65,
             "stallMs": 117,
-            "stallAt": 5,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 266,
-            "frames": 266,
-            "seconds": 8.2,
-            "calib": 1.06,
-            "load": 5.6,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 7.6,
+            "calib": 1.03,
+            "load": 8.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:49:49.421Z",
-              "to": "2026-12-28T08:49:57.672Z",
+              "from": "2026-12-30T04:46:51.335Z",
+              "to": "2026-12-30T04:46:59.061Z",
               "load": [
-                6.1,
-                5.6
+                8.3,
+                8.2
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "42131-1 8, step part 0.25, cut-off 0.003",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 25.8,
-              "othersCores": 3.1
+              "othersSeconds": 48.5,
+              "othersCores": 6.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 175.9,
+          "controlMoved": 166.4,
           "moves": [
             [
               2936,
-              177.1
+              167.2
             ]
           ],
           "stays": [],
@@ -565,48 +609,60 @@
             "played": [
               {
                 "part": 2930,
-                "moved": 180,
+                "moved": 179.3,
                 "shows": [
                   [
                     2936,
-                    179.9
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 403,
-          "load": 5.8,
+          "turned": [
+            [
+              2930,
+              11.14
+            ],
+            [
+              2932,
+              0.01
+            ]
+          ],
+          "freezeMs": 358,
+          "load": 8.4,
           "fps": {
-            "median": 33,
-            "worst": 30,
-            "longestMs": 133,
-            "pressMs": 68,
-            "stallMs": 133,
-            "stallAt": 2,
+            "median": 42,
+            "worst": 38,
+            "longestMs": 117,
+            "pressMs": 64,
+            "stallMs": 117,
+            "stallAt": 4,
             "gaps200": 0,
-            "steps": 263,
-            "frames": 263,
-            "seconds": 8.2,
-            "calib": 1.06,
-            "load": 5.8,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 7.6,
+            "calib": 1.03,
+            "load": 8.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:50:00.242Z",
-              "to": "2026-12-28T08:50:08.491Z",
+              "from": "2026-12-30T04:47:01.620Z",
+              "to": "2026-12-30T04:47:09.291Z",
               "load": [
-                5.6,
-                5.8
+                8.2,
+                8.4
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "42131-1 8, step part 0.25, cut-off 0.003",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 26.6,
-              "othersCores": 3.2
+              "othersSeconds": 47.8,
+              "othersCores": 6.2
             }
           },
           "reason": null
@@ -617,104 +673,108 @@
       "function": 4,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 1070,
-      "load": 6.6,
+      "freezeMs": 1107,
+      "load": 8,
       "fps": {
-        "median": 17,
-        "worst": 13,
-        "longestMs": 333,
-        "pressMs": 38,
-        "stallMs": 333,
-        "stallAt": 1973,
+        "median": 19,
+        "worst": 15,
+        "longestMs": 233,
+        "pressMs": 36,
+        "stallMs": 233,
+        "stallAt": 4988,
         "gaps200": 2,
-        "steps": 394,
-        "frames": 158,
-        "seconds": 9.5,
-        "calib": 1.06,
-        "load": 6.2,
+        "steps": 429,
+        "frames": 162,
+        "seconds": 8.8,
+        "calib": 1.03,
+        "load": 8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:50:24.701Z",
-          "to": "2026-12-28T08:50:34.341Z",
+          "from": "2026-12-30T04:47:25.783Z",
+          "to": "2026-12-30T04:47:34.696Z",
           "load": [
-            6.2,
-            6.2
+            8.1,
+            8
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 32.9,
-          "othersCores": 3.4
+          "othersSeconds": 40.9,
+          "othersCores": 4.6
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 17,
-        "worst": 15,
-        "longestMs": 250,
-        "pressMs": 67,
-        "stallMs": 250,
-        "stallAt": 1920,
-        "gaps200": 2,
-        "steps": 436,
-        "frames": 164,
-        "seconds": 9.6,
-        "calib": 1.06,
-        "load": 6.7,
+        "median": 19,
+        "worst": 16,
+        "longestMs": 283,
+        "pressMs": 58,
+        "stallMs": 283,
+        "stallAt": 5056,
+        "gaps200": 1,
+        "steps": 462,
+        "frames": 175,
+        "seconds": 9.5,
+        "calib": 1.03,
+        "load": 7.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:50:39.337Z",
-          "to": "2026-12-28T08:50:49.106Z",
+          "from": "2026-12-30T04:47:39.096Z",
+          "to": "2026-12-30T04:47:48.721Z",
           "load": [
-            6.2,
-            6.7
+            8,
+            7.6
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 33.7,
-          "othersCores": 3.4
+          "othersSeconds": 44.3,
+          "othersCores": 4.6
         }
       },
       "stall": {
-        "stallMs": 700,
-        "stallAt": 1221,
+        "stallMs": 867,
+        "stallAt": 1170,
         "gaps200": 4,
         "beside": {
-          "from": "2026-12-28T08:50:11.018Z",
-          "to": "2026-12-28T08:50:22.051Z",
+          "from": "2026-12-30T04:47:11.820Z",
+          "to": "2026-12-30T04:47:22.604Z",
           "load": [
-            5.6,
-            6.2
+            8.4,
+            8.1
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "42131-1 8, step part 0.25, cut-off 0.003",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "the runners' test file"
           ],
-          "othersSeconds": 33.5,
-          "othersCores": 3
+          "othersSeconds": 57.9,
+          "othersCores": 5.4
         }
       },
-      "seconds": 41,
+      "seconds": 39,
       "runs": [
         {
-          "controlMoved": 167.9,
+          "controlMoved": 154.4,
           "moves": [
             [
               517,
+              91.9
+            ],
+            [
+              1064,
               92.1
             ],
             [
-              1064,
-              92.2
-            ],
-            [
               513,
               10
             ],
@@ -728,51 +788,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 690,
-          "load": 6.2,
+          "freezeMs": 877,
+          "load": 8.1,
           "fps": {
             "median": 17,
-            "worst": 6,
-            "longestMs": 700,
-            "pressMs": 38,
-            "stallMs": 700,
-            "stallAt": 1221,
+            "worst": 4,
+            "longestMs": 867,
+            "pressMs": 36,
+            "stallMs": 867,
+            "stallAt": 1170,
             "gaps200": 4,
-            "steps": 423,
-            "frames": 166,
-            "seconds": 10.9,
-            "calib": 1.06,
-            "load": 6.2,
+            "steps": 442,
+            "frames": 163,
+            "seconds": 10.6,
+            "calib": 1.03,
+            "load": 8.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:50:11.018Z",
-              "to": "2026-12-28T08:50:22.051Z",
+              "from": "2026-12-30T04:47:11.820Z",
+              "to": "2026-12-30T04:47:22.604Z",
               "load": [
-                5.6,
-                6.2
+                8.4,
+                8.1
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "42131-1 8, step part 0.25, cut-off 0.003",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "the runners' test file"
               ],
-              "othersSeconds": 33.5,
-              "othersCores": 3
+              "othersSeconds": 57.9,
+              "othersCores": 5.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.3,
+          "controlMoved": 159.7,
           "moves": [
             [
               517,
-              92.2
+              91.8
             ],
             [
               1064,
-              92.2
+              91.4
             ],
             [
               513,
@@ -788,53 +850,54 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 579,
-          "load": 6.2,
+          "freezeMs": 1107,
+          "load": 8,
           "fps": {
-            "median": 17,
-            "worst": 13,
-            "longestMs": 333,
-            "pressMs": 38,
-            "stallMs": 333,
-            "stallAt": 1973,
+            "median": 19,
+            "worst": 15,
+            "longestMs": 233,
+            "pressMs": 36,
+            "stallMs": 233,
+            "stallAt": 4988,
             "gaps200": 2,
-            "steps": 394,
-            "frames": 158,
-            "seconds": 9.5,
-            "calib": 1.06,
-            "load": 6.2,
+            "steps": 429,
+            "frames": 162,
+            "seconds": 8.8,
+            "calib": 1.03,
+            "load": 8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:50:24.701Z",
-              "to": "2026-12-28T08:50:34.341Z",
+              "from": "2026-12-30T04:47:25.783Z",
+              "to": "2026-12-30T04:47:34.696Z",
               "load": [
-                6.2,
-                6.2
+                8.1,
+                8
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 32.9,
-              "othersCores": 3.4
+              "othersSeconds": 40.9,
+              "othersCores": 4.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.3,
+          "controlMoved": 178.3,
           "moves": [
             [
               517,
+              95.5
+            ],
+            [
+              1064,
               95.1
             ],
             [
-              1064,
-              94.5
-            ],
-            [
               513,
               10
             ],
@@ -848,37 +911,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1070,
-          "load": 6.6,
+          "freezeMs": 481,
+          "load": 7.6,
           "fps": {
-            "median": 17,
-            "worst": 15,
-            "longestMs": 250,
-            "pressMs": 67,
-            "stallMs": 250,
-            "stallAt": 1920,
-            "gaps200": 2,
-            "steps": 436,
-            "frames": 164,
-            "seconds": 9.6,
-            "calib": 1.06,
-            "load": 6.7,
+            "median": 19,
+            "worst": 16,
+            "longestMs": 283,
+            "pressMs": 58,
+            "stallMs": 283,
+            "stallAt": 5056,
+            "gaps200": 1,
+            "steps": 462,
+            "frames": 175,
+            "seconds": 9.5,
+            "calib": 1.03,
+            "load": 7.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:50:39.337Z",
-              "to": "2026-12-28T08:50:49.106Z",
+              "from": "2026-12-30T04:47:39.096Z",
+              "to": "2026-12-30T04:47:48.721Z",
               "load": [
-                6.2,
-                6.7
+                8,
+                7.6
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 33.7,
-              "othersCores": 3.4
+              "othersSeconds": 44.3,
+              "othersCores": 4.6
             }
           },
           "reason": null,
@@ -890,94 +954,99 @@
       "function": 5,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 972,
-      "load": 6.9,
+      "freezeMs": 1863,
+      "load": 6.4,
       "fps": {
-        "median": 20,
-        "worst": 9,
-        "longestMs": 533,
-        "pressMs": 39,
-        "stallMs": 533,
-        "stallAt": 540,
-        "gaps200": 3,
-        "steps": 158,
-        "frames": 155,
-        "seconds": 8.7,
-        "calib": 1.06,
-        "load": 6.6,
+        "median": 23,
+        "worst": 12,
+        "longestMs": 400,
+        "pressMs": 42,
+        "stallMs": 400,
+        "stallAt": 470,
+        "gaps200": 2,
+        "steps": 180,
+        "frames": 161,
+        "seconds": 8.5,
+        "calib": 1.03,
+        "load": 6.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:50:51.744Z",
-          "to": "2026-12-28T08:51:00.558Z",
+          "from": "2026-12-30T04:47:51.319Z",
+          "to": "2026-12-30T04:48:00.030Z",
           "load": [
-            6.6,
-            6.6
+            7.6,
+            6.9
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "the runners' test file"
           ],
-          "othersSeconds": 29.7,
-          "othersCores": 3.4
+          "othersSeconds": 30.3,
+          "othersCores": 3.5
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 17,
+        "median": 20,
         "worst": 9,
-        "longestMs": 433,
-        "pressMs": 60,
-        "stallMs": 433,
-        "stallAt": 455,
-        "gaps200": 5,
-        "steps": 150,
-        "frames": 145,
-        "seconds": 8.6,
-        "calib": 1.06,
-        "load": 6.8,
+        "longestMs": 483,
+        "pressMs": 59,
+        "stallMs": 483,
+        "stallAt": 536,
+        "gaps200": 4,
+        "steps": 163,
+        "frames": 157,
+        "seconds": 8.8,
+        "calib": 1.03,
+        "load": 6.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:51:17.930Z",
-          "to": "2026-12-28T08:51:26.700Z",
+          "from": "2026-12-30T04:48:19.148Z",
+          "to": "2026-12-30T04:48:28.161Z",
           "load": [
-            6.8,
-            6.8
+            6.2,
+            6.3
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "count of Plays, w-join"
           ],
-          "othersSeconds": 26.4,
-          "othersCores": 3
+          "othersSeconds": 56.1,
+          "othersCores": 6.2
         }
       },
       "stall": {
-        "stallMs": 533,
-        "stallAt": 540,
-        "gaps200": 3,
+        "stallMs": 483,
+        "stallAt": 536,
+        "gaps200": 4,
         "beside": {
-          "from": "2026-12-28T08:50:51.744Z",
-          "to": "2026-12-28T08:51:00.558Z",
+          "from": "2026-12-30T04:48:19.148Z",
+          "to": "2026-12-30T04:48:28.161Z",
           "load": [
-            6.6,
-            6.6
+            6.2,
+            6.3
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "count of Plays, w-join"
           ],
-          "othersSeconds": 29.7,
-          "othersCores": 3.4
+          "othersSeconds": 56.1,
+          "othersCores": 6.2
         }
       },
-      "seconds": 38,
+      "seconds": 40,
       "runs": [
         {
-          "controlMoved": 168.3,
+          "controlMoved": 172.7,
           "moves": [
             [
               1402,
@@ -985,11 +1054,11 @@
             ],
             [
               1348,
-              25.9
+              26.4
             ],
             [
               1351,
-              25.7
+              25.6
             ]
           ],
           "stays": [],
@@ -997,43 +1066,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 575,
-          "load": 6.6,
+          "turned": [
+            [
+              1478,
+              0
+            ]
+          ],
+          "freezeMs": 534,
+          "load": 6.8,
           "fps": {
-            "median": 20,
-            "worst": 9,
-            "longestMs": 533,
-            "pressMs": 39,
-            "stallMs": 533,
-            "stallAt": 540,
-            "gaps200": 3,
-            "steps": 158,
-            "frames": 155,
-            "seconds": 8.7,
-            "calib": 1.06,
-            "load": 6.6,
+            "median": 23,
+            "worst": 12,
+            "longestMs": 400,
+            "pressMs": 42,
+            "stallMs": 400,
+            "stallAt": 470,
+            "gaps200": 2,
+            "steps": 180,
+            "frames": 161,
+            "seconds": 8.5,
+            "calib": 1.03,
+            "load": 6.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:50:51.744Z",
-              "to": "2026-12-28T08:51:00.558Z",
+              "from": "2026-12-30T04:47:51.319Z",
+              "to": "2026-12-30T04:48:00.030Z",
               "load": [
-                6.6,
-                6.6
+                7.6,
+                6.9
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "the runners' test file"
               ],
-              "othersSeconds": 29.7,
-              "othersCores": 3.4
+              "othersSeconds": 30.3,
+              "othersCores": 3.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.1,
+          "controlMoved": 169.7,
           "moves": [
             [
               1402,
@@ -1041,11 +1117,11 @@
             ],
             [
               1348,
-              25.9
+              26
             ],
             [
               1351,
-              25.9
+              26.4
             ]
           ],
           "stays": [],
@@ -1053,55 +1129,62 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 972,
-          "load": 6.9,
+          "turned": [
+            [
+              1478,
+              0
+            ]
+          ],
+          "freezeMs": 1863,
+          "load": 6.4,
           "fps": {
-            "median": 15,
-            "worst": 9,
-            "longestMs": 467,
-            "pressMs": 37,
-            "stallMs": 467,
-            "stallAt": 3156,
-            "gaps200": 5,
-            "steps": 147,
-            "frames": 142,
-            "seconds": 8.7,
-            "calib": 1.06,
-            "load": 6.9,
+            "median": 20,
+            "worst": 10,
+            "longestMs": 417,
+            "pressMs": 45,
+            "stallMs": 417,
+            "stallAt": 2755,
+            "gaps200": 4,
+            "steps": 169,
+            "frames": 154,
+            "seconds": 8.4,
+            "calib": 1.03,
+            "load": 6.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:51:03.929Z",
-              "to": "2026-12-28T08:51:12.753Z",
+              "from": "2026-12-30T04:48:04.417Z",
+              "to": "2026-12-30T04:48:12.964Z",
               "load": [
-                6.6,
-                6.9
+                6.8,
+                6.4
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 28.7,
-              "othersCores": 3.3
+              "othersSeconds": 42,
+              "othersCores": 4.9
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 173.1,
+          "controlMoved": 172.3,
           "moves": [
             [
               1402,
-              25.8
+              25.9
             ],
             [
               1348,
-              29.1
+              29.5
             ],
             [
               1351,
-              23.6
+              23.8
             ]
           ],
           "stays": [],
@@ -1109,37 +1192,45 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 924,
-          "load": 6.8,
+          "turned": [
+            [
+              1478,
+              0
+            ]
+          ],
+          "freezeMs": 1859,
+          "load": 6.3,
           "fps": {
-            "median": 17,
+            "median": 20,
             "worst": 9,
-            "longestMs": 433,
-            "pressMs": 60,
-            "stallMs": 433,
-            "stallAt": 455,
-            "gaps200": 5,
-            "steps": 150,
-            "frames": 145,
-            "seconds": 8.6,
-            "calib": 1.06,
-            "load": 6.8,
+            "longestMs": 483,
+            "pressMs": 59,
+            "stallMs": 483,
+            "stallAt": 536,
+            "gaps200": 4,
+            "steps": 163,
+            "frames": 157,
+            "seconds": 8.8,
+            "calib": 1.03,
+            "load": 6.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:51:17.930Z",
-              "to": "2026-12-28T08:51:26.700Z",
+              "from": "2026-12-30T04:48:19.148Z",
+              "to": "2026-12-30T04:48:28.161Z",
               "load": [
-                6.8,
-                6.8
+                6.2,
+                6.3
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "count of Plays, w-join"
               ],
-              "othersSeconds": 26.4,
-              "othersCores": 3
+              "othersSeconds": 56.1,
+              "othersCores": 6.2
             }
           },
           "reason": null,
@@ -1148,97 +1239,370 @@
       ]
     },
     {
-      "function": 8,
+      "function": 6,
       "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
-      "verdict": "plays",
-      "freezeMs": 1070,
-      "load": 6.4,
+      "verdict": "does not play",
+      "reason": "unsteady: one of two runs failed (it moved while paused)",
+      "freezeMs": 1958,
+      "load": 7.3,
       "fps": {
-        "median": 60,
-        "worst": 26,
-        "longestMs": 233,
-        "pressMs": 31,
-        "stallMs": 233,
-        "stallAt": 572,
-        "gaps200": 1,
-        "steps": 475,
-        "frames": 298,
-        "seconds": 5.5,
-        "calib": 1.06,
-        "load": 6.1,
+        "median": 12,
+        "worst": 4,
+        "longestMs": 867,
+        "pressMs": 254,
+        "stallMs": 867,
+        "stallAt": 3886,
+        "gaps200": 26,
+        "steps": 141,
+        "frames": 216,
+        "seconds": 20,
+        "calib": 1.03,
+        "load": 7.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:51:38.082Z",
-          "to": "2026-12-28T08:51:43.652Z",
+          "from": "2026-12-30T04:48:32.645Z",
+          "to": "2026-12-30T04:48:52.640Z",
           "load": [
-            6.4,
-            6.1
+            6.5,
+            7.3
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "count of Plays, w-join",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 19.8,
-          "othersCores": 3.6
+          "othersSeconds": 117.9,
+          "othersCores": 5.9
+        }
+      },
+      "stall": {
+        "stallMs": 867,
+        "stallAt": 3886,
+        "gaps200": 26,
+        "beside": {
+          "from": "2026-12-30T04:48:32.645Z",
+          "to": "2026-12-30T04:48:52.640Z",
+          "load": [
+            6.5,
+            7.3
+          ],
+          "jobs": [
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "count of Plays, w-join",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+          ],
+          "othersSeconds": 117.9,
+          "othersCores": 5.9
+        }
+      },
+      "seconds": 46,
+      "runs": [
+        {
+          "controlMoved": 2.1,
+          "moves": [
+            [
+              1309,
+              4.9
+            ],
+            [
+              1379,
+              5.5
+            ]
+          ],
+          "stays": [],
+          "paused": 1.5,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 958,
+                "moved": 5.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1309,
+                    7
+                  ],
+                  [
+                    1379,
+                    6.6
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 5.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1032,
+                    7.8
+                  ],
+                  [
+                    1215,
+                    7.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              958,
+              0.09
+            ],
+            [
+              1198,
+              0.09
+            ]
+          ],
+          "freezeMs": 1958,
+          "load": 7.3,
+          "fps": {
+            "median": 12,
+            "worst": 4,
+            "longestMs": 867,
+            "pressMs": 254,
+            "stallMs": 867,
+            "stallAt": 3886,
+            "gaps200": 26,
+            "steps": 141,
+            "frames": 216,
+            "seconds": 20,
+            "calib": 1.03,
+            "load": 7.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:48:32.645Z",
+              "to": "2026-12-30T04:48:52.640Z",
+              "load": [
+                6.5,
+                7.3
+              ],
+              "jobs": [
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "count of Plays, w-join",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+              ],
+              "othersSeconds": 117.9,
+              "othersCores": 5.9
+            }
+          },
+          "reason": "it moved while paused"
+        },
+        {
+          "controlMoved": 2,
+          "moves": [
+            [
+              1309,
+              4.5
+            ],
+            [
+              1379,
+              5.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 958,
+                "moved": 5.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1309,
+                    6.9
+                  ],
+                  [
+                    1379,
+                    6.5
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 5.1,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1032,
+                    7.2
+                  ],
+                  [
+                    1215,
+                    7.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              958,
+              0.09
+            ],
+            [
+              1198,
+              0.09
+            ]
+          ],
+          "freezeMs": 866,
+          "load": 8.7,
+          "fps": {
+            "median": 12,
+            "worst": 4,
+            "longestMs": 867,
+            "pressMs": 229,
+            "stallMs": 867,
+            "stallAt": 3837,
+            "gaps200": 22,
+            "steps": 140,
+            "frames": 211,
+            "seconds": 18.5,
+            "calib": 1.03,
+            "load": 8.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:48:55.431Z",
+              "to": "2026-12-30T04:49:14.530Z",
+              "load": [
+                7.3,
+                8.7
+              ],
+              "jobs": [
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "count of Plays, w-join",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "the runners' test file"
+              ],
+              "othersSeconds": 130.4,
+              "othersCores": 6.8
+            }
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 418,
+      "load": 8.5,
+      "fps": {
+        "median": 60,
+        "worst": 27,
+        "longestMs": 133,
+        "pressMs": 43,
+        "stallMs": 133,
+        "stallAt": 552,
+        "gaps200": 0,
+        "steps": 477,
+        "frames": 300,
+        "seconds": 5.5,
+        "calib": 1.03,
+        "load": 8.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-30T04:49:16.838Z",
+          "to": "2026-12-30T04:49:22.439Z",
+          "load": [
+            8.7,
+            8.6
+          ],
+          "jobs": [
+            "second worker: rows with a slide first, put back as now and with the control turned back first",
+            "the runners' test file",
+            "count of Plays, w-join",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+          ],
+          "othersSeconds": 42.7,
+          "othersCores": 7.6
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 59,
-        "worst": 23,
-        "longestMs": 217,
-        "pressMs": 58,
-        "stallMs": 217,
-        "stallAt": 621,
-        "gaps200": 1,
-        "steps": 530,
-        "frames": 319,
-        "seconds": 6,
-        "calib": 1.06,
-        "load": 5.8,
+        "median": 60,
+        "worst": 26,
+        "longestMs": 183,
+        "pressMs": 64,
+        "stallMs": 183,
+        "stallAt": 603,
+        "gaps200": 0,
+        "steps": 507,
+        "frames": 321,
+        "seconds": 5.9,
+        "calib": 1.03,
+        "load": 8.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:51:48.063Z",
-          "to": "2026-12-28T08:51:54.117Z",
+          "from": "2026-12-30T04:49:34.847Z",
+          "to": "2026-12-30T04:49:40.814Z",
           "load": [
-            6,
-            5.8
+            8.5,
+            8.4
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "second worker: rows with a slide first, one set after another",
+            "the runners' test file",
+            "count of Plays, w-join",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 23.2,
-          "othersCores": 3.8
+          "othersSeconds": 36.2,
+          "othersCores": 6.1
         }
       },
       "stall": {
-        "stallMs": 250,
-        "stallAt": 571,
+        "stallMs": 233,
+        "stallAt": 604,
         "gaps200": 1,
         "beside": {
-          "from": "2026-12-28T08:51:29.935Z",
-          "to": "2026-12-28T08:51:35.604Z",
+          "from": "2026-12-30T04:49:24.859Z",
+          "to": "2026-12-30T04:49:30.542Z",
           "load": [
-            6.8,
-            6.4
+            8.6,
+            8.5
           ],
           "jobs": [
-            "42131-1 all, new closing with smaller steps on play and the ends mend",
-            "pieces measure by the rule, 172 sets one after another"
+            "the runners' test file",
+            "count of Plays, w-join",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+            "second worker: rows with a slide first, one set after another"
           ],
-          "othersSeconds": 21.7,
-          "othersCores": 3.8
+          "othersSeconds": 31.3,
+          "othersCores": 5.5
         }
       },
-      "seconds": 27,
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 30.8,
+          "controlMoved": 30.7,
           "moves": [],
           "stays": [
             [
@@ -1250,6 +1614,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              1935,
+              0.54
+            ]
+          ],
           "eachFrame": [
             [
               1402,
@@ -1257,98 +1627,108 @@
               0
             ]
           ],
-          "freezeMs": 1070,
-          "load": 6.4,
+          "freezeMs": 216,
+          "load": 8.6,
           "fps": {
             "median": 60,
-            "worst": 24,
-            "longestMs": 250,
-            "pressMs": 33,
-            "stallMs": 250,
-            "stallAt": 571,
-            "gaps200": 1,
-            "steps": 495,
-            "frames": 301,
-            "seconds": 5.6,
-            "calib": 1.06,
-            "load": 6.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T08:51:29.935Z",
-              "to": "2026-12-28T08:51:35.604Z",
-              "load": [
-                6.8,
-                6.4
-              ],
-              "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 21.7,
-              "othersCores": 3.8
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 30.8,
-          "moves": [],
-          "stays": [
-            [
-              1402,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              1402,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 469,
-          "load": 6.1,
-          "fps": {
-            "median": 60,
-            "worst": 26,
-            "longestMs": 233,
-            "pressMs": 31,
-            "stallMs": 233,
-            "stallAt": 572,
-            "gaps200": 1,
-            "steps": 475,
-            "frames": 298,
+            "worst": 27,
+            "longestMs": 133,
+            "pressMs": 43,
+            "stallMs": 133,
+            "stallAt": 552,
+            "gaps200": 0,
+            "steps": 477,
+            "frames": 300,
             "seconds": 5.5,
-            "calib": 1.06,
-            "load": 6.1,
+            "calib": 1.03,
+            "load": 8.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:51:38.082Z",
-              "to": "2026-12-28T08:51:43.652Z",
+              "from": "2026-12-30T04:49:16.838Z",
+              "to": "2026-12-30T04:49:22.439Z",
               "load": [
-                6.4,
-                6.1
+                8.7,
+                8.6
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, put back as now and with the control turned back first",
+                "the runners' test file",
+                "count of Plays, w-join",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 19.8,
-              "othersCores": 3.6
+              "othersSeconds": 42.7,
+              "othersCores": 7.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 37.3,
+          "controlMoved": 30.8,
+          "moves": [],
+          "stays": [
+            [
+              1402,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1935,
+              0.54
+            ]
+          ],
+          "eachFrame": [
+            [
+              1402,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 394,
+          "load": 8.5,
+          "fps": {
+            "median": 60,
+            "worst": 23,
+            "longestMs": 233,
+            "pressMs": 38,
+            "stallMs": 233,
+            "stallAt": 604,
+            "gaps200": 1,
+            "steps": 472,
+            "frames": 298,
+            "seconds": 5.6,
+            "calib": 1.03,
+            "load": 8.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:49:24.859Z",
+              "to": "2026-12-30T04:49:30.542Z",
+              "load": [
+                8.6,
+                8.5
+              ],
+              "jobs": [
+                "the runners' test file",
+                "count of Plays, w-join",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "second worker: rows with a slide first, one set after another"
+              ],
+              "othersSeconds": 31.3,
+              "othersCores": 5.5
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 39.3,
           "moves": [],
           "stays": [
             [
@@ -1366,6 +1746,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              1935,
+              0.54
+            ]
+          ],
           "eachFrame": [
             [
               1402,
@@ -1373,37 +1759,39 @@
               0
             ]
           ],
-          "freezeMs": 496,
-          "load": 5.9,
+          "freezeMs": 418,
+          "load": 8.5,
           "fps": {
-            "median": 59,
-            "worst": 23,
-            "longestMs": 217,
-            "pressMs": 58,
-            "stallMs": 217,
-            "stallAt": 621,
-            "gaps200": 1,
-            "steps": 530,
-            "frames": 319,
-            "seconds": 6,
-            "calib": 1.06,
-            "load": 5.8,
+            "median": 60,
+            "worst": 26,
+            "longestMs": 183,
+            "pressMs": 64,
+            "stallMs": 183,
+            "stallAt": 603,
+            "gaps200": 0,
+            "steps": 507,
+            "frames": 321,
+            "seconds": 5.9,
+            "calib": 1.03,
+            "load": 8.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:51:48.063Z",
-              "to": "2026-12-28T08:51:54.117Z",
+              "from": "2026-12-30T04:49:34.847Z",
+              "to": "2026-12-30T04:49:40.814Z",
               "load": [
-                6,
-                5.8
+                8.5,
+                8.4
               ],
               "jobs": [
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "pieces measure by the rule, 172 sets one after another"
+                "second worker: rows with a slide first, one set after another",
+                "the runners' test file",
+                "count of Plays, w-join",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 23.2,
-              "othersCores": 3.8
+              "othersSeconds": 36.2,
+              "othersCores": 6.1
             }
           },
           "reason": null,

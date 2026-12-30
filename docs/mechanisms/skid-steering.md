@@ -2,7 +2,7 @@
 
 The tracks or wheels on each side are driven separately, so the machine turns by driving them at different speeds. (Steering.)
 
-First appears in 2007, in [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1): With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot.
+First appears in 2007, in [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer): With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot.
 
 Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 4 works, 1 not checked.
 
@@ -15,7 +15,7 @@ Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 4 works, 1 not ch
 
 ## Sets
 
-**2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1)**
+**2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer)**
 
 - With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot. (works)
 

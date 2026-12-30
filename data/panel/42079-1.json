@@ -1,114 +1,114 @@
 {
   "set": "42079-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T07:25:45.646Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T22:48:26.509Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 157,
-      "load": 5,
+      "freezeMs": 146,
+      "load": 5.3,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 13,
-        "stallMs": 33,
-        "stallAt": 20,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 6,
         "gaps200": 0,
-        "steps": 313,
-        "frames": 313,
+        "steps": 314,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 5.1,
+        "calib": 1.01,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:24:02.215Z",
-          "to": "2026-12-28T07:24:07.473Z",
+          "from": "2026-12-29T22:46:43.676Z",
+          "to": "2026-12-29T22:46:48.943Z",
           "load": [
-            5,
-            5.1
+            5.3,
+            5.4
           ],
           "jobs": [
-            "42054-1",
-            "42122-1 function 0 way home"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42056-1"
           ],
-          "othersSeconds": 16.9,
+          "othersSeconds": 16.6,
           "othersCores": 3.2
         }
       },
       "afterAnother": {
         "after": 5,
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
+        "worst": 60,
+        "longestMs": 17,
         "pressMs": 20,
-        "stallMs": 33,
-        "stallAt": 15,
+        "stallMs": 17,
+        "stallAt": 9,
         "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
+        "steps": 317,
+        "frames": 317,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 4.7,
+        "calib": 1.01,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:24:11.337Z",
-          "to": "2026-12-28T07:24:16.619Z",
+          "from": "2026-12-29T22:46:52.773Z",
+          "to": "2026-12-29T22:46:58.084Z",
           "load": [
-            5,
-            4.7
-          ],
-          "jobs": [
-            "42054-1",
-            "42122-1 function 0 way home"
-          ],
-          "othersSeconds": 8,
-          "othersCores": 1.5
-        }
-      },
-      "stall": {
-        "stallMs": 50,
-        "stallAt": 15,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-28T07:23:54.903Z",
-          "to": "2026-12-28T07:24:00.195Z",
-          "load": [
-            5,
+            5.1,
             5
           ],
           "jobs": [
-            "42054-1",
-            "42122-1 function 0 way home"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42056-1"
           ],
-          "othersSeconds": 18.5,
-          "othersCores": 3.5
+          "othersSeconds": 16,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 4,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-29T22:46:36.363Z",
+          "to": "2026-12-29T22:46:41.647Z",
+          "load": [
+            5.7,
+            5.3
+          ],
+          "jobs": [
+            "solver work at each return, 42056-1",
+            "third worker: motor's ends on two heads, the card's other turned rows"
+          ],
+          "othersSeconds": 15.9,
+          "othersCores": 3
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 168.6,
+          "controlMoved": 168.5,
           "moves": [
             [
               471,
-              48.8
+              48.6
             ],
             [
               524,
-              97.2
+              96.9
             ],
             [
               531,
-              97.2
+              96.9
             ]
           ],
           "stays": [
@@ -121,6 +121,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              448,
+              38.87
+            ]
+          ],
           "eachFrame": [
             [
               458,
@@ -128,43 +134,43 @@
               0
             ]
           ],
-          "freezeMs": 157,
-          "load": 5,
+          "freezeMs": 146,
+          "load": 5.3,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 50,
+            "worst": 57,
+            "longestMs": 67,
             "pressMs": 27,
-            "stallMs": 50,
-            "stallAt": 15,
+            "stallMs": 67,
+            "stallAt": 4,
             "gaps200": 0,
-            "steps": 313,
-            "frames": 314,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 5,
+            "calib": 1.01,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:23:54.903Z",
-              "to": "2026-12-28T07:24:00.195Z",
+              "from": "2026-12-29T22:46:36.363Z",
+              "to": "2026-12-29T22:46:41.647Z",
               "load": [
-                5,
-                5
+                5.7,
+                5.3
               ],
               "jobs": [
-                "42054-1",
-                "42122-1 function 0 way home"
+                "solver work at each return, 42056-1",
+                "third worker: motor's ends on two heads, the card's other turned rows"
               ],
-              "othersSeconds": 18.5,
-              "othersCores": 3.5
+              "othersSeconds": 15.9,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 171.9,
+          "controlMoved": 165.5,
           "moves": [
             [
               471,
@@ -172,11 +178,11 @@
             ],
             [
               524,
-              97.4
+              97.3
             ],
             [
               531,
-              97.4
+              97.3
             ]
           ],
           "stays": [
@@ -189,6 +195,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              448,
+              39.04
+            ]
+          ],
           "eachFrame": [
             [
               458,
@@ -196,55 +208,55 @@
               0
             ]
           ],
-          "freezeMs": 69,
-          "load": 5,
+          "freezeMs": 75,
+          "load": 5.1,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 13,
-            "stallMs": 33,
-            "stallAt": 20,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 313,
-            "frames": 313,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.1,
+            "calib": 1.01,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:02.215Z",
-              "to": "2026-12-28T07:24:07.473Z",
+              "from": "2026-12-29T22:46:43.676Z",
+              "to": "2026-12-29T22:46:48.943Z",
               "load": [
-                5,
-                5.1
+                5.3,
+                5.4
               ],
               "jobs": [
-                "42054-1",
-                "42122-1 function 0 way home"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42056-1"
               ],
-              "othersSeconds": 16.9,
+              "othersSeconds": 16.6,
               "othersCores": 3.2
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 169.1,
+          "controlMoved": 175.3,
           "moves": [
             [
               471,
-              48.9
+              49.2
             ],
             [
               524,
-              97.6
+              98.1
             ],
             [
               531,
-              97.6
+              98.1
             ]
           ],
           "stays": [
@@ -263,6 +275,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              448,
+              39.5
+            ]
+          ],
           "eachFrame": [
             [
               458,
@@ -270,37 +288,37 @@
               0
             ]
           ],
-          "freezeMs": 79,
-          "load": 4.7,
+          "freezeMs": 60,
+          "load": 5,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
+            "worst": 60,
+            "longestMs": 17,
             "pressMs": 20,
-            "stallMs": 33,
-            "stallAt": 15,
+            "stallMs": 17,
+            "stallAt": 9,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 4.7,
+            "calib": 1.01,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:11.337Z",
-              "to": "2026-12-28T07:24:16.619Z",
+              "from": "2026-12-29T22:46:52.773Z",
+              "to": "2026-12-29T22:46:58.084Z",
               "load": [
-                5,
-                4.7
+                5.1,
+                5
               ],
               "jobs": [
-                "42054-1",
-                "42122-1 function 0 way home"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42056-1"
               ],
-              "othersSeconds": 8,
-              "othersCores": 1.5
+              "othersSeconds": 16,
+              "othersCores": 3
             }
           },
           "reason": null,
@@ -312,102 +330,103 @@
       "function": 2,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 109,
-      "load": 4.6,
+      "freezeMs": 170,
+      "load": 4.7,
       "fps": {
-        "median": 60,
-        "worst": 54,
-        "longestMs": 83,
-        "pressMs": 9,
-        "stallMs": 83,
-        "stallAt": 240,
+        "median": 58,
+        "worst": 55,
+        "longestMs": 33,
+        "pressMs": 14,
+        "stallMs": 33,
+        "stallAt": 245,
         "gaps200": 0,
-        "steps": 492,
-        "frames": 312,
+        "steps": 477,
+        "frames": 304,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 4.3,
+        "calib": 1.01,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:24:26.444Z",
-          "to": "2026-12-28T07:24:31.770Z",
+          "from": "2026-12-29T22:47:07.803Z",
+          "to": "2026-12-29T22:47:13.153Z",
           "load": [
-            4.4,
-            4.3
+            4.7,
+            5
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42056-1",
+            "solver work at each return, 42000-1"
           ],
-          "othersSeconds": 10.5,
-          "othersCores": 2
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
         }
       },
       "afterAnother": {
         "after": 5,
-        "median": 49,
-        "worst": 43,
-        "longestMs": 117,
-        "pressMs": 18,
-        "stallMs": 117,
-        "stallAt": 1335,
+        "median": 47,
+        "worst": 46,
+        "longestMs": 100,
+        "pressMs": 17,
+        "stallMs": 100,
+        "stallAt": 1314,
         "gaps200": 0,
-        "steps": 474,
-        "frames": 288,
-        "seconds": 6,
-        "calib": 1,
-        "load": 4.3,
+        "steps": 444,
+        "frames": 274,
+        "seconds": 5.6,
+        "calib": 1.01,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:24:35.615Z",
-          "to": "2026-12-28T07:24:41.690Z",
+          "from": "2026-12-29T22:47:16.982Z",
+          "to": "2026-12-29T22:47:22.618Z",
           "load": [
-            4.1,
-            4.3
+            4.9,
+            4.8
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42000-1"
           ],
-          "othersSeconds": 19.2,
-          "othersCores": 3.2
+          "othersSeconds": 16.7,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 117,
-        "stallAt": 1335,
+        "stallMs": 100,
+        "stallAt": 563,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:24:35.615Z",
-          "to": "2026-12-28T07:24:41.690Z",
+          "from": "2026-12-29T22:47:00.218Z",
+          "to": "2026-12-29T22:47:05.776Z",
           "load": [
-            4.1,
-            4.3
+            4.7,
+            4.7
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42056-1"
           ],
-          "othersSeconds": 19.2,
-          "othersCores": 3.2
+          "othersSeconds": 18.2,
+          "othersCores": 3.3
         }
       },
       "seconds": 25,
       "runs": [
         {
-          "controlMoved": 57.2,
+          "controlMoved": 73.1,
           "moves": [
             [
               13,
-              14.4
+              25.2
             ],
             [
               471,
-              22.4
+              43.3
             ]
           ],
           "stays": [
@@ -420,6 +439,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              334,
+              1.34
+            ]
+          ],
           "eachFrame": [
             [
               448,
@@ -427,50 +452,51 @@
               0
             ]
           ],
-          "freezeMs": 96,
-          "load": 4.4,
+          "freezeMs": 170,
+          "load": 4.7,
           "fps": {
-            "median": 47,
-            "worst": 42,
+            "median": 51,
+            "worst": 47,
             "longestMs": 100,
-            "pressMs": 14,
+            "pressMs": 13,
             "stallMs": 100,
-            "stallAt": 2064,
+            "stallAt": 563,
             "gaps200": 0,
-            "steps": 456,
-            "frames": 274,
-            "seconds": 5.7,
-            "calib": 1,
-            "load": 4.4,
+            "steps": 482,
+            "frames": 297,
+            "seconds": 5.5,
+            "calib": 1.01,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:18.636Z",
-              "to": "2026-12-28T07:24:24.407Z",
+              "from": "2026-12-29T22:47:00.218Z",
+              "to": "2026-12-29T22:47:05.776Z",
               "load": [
                 4.7,
-                4.4
+                4.7
               ],
               "jobs": [
-                "42054-1"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42056-1"
               ],
-              "othersSeconds": 8,
-              "othersCores": 1.4
+              "othersSeconds": 18.2,
+              "othersCores": 3.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 73.4,
+          "controlMoved": 72.7,
           "moves": [
             [
               13,
-              25.5
+              24.9
             ],
             [
               471,
-              43.2
+              38.7
             ]
           ],
           "stays": [
@@ -483,6 +509,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              334,
+              1.33
+            ]
+          ],
           "eachFrame": [
             [
               448,
@@ -490,51 +522,52 @@
               0
             ]
           ],
-          "freezeMs": 85,
-          "load": 4.1,
+          "freezeMs": 83,
+          "load": 5,
           "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 83,
-            "pressMs": 9,
-            "stallMs": 83,
-            "stallAt": 240,
+            "median": 58,
+            "worst": 55,
+            "longestMs": 33,
+            "pressMs": 14,
+            "stallMs": 33,
+            "stallAt": 245,
             "gaps200": 0,
-            "steps": 492,
-            "frames": 312,
+            "steps": 477,
+            "frames": 304,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 4.3,
+            "calib": 1.01,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:26.444Z",
-              "to": "2026-12-28T07:24:31.770Z",
+              "from": "2026-12-29T22:47:07.803Z",
+              "to": "2026-12-29T22:47:13.153Z",
               "load": [
-                4.4,
-                4.3
+                4.7,
+                5
               ],
               "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42056-1",
+                "solver work at each return, 42000-1"
               ],
-              "othersSeconds": 10.5,
-              "othersCores": 2
+              "othersSeconds": 17.7,
+              "othersCores": 3.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 53.5,
+          "controlMoved": 63.1,
           "moves": [
             [
               13,
-              19.6
+              23.2
             ],
             [
               471,
-              30.5
+              36
             ]
           ],
           "stays": [
@@ -553,6 +586,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              334,
+              1.33
+            ]
+          ],
           "eachFrame": [
             [
               448,
@@ -560,37 +599,37 @@
               0
             ]
           ],
-          "freezeMs": 109,
-          "load": 4.6,
+          "freezeMs": 96,
+          "load": 4.8,
           "fps": {
-            "median": 49,
-            "worst": 43,
-            "longestMs": 117,
-            "pressMs": 18,
-            "stallMs": 117,
-            "stallAt": 1335,
+            "median": 47,
+            "worst": 46,
+            "longestMs": 100,
+            "pressMs": 17,
+            "stallMs": 100,
+            "stallAt": 1314,
             "gaps200": 0,
-            "steps": 474,
-            "frames": 288,
-            "seconds": 6,
-            "calib": 1,
-            "load": 4.3,
+            "steps": 444,
+            "frames": 274,
+            "seconds": 5.6,
+            "calib": 1.01,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:35.615Z",
-              "to": "2026-12-28T07:24:41.690Z",
+              "from": "2026-12-29T22:47:16.982Z",
+              "to": "2026-12-29T22:47:22.618Z",
               "load": [
-                4.1,
-                4.3
+                4.9,
+                4.8
               ],
               "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42000-1"
               ],
-              "othersSeconds": 19.2,
-              "othersCores": 3.2
+              "othersSeconds": 16.7,
+              "othersCores": 3
             }
           },
           "reason": null,
@@ -602,37 +641,37 @@
       "function": 3,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 64,
-      "load": 4.5,
+      "freezeMs": 58,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
+        "pressMs": 8,
         "stallMs": 17,
-        "stallAt": 14,
+        "stallAt": 4,
         "gaps200": 0,
-        "steps": 494,
+        "steps": 472,
         "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 4.5,
+        "calib": 1.01,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:24:43.702Z",
-          "to": "2026-12-28T07:24:48.958Z",
+          "from": "2026-12-29T22:47:24.627Z",
+          "to": "2026-12-29T22:47:29.865Z",
           "load": [
-            4.6,
-            4.5
+            4.8,
+            4.6
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42000-1"
           ],
-          "othersSeconds": 16.5,
-          "othersCores": 3.1
+          "othersSeconds": 14.3,
+          "othersCores": 2.7
         }
       },
       "afterAnother": {
@@ -640,120 +679,56 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 19,
+        "pressMs": 16,
         "stallMs": 17,
-        "stallAt": 0,
+        "stallAt": 10,
         "gaps200": 0,
-        "steps": 497,
-        "frames": 316,
+        "steps": 485,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 4.5,
+        "calib": 1.01,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:25:00.051Z",
-          "to": "2026-12-28T07:25:05.340Z",
+          "from": "2026-12-29T22:47:40.937Z",
+          "to": "2026-12-29T22:47:46.219Z",
           "load": [
-            4.6,
-            4.5
+            3.9,
+            4.1
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "solver work at each return, 42000-1",
+            "third worker: three slow rows again on two heads"
           ],
-          "othersSeconds": 16.4,
-          "othersCores": 3.1
+          "othersSeconds": 13.1,
+          "othersCores": 2.5
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 14,
+        "stallAt": 4,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:24:43.702Z",
-          "to": "2026-12-28T07:24:48.958Z",
+          "from": "2026-12-29T22:47:24.627Z",
+          "to": "2026-12-29T22:47:29.865Z",
           "load": [
-            4.6,
-            4.5
+            4.8,
+            4.6
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "solver work at each return, 42000-1"
           ],
-          "othersSeconds": 16.5,
-          "othersCores": 3.1
+          "othersSeconds": 14.3,
+          "othersCores": 2.7
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 20.1,
-          "moves": [
-            [
-              454,
-              22.5
-            ],
-            [
-              456,
-              22.5
-            ]
-          ],
-          "stays": [
-            [
-              458,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              458,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 58,
-          "load": 4.5,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 16,
-            "stallMs": 17,
-            "stallAt": 14,
-            "gaps200": 0,
-            "steps": 494,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 4.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T07:24:43.702Z",
-              "to": "2026-12-28T07:24:48.958Z",
-              "load": [
-                4.6,
-                4.5
-              ],
-              "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
-              ],
-              "othersSeconds": 16.5,
-              "othersCores": 3.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 22.5,
+          "controlMoved": 26.1,
           "moves": [
             [
               454,
@@ -774,6 +749,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              578,
+              0.46
+            ]
+          ],
           "eachFrame": [
             [
               458,
@@ -781,51 +762,120 @@
               0
             ]
           ],
-          "freezeMs": 63,
-          "load": 4.6,
+          "freezeMs": 55,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 8,
             "stallMs": 17,
-            "stallAt": 10,
+            "stallAt": 4,
             "gaps200": 0,
-            "steps": 493,
+            "steps": 472,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4.4,
+            "calib": 1.01,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:24:50.973Z",
-              "to": "2026-12-28T07:24:56.223Z",
+              "from": "2026-12-29T22:47:24.627Z",
+              "to": "2026-12-29T22:47:29.865Z",
               "load": [
-                4.5,
-                4.4
+                4.8,
+                4.6
               ],
               "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "solver work at each return, 42000-1"
               ],
-              "othersSeconds": 17.1,
-              "othersCores": 3.3
+              "othersSeconds": 14.3,
+              "othersCores": 2.7
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 31,
+          "controlMoved": 26.1,
           "moves": [
             [
               454,
-              34.6
+              29.2
             ],
             [
               456,
-              34.6
+              29.2
+            ]
+          ],
+          "stays": [
+            [
+              458,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              578,
+              0.46
+            ]
+          ],
+          "eachFrame": [
+            [
+              458,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 57,
+          "load": 4.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 481,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T22:47:31.874Z",
+              "to": "2026-12-29T22:47:37.115Z",
+              "load": [
+                4.4,
+                4.2
+              ],
+              "jobs": [
+                "solver work at each return, 42000-1"
+              ],
+              "othersSeconds": 10.2,
+              "othersCores": 2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 26.1,
+          "moves": [
+            [
+              454,
+              29.2
+            ],
+            [
+              456,
+              29.2
             ]
           ],
           "stays": [
@@ -844,6 +894,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              578,
+              0.46
+            ]
+          ],
           "eachFrame": [
             [
               458,
@@ -851,37 +907,37 @@
               0
             ]
           ],
-          "freezeMs": 64,
-          "load": 4.5,
+          "freezeMs": 58,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 19,
+            "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 0,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 497,
-            "frames": 316,
+            "steps": 485,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 4.5,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:25:00.051Z",
-              "to": "2026-12-28T07:25:05.340Z",
+              "from": "2026-12-29T22:47:40.937Z",
+              "to": "2026-12-29T22:47:46.219Z",
               "load": [
-                4.6,
-                4.5
+                3.9,
+                4.1
               ],
               "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
+                "solver work at each return, 42000-1",
+                "third worker: three slow rows again on two heads"
               ],
-              "othersSeconds": 16.4,
-              "othersCores": 3.1
+              "othersSeconds": 13.1,
+              "othersCores": 2.5
             }
           },
           "reason": null,
@@ -893,37 +949,37 @@
       "function": 4,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 62,
-      "load": 4.8,
+      "freezeMs": 59,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 19,
-        "pressMs": 10,
-        "stallMs": 19,
-        "stallAt": 5343,
+        "longestMs": 17,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 1,
         "gaps200": 0,
         "steps": 321,
         "frames": 321,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 4.8,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:25:07.355Z",
-          "to": "2026-12-28T07:25:12.755Z",
+          "from": "2026-12-29T22:47:55.612Z",
+          "to": "2026-12-29T22:48:00.985Z",
           "load": [
-            4.5,
-            4.8
+            4.3,
+            4.1
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "solver work at each return, 42096-1"
           ],
-          "othersSeconds": 15.4,
-          "othersCores": 2.9
+          "othersSeconds": 16.1,
+          "othersCores": 3
         }
       },
       "afterAnother": {
@@ -933,161 +989,63 @@
         "longestMs": 17,
         "pressMs": 18,
         "stallMs": 17,
-        "stallAt": 12,
+        "stallAt": 0,
         "gaps200": 0,
-        "steps": 323,
-        "frames": 323,
+        "steps": 325,
+        "frames": 325,
         "seconds": 5.4,
-        "calib": 1,
-        "load": 4.6,
+        "calib": 1.01,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:25:23.986Z",
-          "to": "2026-12-28T07:25:29.406Z",
+          "from": "2026-12-29T22:48:04.813Z",
+          "to": "2026-12-29T22:48:10.248Z",
           "load": [
-            4.4,
-            4.6
+            4.1,
+            4.4
           ],
           "jobs": [
-            "42056-1",
-            "every model read with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "solver work at each return, 42096-1"
           ],
-          "othersSeconds": 18.6,
-          "othersCores": 3.4
+          "othersSeconds": 15.8,
+          "othersCores": 2.9
         }
       },
       "stall": {
         "stallMs": 33,
-        "stallAt": 17,
+        "stallAt": 16,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:25:14.765Z",
-          "to": "2026-12-28T07:25:20.153Z",
+          "from": "2026-12-29T22:47:48.231Z",
+          "to": "2026-12-29T22:47:53.609Z",
           "load": [
-            4.8,
-            4.6
+            4.1,
+            4.2
           ],
           "jobs": [
-            "42054-1",
-            "every model read with and without the wider crank rule"
+            "solver work at each return, 42000-1",
+            "third worker: three slow rows again on two heads",
+            "solver work at each return, 42096-1"
           ],
-          "othersSeconds": 15.9,
-          "othersCores": 3
+          "othersSeconds": 18.4,
+          "othersCores": 3.4
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 163.6,
+          "controlMoved": 164.6,
           "moves": [
             [
               54,
-              163.6
+              164.6
             ],
             [
               245,
-              177.2
-            ],
-            [
-              250,
-              11.2
-            ],
-            [
-              251,
-              11.1
-            ]
-          ],
-          "stays": [
-            [
-              448,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 458,
-                "moved": 179.9,
-                "shows": [
-                  [
-                    54,
-                    179.9
-                  ],
-                  [
-                    245,
-                    179.7
-                  ],
-                  [
-                    250,
-                    11.3
-                  ],
-                  [
-                    251,
-                    11.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "eachFrame": [
-            [
-              448,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 62,
-          "load": 4.8,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 19,
-            "pressMs": 10,
-            "stallMs": 19,
-            "stallAt": 5343,
-            "gaps200": 0,
-            "steps": 321,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 4.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T07:25:07.355Z",
-              "to": "2026-12-28T07:25:12.755Z",
-              "load": [
-                4.5,
-                4.8
-              ],
-              "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
-              ],
-              "othersSeconds": 15.4,
-              "othersCores": 2.9
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.5,
-          "moves": [
-            [
-              54,
-              164.5
-            ],
-            [
-              245,
-              179.6
+              178.6
             ],
             [
               250,
@@ -1120,7 +1078,7 @@
                   ],
                   [
                     245,
-                    179.6
+                    179.3
                   ],
                   [
                     250,
@@ -1135,6 +1093,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              458,
+              8.03
+            ],
+            [
+              460,
+              8.03
+            ]
+          ],
           "eachFrame": [
             [
               448,
@@ -1142,59 +1110,60 @@
               0
             ]
           ],
-          "freezeMs": 58,
-          "load": 4.6,
+          "freezeMs": 59,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 10,
+            "pressMs": 9,
             "stallMs": 33,
-            "stallAt": 17,
+            "stallAt": 16,
             "gaps200": 0,
-            "steps": 321,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 4.6,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:25:14.765Z",
-              "to": "2026-12-28T07:25:20.153Z",
+              "from": "2026-12-29T22:47:48.231Z",
+              "to": "2026-12-29T22:47:53.609Z",
               "load": [
-                4.8,
-                4.6
+                4.1,
+                4.2
               ],
               "jobs": [
-                "42054-1",
-                "every model read with and without the wider crank rule"
+                "solver work at each return, 42000-1",
+                "third worker: three slow rows again on two heads",
+                "solver work at each return, 42096-1"
               ],
-              "othersSeconds": 15.9,
-              "othersCores": 3
+              "othersSeconds": 18.4,
+              "othersCores": 3.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
+          "controlMoved": 164.8,
           "moves": [
             [
               54,
-              165.3
+              164.8
             ],
             [
               245,
-              178.2
+              178.9
             ],
             [
               250,
-              11.5
+              11.2
             ],
             [
               251,
-              10.8
+              11.2
             ]
           ],
           "stays": [
@@ -1211,19 +1180,128 @@
             "played": [
               {
                 "part": 458,
-                "moved": 179.3,
+                "moved": 179.6,
                 "shows": [
                   [
                     54,
-                    179.3
-                  ],
-                  [
-                    245,
                     179.6
                   ],
                   [
+                    245,
+                    180
+                  ],
+                  [
                     250,
-                    11.4
+                    11.3
+                  ],
+                  [
+                    251,
+                    11.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              458,
+              8.04
+            ],
+            [
+              460,
+              8.04
+            ]
+          ],
+          "eachFrame": [
+            [
+              448,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 4.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T22:47:55.612Z",
+              "to": "2026-12-29T22:48:00.985Z",
+              "load": [
+                4.3,
+                4.1
+              ],
+              "jobs": [
+                "third worker: three slow rows again on two heads",
+                "solver work at each return, 42096-1"
+              ],
+              "othersSeconds": 16.1,
+              "othersCores": 3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.1,
+          "moves": [
+            [
+              54,
+              166.1
+            ],
+            [
+              245,
+              179.1
+            ],
+            [
+              250,
+              11.6
+            ],
+            [
+              251,
+              10.6
+            ]
+          ],
+          "stays": [
+            [
+              448,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 458,
+                "moved": 179.5,
+                "shows": [
+                  [
+                    54,
+                    179.5
+                  ],
+                  [
+                    245,
+                    179.7
+                  ],
+                  [
+                    250,
+                    11.8
                   ],
                   [
                     251,
@@ -1240,6 +1318,16 @@
               0
             ]
           ],
+          "turned": [
+            [
+              458,
+              8.12
+            ],
+            [
+              460,
+              8.12
+            ]
+          ],
           "eachFrame": [
             [
               448,
@@ -1247,37 +1335,37 @@
               0
             ]
           ],
-          "freezeMs": 56,
-          "load": 4.6,
+          "freezeMs": 52,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 18,
             "stallMs": 17,
-            "stallAt": 12,
+            "stallAt": 0,
             "gaps200": 0,
-            "steps": 323,
-            "frames": 323,
+            "steps": 325,
+            "frames": 325,
             "seconds": 5.4,
-            "calib": 1,
-            "load": 4.6,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:25:23.986Z",
-              "to": "2026-12-28T07:25:29.406Z",
+              "from": "2026-12-29T22:48:04.813Z",
+              "to": "2026-12-29T22:48:10.248Z",
               "load": [
-                4.4,
-                4.6
+                4.1,
+                4.4
               ],
               "jobs": [
-                "42056-1",
-                "every model read with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "solver work at each return, 42096-1"
               ],
-              "othersSeconds": 18.6,
-              "othersCores": 3.4
+              "othersSeconds": 15.8,
+              "othersCores": 2.9
             }
           },
           "reason": null,
@@ -1289,56 +1377,56 @@
       "function": 5,
       "model": "omr/42079-1 Heavy Duty Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 61,
-      "load": 4.2,
+      "freezeMs": 65,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
+        "pressMs": 8,
         "stallMs": 17,
-        "stallAt": 4,
+        "stallAt": 3,
         "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
+        "steps": 314,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 4.6,
+        "calib": 1.01,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:25:31.410Z",
-          "to": "2026-12-28T07:25:36.681Z",
+          "from": "2026-12-29T22:48:12.259Z",
+          "to": "2026-12-29T22:48:17.522Z",
           "load": [
-            4.6,
-            4.6
+            4.4,
+            4.3
           ],
           "jobs": [
-            "42056-1",
-            "every model read with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "solver work at each return, 42096-1"
           ],
-          "othersSeconds": 16.9,
-          "othersCores": 3.2
+          "othersSeconds": 17.8,
+          "othersCores": 3.4
         }
       },
       "stall": {
-        "stallMs": 18,
-        "stallAt": 5226,
+        "stallMs": 17,
+        "stallAt": 3,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:25:38.704Z",
-          "to": "2026-12-28T07:25:43.981Z",
+          "from": "2026-12-29T22:48:12.259Z",
+          "to": "2026-12-29T22:48:17.522Z",
           "load": [
             4.4,
-            4.2
+            4.3
           ],
           "jobs": [
-            "42056-1",
-            "every model read with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "solver work at each return, 42096-1"
           ],
-          "othersSeconds": 17.3,
-          "othersCores": 3.3
+          "othersSeconds": 17.8,
+          "othersCores": 3.4
         }
       },
       "seconds": 15,
@@ -1371,6 +1459,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              454,
+              7.87
+            ],
+            [
+              456,
+              7.87
+            ]
+          ],
           "eachFrame": [
             [
               245,
@@ -1378,43 +1476,43 @@
               0
             ]
           ],
-          "freezeMs": 57,
-          "load": 4.4,
+          "freezeMs": 52,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
+            "pressMs": 8,
             "stallMs": 17,
-            "stallAt": 4,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4.6,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:25:31.410Z",
-              "to": "2026-12-28T07:25:36.681Z",
+              "from": "2026-12-29T22:48:12.259Z",
+              "to": "2026-12-29T22:48:17.522Z",
               "load": [
-                4.6,
-                4.6
+                4.4,
+                4.3
               ],
               "jobs": [
-                "42056-1",
-                "every model read with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "solver work at each return, 42096-1"
               ],
-              "othersSeconds": 16.9,
-              "othersCores": 3.2
+              "othersSeconds": 17.8,
+              "othersCores": 3.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
+          "controlMoved": 163.6,
           "moves": [],
           "stays": [
             [
@@ -1430,17 +1528,27 @@
             "played": [
               {
                 "part": 454,
-                "moved": 179.3,
+                "moved": 179.5,
                 "shows": [
                   [
                     454,
-                    179.3
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              454,
+              7.9
+            ],
+            [
+              456,
+              7.9
+            ]
+          ],
           "eachFrame": [
             [
               245,
@@ -1448,37 +1556,37 @@
               0
             ]
           ],
-          "freezeMs": 61,
-          "load": 4.2,
+          "freezeMs": 65,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 12,
-            "stallMs": 18,
-            "stallAt": 5226,
+            "longestMs": 17,
+            "pressMs": 10,
+            "stallMs": 17,
+            "stallAt": 8,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4.2,
+            "calib": 1.01,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:25:38.704Z",
-              "to": "2026-12-28T07:25:43.981Z",
+              "from": "2026-12-29T22:48:19.570Z",
+              "to": "2026-12-29T22:48:24.844Z",
               "load": [
-                4.4,
-                4.2
+                4.3,
+                4.6
               ],
               "jobs": [
-                "42056-1",
-                "every model read with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "solver work at each return, 42096-1"
               ],
-              "othersSeconds": 17.3,
-              "othersCores": 3.3
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": null

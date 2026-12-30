@@ -1,127 +1,126 @@
 {
   "set": "8448-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T10:07:29.309Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-30T01:33:27.969Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 430,
-      "load": 4.5,
+      "freezeMs": 326,
+      "load": 4.7,
       "fps": {
-        "median": 48,
-        "worst": 46,
-        "longestMs": 100,
+        "median": 59,
+        "worst": 53,
+        "longestMs": 83,
         "pressMs": 21,
-        "stallMs": 100,
-        "stallAt": 427,
+        "stallMs": 83,
+        "stallAt": 1277,
         "gaps200": 0,
-        "steps": 718,
-        "frames": 367,
-        "seconds": 7.7,
-        "calib": 1.08,
+        "steps": 576,
+        "frames": 348,
+        "seconds": 6.1,
+        "calib": 0.99,
         "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:04:43.033Z",
-          "to": "2026-12-28T10:04:50.795Z",
+          "from": "2026-12-30T01:30:43.675Z",
+          "to": "2026-12-30T01:30:49.845Z",
           "load": [
             4.5,
             4.5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 28.9,
-          "othersCores": 3.7
+          "othersSeconds": 19,
+          "othersCores": 3.1
         }
       },
       "afterAnother": {
         "after": 2,
-        "median": 49,
-        "worst": 33,
-        "longestMs": 233,
-        "pressMs": 4,
-        "stallMs": 233,
-        "stallAt": 19,
+        "median": 57,
+        "worst": 37,
+        "longestMs": 250,
+        "pressMs": 6,
+        "stallMs": 250,
+        "stallAt": 21,
         "gaps200": 1,
-        "steps": 736,
-        "frames": 379,
-        "seconds": 8.1,
-        "calib": 1.08,
-        "load": 4.7,
+        "steps": 650,
+        "frames": 381,
+        "seconds": 7.1,
+        "calib": 0.99,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:04:54.940Z",
-          "to": "2026-12-28T10:05:03.128Z",
+          "from": "2026-12-30T01:30:53.913Z",
+          "to": "2026-12-30T01:31:01.015Z",
           "load": [
-            4.8,
-            4.7
+            4.7,
+            5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 23.6,
-          "othersCores": 2.9
+          "othersSeconds": 21.5,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 233,
-        "stallAt": 19,
+        "stallMs": 250,
+        "stallAt": 21,
         "gaps200": 1,
         "beside": {
-          "from": "2026-12-28T10:04:54.940Z",
-          "to": "2026-12-28T10:05:03.128Z",
+          "from": "2026-12-30T01:30:53.913Z",
+          "to": "2026-12-30T01:31:01.015Z",
           "load": [
-            4.8,
-            4.7
+            4.7,
+            5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 23.6,
-          "othersCores": 2.9
+          "othersSeconds": 21.5,
+          "othersCores": 3
         }
       },
-      "seconds": 33,
+      "seconds": 28,
       "runs": [
         {
-          "controlMoved": 123.1,
+          "controlMoved": 115.4,
           "moves": [
             [
               415,
-              116.8
+              121.9
             ],
             [
               345,
-              21.5
+              21.4
             ],
             [
               365,
-              32
+              30.7
             ],
             [
               381,
-              31.1
+              29.1
             ],
             [
               475,
-              32.5
+              28.9
             ],
             [
               484,
-              31.2
+              29.3
             ]
           ],
           "stays": [
@@ -138,6 +137,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              436,
+              2.15
+            ]
+          ],
           "eachFrame": [
             [
               478,
@@ -150,59 +155,59 @@
               0
             ]
           ],
-          "freezeMs": 331,
-          "load": 4.4,
+          "freezeMs": 320,
+          "load": 4.5,
           "fps": {
-            "median": 49,
-            "worst": 45,
-            "longestMs": 100,
-            "pressMs": 40,
-            "stallMs": 100,
-            "stallAt": 1344,
+            "median": 59,
+            "worst": 50,
+            "longestMs": 83,
+            "pressMs": 38,
+            "stallMs": 83,
+            "stallAt": 8,
             "gaps200": 0,
-            "steps": 720,
-            "frames": 370,
-            "seconds": 7.7,
-            "calib": 1.08,
-            "load": 4.4,
+            "steps": 548,
+            "frames": 338,
+            "seconds": 5.9,
+            "calib": 0.99,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:04:32.847Z",
-              "to": "2026-12-28T10:04:40.608Z",
+              "from": "2026-12-30T01:30:35.393Z",
+              "to": "2026-12-30T01:30:41.390Z",
               "load": [
-                4,
-                4.4
+                4.5,
+                4.5
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 0 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 28,
-              "othersCores": 3.6
+              "othersSeconds": 18.3,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 120.9,
+          "controlMoved": 116,
           "moves": [
             [
               415,
-              114.4
+              116
             ],
             [
               345,
-              21
+              21.4
             ],
             [
               365,
-              31.7
+              32.7
             ],
             [
               381,
-              32.3
+              32.5
             ],
             [
               475,
@@ -210,7 +215,7 @@
             ],
             [
               484,
-              32.5
+              33
             ]
           ],
           "stays": [
@@ -227,6 +232,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              436,
+              2.16
+            ]
+          ],
           "eachFrame": [
             [
               478,
@@ -239,68 +250,67 @@
               0
             ]
           ],
-          "freezeMs": 430,
-          "load": 4.5,
+          "freezeMs": 326,
+          "load": 4.7,
           "fps": {
-            "median": 48,
-            "worst": 46,
-            "longestMs": 100,
+            "median": 59,
+            "worst": 53,
+            "longestMs": 83,
             "pressMs": 21,
-            "stallMs": 100,
-            "stallAt": 427,
+            "stallMs": 83,
+            "stallAt": 1277,
             "gaps200": 0,
-            "steps": 718,
-            "frames": 367,
-            "seconds": 7.7,
-            "calib": 1.08,
+            "steps": 576,
+            "frames": 348,
+            "seconds": 6.1,
+            "calib": 0.99,
             "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:04:43.033Z",
-              "to": "2026-12-28T10:04:50.795Z",
+              "from": "2026-12-30T01:30:43.675Z",
+              "to": "2026-12-30T01:30:49.845Z",
               "load": [
                 4.5,
                 4.5
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "42114-1 fn 3, today new quiet 1 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 28.9,
-              "othersCores": 3.7
+              "othersSeconds": 19,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 139.2,
+          "controlMoved": 116.7,
           "moves": [
             [
               415,
-              137.5
+              117.3
             ],
             [
               345,
-              22.6
+              21.6
             ],
             [
               365,
-              35.3
+              34.1
             ],
             [
               381,
-              35.7
+              31.1
             ],
             [
               475,
-              34
+              29.5
             ],
             [
               484,
-              31.2
+              28.6
             ]
           ],
           "stays": [
@@ -327,6 +337,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              436,
+              2.15
+            ]
+          ],
           "eachFrame": [
             [
               478,
@@ -339,37 +355,37 @@
               0
             ]
           ],
-          "freezeMs": 336,
-          "load": 4.7,
+          "freezeMs": 289,
+          "load": 5,
           "fps": {
-            "median": 49,
-            "worst": 33,
-            "longestMs": 233,
-            "pressMs": 4,
-            "stallMs": 233,
-            "stallAt": 19,
+            "median": 57,
+            "worst": 37,
+            "longestMs": 250,
+            "pressMs": 6,
+            "stallMs": 250,
+            "stallAt": 21,
             "gaps200": 1,
-            "steps": 736,
-            "frames": 379,
-            "seconds": 8.1,
-            "calib": 1.08,
-            "load": 4.7,
+            "steps": 650,
+            "frames": 381,
+            "seconds": 7.1,
+            "calib": 0.99,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:04:54.940Z",
-              "to": "2026-12-28T10:05:03.128Z",
+              "from": "2026-12-30T01:30:53.913Z",
+              "to": "2026-12-30T01:31:01.015Z",
               "load": [
-                4.8,
-                4.7
+                4.7,
+                5
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 1 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 23.6,
-              "othersCores": 2.9
+              "othersSeconds": 21.5,
+              "othersCores": 3
             }
           },
           "reason": null,
@@ -381,90 +397,90 @@
       "function": 2,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 325,
-      "load": 4.6,
+      "freezeMs": 251,
+      "load": 5.3,
       "fps": {
-        "median": 46,
-        "worst": 43,
+        "median": 55,
+        "worst": 51,
         "longestMs": 67,
-        "pressMs": 14,
+        "pressMs": 3,
         "stallMs": 67,
-        "stallAt": 29,
+        "stallAt": 17,
         "gaps200": 0,
-        "steps": 349,
-        "frames": 353,
-        "seconds": 7.7,
-        "calib": 1.08,
-        "load": 4.8,
+        "steps": 390,
+        "frames": 393,
+        "seconds": 7.3,
+        "calib": 0.99,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:05:15.511Z",
-          "to": "2026-12-28T10:05:23.261Z",
+          "from": "2026-12-30T01:31:03.217Z",
+          "to": "2026-12-30T01:31:10.600Z",
           "load": [
-            4.6,
-            4.8
+            5,
+            5.3
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 27.4,
-          "othersCores": 3.5
+          "othersSeconds": 22.5,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 83,
-        "stallAt": 18,
+        "stallMs": 67,
+        "stallAt": 17,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:05:05.441Z",
-          "to": "2026-12-28T10:05:13.202Z",
+          "from": "2026-12-30T01:31:03.217Z",
+          "to": "2026-12-30T01:31:10.600Z",
           "load": [
-            4.7,
-            4.6
+            5,
+            5.3
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 25.8,
-          "othersCores": 3.3
+          "othersSeconds": 22.5,
+          "othersCores": 3
         }
       },
-      "seconds": 20,
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 168.8,
+          "controlMoved": 177.1,
           "moves": [
             [
               236,
-              163.9
+              178.5
             ],
             [
               31,
-              168.9
+              146.2
             ],
             [
               100,
-              176.4
+              152.1
             ],
             [
               577,
-              167.7
+              178.7
             ],
             [
               692,
-              178.1
+              165.8
             ],
             [
               594,
-              19
+              18.9
             ],
             [
               598,
-              19.5
+              14.4
             ]
           ],
           "stays": [],
@@ -472,71 +488,77 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 325,
-          "load": 4.6,
+          "turned": [
+            [
+              478,
+              28.27
+            ]
+          ],
+          "freezeMs": 251,
+          "load": 5.3,
           "fps": {
-            "median": 46,
-            "worst": 41,
-            "longestMs": 83,
+            "median": 55,
+            "worst": 51,
+            "longestMs": 67,
             "pressMs": 3,
-            "stallMs": 83,
-            "stallAt": 18,
+            "stallMs": 67,
+            "stallAt": 17,
             "gaps200": 0,
-            "steps": 345,
-            "frames": 348,
-            "seconds": 7.7,
-            "calib": 1.08,
-            "load": 4.6,
+            "steps": 390,
+            "frames": 393,
+            "seconds": 7.3,
+            "calib": 0.99,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:05.441Z",
-              "to": "2026-12-28T10:05:13.202Z",
+              "from": "2026-12-30T01:31:03.217Z",
+              "to": "2026-12-30T01:31:10.600Z",
               "load": [
-                4.7,
-                4.6
+                5,
+                5.3
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 1 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 25.8,
-              "othersCores": 3.3
+              "othersSeconds": 22.5,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 176.1,
+          "controlMoved": 178.3,
           "moves": [
             [
               236,
-              171.2
+              177.9
             ],
             [
               31,
-              157.4
+              145.3
             ],
             [
               100,
-              165.2
+              151.7
             ],
             [
               577,
-              164.4
+              172.1
             ],
             [
               692,
-              164.3
+              170.9
             ],
             [
               594,
-              18.6
+              19
             ],
             [
               598,
-              19
+              19.1
             ]
           ],
           "stays": [],
@@ -544,37 +566,43 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 196,
-          "load": 4.8,
+          "turned": [
+            [
+              478,
+              28.44
+            ]
+          ],
+          "freezeMs": 239,
+          "load": 5,
           "fps": {
-            "median": 46,
-            "worst": 43,
+            "median": 54,
+            "worst": 50,
             "longestMs": 67,
-            "pressMs": 14,
+            "pressMs": 1,
             "stallMs": 67,
-            "stallAt": 29,
+            "stallAt": 18,
             "gaps200": 0,
-            "steps": 349,
-            "frames": 353,
-            "seconds": 7.7,
-            "calib": 1.08,
-            "load": 4.8,
+            "steps": 390,
+            "frames": 393,
+            "seconds": 7.3,
+            "calib": 0.99,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:15.511Z",
-              "to": "2026-12-28T10:05:23.261Z",
+              "from": "2026-12-30T01:31:12.916Z",
+              "to": "2026-12-30T01:31:20.344Z",
               "load": [
-                4.6,
-                4.8
+                5.3,
+                5
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 1 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 27.4,
-              "othersCores": 3.5
+              "othersSeconds": 22.5,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -585,88 +613,88 @@
       "function": 3,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 326,
-      "load": 4.9,
+      "freezeMs": 281,
+      "load": 5,
       "fps": {
-        "median": 21,
-        "worst": 18,
-        "longestMs": 167,
-        "pressMs": 8,
-        "stallMs": 167,
-        "stallAt": 517,
+        "median": 24,
+        "worst": 23,
+        "longestMs": 117,
+        "pressMs": 11,
+        "stallMs": 117,
+        "stallAt": 0,
         "gaps200": 0,
-        "steps": 241,
-        "frames": 132,
-        "seconds": 6.4,
-        "calib": 1.08,
+        "steps": 326,
+        "frames": 160,
+        "seconds": 6.5,
+        "calib": 0.99,
         "load": 4.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:05:34.673Z",
-          "to": "2026-12-28T10:05:41.113Z",
+          "from": "2026-12-30T01:31:32.249Z",
+          "to": "2026-12-30T01:31:38.760Z",
           "load": [
-            4.9,
+            5,
             4.9
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 21.6,
-          "othersCores": 3.4
+          "othersSeconds": 19.5,
+          "othersCores": 3
         }
       },
       "afterAnother": {
         "after": 2,
-        "median": 23,
-        "worst": 17,
-        "longestMs": 167,
-        "pressMs": 14,
-        "stallMs": 167,
-        "stallAt": 96,
+        "median": 26,
+        "worst": 22,
+        "longestMs": 117,
+        "pressMs": 6,
+        "stallMs": 117,
+        "stallAt": 487,
         "gaps200": 0,
-        "steps": 261,
-        "frames": 152,
-        "seconds": 7.2,
-        "calib": 1.08,
-        "load": 4.8,
+        "steps": 318,
+        "frames": 153,
+        "seconds": 6.3,
+        "calib": 0.99,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:05:45.025Z",
-          "to": "2026-12-28T10:05:52.214Z",
+          "from": "2026-12-30T01:31:42.862Z",
+          "to": "2026-12-30T01:31:49.143Z",
           "load": [
-            4.9,
-            4.8
+            4.7,
+            4.6
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 25.5,
-          "othersCores": 3.5
+          "othersSeconds": 18.9,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 333,
-        "stallAt": 457,
+        "stallMs": 283,
+        "stallAt": 427,
         "gaps200": 1,
         "beside": {
-          "from": "2026-12-28T10:05:25.417Z",
-          "to": "2026-12-28T10:05:32.557Z",
+          "from": "2026-12-30T01:31:22.502Z",
+          "to": "2026-12-30T01:31:30.173Z",
           "load": [
-            4.8,
-            4.8
+            5,
+            5
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 26.2,
-          "othersCores": 3.7
+          "othersSeconds": 23,
+          "othersCores": 3
         }
       },
       "seconds": 29,
@@ -676,7 +704,7 @@
           "moves": [
             [
               575,
-              28
+              27.9
             ],
             [
               486,
@@ -697,6 +725,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              576,
+              0.5
+            ]
+          ],
           "eachFrame": [
             [
               577,
@@ -704,43 +738,43 @@
               0
             ]
           ],
-          "freezeMs": 326,
-          "load": 4.9,
+          "freezeMs": 281,
+          "load": 5,
           "fps": {
-            "median": 20,
-            "worst": 17,
-            "longestMs": 333,
-            "pressMs": 10,
-            "stallMs": 333,
-            "stallAt": 457,
+            "median": 23,
+            "worst": 15,
+            "longestMs": 283,
+            "pressMs": 11,
+            "stallMs": 283,
+            "stallAt": 427,
             "gaps200": 1,
-            "steps": 267,
-            "frames": 143,
-            "seconds": 7.1,
-            "calib": 1.08,
-            "load": 4.8,
+            "steps": 376,
+            "frames": 175,
+            "seconds": 7.6,
+            "calib": 0.99,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:25.417Z",
-              "to": "2026-12-28T10:05:32.557Z",
+              "from": "2026-12-30T01:31:22.502Z",
+              "to": "2026-12-30T01:31:30.173Z",
               "load": [
-                4.8,
-                4.8
+                5,
+                5
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 26.2,
-              "othersCores": 3.7
+              "othersSeconds": 23,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 26,
+          "controlMoved": 27.9,
           "moves": [
             [
               575,
@@ -748,7 +782,7 @@
             ],
             [
               486,
-              27.9
+              28
             ],
             [
               497,
@@ -765,6 +799,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              576,
+              0.51
+            ]
+          ],
           "eachFrame": [
             [
               577,
@@ -772,55 +812,55 @@
               0
             ]
           ],
-          "freezeMs": 154,
-          "load": 4.9,
+          "freezeMs": 119,
+          "load": 4.7,
           "fps": {
-            "median": 21,
-            "worst": 18,
-            "longestMs": 167,
-            "pressMs": 8,
-            "stallMs": 167,
-            "stallAt": 517,
+            "median": 24,
+            "worst": 23,
+            "longestMs": 117,
+            "pressMs": 11,
+            "stallMs": 117,
+            "stallAt": 0,
             "gaps200": 0,
-            "steps": 241,
-            "frames": 132,
-            "seconds": 6.4,
-            "calib": 1.08,
+            "steps": 326,
+            "frames": 160,
+            "seconds": 6.5,
+            "calib": 0.99,
             "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:34.673Z",
-              "to": "2026-12-28T10:05:41.113Z",
+              "from": "2026-12-30T01:31:32.249Z",
+              "to": "2026-12-30T01:31:38.760Z",
               "load": [
-                4.9,
+                5,
                 4.9
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 21.6,
-              "othersCores": 3.4
+              "othersSeconds": 19.5,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 38.9,
+          "controlMoved": 30.5,
           "moves": [
             [
               575,
-              40.7
+              30.5
             ],
             [
               486,
-              40.7
+              30.5
             ],
             [
               497,
-              10
+              5
             ]
           ],
           "stays": [
@@ -839,6 +879,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              576,
+              0.48
+            ]
+          ],
           "eachFrame": [
             [
               577,
@@ -846,37 +892,37 @@
               0
             ]
           ],
-          "freezeMs": 164,
-          "load": 4.9,
+          "freezeMs": 131,
+          "load": 4.6,
           "fps": {
-            "median": 23,
-            "worst": 17,
-            "longestMs": 167,
-            "pressMs": 14,
-            "stallMs": 167,
-            "stallAt": 96,
+            "median": 26,
+            "worst": 22,
+            "longestMs": 117,
+            "pressMs": 6,
+            "stallMs": 117,
+            "stallAt": 487,
             "gaps200": 0,
-            "steps": 261,
-            "frames": 152,
-            "seconds": 7.2,
-            "calib": 1.08,
-            "load": 4.8,
+            "steps": 318,
+            "frames": 153,
+            "seconds": 6.3,
+            "calib": 0.99,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:45.025Z",
-              "to": "2026-12-28T10:05:52.214Z",
+              "from": "2026-12-30T01:31:42.862Z",
+              "to": "2026-12-30T01:31:49.143Z",
               "load": [
-                4.9,
-                4.8
+                4.7,
+                4.6
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 25.5,
-              "othersCores": 3.5
+              "othersSeconds": 18.9,
+              "othersCores": 3
             }
           },
           "reason": null,
@@ -888,70 +934,70 @@
       "function": 4,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 142,
-      "load": 4.9,
+      "freezeMs": 128,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 12,
-        "stallMs": 18,
-        "stallAt": 5239,
+        "longestMs": 17,
+        "pressMs": 15,
+        "stallMs": 17,
+        "stallAt": 12,
         "gaps200": 0,
         "steps": 315,
         "frames": 315,
         "seconds": 5.3,
-        "calib": 1.08,
-        "load": 4.9,
+        "calib": 0.99,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:05:54.317Z",
-          "to": "2026-12-28T10:05:59.607Z",
+          "from": "2026-12-30T01:31:51.418Z",
+          "to": "2026-12-30T01:31:56.707Z",
           "load": [
-            4.9,
-            4.9
+            4.6,
+            4.4
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 11.3,
-          "othersCores": 2.1
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 18,
-        "stallAt": 5239,
+        "stallMs": 17,
+        "stallAt": 12,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:05:54.317Z",
-          "to": "2026-12-28T10:05:59.607Z",
+          "from": "2026-12-30T01:31:51.418Z",
+          "to": "2026-12-30T01:31:56.707Z",
           "load": [
-            4.9,
-            4.9
+            4.6,
+            4.4
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 11.3,
-          "othersCores": 2.1
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.6,
+          "controlMoved": 163.7,
           "moves": [
             [
               481,
-              164.6
+              163.7
             ],
             [
               237,
-              164.6
+              163.7
             ]
           ],
           "stays": [
@@ -968,6 +1014,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              478,
+              31.03
+            ]
+          ],
           "eachFrame": [
             [
               31,
@@ -980,51 +1032,51 @@
               0
             ]
           ],
-          "freezeMs": 142,
-          "load": 4.9,
+          "freezeMs": 128,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 12,
-            "stallMs": 18,
-            "stallAt": 5239,
+            "longestMs": 17,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 12,
             "gaps200": 0,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 1.08,
-            "load": 4.9,
+            "calib": 0.99,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:05:54.317Z",
-              "to": "2026-12-28T10:05:59.607Z",
+              "from": "2026-12-30T01:31:51.418Z",
+              "to": "2026-12-30T01:31:56.707Z",
               "load": [
-                4.9,
-                4.9
+                4.6,
+                4.4
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 11.3,
-              "othersCores": 2.1
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 171.5,
+          "controlMoved": 168,
           "moves": [
             [
               481,
-              171.5
+              168
             ],
             [
               237,
-              171.5
+              168
             ]
           ],
           "stays": [
@@ -1041,6 +1093,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              478,
+              31.04
+            ]
+          ],
           "eachFrame": [
             [
               31,
@@ -1053,37 +1111,37 @@
               0
             ]
           ],
-          "freezeMs": 124,
-          "load": 4.9,
+          "freezeMs": 127,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 13,
             "stallMs": 17,
-            "stallAt": 3,
+            "stallAt": 11,
             "gaps200": 0,
             "steps": 315,
             "frames": 315,
             "seconds": 5.3,
-            "calib": 1.08,
-            "load": 4.8,
+            "calib": 0.99,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:01.687Z",
-              "to": "2026-12-28T10:06:06.964Z",
+              "from": "2026-12-30T01:31:58.785Z",
+              "to": "2026-12-30T01:32:04.070Z",
               "load": [
-                4.9,
-                4.8
+                4.4,
+                4.4
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42114-1 fn 3, today new quiet 0 step 0.00875"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 13.6,
-              "othersCores": 2.6
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": null
@@ -1094,37 +1152,37 @@
       "function": 5,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 305,
-      "load": 5,
+      "freezeMs": 297,
+      "load": 4.4,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 32,
+        "worst": 60,
+        "longestMs": 17,
         "pressMs": 13,
-        "stallMs": 33,
-        "stallAt": 0,
+        "stallMs": 17,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 321,
-        "frames": 321,
-        "seconds": 5.4,
-        "calib": 1.08,
-        "load": 5,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:06:09.057Z",
-          "to": "2026-12-28T10:06:14.447Z",
+          "from": "2026-12-30T01:32:13.901Z",
+          "to": "2026-12-30T01:32:19.254Z",
           "load": [
-            4.9,
-            5
+            4.4,
+            4.8
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.4
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "stall": {
@@ -1132,21 +1190,21 @@
         "stallAt": 0,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:06:09.057Z",
-          "to": "2026-12-28T10:06:14.447Z",
+          "from": "2026-12-30T01:32:06.148Z",
+          "to": "2026-12-30T01:32:11.524Z",
           "load": [
-            4.9,
-            5
+            4.5,
+            4.4
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.4
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
         }
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 12,
@@ -1202,51 +1260,61 @@
             ],
             "all": true
           },
-          "freezeMs": 305,
-          "load": 5,
+          "turned": [
+            [
+              364,
+              0.23
+            ],
+            [
+              380,
+              0.23
+            ]
+          ],
+          "freezeMs": 297,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 32,
+            "longestMs": 33,
             "pressMs": 13,
             "stallMs": 33,
             "stallAt": 0,
             "gaps200": 0,
-            "steps": 321,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1.08,
-            "load": 5,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:09.057Z",
-              "to": "2026-12-28T10:06:14.447Z",
+              "from": "2026-12-30T01:32:06.148Z",
+              "to": "2026-12-30T01:32:11.524Z",
               "load": [
-                4.9,
-                5
+                4.5,
+                4.4
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 18.3,
-              "othersCores": 3.4
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 10.5,
+          "controlMoved": 7.5,
           "moves": [
             [
               370,
-              7.3
+              5.2
             ],
             [
               475,
-              23
+              14.4
             ]
           ],
           "stays": [],
@@ -1291,37 +1359,47 @@
             ],
             "all": true
           },
-          "freezeMs": 281,
-          "load": 4.8,
+          "turned": [
+            [
+              364,
+              0.23
+            ],
+            [
+              380,
+              0.23
+            ]
+          ],
+          "freezeMs": 137,
+          "load": 4.6,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
+            "worst": 60,
+            "longestMs": 17,
             "pressMs": 13,
-            "stallMs": 33,
-            "stallAt": 27,
+            "stallMs": 17,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 320,
-            "frames": 320,
-            "seconds": 5.4,
-            "calib": 1.08,
-            "load": 5,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:16.978Z",
-              "to": "2026-12-28T10:06:22.371Z",
+              "from": "2026-12-30T01:32:13.901Z",
+              "to": "2026-12-30T01:32:19.254Z",
               "load": [
-                5,
-                5
+                4.4,
+                4.8
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 19.2,
-              "othersCores": 3.6
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": null
@@ -1332,62 +1410,62 @@
       "function": 6,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 325,
-      "load": 4.8,
+      "freezeMs": 133,
+      "load": 4.7,
       "fps": {
         "median": 60,
-        "worst": 44,
-        "longestMs": 283,
-        "pressMs": 265,
-        "stallMs": 283,
-        "stallAt": 9,
-        "gaps200": 1,
-        "steps": 323,
-        "frames": 323,
-        "seconds": 5.7,
-        "calib": 1.08,
+        "worst": 54,
+        "longestMs": 117,
+        "pressMs": 105,
+        "stallMs": 117,
+        "stallAt": 11,
+        "gaps200": 0,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.5,
+        "calib": 0.99,
         "load": 4.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:06:24.862Z",
-          "to": "2026-12-28T10:06:30.544Z",
+          "from": "2026-12-30T01:32:21.436Z",
+          "to": "2026-12-30T01:32:26.939Z",
           "load": [
-            4.8,
+            4.6,
             4.7
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.3,
-          "othersCores": 3.2
+          "othersSeconds": 16.9,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 333,
-        "stallAt": 2,
-        "gaps200": 1,
+        "stallMs": 117,
+        "stallAt": 11,
+        "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:06:32.935Z",
-          "to": "2026-12-28T10:06:38.509Z",
+          "from": "2026-12-30T01:32:21.436Z",
+          "to": "2026-12-30T01:32:26.939Z",
           "load": [
-            4.7,
-            4.8
+            4.6,
+            4.7
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 17.9,
-          "othersCores": 3.2
+          "othersSeconds": 16.9,
+          "othersCores": 3.1
         }
       },
-      "seconds": 16,
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 12,
+          "controlMoved": 10.6,
           "moves": [
             [
               481,
@@ -1440,51 +1518,99 @@
             ],
             "all": true
           },
-          "freezeMs": 278,
+          "rounds": {
+            "seconds": 6.9,
+            "ends": [
+              {
+                "part": 259,
+                "check": [
+                  -0.15,
+                  0.13
+                ],
+                "ends": [
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.039
+                ]
+              },
+              {
+                "part": 270,
+                "check": [
+                  -0.15,
+                  0.13
+                ],
+                "ends": [
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0
+                ]
+              }
+            ],
+            "why": null
+          },
+          "turned": [
+            [
+              259,
+              0.15
+            ],
+            [
+              270,
+              0.15
+            ]
+          ],
+          "freezeMs": 133,
           "load": 4.7,
           "fps": {
             "median": 60,
-            "worst": 44,
-            "longestMs": 283,
-            "pressMs": 265,
-            "stallMs": 283,
-            "stallAt": 9,
-            "gaps200": 1,
-            "steps": 323,
-            "frames": 323,
-            "seconds": 5.7,
-            "calib": 1.08,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 105,
+            "stallMs": 117,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.5,
+            "calib": 0.99,
             "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:24.862Z",
-              "to": "2026-12-28T10:06:30.544Z",
+              "from": "2026-12-30T01:32:21.436Z",
+              "to": "2026-12-30T01:32:26.939Z",
               "load": [
-                4.8,
+                4.6,
                 4.7
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 18.3,
-              "othersCores": 3.2
+              "othersSeconds": 16.9,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 10.4,
+          "controlMoved": 10.6,
           "moves": [
             [
               481,
-              10.4
+              12
             ],
             [
               265,
-              9.7
+              11.6
             ]
           ],
           "stays": [],
@@ -1529,37 +1655,85 @@
             ],
             "all": true
           },
-          "freezeMs": 325,
-          "load": 4.8,
+          "rounds": {
+            "seconds": 6.9,
+            "ends": [
+              {
+                "part": 259,
+                "check": [
+                  -0.15,
+                  0.13
+                ],
+                "ends": [
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.046
+                ]
+              },
+              {
+                "part": 270,
+                "check": [
+                  -0.15,
+                  0.13
+                ],
+                "ends": [
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0.13,
+                  -0.15,
+                  0
+                ]
+              }
+            ],
+            "why": null
+          },
+          "turned": [
+            [
+              259,
+              0.15
+            ],
+            [
+              270,
+              0.15
+            ]
+          ],
+          "freezeMs": 123,
+          "load": 4.6,
           "fps": {
             "median": 60,
-            "worst": 41,
-            "longestMs": 333,
-            "pressMs": 264,
-            "stallMs": 333,
-            "stallAt": 2,
-            "gaps200": 1,
-            "steps": 314,
-            "frames": 314,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 104,
+            "stallMs": 117,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 323,
+            "frames": 323,
             "seconds": 5.5,
-            "calib": 1.08,
-            "load": 4.8,
+            "calib": 0.99,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:32.935Z",
-              "to": "2026-12-28T10:06:38.509Z",
+              "from": "2026-12-30T01:32:30.624Z",
+              "to": "2026-12-30T01:32:36.135Z",
               "load": [
-                4.7,
-                4.8
+                4.6,
+                4.6
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 17.9,
-              "othersCores": 3.2
+              "othersSeconds": 18.9,
+              "othersCores": 3.4
             }
           },
           "reason": null
@@ -1570,106 +1744,106 @@
       "function": 8,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 282,
-      "load": 4.9,
+      "freezeMs": 140,
+      "load": 4.8,
       "fps": {
         "median": 60,
-        "worst": 57,
-        "longestMs": 50,
-        "pressMs": 7,
-        "stallMs": 50,
-        "stallAt": 600,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 10,
+        "stallMs": 33,
+        "stallAt": 143,
         "gaps200": 0,
         "steps": 319,
         "frames": 317,
         "seconds": 5.3,
-        "calib": 1.08,
-        "load": 4.7,
+        "calib": 0.99,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:06:48.303Z",
-          "to": "2026-12-28T10:06:53.664Z",
+          "from": "2026-12-30T01:32:39.820Z",
+          "to": "2026-12-30T01:32:45.169Z",
           "load": [
-            4.9,
-            4.7
+            4.6,
+            4.5
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 19.5,
-          "othersCores": 3.6
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
         }
       },
       "afterAnother": {
         "after": 2,
         "median": 60,
-        "worst": 42,
-        "longestMs": 217,
-        "pressMs": 12,
-        "stallMs": 217,
-        "stallAt": 27,
-        "gaps200": 1,
-        "steps": 322,
-        "frames": 322,
-        "seconds": 5.7,
-        "calib": 1.08,
-        "load": 4.8,
+        "worst": 52,
+        "longestMs": 67,
+        "pressMs": 5,
+        "stallMs": 67,
+        "stallAt": 19,
+        "gaps200": 0,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:06:57.576Z",
-          "to": "2026-12-28T10:07:03.293Z",
+          "from": "2026-12-30T01:32:56.493Z",
+          "to": "2026-12-30T01:33:01.968Z",
           "load": [
-            4.7,
-            4.8
+            4.9,
+            5
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 21.2,
-          "othersCores": 3.7
+          "othersSeconds": 17,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 217,
-        "stallAt": 27,
-        "gaps200": 1,
+        "stallMs": 67,
+        "stallAt": 19,
+        "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:06:57.576Z",
-          "to": "2026-12-28T10:07:03.293Z",
+          "from": "2026-12-30T01:32:56.493Z",
+          "to": "2026-12-30T01:33:01.968Z",
           "load": [
-            4.7,
-            4.8
+            4.9,
+            5
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 21.2,
-          "othersCores": 3.7
+          "othersSeconds": 17,
+          "othersCores": 3.1
         }
       },
-      "seconds": 25,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 26.3,
+          "controlMoved": 23.8,
           "moves": [
             [
               1016,
-              26.3
+              23.8
             ],
             [
               1017,
-              26.3
+              23.8
             ],
             [
               1078,
-              39.1
+              35.5
             ]
           ],
           "stays": [],
@@ -1700,55 +1874,70 @@
             ],
             "all": true
           },
-          "freezeMs": 282,
-          "load": 4.9,
+          "rounds": {
+            "seconds": 5.3,
+            "ends": [],
+            "why": null
+          },
+          "turned": [
+            [
+              1016,
+              0.46
+            ],
+            [
+              1078,
+              0
+            ]
+          ],
+          "freezeMs": 129,
+          "load": 4.5,
           "fps": {
             "median": 60,
-            "worst": 56,
-            "longestMs": 50,
-            "pressMs": 11,
-            "stallMs": 50,
-            "stallAt": 137,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 10,
+            "stallMs": 33,
+            "stallAt": 143,
             "gaps200": 0,
-            "steps": 318,
-            "frames": 316,
+            "steps": 319,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 1.08,
-            "load": 5,
+            "calib": 0.99,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:40.850Z",
-              "to": "2026-12-28T10:06:46.211Z",
+              "from": "2026-12-30T01:32:39.820Z",
+              "to": "2026-12-30T01:32:45.169Z",
               "load": [
-                4.8,
-                5
+                4.6,
+                4.5
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 22,
-              "othersCores": 4.1
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 24.8,
+          "controlMoved": 26.3,
           "moves": [
             [
               1016,
-              24.8
+              26.3
             ],
             [
               1017,
-              24.8
+              26.3
             ],
             [
               1078,
-              37
+              39.2
             ]
           ],
           "stays": [],
@@ -1779,55 +1968,70 @@
             ],
             "all": true
           },
-          "freezeMs": 131,
-          "load": 4.7,
+          "rounds": {
+            "seconds": 5.3,
+            "ends": [],
+            "why": null
+          },
+          "turned": [
+            [
+              1016,
+              0.46
+            ],
+            [
+              1078,
+              0
+            ]
+          ],
+          "freezeMs": 140,
+          "load": 4.8,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 50,
-            "pressMs": 7,
+            "pressMs": 9,
             "stallMs": 50,
-            "stallAt": 600,
+            "stallAt": 607,
             "gaps200": 0,
-            "steps": 319,
-            "frames": 317,
+            "steps": 317,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.08,
-            "load": 4.7,
+            "calib": 0.99,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:48.303Z",
-              "to": "2026-12-28T10:06:53.664Z",
+              "from": "2026-12-30T01:32:47.273Z",
+              "to": "2026-12-30T01:32:52.597Z",
               "load": [
-                4.9,
-                4.7
+                4.5,
+                4.8
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 19.5,
-              "othersCores": 3.6
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 25.1,
+          "controlMoved": 27.3,
           "moves": [
             [
               1016,
-              25.1
+              27.3
             ],
             [
               1017,
-              25.1
+              27.3
             ],
             [
               1078,
-              37.4
+              40.5
             ]
           ],
           "stays": [],
@@ -1839,56 +2043,66 @@
             "played": [
               {
                 "part": 1016,
-                "moved": 26.3,
+                "moved": 27.3,
                 "shows": [
                   [
                     1016,
-                    26.3
+                    27.3
                   ],
                   [
                     1017,
-                    26.3
+                    27.3
                   ],
                   [
                     1078,
-                    39.1
+                    40.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 134,
-          "load": 4.8,
+          "turned": [
+            [
+              1016,
+              0.46
+            ],
+            [
+              1078,
+              0
+            ]
+          ],
+          "freezeMs": 117,
+          "load": 5,
           "fps": {
             "median": 60,
-            "worst": 42,
-            "longestMs": 217,
-            "pressMs": 12,
-            "stallMs": 217,
-            "stallAt": 27,
-            "gaps200": 1,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.7,
-            "calib": 1.08,
-            "load": 4.8,
+            "worst": 52,
+            "longestMs": 67,
+            "pressMs": 5,
+            "stallMs": 67,
+            "stallAt": 19,
+            "gaps200": 0,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:06:57.576Z",
-              "to": "2026-12-28T10:07:03.293Z",
+              "from": "2026-12-30T01:32:56.493Z",
+              "to": "2026-12-30T01:33:01.968Z",
               "load": [
-                4.7,
-                4.8
+                4.9,
+                5
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 21.2,
-              "othersCores": 3.7
+              "othersSeconds": 17,
+              "othersCores": 3.1
             }
           },
           "reason": null,
@@ -1900,101 +2114,102 @@
       "function": 9,
       "model": "models/8448-Super Car.mpd",
       "verdict": "plays",
-      "freezeMs": 145,
-      "load": 4.8,
+      "freezeMs": 133,
+      "load": 4.9,
       "fps": {
         "median": 60,
-        "worst": 49,
+        "worst": 50,
         "longestMs": 100,
-        "pressMs": 14,
+        "pressMs": 15,
         "stallMs": 100,
-        "stallAt": 485,
+        "stallAt": 477,
         "gaps200": 0,
-        "steps": 490,
-        "frames": 304,
+        "steps": 494,
+        "frames": 306,
         "seconds": 5.3,
-        "calib": 1.08,
-        "load": 4.8,
+        "calib": 0.99,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:07:12.817Z",
-          "to": "2026-12-28T10:07:18.091Z",
+          "from": "2026-12-30T01:33:11.483Z",
+          "to": "2026-12-30T01:33:16.783Z",
           "load": [
-            4.8,
-            4.8
+            4.9,
+            4.7
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 14.8,
-          "othersCores": 2.8
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
         }
       },
       "afterAnother": {
         "after": 2,
         "median": 60,
-        "worst": 46,
-        "longestMs": 100,
-        "pressMs": 6,
-        "stallMs": 100,
-        "stallAt": 87,
+        "worst": 47,
+        "longestMs": 67,
+        "pressMs": 5,
+        "stallMs": 67,
+        "stallAt": 19,
         "gaps200": 0,
-        "steps": 512,
-        "frames": 323,
+        "steps": 514,
+        "frames": 321,
         "seconds": 5.6,
-        "calib": 1.08,
-        "load": 4.6,
+        "calib": 0.99,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:07:21.999Z",
-          "to": "2026-12-28T10:07:27.638Z",
+          "from": "2026-12-30T01:33:20.709Z",
+          "to": "2026-12-30T01:33:26.295Z",
           "load": [
-            4.8,
-            4.6
+            4.7,
+            4.5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 11.3,
-          "othersCores": 2
+          "othersSeconds": 17.2,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 150,
-        "stallAt": 465,
+        "stallMs": 100,
+        "stallAt": 469,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:07:05.404Z",
-          "to": "2026-12-28T10:07:10.713Z",
+          "from": "2026-12-30T01:33:04.060Z",
+          "to": "2026-12-30T01:33:09.388Z",
           "load": [
-            4.8,
-            4.8
+            5,
+            4.9
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "one process, all read anew before each function: the 42115"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 19.7,
-          "othersCores": 3.7
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 89.5,
+          "controlMoved": 90.3,
           "moves": [
             [
               1201,
-              95.4
+              90.3
             ],
             [
               1148,
-              59.2
+              56.7
             ],
             [
               1147,
@@ -2011,6 +2226,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              1187,
+              1.68
+            ]
+          ],
           "eachFrame": [
             [
               436,
@@ -2018,123 +2239,129 @@
               0
             ]
           ],
-          "freezeMs": 138,
-          "load": 4.8,
-          "fps": {
-            "median": 60,
-            "worst": 46,
-            "longestMs": 150,
-            "pressMs": 13,
-            "stallMs": 150,
-            "stallAt": 465,
-            "gaps200": 0,
-            "steps": 492,
-            "frames": 303,
-            "seconds": 5.3,
-            "calib": 1.08,
-            "load": 4.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T10:07:05.404Z",
-              "to": "2026-12-28T10:07:10.713Z",
-              "load": [
-                4.8,
-                4.8
-              ],
-              "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
-              ],
-              "othersSeconds": 19.7,
-              "othersCores": 3.7
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 97.2,
-          "moves": [
-            [
-              1201,
-              97.2
-            ],
-            [
-              1148,
-              60
-            ],
-            [
-              1147,
-              11.2
-            ]
-          ],
-          "stays": [
-            [
-              436,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              436,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 145,
-          "load": 4.8,
+          "freezeMs": 133,
+          "load": 4.9,
           "fps": {
             "median": 60,
             "worst": 49,
             "longestMs": 100,
-            "pressMs": 14,
+            "pressMs": 15,
             "stallMs": 100,
-            "stallAt": 485,
+            "stallAt": 469,
             "gaps200": 0,
-            "steps": 490,
-            "frames": 304,
+            "steps": 487,
+            "frames": 307,
             "seconds": 5.3,
-            "calib": 1.08,
-            "load": 4.8,
+            "calib": 0.99,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:07:12.817Z",
-              "to": "2026-12-28T10:07:18.091Z",
+              "from": "2026-12-30T01:33:04.060Z",
+              "to": "2026-12-30T01:33:09.388Z",
               "load": [
-                4.8,
-                4.8
+                5,
+                4.9
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 14.8,
-              "othersCores": 2.8
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 102.3,
+          "controlMoved": 95.7,
           "moves": [
             [
               1201,
-              88.7
+              95.7
             ],
             [
               1148,
-              55.9
+              59.3
             ],
             [
               1147,
-              12.5
+              11.2
+            ]
+          ],
+          "stays": [
+            [
+              436,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1187,
+              1.67
+            ]
+          ],
+          "eachFrame": [
+            [
+              436,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 126,
+          "load": 4.7,
+          "fps": {
+            "median": 60,
+            "worst": 50,
+            "longestMs": 100,
+            "pressMs": 15,
+            "stallMs": 100,
+            "stallAt": 477,
+            "gaps200": 0,
+            "steps": 494,
+            "frames": 306,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 4.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T01:33:11.483Z",
+              "to": "2026-12-30T01:33:16.783Z",
+              "load": [
+                4.9,
+                4.7
+              ],
+              "jobs": [
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
+              ],
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 84.9,
+          "moves": [
+            [
+              1201,
+              79.1
+            ],
+            [
+              1148,
+              51
+            ],
+            [
+              1147,
+              11.6
             ]
           ],
           "stays": [
@@ -2153,6 +2380,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              1187,
+              1.68
+            ]
+          ],
           "eachFrame": [
             [
               436,
@@ -2160,36 +2393,37 @@
               0
             ]
           ],
-          "freezeMs": 125,
-          "load": 4.3,
+          "freezeMs": 132,
+          "load": 4.5,
           "fps": {
             "median": 60,
-            "worst": 46,
-            "longestMs": 100,
-            "pressMs": 6,
-            "stallMs": 100,
-            "stallAt": 87,
+            "worst": 47,
+            "longestMs": 67,
+            "pressMs": 5,
+            "stallMs": 67,
+            "stallAt": 19,
             "gaps200": 0,
-            "steps": 512,
-            "frames": 323,
+            "steps": 514,
+            "frames": 321,
             "seconds": 5.6,
-            "calib": 1.08,
-            "load": 4.6,
+            "calib": 0.99,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:07:21.999Z",
-              "to": "2026-12-28T10:07:27.638Z",
+              "from": "2026-12-30T01:33:20.709Z",
+              "to": "2026-12-30T01:33:26.295Z",
               "load": [
-                4.8,
-                4.6
+                4.7,
+                4.5
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 11.3,
-              "othersCores": 2
+              "othersSeconds": 17.2,
+              "othersCores": 3.1
             }
           },
           "reason": null,

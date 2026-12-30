@@ -1,68 +1,67 @@
 {
   "set": "42081-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T07:30:34.882Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T22:53:10.394Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
-      "freezeMs": 421,
-      "load": 4.1,
+      "freezeMs": 344,
+      "load": 4.7,
       "fps": {
-        "median": 20,
-        "worst": 18,
-        "longestMs": 150,
-        "pressMs": 43,
-        "stallMs": 150,
-        "stallAt": 354,
+        "median": 23,
+        "worst": 22,
+        "longestMs": 133,
+        "pressMs": 42,
+        "stallMs": 133,
+        "stallAt": 1184,
         "gaps200": 0,
-        "steps": 392,
-        "frames": 212,
-        "seconds": 10.7,
-        "calib": 1.03,
-        "load": 4.4,
+        "steps": 476,
+        "frames": 230,
+        "seconds": 10,
+        "calib": 1.01,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:28:19.643Z",
-          "to": "2026-12-28T07:28:30.434Z",
+          "from": "2026-12-29T22:50:58.243Z",
+          "to": "2026-12-29T22:51:08.338Z",
           "load": [
-            4.1,
-            4.4
+            4.7,
+            4.6
           ],
           "jobs": [
-            "42053-1",
-            "42123-1 with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 32.4,
+          "othersSeconds": 30.4,
           "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 183,
-        "stallAt": 0,
+        "stallMs": 167,
+        "stallAt": 9,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:28:06.530Z",
-          "to": "2026-12-28T07:28:17.498Z",
+          "from": "2026-12-29T22:50:45.902Z",
+          "to": "2026-12-29T22:50:56.098Z",
           "load": [
-            3.9,
-            4
+            4.9,
+            4.7
           ],
           "jobs": [
-            "42113-1",
-            "42122-1 with and without the wider crank rule",
-            "42053-1"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 34.1,
-          "othersCores": 3.1
+          "othersSeconds": 32.6,
+          "othersCores": 3.2
         }
       },
-      "seconds": 26,
+      "seconds": 25,
       "runs": [
         {
           "controlMoved": 66.8,
@@ -81,7 +80,7 @@
             ],
             [
               335,
-              18
+              17.9
             ],
             [
               371,
@@ -102,6 +101,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              559,
+              1.17
+            ]
+          ],
           "eachFrame": [
             [
               464,
@@ -109,38 +114,37 @@
               0
             ]
           ],
-          "freezeMs": 421,
-          "load": 4.1,
+          "freezeMs": 344,
+          "load": 4.7,
           "fps": {
-            "median": 20,
-            "worst": 17,
-            "longestMs": 183,
+            "median": 24,
+            "worst": 19,
+            "longestMs": 167,
             "pressMs": 97,
-            "stallMs": 183,
-            "stallAt": 0,
+            "stallMs": 167,
+            "stallAt": 9,
             "gaps200": 0,
-            "steps": 405,
-            "frames": 216,
-            "seconds": 10.8,
-            "calib": 1.03,
-            "load": 4,
+            "steps": 483,
+            "frames": 233,
+            "seconds": 10,
+            "calib": 1.01,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:28:06.530Z",
-              "to": "2026-12-28T07:28:17.498Z",
+              "from": "2026-12-29T22:50:45.902Z",
+              "to": "2026-12-29T22:50:56.098Z",
               "load": [
-                3.9,
-                4
+                4.9,
+                4.7
               ],
               "jobs": [
-                "42113-1",
-                "42122-1 with and without the wider crank rule",
-                "42053-1"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 34.1,
-              "othersCores": 3.1
+              "othersSeconds": 32.6,
+              "othersCores": 3.2
             }
           },
           "reason": null
@@ -183,6 +187,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              559,
+              1.17
+            ]
+          ],
           "eachFrame": [
             [
               464,
@@ -190,36 +200,36 @@
               0
             ]
           ],
-          "freezeMs": 112,
-          "load": 4.4,
+          "freezeMs": 134,
+          "load": 4.6,
           "fps": {
-            "median": 20,
-            "worst": 18,
-            "longestMs": 150,
-            "pressMs": 43,
-            "stallMs": 150,
-            "stallAt": 354,
+            "median": 23,
+            "worst": 22,
+            "longestMs": 133,
+            "pressMs": 42,
+            "stallMs": 133,
+            "stallAt": 1184,
             "gaps200": 0,
-            "steps": 392,
-            "frames": 212,
-            "seconds": 10.7,
-            "calib": 1.03,
-            "load": 4.4,
+            "steps": 476,
+            "frames": 230,
+            "seconds": 10,
+            "calib": 1.01,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:28:19.643Z",
-              "to": "2026-12-28T07:28:30.434Z",
+              "from": "2026-12-29T22:50:58.243Z",
+              "to": "2026-12-29T22:51:08.338Z",
               "load": [
-                4.1,
-                4.4
+                4.7,
+                4.6
               ],
               "jobs": [
-                "42053-1",
-                "42123-1 with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 32.4,
+              "othersSeconds": 30.4,
               "othersCores": 3
             }
           },
@@ -231,162 +241,62 @@
       "function": 2,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
-      "freezeMs": 130,
-      "load": 4.8,
+      "freezeMs": 112,
+      "load": 4.5,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 29,
+        "pressMs": 31,
         "stallMs": 67,
-        "stallAt": 11,
+        "stallAt": 10,
         "gaps200": 0,
-        "steps": 319,
-        "frames": 319,
-        "seconds": 5.4,
-        "calib": 1.03,
-        "load": 4.9,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:28:40.150Z",
-          "to": "2026-12-28T07:28:45.552Z",
+          "from": "2026-12-29T22:51:10.483Z",
+          "to": "2026-12-29T22:51:15.854Z",
           "load": [
-            4.8,
-            4.9
+            4.7,
+            4.5
           ],
           "jobs": [
-            "42000-1",
-            "42123-1 with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.1,
-          "othersCores": 3.2
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 83,
-        "stallAt": 5,
+        "stallMs": 67,
+        "stallAt": 10,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:28:32.607Z",
-          "to": "2026-12-28T07:28:38.071Z",
+          "from": "2026-12-29T22:51:10.483Z",
+          "to": "2026-12-29T22:51:15.854Z",
           "load": [
-            4.4,
-            4.8
+            4.7,
+            4.5
           ],
           "jobs": [
-            "42000-1",
-            "42123-1 with and without the wider crank rule"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.1,
+          "othersSeconds": 16.5,
           "othersCores": 3.1
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 163.9,
-          "moves": [
-            [
-              464,
-              16.2
-            ],
-            [
-              442,
-              4.8
-            ],
-            [
-              1136,
-              32.4
-            ]
-          ],
-          "stays": [
-            [
-              621,
-              0
-            ],
-            [
-              506,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 460,
-                "moved": 179.3,
-                "shows": [
-                  [
-                    464,
-                    16.2
-                  ],
-                  [
-                    442,
-                    4.8
-                  ],
-                  [
-                    1136,
-                    32.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "eachFrame": [
-            [
-              621,
-              0,
-              0
-            ],
-            [
-              506,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 130,
-          "load": 4.8,
-          "fps": {
-            "median": 60,
-            "worst": 56,
-            "longestMs": 83,
-            "pressMs": 34,
-            "stallMs": 83,
-            "stallAt": 5,
-            "gaps200": 0,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 4.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T07:28:32.607Z",
-              "to": "2026-12-28T07:28:38.071Z",
-              "load": [
-                4.4,
-                4.8
-              ],
-              "jobs": [
-                "42000-1",
-                "42123-1 with and without the wider crank rule"
-              ],
-              "othersSeconds": 17.1,
-              "othersCores": 3.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 165.3,
+          "controlMoved": 167.1,
           "moves": [
             [
               464,
@@ -398,7 +308,7 @@
             ],
             [
               1136,
-              32.1
+              32
             ]
           ],
           "stays": [
@@ -419,25 +329,35 @@
             "played": [
               {
                 "part": 460,
-                "moved": 179.3,
+                "moved": 179.5,
                 "shows": [
                   [
                     464,
-                    16.1
+                    16
                   ],
                   [
                     442,
-                    4.8
+                    4.7
                   ],
                   [
                     1136,
-                    32.2
+                    32
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              460,
+              7.94
+            ],
+            [
+              463,
+              7.94
+            ]
+          ],
           "eachFrame": [
             [
               621,
@@ -450,115 +370,64 @@
               0
             ]
           ],
-          "freezeMs": 107,
-          "load": 4.9,
+          "freezeMs": 112,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 29,
+            "pressMs": 31,
             "stallMs": 67,
-            "stallAt": 11,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 4.9,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:28:40.150Z",
-              "to": "2026-12-28T07:28:45.552Z",
+              "from": "2026-12-29T22:51:10.483Z",
+              "to": "2026-12-29T22:51:15.854Z",
               "load": [
-                4.8,
-                4.9
+                4.7,
+                4.5
               ],
               "jobs": [
-                "42000-1",
-                "42123-1 with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 17.1,
-              "othersCores": 3.2
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
             }
           },
           "reason": null
-        }
-      ]
-    },
-    {
-      "function": 3,
-      "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
-      "verdict": "plays",
-      "freezeMs": 323,
-      "load": 4.5,
-      "fps": {
-        "median": 60,
-        "worst": 57,
-        "longestMs": 67,
-        "pressMs": 31,
-        "stallMs": 67,
-        "stallAt": 10,
-        "gaps200": 0,
-        "steps": 316,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 1.03,
-        "load": 4.5,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-28T07:28:55.301Z",
-          "to": "2026-12-28T07:29:00.652Z",
-          "load": [
-            4.4,
-            4.5
-          ],
-          "jobs": [
-            "42000-1"
-          ],
-          "othersSeconds": 7.6,
-          "othersCores": 1.4
-        }
-      },
-      "stall": {
-        "stallMs": 83,
-        "stallAt": 1,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-28T07:28:47.645Z",
-          "to": "2026-12-28T07:28:52.985Z",
-          "load": [
-            4.9,
-            4.7
-          ],
-          "jobs": [
-            "42000-1",
-            "42123-1 with and without the wider crank rule"
-          ],
-          "othersSeconds": 10.9,
-          "othersCores": 2
-        }
-      },
-      "seconds": 15,
-      "runs": [
+        },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 165.6,
           "moves": [
             [
-              1136,
-              19
+              464,
+              16.1
             ],
             [
-              506,
-              7.8
+              442,
+              4.7
+            ],
+            [
+              1136,
+              32.2
             ]
           ],
           "stays": [
             [
-              464,
+              621,
+              0
+            ],
+            [
+              506,
               0
             ]
           ],
@@ -569,66 +438,145 @@
           "controls": {
             "played": [
               {
-                "part": 553,
-                "moved": 179.3,
+                "part": 460,
+                "moved": 179.4,
                 "shows": [
                   [
-                    1136,
-                    19
+                    464,
+                    16.1
                   ],
                   [
-                    506,
-                    7.8
+                    442,
+                    4.7
+                  ],
+                  [
+                    1136,
+                    32.2
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              460,
+              7.99
+            ],
+            [
+              463,
+              7.99
+            ]
+          ],
           "eachFrame": [
             [
-              464,
+              621,
+              0,
+              0
+            ],
+            [
+              506,
               0,
               0
             ]
           ],
-          "freezeMs": 116,
-          "load": 4.4,
+          "freezeMs": 102,
+          "load": 4.5,
           "fps": {
             "median": 60,
-            "worst": 56,
-            "longestMs": 83,
-            "pressMs": 33,
-            "stallMs": 83,
-            "stallAt": 1,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 31,
+            "stallMs": 67,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.03,
-            "load": 4.7,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:28:47.645Z",
-              "to": "2026-12-28T07:28:52.985Z",
+              "from": "2026-12-29T22:51:17.936Z",
+              "to": "2026-12-29T22:51:23.337Z",
               "load": [
-                4.9,
-                4.7
+                4.5,
+                4.5
               ],
               "jobs": [
-                "42000-1",
-                "42123-1 with and without the wider crank rule"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 10.9,
-              "othersCores": 2
+              "othersSeconds": 18.1,
+              "othersCores": 3.4
             }
           },
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
+      "verdict": "plays",
+      "freezeMs": 289,
+      "load": 4.3,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 34,
+        "stallMs": 67,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-29T22:51:25.402Z",
+          "to": "2026-12-29T22:51:30.758Z",
+          "load": [
+            4.5,
+            4.3
+          ],
+          "jobs": [
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-29T22:51:25.402Z",
+          "to": "2026-12-29T22:51:30.758Z",
+          "load": [
+            4.5,
+            4.3
+          ],
+          "jobs": [
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
+          ],
+          "othersSeconds": 17.1,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 15,
+      "runs": [
         {
-          "controlMoved": 166.8,
+          "controlMoved": 165.1,
           "moves": [
             [
               1136,
@@ -653,7 +601,7 @@
             "played": [
               {
                 "part": 553,
-                "moved": 179.4,
+                "moved": 179.3,
                 "shows": [
                   [
                     1136,
@@ -668,6 +616,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              553,
+              7.92
+            ],
+            [
+              554,
+              7.92
+            ]
+          ],
           "eachFrame": [
             [
               464,
@@ -675,108 +633,51 @@
               0
             ]
           ],
-          "freezeMs": 323,
-          "load": 4.5,
+          "freezeMs": 94,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 31,
+            "pressMs": 34,
             "stallMs": 67,
-            "stallAt": 10,
+            "stallAt": 7,
             "gaps200": 0,
             "steps": 316,
             "frames": 316,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 4.5,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:28:55.301Z",
-              "to": "2026-12-28T07:29:00.652Z",
+              "from": "2026-12-29T22:51:25.402Z",
+              "to": "2026-12-29T22:51:30.758Z",
               "load": [
-                4.4,
-                4.5
+                4.5,
+                4.3
               ],
               "jobs": [
-                "42000-1"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 7.6,
-              "othersCores": 1.4
+              "othersSeconds": 17.1,
+              "othersCores": 3.2
             }
           },
           "reason": null
-        }
-      ]
-    },
-    {
-      "function": 4,
-      "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
-      "verdict": "plays",
-      "freezeMs": 327,
-      "load": 4.3,
-      "fps": {
-        "median": 38,
-        "worst": 36,
-        "longestMs": 100,
-        "pressMs": 42,
-        "stallMs": 100,
-        "stallAt": 5,
-        "gaps200": 0,
-        "steps": 346,
-        "frames": 346,
-        "seconds": 9.1,
-        "calib": 1.03,
-        "load": 4.4,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-28T07:29:02.957Z",
-          "to": "2026-12-28T07:29:12.183Z",
-          "load": [
-            4.5,
-            4.4
-          ],
-          "jobs": [
-            "42000-1"
-          ],
-          "othersSeconds": 13.2,
-          "othersCores": 1.4
-        }
-      },
-      "stall": {
-        "stallMs": 100,
-        "stallAt": 5,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-28T07:29:02.957Z",
-          "to": "2026-12-28T07:29:12.183Z",
-          "load": [
-            4.5,
-            4.4
-          ],
-          "jobs": [
-            "42000-1"
-          ],
-          "othersSeconds": 13.2,
-          "othersCores": 1.4
-        }
-      },
-      "seconds": 23,
-      "runs": [
+        },
         {
-          "controlMoved": 169.6,
+          "controlMoved": 165.3,
           "moves": [
             [
-              315,
-              24.9
+              1136,
+              19.2
             ],
             [
-              243,
-              13.1
+              506,
+              7.9
             ]
           ],
           "stays": [
@@ -792,22 +693,32 @@
           "controls": {
             "played": [
               {
-                "part": 294,
-                "moved": 179.9,
+                "part": 553,
+                "moved": 179.3,
                 "shows": [
                   [
-                    315,
-                    25.6
+                    1136,
+                    19.2
                   ],
                   [
-                    243,
-                    13.5
+                    506,
+                    7.9
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              553,
+              7.97
+            ],
+            [
+              554,
+              7.97
+            ]
+          ],
           "eachFrame": [
             [
               464,
@@ -815,50 +726,111 @@
               0
             ]
           ],
-          "freezeMs": 327,
+          "freezeMs": 289,
           "load": 4.3,
           "fps": {
-            "median": 38,
-            "worst": 36,
-            "longestMs": 100,
-            "pressMs": 42,
-            "stallMs": 100,
-            "stallAt": 5,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 34,
+            "stallMs": 67,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 346,
-            "frames": 346,
-            "seconds": 9.1,
-            "calib": 1.03,
-            "load": 4.4,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:29:02.957Z",
-              "to": "2026-12-28T07:29:12.183Z",
+              "from": "2026-12-29T22:51:33.047Z",
+              "to": "2026-12-29T22:51:38.436Z",
               "load": [
-                4.5,
-                4.4
+                4.3,
+                4.3
               ],
               "jobs": [
-                "42000-1"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 13.2,
-              "othersCores": 1.4
+              "othersSeconds": 20.7,
+              "othersCores": 3.8
             }
           },
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
+      "verdict": "plays",
+      "freezeMs": 294,
+      "load": 4.4,
+      "fps": {
+        "median": 44,
+        "worst": 42,
+        "longestMs": 100,
+        "pressMs": 46,
+        "stallMs": 100,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 377,
+        "frames": 377,
+        "seconds": 8.6,
+        "calib": 1.01,
+        "load": 4.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-29T22:51:51.582Z",
+          "to": "2026-12-29T22:52:00.301Z",
+          "load": [
+            4.4,
+            4.3
+          ],
+          "jobs": [
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
+          ],
+          "othersSeconds": 26.7,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 100,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-29T22:51:40.722Z",
+          "to": "2026-12-29T22:51:49.440Z",
+          "load": [
+            4.2,
+            4.3
+          ],
+          "jobs": [
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
+          ],
+          "othersSeconds": 27,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 22,
+      "runs": [
         {
-          "controlMoved": 169.2,
+          "controlMoved": 177.2,
           "moves": [
             [
               315,
-              24.9
+              23.5
             ],
             [
               243,
-              13.1
+              12.3
             ]
           ],
           "stays": [
@@ -879,17 +851,27 @@
                 "shows": [
                   [
                     315,
-                    25.7
+                    24.1
                   ],
                   [
                     243,
-                    13.5
+                    12.7
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              294,
+              12.72
+            ],
+            [
+              300,
+              12.72
+            ]
+          ],
           "eachFrame": [
             [
               464,
@@ -897,37 +879,130 @@
               0
             ]
           ],
-          "freezeMs": 123,
-          "load": 4.2,
+          "freezeMs": 294,
+          "load": 4.4,
           "fps": {
-            "median": 37,
-            "worst": 34,
+            "median": 44,
+            "worst": 41,
             "longestMs": 100,
             "pressMs": 46,
             "stallMs": 100,
-            "stallAt": 13,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 339,
-            "frames": 340,
-            "seconds": 9.2,
-            "calib": 1.03,
-            "load": 4.2,
+            "steps": 376,
+            "frames": 376,
+            "seconds": 8.6,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:29:14.312Z",
-              "to": "2026-12-28T07:29:23.600Z",
+              "from": "2026-12-29T22:51:40.722Z",
+              "to": "2026-12-29T22:51:49.440Z",
               "load": [
-                4.3,
-                4.2
+                4.2,
+                4.3
               ],
               "jobs": [
-                "42000-1",
-                "8865 function 7 at step part 1"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 20.7,
-              "othersCores": 2.2
+              "othersSeconds": 27,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 177.1,
+          "moves": [
+            [
+              315,
+              23.5
+            ],
+            [
+              243,
+              12.3
+            ]
+          ],
+          "stays": [
+            [
+              464,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 294,
+                "moved": 179.7,
+                "shows": [
+                  [
+                    315,
+                    24.1
+                  ],
+                  [
+                    243,
+                    12.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              294,
+              12.73
+            ],
+            [
+              300,
+              12.73
+            ]
+          ],
+          "eachFrame": [
+            [
+              464,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 113,
+          "load": 4.1,
+          "fps": {
+            "median": 44,
+            "worst": 42,
+            "longestMs": 100,
+            "pressMs": 46,
+            "stallMs": 100,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 377,
+            "frames": 377,
+            "seconds": 8.6,
+            "calib": 1.01,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T22:51:51.582Z",
+              "to": "2026-12-29T22:52:00.301Z",
+              "load": [
+                4.4,
+                4.3
+              ],
+              "jobs": [
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
+              ],
+              "othersSeconds": 26.7,
+              "othersCores": 3.1
             }
           },
           "reason": null
@@ -938,68 +1013,66 @@
       "function": 5,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
-      "freezeMs": 113,
-      "load": 4,
+      "freezeMs": 107,
+      "load": 4.4,
       "fps": {
         "median": 60,
-        "worst": 55,
-        "longestMs": 100,
-        "pressMs": 43,
-        "stallMs": 100,
-        "stallAt": 12,
+        "worst": 56,
+        "longestMs": 83,
+        "pressMs": 41,
+        "stallMs": 83,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 349,
-        "frames": 349,
-        "seconds": 5.9,
-        "calib": 1.03,
-        "load": 4,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:29:33.714Z",
-          "to": "2026-12-28T07:29:39.672Z",
+          "from": "2026-12-29T22:52:02.429Z",
+          "to": "2026-12-29T22:52:07.784Z",
           "load": [
-            4,
-            4
+            4.1,
+            4.4
           ],
           "jobs": [
-            "8865-1",
-            "8865 function 7 at step part 0.25",
-            "8865 function 8 at step part 0.5"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 19.2,
-          "othersCores": 3.2
+          "othersSeconds": 16.2,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 100,
-        "stallAt": 9,
+        "stallMs": 83,
+        "stallAt": 11,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:29:25.717Z",
-          "to": "2026-12-28T07:29:31.604Z",
+          "from": "2026-12-29T22:52:02.429Z",
+          "to": "2026-12-29T22:52:07.784Z",
           "load": [
-            4.2,
-            4.2
+            4.1,
+            4.4
           ],
           "jobs": [
-            "42000-1",
-            "8865 function 7 at step part 0.5",
-            "8865 function 7 at step part 0.25"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 19.4,
-          "othersCores": 3.3
+          "othersSeconds": 16.2,
+          "othersCores": 3
         }
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 156.6,
+          "controlMoved": 176.6,
           "moves": [
             [
               621,
-              106.6
+              98.3
             ]
           ],
           "stays": [
@@ -1016,6 +1089,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              943,
+              78.87
+            ]
+          ],
           "eachFrame": [
             [
               610,
@@ -1028,48 +1107,47 @@
               0
             ]
           ],
-          "freezeMs": 113,
-          "load": 4,
+          "freezeMs": 107,
+          "load": 4.4,
           "fps": {
             "median": 60,
-            "worst": 54,
-            "longestMs": 100,
+            "worst": 56,
+            "longestMs": 83,
             "pressMs": 41,
-            "stallMs": 100,
-            "stallAt": 9,
+            "stallMs": 83,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 343,
-            "frames": 343,
-            "seconds": 5.8,
-            "calib": 1.03,
-            "load": 4.2,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:29:25.717Z",
-              "to": "2026-12-28T07:29:31.604Z",
+              "from": "2026-12-29T22:52:02.429Z",
+              "to": "2026-12-29T22:52:07.784Z",
               "load": [
-                4.2,
-                4.2
+                4.1,
+                4.4
               ],
               "jobs": [
-                "42000-1",
-                "8865 function 7 at step part 0.5",
-                "8865 function 7 at step part 0.25"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 19.4,
-              "othersCores": 3.3
+              "othersSeconds": 16.2,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 137.8,
+          "controlMoved": 174.5,
           "moves": [
             [
               621,
-              108.9
+              98.5
             ]
           ],
           "stays": [
@@ -1086,6 +1164,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              943,
+              78.81
+            ]
+          ],
           "eachFrame": [
             [
               610,
@@ -1098,38 +1182,37 @@
               0
             ]
           ],
-          "freezeMs": 109,
-          "load": 4,
+          "freezeMs": 107,
+          "load": 4.1,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 100,
-            "pressMs": 43,
-            "stallMs": 100,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 41,
+            "stallMs": 83,
             "stallAt": 12,
             "gaps200": 0,
-            "steps": 349,
-            "frames": 349,
-            "seconds": 5.9,
-            "calib": 1.03,
-            "load": 4,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:29:33.714Z",
-              "to": "2026-12-28T07:29:39.672Z",
+              "from": "2026-12-29T22:52:09.876Z",
+              "to": "2026-12-29T22:52:15.232Z",
               "load": [
-                4,
-                4
+                4.4,
+                4.3
               ],
               "jobs": [
-                "8865-1",
-                "8865 function 7 at step part 0.25",
-                "8865 function 8 at step part 0.5"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 19.2,
-              "othersCores": 3.2
+              "othersSeconds": 16,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -1140,123 +1223,62 @@
       "function": 6,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
-      "freezeMs": 110,
-      "load": 3.9,
+      "freezeMs": 100,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
         "pressMs": 36,
         "stallMs": 67,
-        "stallAt": 13,
+        "stallAt": 6,
         "gaps200": 0,
-        "steps": 319,
-        "frames": 320,
-        "seconds": 5.4,
-        "calib": 1.03,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 1.01,
         "load": 4.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:29:41.778Z",
-          "to": "2026-12-28T07:29:47.186Z",
+          "from": "2026-12-29T22:52:17.318Z",
+          "to": "2026-12-29T22:52:22.683Z",
           "load": [
-            4,
+            4.1,
             4.1
           ],
           "jobs": [
-            "8865-1",
-            "8865 function 8 at step part 0.5",
-            "8865 function 8 at step part 0.25"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.5,
-          "othersCores": 3.2
+          "othersSeconds": 18.4,
+          "othersCores": 3.4
         }
       },
       "stall": {
         "stallMs": 67,
-        "stallAt": 13,
+        "stallAt": 6,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:29:41.778Z",
-          "to": "2026-12-28T07:29:47.186Z",
+          "from": "2026-12-29T22:52:17.318Z",
+          "to": "2026-12-29T22:52:22.683Z",
           "load": [
-            4,
+            4.1,
             4.1
           ],
           "jobs": [
-            "8865-1",
-            "8865 function 8 at step part 0.5",
-            "8865 function 8 at step part 0.25"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.5,
-          "othersCores": 3.2
+          "othersSeconds": 18.4,
+          "othersCores": 3.4
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.5,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 1098,
-                "moved": 179.5,
-                "shows": [
-                  [
-                    1098,
-                    179.5
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 108,
-          "load": 3.9,
-          "fps": {
-            "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 36,
-            "stallMs": 67,
-            "stallAt": 13,
-            "gaps200": 0,
-            "steps": 319,
-            "frames": 320,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 4.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T07:29:41.778Z",
-              "to": "2026-12-28T07:29:47.186Z",
-              "load": [
-                4,
-                4.1
-              ],
-              "jobs": [
-                "8865-1",
-                "8865 function 8 at step part 0.5",
-                "8865 function 8 at step part 0.25"
-              ],
-              "othersSeconds": 17.5,
-              "othersCores": 3.2
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.8,
+          "controlMoved": 165.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1278,38 +1300,131 @@
             ],
             "all": true
           },
-          "freezeMs": 110,
-          "load": 3.9,
+          "turned": [
+            [
+              1098,
+              7.93
+            ],
+            [
+              1064,
+              7.93
+            ],
+            [
+              1081,
+              7.93
+            ],
+            [
+              1115,
+              7.93
+            ]
+          ],
+          "freezeMs": 100,
+          "load": 4.1,
           "fps": {
             "median": 60,
-            "worst": 56,
+            "worst": 57,
             "longestMs": 67,
-            "pressMs": 38,
+            "pressMs": 36,
             "stallMs": 67,
-            "stallAt": 11,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.4,
-            "calib": 1.03,
-            "load": 3.9,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:29:49.263Z",
-              "to": "2026-12-28T07:29:54.671Z",
+              "from": "2026-12-29T22:52:17.318Z",
+              "to": "2026-12-29T22:52:22.683Z",
               "load": [
-                3.9,
-                3.9
+                4.1,
+                4.1
               ],
               "jobs": [
-                "8865-1",
-                "8865 function 7 at step part 1",
-                "8865 function 7 at step part 0.5"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 18.1,
-              "othersCores": 3.3
+              "othersSeconds": 18.4,
+              "othersCores": 3.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 165.3,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 1098,
+                "moved": 179.3,
+                "shows": [
+                  [
+                    1098,
+                    179.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              1098,
+              7.92
+            ],
+            [
+              1064,
+              7.92
+            ],
+            [
+              1081,
+              7.92
+            ],
+            [
+              1115,
+              7.92
+            ]
+          ],
+          "freezeMs": 100,
+          "load": 4,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 36,
+            "stallMs": 67,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T22:52:24.746Z",
+              "to": "2026-12-29T22:52:30.100Z",
+              "load": [
+                4.1,
+                4.1
+              ],
+              "jobs": [
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
+              ],
+              "othersSeconds": 16.9,
+              "othersCores": 3.1
             }
           },
           "reason": null
@@ -1320,64 +1435,62 @@
       "function": 7,
       "model": "omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd",
       "verdict": "plays",
-      "freezeMs": 285,
-      "load": 3.7,
+      "freezeMs": 252,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 20,
+        "pressMs": 22,
         "stallMs": 33,
         "stallAt": 11,
         "gaps200": 0,
-        "steps": 1024,
-        "frames": 1024,
+        "steps": 1026,
+        "frames": 1026,
         "seconds": 17.1,
-        "calib": 1.03,
-        "load": 3.8,
+        "calib": 1.01,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T07:29:56.763Z",
-          "to": "2026-12-28T07:30:13.878Z",
+          "from": "2026-12-29T22:52:32.162Z",
+          "to": "2026-12-29T22:52:49.312Z",
           "load": [
-            3.9,
-            3.8
+            4,
+            3.9
           ],
           "jobs": [
-            "8865-1",
-            "8865 function 7 at step part 0.25",
-            "8466-1"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 53.7,
-          "othersCores": 3.1
+          "othersSeconds": 56.9,
+          "othersCores": 3.3
         }
       },
       "stall": {
-        "stallMs": 33,
-        "stallAt": 11,
+        "stallMs": 50,
+        "stallAt": 1,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T07:29:56.763Z",
-          "to": "2026-12-28T07:30:13.878Z",
+          "from": "2026-12-29T22:52:51.554Z",
+          "to": "2026-12-29T22:53:08.679Z",
           "load": [
-            3.9,
+            3.7,
             3.8
           ],
           "jobs": [
-            "8865-1",
-            "8865 function 7 at step part 0.25",
-            "8466-1"
+            "third worker: three slow rows again on two heads",
+            "42100-1 6, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 53.7,
-          "othersCores": 3.1
+          "othersSeconds": 55.8,
+          "othersCores": 3.3
         }
       },
       "seconds": 39,
       "runs": [
         {
-          "controlMoved": 166.6,
+          "controlMoved": 165.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1390,23 +1503,23 @@
             "played": [
               {
                 "part": 1160,
-                "moved": 179.5,
+                "moved": 179.7,
                 "offHome": 0,
                 "shows": [
                   [
                     1160,
-                    179.5
+                    179.7
                   ]
                 ]
               },
               {
                 "part": 1161,
-                "moved": 179.6,
+                "moved": 179.7,
                 "offHome": 0,
                 "shows": [
                   [
                     1161,
-                    179.6
+                    179.7
                   ]
                 ]
               },
@@ -1418,101 +1531,6 @@
                   [
                     1163,
                     179.4
-                  ]
-                ]
-              },
-              {
-                "part": 1165,
-                "moved": 179.8,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1165,
-                    179.8
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 123,
-          "load": 3.8,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 20,
-            "stallMs": 33,
-            "stallAt": 11,
-            "gaps200": 0,
-            "steps": 1024,
-            "frames": 1024,
-            "seconds": 17.1,
-            "calib": 1.03,
-            "load": 3.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T07:29:56.763Z",
-              "to": "2026-12-28T07:30:13.878Z",
-              "load": [
-                3.9,
-                3.8
-              ],
-              "jobs": [
-                "8865-1",
-                "8865 function 7 at step part 0.25",
-                "8466-1"
-              ],
-              "othersSeconds": 53.7,
-              "othersCores": 3.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 167.3,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "1 of 4"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 1160,
-                "moved": 179.8,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1160,
-                    179.8
-                  ]
-                ]
-              },
-              {
-                "part": 1161,
-                "moved": 179.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1161,
-                    179.3
-                  ]
-                ]
-              },
-              {
-                "part": 1163,
-                "moved": 179.5,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1163,
-                    179.5
                   ]
                 ]
               },
@@ -1530,37 +1548,167 @@
             ],
             "all": true
           },
-          "freezeMs": 285,
+          "turned": [
+            [
+              1160,
+              6.74
+            ],
+            [
+              1161,
+              6.28
+            ],
+            [
+              1163,
+              6.28
+            ],
+            [
+              1165,
+              6.28
+            ]
+          ],
+          "freezeMs": 99,
           "load": 3.7,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 18,
+            "pressMs": 22,
             "stallMs": 33,
             "stallAt": 11,
             "gaps200": 0,
-            "steps": 1019,
-            "frames": 1019,
-            "seconds": 17,
-            "calib": 1.03,
+            "steps": 1026,
+            "frames": 1026,
+            "seconds": 17.1,
+            "calib": 1.01,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T22:52:32.162Z",
+              "to": "2026-12-29T22:52:49.312Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
+              ],
+              "othersSeconds": 56.9,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 4"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 1160,
+                "moved": 179.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1160,
+                    179.6
+                  ]
+                ]
+              },
+              {
+                "part": 1161,
+                "moved": 179.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1161,
+                    179.4
+                  ]
+                ]
+              },
+              {
+                "part": 1163,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1163,
+                    179.3
+                  ]
+                ]
+              },
+              {
+                "part": 1165,
+                "moved": 179.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1165,
+                    179.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              1160,
+              6.75
+            ],
+            [
+              1161,
+              6.28
+            ],
+            [
+              1163,
+              6.28
+            ],
+            [
+              1165,
+              6.28
+            ]
+          ],
+          "freezeMs": 252,
+          "load": 3.8,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 23,
+            "stallMs": 50,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 1024,
+            "frames": 1024,
+            "seconds": 17.1,
+            "calib": 1.01,
             "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T07:30:16.149Z",
-              "to": "2026-12-28T07:30:33.181Z",
+              "from": "2026-12-29T22:52:51.554Z",
+              "to": "2026-12-29T22:53:08.679Z",
               "load": [
-                3.8,
+                3.7,
                 3.8
               ],
               "jobs": [
-                "8466-1",
-                "8217-1, slides held only where they stood at their end"
+                "third worker: three slow rows again on two heads",
+                "42100-1 6, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 37.9,
-              "othersCores": 2.2
+              "othersSeconds": 55.8,
+              "othersCores": 3.3
             }
           },
           "reason": null

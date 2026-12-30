@@ -1,8 +1,8 @@
 {
   "set": "42114-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T03:32:06.979Z",
-  "load": 11.7,
+  "commit": "6845be051",
+  "date": "2026-12-29T18:53:49.059Z",
+  "load": 6.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -12,52 +12,51 @@
   },
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "parts": 2135,
-  "seconds": 132,
+  "seconds": 111,
   "functions": [
     {
       "function": 1,
       "does": "The XL motor in the rear frame, just behind the articulation, drives all six wheels through the gearbox: the gearbox's output runs back to a centre differential, which drives the front axle's differential through a shaft with universal joints across the articulation, and both rear axles' differentials by a shaft running back between them, to the portal hubs.",
       "verdict": "shown",
       "fps": {
-        "median": 18,
-        "worst": 18,
-        "longestMs": 167,
-        "pressMs": 52,
-        "stallMs": 167,
-        "stallAt": 2,
+        "median": 34,
+        "worst": 34,
+        "longestMs": 133,
+        "pressMs": 47,
+        "stallMs": 133,
+        "stallAt": 1,
         "gaps200": 0,
-        "steps": 28,
-        "frames": 29,
-        "seconds": 1.5,
-        "calib": 1.02,
-        "load": 10.8,
+        "steps": 44,
+        "frames": 45,
+        "seconds": 1.3,
+        "calib": 1.01,
+        "load": 6.9,
         "cores": 12,
         "pages": 2,
-        "loaded": true,
+        "loaded": false,
         "beside": {
-          "from": "2026-12-28T03:32:18.970Z",
-          "to": "2026-12-28T03:32:20.636Z",
+          "from": "2026-12-29T18:53:58.798Z",
+          "to": "2026-12-29T18:54:00.256Z",
           "load": [
-            10.8,
-            10.8
+            7.1,
+            6.9
           ],
           "jobs": [
-            "42082-1 5, new closing with its bound",
-            "8865-1",
-            "sweep 8464-1",
-            "pawls: the string's side of the drum",
-            "third worker: all turned controls against no reading, 186 sets"
+            "sweep 8837-1",
+            "named tests of the motor's end, part 1 of 3",
+            "42131-1 6, step part 0.5, cut-off 0.001",
+            "the 8275 round a full circle"
           ],
-          "othersSeconds": 10.9,
-          "othersCores": 6.5
+          "othersSeconds": 8.5,
+          "othersCores": 5.8
         }
       },
       "msOneCall": null,
-      "msPerStep": 32,
+      "msPerStep": 31,
       "time": {
-        "open": 6,
+        "open": 5,
         "collisions": 0,
-        "first": 4,
+        "first": 2,
         "reach": 0,
         "A": 3,
         "B": 2
@@ -69,50 +68,50 @@
           "control": "p427 22172",
           "way": 1,
           "asked": 1.5,
-          "went": 1.567,
-          "ms": 1430,
+          "went": 1.51,
+          "ms": 1345,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p275 6573": [
-              0.01,
-              29.91
+              0,
+              28.83
             ],
             "p84 65414": [
-              0.03,
-              12.83
+              0.01,
+              12.37
             ],
             "p318 65414": [
-              0.02,
-              12.83
+              0.01,
+              12.37
             ],
             "p2352 65414": [
               0,
-              12.82
+              12.36
             ],
             "p4615 15038": [
-              0.07,
-              4.24
+              0.05,
+              4.09
             ],
             "p4616 15038": [
-              0.07,
-              4.28
+              0.05,
+              4.13
             ],
             "p4617 15038": [
               0,
-              4.28
+              4.12
             ],
             "p4621 15038": [
-              0.07,
-              4.31
+              0.05,
+              4.16
             ],
             "p4622 15038": [
-              0.07,
-              4.27
+              0.05,
+              4.12
             ],
             "p4623 15038": [
               0,
-              4.27
+              4.11
             ]
           }
         },
@@ -120,50 +119,50 @@
           "control": "p427 22172",
           "way": -1,
           "asked": 1.5,
-          "went": -1.571,
-          "ms": 1185,
+          "went": -1.538,
+          "ms": 1328,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p275 6573": [
-              0.01,
-              29.99
+              0,
+              29.36
             ],
             "p84 65414": [
-              0.02,
-              12.85
+              0.01,
+              12.58
             ],
             "p318 65414": [
               0.01,
-              12.85
+              12.58
             ],
             "p2352 65414": [
               0,
-              12.86
+              12.59
             ],
             "p4615 15038": [
-              0.07,
-              4.26
+              0.05,
+              4.17
             ],
             "p4616 15038": [
-              0.07,
-              4.29
+              0.05,
+              4.2
             ],
             "p4617 15038": [
               0,
-              4.3
+              4.2
             ],
             "p4621 15038": [
-              0.07,
-              4.31
+              0.05,
+              4.22
             ],
             "p4622 15038": [
-              0.07,
-              4.28
+              0.05,
+              4.19
             ],
             "p4623 15038": [
               0,
-              4.28
+              4.19
             ]
           }
         }
@@ -175,44 +174,43 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 18,
-            "worst": 18,
-            "longestMs": 167,
-            "pressMs": 52,
-            "stallMs": 167,
-            "stallAt": 2,
+            "median": 34,
+            "worst": 34,
+            "longestMs": 133,
+            "pressMs": 47,
+            "stallMs": 133,
+            "stallAt": 1,
             "gaps200": 0,
-            "steps": 28,
-            "frames": 29,
-            "seconds": 1.5,
-            "calib": 1.02,
-            "load": 10.8,
+            "steps": 44,
+            "frames": 45,
+            "seconds": 1.3,
+            "calib": 1.01,
+            "load": 6.9,
             "cores": 12,
             "pages": 2,
-            "loaded": true,
+            "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:32:18.970Z",
-              "to": "2026-12-28T03:32:20.636Z",
+              "from": "2026-12-29T18:53:58.798Z",
+              "to": "2026-12-29T18:54:00.256Z",
               "load": [
-                10.8,
-                10.8
+                7.1,
+                6.9
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "8865-1",
-                "sweep 8464-1",
-                "pawls: the string's side of the drum",
-                "third worker: all turned controls against no reading, 186 sets"
+                "sweep 8837-1",
+                "named tests of the motor's end, part 1 of 3",
+                "42131-1 6, step part 0.5, cut-off 0.001",
+                "the 8275 round a full circle"
               ],
-              "othersSeconds": 10.9,
-              "othersCores": 6.5
+              "othersSeconds": 8.5,
+              "othersCores": 5.8
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0.02,
-            109.417
+            95.436
           ],
           "moved": [
             "p275 6573",
@@ -228,44 +226,44 @@
           ],
           "went": {
             "p275 6573": [
-              0.01,
-              36.45
+              0,
+              31.8
             ],
             "p84 65414": [
-              0.02,
-              15.64
+              0.01,
+              13.64
             ],
             "p318 65414": [
-              0.02,
-              15.64
+              0.01,
+              13.64
             ],
             "p2352 65414": [
               0,
-              15.62
+              13.63
             ],
             "p4615 15038": [
-              0.08,
-              5.17
+              0.05,
+              4.51
             ],
             "p4616 15038": [
-              0.08,
-              5.22
+              0.05,
+              4.55
             ],
             "p4617 15038": [
               0,
-              5.22
+              4.55
             ],
             "p4621 15038": [
-              0.08,
-              5.26
+              0.05,
+              4.59
             ],
             "p4622 15038": [
-              0.08,
-              5.21
+              0.05,
+              4.54
             ],
             "p4623 15038": [
               0,
-              5.2
+              4.54
             ]
           },
           "staysWent": {},
@@ -273,52 +271,54 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 11
     },
     {
       "function": 2,
       "does": "The L motor beside the XL motor shifts the gearbox: it turns a changeover rotary catch, which slides the gearbox's driving rings to give three forward speeds and reverse (1, 2, 3, R), and a further position that sends the XL motor's drive to the dump body's actuators instead of the wheels.",
       "verdict": "shown",
       "fps": {
-        "median": 19,
-        "worst": 3,
-        "longestMs": 1050,
-        "pressMs": 11,
-        "stallMs": 1050,
-        "stallAt": 519,
+        "median": 27,
+        "worst": 22,
+        "longestMs": 500,
+        "pressMs": 23,
+        "stallMs": 500,
+        "stallAt": 537,
         "gaps200": 2,
-        "steps": 65,
-        "frames": 75,
-        "seconds": 3.4,
-        "calib": 1.03,
-        "load": 6.3,
+        "steps": 64,
+        "frames": 63,
+        "seconds": 2.2,
+        "calib": 1,
+        "load": 7.7,
         "cores": 12,
-        "pages": 1,
+        "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:16:22.955Z",
-          "to": "2026-12-28T05:16:26.418Z",
+          "from": "2026-12-29T18:54:14.007Z",
+          "to": "2026-12-29T18:54:16.302Z",
           "load": [
-            6.3,
-            6.3
+            7.8,
+            7.7
           ],
           "jobs": [
-            "8002-1",
-            "42131-1 all, new closing with its bound and the racks' weight"
+            "named tests of the motor's end, part 1 of 3",
+            "the 8275 round a full circle",
+            "sweep 8856-1",
+            "42131-1 6, step part 0.5, cut-off 0.001"
           ],
-          "othersSeconds": 11.2,
-          "othersCores": 3.2
+          "othersSeconds": 11.8,
+          "othersCores": 5.1
         }
       },
       "msOneCall": null,
-      "msPerStep": 95,
+      "msPerStep": 54,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
-        "reach": 4,
-        "A": 8,
-        "B": 4
+        "reach": 3,
+        "A": 5,
+        "B": 2
       },
       "stop": null,
       "stops": [],
@@ -327,14 +327,14 @@
           "control": "p602 22169",
           "way": 1,
           "asked": 1.5,
-          "went": 1.513,
-          "ms": 4114,
+          "went": 1.515,
+          "ms": 2332,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p129 35188": [
               0,
-              86.69
+              86.81
             ],
             "p120 18947": [
               10,
@@ -355,14 +355,14 @@
           "way": -1,
           "ringShifted": true,
           "asked": 1.5,
-          "went": -1.501,
-          "ms": 3122,
+          "went": -1.51,
+          "ms": 2091,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p129 35188": [
               0,
-              86.01
+              86.51
             ],
             "p120 18947": [
               10,
@@ -386,43 +386,43 @@
           "cameraTurns": 3,
           "motor": true,
           "fps": {
-            "median": 19,
-            "worst": 2,
-            "longestMs": 1083,
-            "pressMs": 12,
-            "stallMs": 1083,
-            "stallAt": 518,
+            "median": 27,
+            "worst": 22,
+            "longestMs": 500,
+            "pressMs": 23,
+            "stallMs": 500,
+            "stallAt": 537,
             "gaps200": 2,
-            "steps": 69,
-            "frames": 92,
-            "seconds": 3.8,
-            "calib": 0.99,
-            "load": 11,
+            "steps": 64,
+            "frames": 63,
+            "seconds": 2.2,
+            "calib": 1,
+            "load": 7.7,
             "cores": 12,
             "pages": 2,
-            "loaded": true,
+            "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:32:38.243Z",
-              "to": "2026-12-28T03:32:42.091Z",
+              "from": "2026-12-29T18:54:14.007Z",
+              "to": "2026-12-29T18:54:16.302Z",
               "load": [
-                10.8,
-                11
+                7.8,
+                7.7
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "sweep 8464-1",
-                "third worker: all turned controls against no reading, 186 sets",
-                "second worker: 42070's meshes"
+                "named tests of the motor's end, part 1 of 3",
+                "the 8275 round a full circle",
+                "sweep 8856-1",
+                "42131-1 6, step part 0.5, cut-off 0.001"
               ],
-              "othersSeconds": 23.9,
-              "othersCores": 6.2
+              "othersSeconds": 11.8,
+              "othersCores": 5.1
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            104.307
+            98.686
           ],
           "moved": [
             "p129 35188",
@@ -433,7 +433,7 @@
           "went": {
             "p129 35188": [
               0,
-              104.31
+              98.69
             ],
             "p120 18947": [
               10,
@@ -453,107 +453,43 @@
           "stops": []
         }
       ],
-      "seconds": 21,
-      "fpsFirst": {
-        "median": 19,
-        "worst": 2,
-        "longestMs": 1083,
-        "pressMs": 12,
-        "stallMs": 1083,
-        "stallAt": 518,
-        "gaps200": 2,
-        "steps": 69,
-        "frames": 92,
-        "seconds": 3.8,
-        "calib": 0.99,
-        "load": 11,
-        "cores": 12,
-        "pages": 2,
-        "loaded": true,
-        "beside": {
-          "from": "2026-12-28T03:32:38.243Z",
-          "to": "2026-12-28T03:32:42.091Z",
-          "load": [
-            10.8,
-            11
-          ],
-          "jobs": [
-            "42082-1 5, new closing with its bound",
-            "sweep 8464-1",
-            "third worker: all turned controls against no reading, 186 sets",
-            "second worker: 42070's meshes"
-          ],
-          "othersSeconds": 23.9,
-          "othersCores": 6.2
-        }
-      },
-      "fpsAgain": {
-        "median": 19,
-        "worst": 3,
-        "longestMs": 1050,
-        "pressMs": 11,
-        "stallMs": 1050,
-        "stallAt": 519,
-        "gaps200": 2,
-        "steps": 65,
-        "frames": 75,
-        "seconds": 3.4,
-        "calib": 1.03,
-        "load": 6.3,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-28T05:16:22.955Z",
-          "to": "2026-12-28T05:16:26.418Z",
-          "load": [
-            6.3,
-            6.3
-          ],
-          "jobs": [
-            "8002-1",
-            "42131-1 all, new closing with its bound and the racks' weight"
-          ],
-          "othersSeconds": 11.2,
-          "othersCores": 3.2
-        }
-      }
+      "seconds": 16
     },
     {
       "function": 3,
       "does": "With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back.",
       "verdict": "shown",
       "fps": {
-        "median": 20,
+        "median": 21,
         "worst": 15,
         "longestMs": 433,
-        "pressMs": 94,
+        "pressMs": 108,
         "stallMs": 433,
-        "stallAt": 985,
+        "stallAt": 986,
         "gaps200": 2,
-        "steps": 114,
-        "frames": 113,
-        "seconds": 5.5,
-        "calib": 1,
-        "load": 10,
+        "steps": 116,
+        "frames": 115,
+        "seconds": 5.1,
+        "calib": 1.02,
+        "load": 8,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T03:32:53.623Z",
-          "to": "2026-12-28T03:32:59.233Z",
+          "from": "2026-12-29T18:54:26.817Z",
+          "to": "2026-12-29T18:54:32.007Z",
           "load": [
-            10.5,
-            10
+            8.3,
+            8
           ],
           "jobs": [
-            "42082-1 5, new closing with its bound",
-            "sweep 8464-1",
-            "8880-1",
-            "third worker: all turned controls against no reading, 186 sets"
+            "named tests of the motor's end, part 1 of 3",
+            "the 8275 round a full circle",
+            "sweep 8856-1",
+            "42131-1 6, step part 0.5, cut-off 0.001"
           ],
-          "othersSeconds": 29.9,
-          "othersCores": 5.3
+          "othersSeconds": 23.9,
+          "othersCores": 4.6
         }
       },
       "decidedBy": [
@@ -563,14 +499,14 @@
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4164 42114 - 62274c02 against p4163 u9487c01 turned 0.08 degrees, 0.07 predicted (rate 0.000674, turn 1.9)"
       ],
       "msOneCall": null,
-      "msPerStep": 35,
+      "msPerStep": 59,
       "time": {
         "open": 5,
         "collisions": 0,
-        "first": 3,
+        "first": 1,
         "reach": 0,
-        "A": 3,
-        "B": 6
+        "A": 4,
+        "B": 5
       },
       "stop": null,
       "stops": [],
@@ -579,22 +515,26 @@
           "control": "p427 22172",
           "way": 1,
           "asked": 0.92,
-          "went": 0.922,
-          "ms": 928,
+          "went": 0.924,
+          "ms": 1564,
           "msOneCall": null,
           "stops": [],
+          "passed": [
+            "407/4170",
+            "413/4170"
+          ],
           "moved": {
             "p779 32198": [
               0,
-              52.8
+              52.92
             ],
             "p808 4519": [
               0.01,
-              52.8
+              52.92
             ],
             "p839 4519": [
               0.01,
-              52.8
+              52.92
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
               0.54,
@@ -622,33 +562,33 @@
           "control": "p427 22172",
           "way": -1,
           "asked": 1.8,
-          "went": -1.903,
-          "ms": 1725,
+          "went": -1.9,
+          "ms": 1928,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p779 32198": [
               0,
-              109.05
+              108.85
             ],
             "p808 4519": [
               0.01,
-              109.05
+              108.85
             ],
             "p839 4519": [
               0.01,
-              109.05
+              108.85
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
-              0.97,
+              0.96,
               0.08
             ],
             "p4164 42114 - 62274c02 against p4163 u9487c01": [
-              0.97,
+              0.96,
               0.08
             ],
             "p4170 15458": [
-              2.49,
+              2.48,
               0.25
             ],
             "p4615 15038": [
@@ -669,76 +609,74 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 20,
+            "median": 21,
             "worst": 15,
             "longestMs": 433,
-            "pressMs": 94,
+            "pressMs": 108,
             "stallMs": 433,
-            "stallAt": 985,
+            "stallAt": 986,
             "gaps200": 2,
-            "steps": 114,
-            "frames": 113,
-            "seconds": 5.5,
-            "calib": 1,
-            "load": 10,
+            "steps": 116,
+            "frames": 115,
+            "seconds": 5.1,
+            "calib": 1.02,
+            "load": 8,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:32:53.623Z",
-              "to": "2026-12-28T03:32:59.233Z",
+              "from": "2026-12-29T18:54:26.817Z",
+              "to": "2026-12-29T18:54:32.007Z",
               "load": [
-                10.5,
-                10
+                8.3,
+                8
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "sweep 8464-1",
-                "8880-1",
-                "third worker: all turned controls against no reading, 186 sets"
+                "named tests of the motor's end, part 1 of 3",
+                "the 8275 round a full circle",
+                "sweep 8856-1",
+                "42131-1 6, step part 0.5, cut-off 0.001"
               ],
-              "othersSeconds": 29.9,
-              "othersCores": 5.3
+              "othersSeconds": 23.9,
+              "othersCores": 4.6
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            113.351
+            107.393
           ],
           "moved": [
             "p779 32198",
             "p808 4519",
             "p839 4519",
-            "p4157 42114 - 62274c02 against p4156 u9487c01",
-            "p4164 42114 - 62274c02 against p4163 u9487c01",
             "p4170 15458"
           ],
           "went": {
             "p779 32198": [
               0,
-              113.35
+              107.39
             ],
             "p808 4519": [
               0.01,
-              113.35
+              107.39
             ],
             "p839 4519": [
               0.01,
-              113.35
+              107.39
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
-              1,
+              0.95,
               0.08
             ],
             "p4164 42114 - 62274c02 against p4163 u9487c01": [
-              1,
+              0.95,
               0.08
             ],
             "p4170 15458": [
-              2.58,
-              0.26
+              2.45,
+              0.25
             ]
           },
           "staysWent": {
@@ -758,7 +696,7 @@
           ]
         }
       ],
-      "seconds": 17
+      "seconds": 16
     },
     {
       "function": 5,
@@ -766,36 +704,35 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 55,
-        "worst": 49,
-        "longestMs": 100,
-        "pressMs": 36,
-        "stallMs": 100,
-        "stallAt": 749,
+        "median": 57,
+        "worst": 50,
+        "longestMs": 83,
+        "pressMs": 35,
+        "stallMs": 83,
+        "stallAt": 735,
         "gaps200": 0,
         "steps": 29,
-        "frames": 308,
-        "seconds": 5.5,
-        "calib": 1.03,
-        "load": 9.7,
+        "frames": 301,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 7.8,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T03:33:07.320Z",
-          "to": "2026-12-28T03:33:18.556Z",
+          "from": "2026-12-29T18:54:38.994Z",
+          "to": "2026-12-29T18:54:49.980Z",
           "load": [
-            10.3,
-            9.7
+            7.8,
+            7.8
           ],
           "jobs": [
-            "42082-1 5, new closing with its bound",
-            "sweep 8464-1",
-            "8880-1",
-            "third worker: all turned controls against no reading, 186 sets"
+            "named tests of the motor's end, part 1 of 3",
+            "sweep 8856-1",
+            "42131-1 6, step part 0.5, cut-off 0.001"
           ],
-          "othersSeconds": 64,
-          "othersCores": 5.7
+          "othersSeconds": 51.8,
+          "othersCores": 4.7
         }
       },
       "letGo": {
@@ -803,15 +740,15 @@
         "longestMs": 17,
         "ms": 39
       },
-      "msOneCall": 340,
-      "msNextCall": 23,
-      "msPerStep": 25,
+      "msOneCall": 83,
+      "msNextCall": 18,
+      "msPerStep": 21,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
-        "A": 1,
+        "reach": 1,
+        "A": 0,
         "B": 11
       },
       "stop": {
@@ -836,9 +773,9 @@
             "went": 0
           },
           "went": 0.22,
-          "ms": 474,
-          "msOneCall": 340,
-          "msNextCall": 23,
+          "ms": 194,
+          "msOneCall": 83,
+          "msNextCall": 18,
           "stops": [
             "411/2085"
           ],
@@ -858,9 +795,9 @@
             "went": 0
           },
           "went": -0.22,
-          "ms": 116,
-          "msOneCall": 18,
-          "msNextCall": 20,
+          "ms": 79,
+          "msOneCall": 14,
+          "msNextCall": 18,
           "stops": [
             "411/2085"
           ],
@@ -880,36 +817,35 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 55,
-            "worst": 49,
-            "longestMs": 100,
-            "pressMs": 36,
-            "stallMs": 100,
-            "stallAt": 749,
+            "median": 57,
+            "worst": 50,
+            "longestMs": 83,
+            "pressMs": 35,
+            "stallMs": 83,
+            "stallAt": 735,
             "gaps200": 0,
             "steps": 29,
-            "frames": 308,
-            "seconds": 5.5,
-            "calib": 1.03,
-            "load": 9.7,
+            "frames": 301,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 7.8,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:33:07.320Z",
-              "to": "2026-12-28T03:33:18.556Z",
+              "from": "2026-12-29T18:54:38.994Z",
+              "to": "2026-12-29T18:54:49.980Z",
               "load": [
-                10.3,
-                9.7
+                7.8,
+                7.8
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "sweep 8464-1",
-                "8880-1",
-                "third worker: all turned controls against no reading, 186 sets"
+                "named tests of the motor's end, part 1 of 3",
+                "sweep 8856-1",
+                "42131-1 6, step part 0.5, cut-off 0.001"
               ],
-              "othersSeconds": 64,
-              "othersCores": 5.7
+              "othersSeconds": 51.8,
+              "othersCores": 4.7
             }
           },
           "letGo": {
@@ -974,7 +910,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 19
+      "seconds": 18
     },
     {
       "function": 6,
@@ -982,53 +918,52 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 56,
-        "worst": 48,
-        "longestMs": 100,
-        "pressMs": 21,
-        "stallMs": 100,
-        "stallAt": 194,
+        "median": 56.8,
+        "worst": 52,
+        "longestMs": 83,
+        "pressMs": 29,
+        "stallMs": 83,
+        "stallAt": 615,
         "gaps200": 0,
         "steps": 48,
-        "frames": 323,
-        "seconds": 5.8,
-        "calib": 1,
-        "load": 9.7,
+        "frames": 293,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 7.8,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T03:33:25.152Z",
-          "to": "2026-12-28T03:33:36.630Z",
+          "from": "2026-12-29T18:54:55.648Z",
+          "to": "2026-12-29T18:55:06.373Z",
           "load": [
-            9.4,
-            9.7
+            7.6,
+            7.8
           ],
           "jobs": [
-            "42082-1 5, new closing with its bound",
-            "sweep 8464-1",
-            "8880-1",
-            "third worker: all turned controls against no reading, 186 sets"
+            "named tests of the motor's end, part 1 of 3",
+            "sweep 8856-1",
+            "42131-1 6, step part 0.5, cut-off 0.001"
           ],
-          "othersSeconds": 67.3,
-          "othersCores": 5.9
+          "othersSeconds": 46.9,
+          "othersCores": 4.4
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 37
+        "ms": 43
       },
-      "msOneCall": 349,
-      "msNextCall": 7,
-      "msPerStep": 24,
+      "msOneCall": 99,
+      "msNextCall": 6,
+      "msPerStep": 22,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 12
+        "A": 0,
+        "B": 11
       },
       "stop": {
         "control": "p2535 3941",
@@ -1052,9 +987,9 @@
             "went": 0
           },
           "went": 0.16,
-          "ms": 434,
-          "msOneCall": 349,
-          "msNextCall": 7,
+          "ms": 177,
+          "msOneCall": 99,
+          "msNextCall": 5,
           "stops": [
             "2405/2470"
           ],
@@ -1070,9 +1005,9 @@
           "way": -1,
           "asked": 0.37,
           "went": -0.366,
-          "ms": 201,
-          "msOneCall": 4,
-          "msNextCall": 5,
+          "ms": 195,
+          "msOneCall": 3,
+          "msNextCall": 6,
           "stops": [],
           "passed": [
             "2405/2466"
@@ -1093,42 +1028,41 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 56,
-            "worst": 48,
-            "longestMs": 100,
-            "pressMs": 21,
-            "stallMs": 100,
-            "stallAt": 194,
+            "median": 56.8,
+            "worst": 52,
+            "longestMs": 83,
+            "pressMs": 29,
+            "stallMs": 83,
+            "stallAt": 615,
             "gaps200": 0,
             "steps": 48,
-            "frames": 323,
-            "seconds": 5.8,
-            "calib": 1,
-            "load": 9.7,
+            "frames": 293,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 7.8,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:33:25.152Z",
-              "to": "2026-12-28T03:33:36.630Z",
+              "from": "2026-12-29T18:54:55.648Z",
+              "to": "2026-12-29T18:55:06.373Z",
               "load": [
-                9.4,
-                9.7
+                7.6,
+                7.8
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "sweep 8464-1",
-                "8880-1",
-                "third worker: all turned controls against no reading, 186 sets"
+                "named tests of the motor's end, part 1 of 3",
+                "sweep 8856-1",
+                "42131-1 6, step part 0.5, cut-off 0.001"
               ],
-              "othersSeconds": 67.3,
-              "othersCores": 5.9
+              "othersSeconds": 46.9,
+              "othersCores": 4.4
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 37
+            "ms": 43
           },
           "shift": [],
           "drags": [
@@ -1183,7 +1117,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 16
     },
     {
       "function": 7,
@@ -1191,54 +1125,52 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 50,
-        "worst": 32,
+        "median": 53,
+        "worst": 33,
         "longestMs": 67,
         "pressMs": 13,
         "stallMs": 67,
-        "stallAt": 1068,
+        "stallAt": 790,
         "gaps200": 0,
         "steps": 97,
-        "frames": 493,
-        "seconds": 10.3,
-        "calib": 1.09,
-        "load": 10.1,
+        "frames": 395,
+        "seconds": 8.2,
+        "calib": 1.03,
+        "load": 7.2,
         "cores": 12,
         "pages": 2,
-        "loaded": true,
+        "loaded": false,
         "beside": {
-          "from": "2026-12-28T03:33:51.954Z",
-          "to": "2026-12-28T03:34:08.004Z",
+          "from": "2026-12-29T18:55:16.623Z",
+          "to": "2026-12-29T18:55:30.346Z",
           "load": [
-            9.7,
-            10.1
+            8.1,
+            7.2
           ],
           "jobs": [
-            "42082-1 5, new closing with its bound",
-            "8880-1",
-            "pawls: their joints",
-            "sweep 8270-1",
-            "third worker: all turned controls against no reading, 186 sets"
+            "named tests of the motor's end, part 1 of 3",
+            "sweep 8856-1",
+            "42131-1 6, step part 0.5, cut-off 0.001"
           ],
-          "othersSeconds": 114.6,
-          "othersCores": 7.1
+          "othersSeconds": 58,
+          "othersCores": 4.2
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 39
+        "ms": 40
       },
-      "msOneCall": 7,
-      "msNextCall": 57,
-      "msPerStep": 9,
+      "msOneCall": 6,
+      "msNextCall": 53,
+      "msPerStep": 8,
       "time": {
         "open": 5,
         "collisions": 0,
-        "first": 9,
+        "first": 4,
         "reach": 0,
-        "A": 1,
-        "B": 16
+        "A": 0,
+        "B": 14
       },
       "stop": {
         "control": "p2928 64782",
@@ -1262,9 +1194,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 0,
-          "ms": 76,
-          "msOneCall": 6,
-          "msNextCall": 57,
+          "ms": 70,
+          "msOneCall": 4,
+          "msNextCall": 53,
           "stops": [
             "2956/2142",
             "2771/2942"
@@ -1285,9 +1217,9 @@
             "went": 0
           },
           "went": -1.37,
-          "ms": 342,
-          "msOneCall": 7,
-          "msNextCall": 10,
+          "ms": 310,
+          "msOneCall": 6,
+          "msNextCall": 7,
           "stops": [
             "2928/2951",
             "2440/2940"
@@ -1308,43 +1240,41 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 50,
-            "worst": 32,
+            "median": 53,
+            "worst": 33,
             "longestMs": 67,
             "pressMs": 13,
             "stallMs": 67,
-            "stallAt": 1068,
+            "stallAt": 790,
             "gaps200": 0,
             "steps": 97,
-            "frames": 493,
-            "seconds": 10.3,
-            "calib": 1.09,
-            "load": 10.1,
+            "frames": 395,
+            "seconds": 8.2,
+            "calib": 1.03,
+            "load": 7.2,
             "cores": 12,
             "pages": 2,
-            "loaded": true,
+            "loaded": false,
             "beside": {
-              "from": "2026-12-28T03:33:51.954Z",
-              "to": "2026-12-28T03:34:08.004Z",
+              "from": "2026-12-29T18:55:16.623Z",
+              "to": "2026-12-29T18:55:30.346Z",
               "load": [
-                9.7,
-                10.1
+                8.1,
+                7.2
               ],
               "jobs": [
-                "42082-1 5, new closing with its bound",
-                "8880-1",
-                "pawls: their joints",
-                "sweep 8270-1",
-                "third worker: all turned controls against no reading, 186 sets"
+                "named tests of the motor's end, part 1 of 3",
+                "sweep 8856-1",
+                "42131-1 6, step part 0.5, cut-off 0.001"
               ],
-              "othersSeconds": 114.6,
-              "othersCores": 7.1
+              "othersSeconds": 58,
+              "othersCores": 4.2
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 39
+            "ms": 40
           },
           "shift": [],
           "drags": [
@@ -1401,7 +1331,7 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 31
+      "seconds": 24
     }
   ],
   "roll": {
@@ -1412,38 +1342,37 @@
       -0.489
     ],
     "median": 60,
-    "worst": 16,
-    "longestMs": 317,
-    "pressMs": 286,
-    "stallMs": 317,
-    "stallAt": 370,
-    "gaps200": 2,
+    "worst": 33,
+    "longestMs": 300,
+    "pressMs": 285,
+    "stallMs": 300,
+    "stallAt": 0,
+    "gaps200": 1,
     "steps": 115,
-    "frames": 408,
-    "seconds": 7.7,
-    "calib": 1.03,
-    "load": 9.3,
+    "frames": 384,
+    "seconds": 6.9,
+    "calib": 1.04,
+    "load": 7.5,
     "cores": 12,
     "pages": 2,
     "loaded": false,
     "beside": {
-      "from": "2026-12-28T03:34:10.887Z",
-      "to": "2026-12-28T03:34:18.655Z",
+      "from": "2026-12-29T18:55:32.941Z",
+      "to": "2026-12-29T18:55:39.925Z",
       "load": [
-        10.1,
-        9.3
+        7.2,
+        7.5
       ],
       "jobs": [
-        "42082-1 5, new closing with its bound",
-        "8880-1",
-        "sweep 8270-1",
-        "third worker: all turned controls against no reading, 186 sets"
+        "named tests of the motor's end, part 1 of 3",
+        "sweep 8856-1",
+        "42131-1 6, step part 0.5, cut-off 0.001"
       ],
-      "othersSeconds": 42.6,
-      "othersCores": 5.5
+      "othersSeconds": 27.6,
+      "othersCores": 3.9
     },
     "moved": 37.172,
     "caughtUp": true,
-    "ms": 7676
+    "ms": 6915
   }
 }

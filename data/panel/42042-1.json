@@ -1,138 +1,141 @@
 {
   "set": "42042-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T06:00:31.946Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T21:15:55.425Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 424,
-      "load": 3.8,
+      "freezeMs": 294,
+      "load": 6.2,
       "fps": {
         "median": 60,
-        "worst": 55,
-        "longestMs": 83,
-        "pressMs": 66,
-        "stallMs": 83,
-        "stallAt": 8,
+        "worst": 54,
+        "longestMs": 117,
+        "pressMs": 85,
+        "stallMs": 117,
+        "stallAt": 10,
         "gaps200": 0,
-        "steps": 319,
-        "frames": 319,
+        "steps": 318,
+        "frames": 318,
         "seconds": 5.4,
-        "calib": 1.05,
-        "load": 3.9,
+        "calib": 1.04,
+        "load": 6.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:56:51.923Z",
-          "to": "2026-12-28T05:56:57.357Z",
+          "from": "2026-12-29T21:12:35.269Z",
+          "to": "2026-12-29T21:12:40.706Z",
           "load": [
-            3.8,
-            3.9
+            6.2,
+            6.7
           ],
           "jobs": [
-            "8880-1",
-            "8466-1 function 7 at step 0.00875, smaller steps on play"
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "41999-1 function 1, 2, 3, 5, 6, 7",
+            "Play by its own clock, 42037-1"
           ],
-          "othersSeconds": 16.2,
-          "othersCores": 3
+          "othersSeconds": 24.3,
+          "othersCores": 4.5
         }
       },
       "afterAnother": {
         "after": 2,
         "median": 60,
-        "worst": 34,
-        "longestMs": 417,
-        "pressMs": 1,
-        "stallMs": 417,
-        "stallAt": 15,
+        "worst": 46,
+        "longestMs": 233,
+        "pressMs": 11,
+        "stallMs": 233,
+        "stallAt": 27,
         "gaps200": 1,
-        "steps": 323,
+        "steps": 324,
         "frames": 334,
-        "seconds": 6,
-        "calib": 1.05,
-        "load": 4.1,
+        "seconds": 5.8,
+        "calib": 1.04,
+        "load": 6.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:57:01.499Z",
-          "to": "2026-12-28T05:57:07.521Z",
+          "from": "2026-12-29T21:12:44.751Z",
+          "to": "2026-12-29T21:12:50.589Z",
           "load": [
-            4.3,
-            4.1
+            6.4,
+            6.3
           ],
           "jobs": [
-            "8880-1",
-            "8466-1 function 7 at step 0.00875, smaller steps on play"
+            "8110-1 function 3",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "Play by its own clock, 42037-1"
           ],
-          "othersSeconds": 16.6,
-          "othersCores": 2.8
+          "othersSeconds": 26.5,
+          "othersCores": 4.5
         }
       },
       "stall": {
-        "stallMs": 417,
-        "stallAt": 15,
+        "stallMs": 233,
+        "stallAt": 27,
         "gaps200": 1,
         "beside": {
-          "from": "2026-12-28T05:57:01.499Z",
-          "to": "2026-12-28T05:57:07.521Z",
+          "from": "2026-12-29T21:12:44.751Z",
+          "to": "2026-12-29T21:12:50.589Z",
           "load": [
-            4.3,
-            4.1
+            6.4,
+            6.3
           ],
           "jobs": [
-            "8880-1",
-            "8466-1 function 7 at step 0.00875, smaller steps on play"
+            "8110-1 function 3",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "Play by its own clock, 42037-1"
           ],
-          "othersSeconds": 16.6,
-          "othersCores": 2.8
+          "othersSeconds": 26.5,
+          "othersCores": 4.5
         }
       },
-      "seconds": 26,
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 165.3,
+          "controlMoved": 173.4,
           "moves": [
             [
               586,
-              165.3
+              173.4
             ],
             [
               522,
-              174.5
+              178.9
             ],
             [
               526,
-              174.5
+              178.9
             ],
             [
               529,
-              174.5
+              178.9
             ],
             [
               569,
-              174.5
+              178.9
             ],
             [
               584,
-              174.5
+              178.9
             ],
             [
               602,
-              174.5
+              178.9
             ],
             [
               605,
-              174.5
+              178.9
             ],
             [
               582,
-              174.5
+              178.9
             ]
           ],
           "stays": [],
@@ -140,79 +143,86 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 424,
-          "load": 3.8,
+          "turned": [
+            [
+              539,
+              30.95
+            ]
+          ],
+          "freezeMs": 294,
+          "load": 6.2,
           "fps": {
             "median": 60,
             "worst": 52,
             "longestMs": 133,
-            "pressMs": 84,
+            "pressMs": 82,
             "stallMs": 133,
-            "stallAt": 7,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 317,
-            "frames": 317,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.4,
-            "calib": 1.05,
-            "load": 3.8,
+            "calib": 1.04,
+            "load": 6.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:56:44.125Z",
-              "to": "2026-12-28T05:56:49.580Z",
+              "from": "2026-12-29T21:12:27.759Z",
+              "to": "2026-12-29T21:12:33.185Z",
               "load": [
-                3.9,
-                3.8
+                5.9,
+                6.2
               ],
               "jobs": [
-                "8880-1",
-                "8466-1 function 7 at step 0.00875, smaller steps on play"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "41999-1 function 1, 2, 3, 5, 6, 7",
+                "Play by its own clock, 42037-1"
               ],
-              "othersSeconds": 16.3,
-              "othersCores": 3
+              "othersSeconds": 21.6,
+              "othersCores": 4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 153.4,
+          "controlMoved": 160,
           "moves": [
             [
               586,
-              153.4
+              160
             ],
             [
               522,
-              167.4
+              167.2
             ],
             [
               526,
-              167.4
+              167.2
             ],
             [
               529,
-              167.4
+              167.2
             ],
             [
               569,
-              167.4
+              167.2
             ],
             [
               584,
-              167.4
+              167.2
             ],
             [
               602,
-              167.4
+              167.2
             ],
             [
               605,
-              167.4
+              167.2
             ],
             [
               582,
-              167.4
+              167.2
             ]
           ],
           "stays": [],
@@ -220,79 +230,86 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 158,
-          "load": 3.9,
+          "turned": [
+            [
+              539,
+              31.29
+            ]
+          ],
+          "freezeMs": 132,
+          "load": 6.4,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 83,
-            "pressMs": 66,
-            "stallMs": 83,
-            "stallAt": 8,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 85,
+            "stallMs": 117,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 319,
-            "frames": 319,
+            "steps": 318,
+            "frames": 318,
             "seconds": 5.4,
-            "calib": 1.05,
-            "load": 3.9,
+            "calib": 1.04,
+            "load": 6.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:56:51.923Z",
-              "to": "2026-12-28T05:56:57.357Z",
+              "from": "2026-12-29T21:12:35.269Z",
+              "to": "2026-12-29T21:12:40.706Z",
               "load": [
-                3.8,
-                3.9
+                6.2,
+                6.7
               ],
               "jobs": [
-                "8880-1",
-                "8466-1 function 7 at step 0.00875, smaller steps on play"
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "41999-1 function 1, 2, 3, 5, 6, 7",
+                "Play by its own clock, 42037-1"
               ],
-              "othersSeconds": 16.2,
-              "othersCores": 3
+              "othersSeconds": 24.3,
+              "othersCores": 4.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 172.8,
+          "controlMoved": 174.4,
           "moves": [
             [
               586,
-              166.8
+              168.4
             ],
             [
               522,
-              172.1
+              173
             ],
             [
               526,
-              172.1
+              173
             ],
             [
               529,
-              172.1
+              173
             ],
             [
               569,
-              172.1
+              173
             ],
             [
               584,
-              172.1
+              173
             ],
             [
               602,
-              172.1
+              173
             ],
             [
               605,
-              172.1
+              176.7
             ],
             [
               582,
-              172.1
+              176.7
             ]
           ],
           "stays": [],
@@ -300,37 +317,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 319,
-          "load": 4.2,
+          "turned": [
+            [
+              539,
+              31.77
+            ]
+          ],
+          "freezeMs": 263,
+          "load": 6.3,
           "fps": {
             "median": 60,
-            "worst": 34,
-            "longestMs": 417,
-            "pressMs": 1,
-            "stallMs": 417,
-            "stallAt": 15,
+            "worst": 46,
+            "longestMs": 233,
+            "pressMs": 11,
+            "stallMs": 233,
+            "stallAt": 27,
             "gaps200": 1,
-            "steps": 323,
+            "steps": 324,
             "frames": 334,
-            "seconds": 6,
-            "calib": 1.05,
-            "load": 4.1,
+            "seconds": 5.8,
+            "calib": 1.04,
+            "load": 6.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:01.499Z",
-              "to": "2026-12-28T05:57:07.521Z",
+              "from": "2026-12-29T21:12:44.751Z",
+              "to": "2026-12-29T21:12:50.589Z",
               "load": [
-                4.3,
-                4.1
+                6.4,
+                6.3
               ],
               "jobs": [
-                "8880-1",
-                "8466-1 function 7 at step 0.00875, smaller steps on play"
+                "8110-1 function 3",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "Play by its own clock, 42037-1"
               ],
-              "othersSeconds": 16.6,
-              "othersCores": 2.8
+              "othersSeconds": 26.5,
+              "othersCores": 4.5
             }
           },
           "reason": null,
@@ -342,100 +366,100 @@
       "function": 2,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 446,
-      "load": 4.4,
+      "freezeMs": 213,
+      "load": 6.1,
       "fps": {
-        "median": 50,
-        "worst": 47,
-        "longestMs": 100,
-        "pressMs": 9,
-        "stallMs": 100,
-        "stallAt": 24,
+        "median": 60,
+        "worst": 51,
+        "longestMs": 83,
+        "pressMs": 8,
+        "stallMs": 83,
+        "stallAt": 23,
         "gaps200": 0,
-        "steps": 427,
-        "frames": 439,
-        "seconds": 8.8,
-        "calib": 1.05,
-        "load": 4.3,
+        "steps": 368,
+        "frames": 380,
+        "seconds": 6.5,
+        "calib": 1.04,
+        "load": 6.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:57:21.240Z",
-          "to": "2026-12-28T05:57:30.134Z",
+          "from": "2026-12-29T21:12:52.738Z",
+          "to": "2026-12-29T21:12:59.327Z",
           "load": [
-            4.4,
-            4.3
+            6.4,
+            6.1
           ],
           "jobs": [
-            "8844-1 function 1 at step 0.00875, smaller steps on play",
-            "8880-1",
-            "9395-1 function 2 at step 0.0175, smaller steps on play"
+            "8110-1 function 3",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "Play by its own clock, 42037-1"
           ],
-          "othersSeconds": 29.4,
-          "othersCores": 3.3
+          "othersSeconds": 29.3,
+          "othersCores": 4.5
         }
       },
       "stall": {
-        "stallMs": 100,
-        "stallAt": 28,
+        "stallMs": 83,
+        "stallAt": 23,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:57:09.834Z",
-          "to": "2026-12-28T05:57:18.688Z",
+          "from": "2026-12-29T21:12:52.738Z",
+          "to": "2026-12-29T21:12:59.327Z",
           "load": [
-            4.2,
-            4.3
+            6.4,
+            6.1
           ],
           "jobs": [
-            "8844-1 function 1 at step 0.035, smaller steps on play",
-            "8880-1",
-            "8844-1 function 1 at step 0.00875, smaller steps on play"
+            "8110-1 function 3",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "Play by its own clock, 42037-1"
           ],
-          "othersSeconds": 28,
-          "othersCores": 3.2
+          "othersSeconds": 29.3,
+          "othersCores": 4.5
         }
       },
-      "seconds": 23,
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 176.6,
+          "controlMoved": 168.1,
           "moves": [
             [
               576,
-              169.6
+              172.9
             ],
             [
               710,
-              169.3
+              172.9
             ],
             [
               45,
-              158.9
+              174.7
             ],
             [
               97,
-              164.8
+              165.6
             ],
             [
               154,
-              175.7
+              176
             ],
             [
               147,
-              121.9
+              90.7
             ],
             [
               205,
-              122.3
+              90.7
             ],
             [
               141,
-              122.6
+              90.7
             ],
             [
               199,
-              122.6
+              91
             ]
           ],
           "stays": [
@@ -452,6 +476,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              36.87
+            ]
+          ],
           "eachFrame": [
             [
               720,
@@ -464,80 +494,80 @@
               0
             ]
           ],
-          "freezeMs": 446,
-          "load": 4.4,
+          "freezeMs": 213,
+          "load": 6.1,
           "fps": {
-            "median": 50,
-            "worst": 46,
-            "longestMs": 100,
-            "pressMs": 13,
-            "stallMs": 100,
-            "stallAt": 28,
+            "median": 60,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 8,
+            "stallMs": 83,
+            "stallAt": 23,
             "gaps200": 0,
-            "steps": 421,
-            "frames": 432,
-            "seconds": 8.8,
-            "calib": 1.05,
-            "load": 4.3,
+            "steps": 368,
+            "frames": 380,
+            "seconds": 6.5,
+            "calib": 1.04,
+            "load": 6.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:09.834Z",
-              "to": "2026-12-28T05:57:18.688Z",
+              "from": "2026-12-29T21:12:52.738Z",
+              "to": "2026-12-29T21:12:59.327Z",
               "load": [
-                4.2,
-                4.3
+                6.4,
+                6.1
               ],
               "jobs": [
-                "8844-1 function 1 at step 0.035, smaller steps on play",
-                "8880-1",
-                "8844-1 function 1 at step 0.00875, smaller steps on play"
+                "8110-1 function 3",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "Play by its own clock, 42037-1"
               ],
-              "othersSeconds": 28,
-              "othersCores": 3.2
+              "othersSeconds": 29.3,
+              "othersCores": 4.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 174,
+          "controlMoved": 172,
           "moves": [
             [
               576,
-              168
+              179.5
             ],
             [
               710,
-              167.7
+              176
             ],
             [
               45,
-              160.1
+              177.9
             ],
             [
               97,
-              162.1
+              178.3
             ],
             [
               154,
-              176.8
+              173.4
             ],
             [
               147,
-              122.1
+              96.6
             ],
             [
               205,
-              122.4
+              96.6
             ],
             [
               141,
-              122.7
+              96.9
             ],
             [
               199,
-              123
+              97.1
             ]
           ],
           "stays": [
@@ -554,6 +584,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              39.37
+            ]
+          ],
           "eachFrame": [
             [
               720,
@@ -566,38 +602,39 @@
               0
             ]
           ],
-          "freezeMs": 139,
-          "load": 4.3,
+          "freezeMs": 128,
+          "load": 5.7,
           "fps": {
-            "median": 50,
-            "worst": 47,
-            "longestMs": 100,
-            "pressMs": 9,
-            "stallMs": 100,
-            "stallAt": 24,
+            "median": 60,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 15,
+            "stallMs": 83,
+            "stallAt": 30,
             "gaps200": 0,
-            "steps": 427,
-            "frames": 439,
-            "seconds": 8.8,
-            "calib": 1.05,
-            "load": 4.3,
+            "steps": 396,
+            "frames": 409,
+            "seconds": 7,
+            "calib": 1.04,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:21.240Z",
-              "to": "2026-12-28T05:57:30.134Z",
+              "from": "2026-12-29T21:13:01.628Z",
+              "to": "2026-12-29T21:13:08.645Z",
               "load": [
-                4.4,
-                4.3
+                6.1,
+                5.7
               ],
               "jobs": [
-                "8844-1 function 1 at step 0.00875, smaller steps on play",
-                "8880-1",
-                "9395-1 function 2 at step 0.0175, smaller steps on play"
+                "8110-1 function 3",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "Play by its own clock, 42037-1",
+                "8110-1 function 14"
               ],
-              "othersSeconds": 29.4,
-              "othersCores": 3.3
+              "othersSeconds": 35.1,
+              "othersCores": 5
             }
           },
           "reason": null
@@ -608,240 +645,256 @@
       "function": 3,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p141 by 2.5); then a part listed to stay moved (p141 by 2.6)",
-      "freezeMs": 463,
-      "load": 4,
+      "reason": "a part listed to stay moved (p141 by 2.4); then a part listed to stay moved (p141 by 2.3)",
+      "freezeMs": 213,
+      "load": 5.8,
       "fps": {
-        "median": 44,
-        "worst": 40,
+        "median": 52,
+        "worst": 51,
         "longestMs": 100,
-        "pressMs": 16,
+        "pressMs": 0,
         "stallMs": 100,
-        "stallAt": 31,
+        "stallAt": 16,
         "gaps200": 0,
-        "steps": 369,
-        "frames": 382,
-        "seconds": 8.6,
-        "calib": 1.05,
-        "load": 4,
+        "steps": 402,
+        "frames": 413,
+        "seconds": 7.9,
+        "calib": 1.04,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:57:32.313Z",
-          "to": "2026-12-28T05:57:40.996Z",
+          "from": "2026-12-29T21:13:21.161Z",
+          "to": "2026-12-29T21:13:29.180Z",
           "load": [
-            4.3,
-            4
+            5.8,
+            5.6
           ],
           "jobs": [
-            "9395-1 function 2 at step 0.00875, smaller steps on play",
-            "8880-1",
-            "42052-1 function 3 at step 0.035, smaller steps on play",
-            "42054-1"
+            "8110-1 function 8",
+            "Play by its own clock, 42037-1",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 11"
           ],
-          "othersSeconds": 26.4,
-          "othersCores": 3
+          "othersSeconds": 35.2,
+          "othersCores": 4.4
         }
       },
       "stall": {
-        "stallMs": 117,
-        "stallAt": 28,
+        "stallMs": 100,
+        "stallAt": 19,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:57:43.598Z",
-          "to": "2026-12-28T05:57:52.617Z",
+          "from": "2026-12-29T21:13:10.769Z",
+          "to": "2026-12-29T21:13:18.835Z",
           "load": [
-            4,
-            5.1
+            5.7,
+            5.8
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, smaller steps on play",
-            "42054-1"
+            "8110-1 function 14",
+            "Play by its own clock, 42037-1",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 8"
           ],
-          "othersSeconds": 38.7,
-          "othersCores": 4.3
+          "othersSeconds": 37.3,
+          "othersCores": 4.6
         }
       },
-      "seconds": 23,
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 177.7,
+          "controlMoved": 167.7,
           "moves": [
             [
               577,
-              177.9
+              171.1
             ],
             [
               581,
-              173.5
+              171.4
             ],
             [
               588,
-              175.9
+              173.1
             ],
             [
               639,
-              174.2
+              174.4
             ],
             [
               499,
-              177
+              171
             ],
             [
               636,
-              146.8
+              137.2
             ],
             [
               648,
-              147.3
+              137.2
             ],
             [
               132,
-              138.7
+              129.4
             ]
           ],
           "stays": [
             [
               141,
-              2.5
+              2.4
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              45.39
+            ]
+          ],
           "eachFrame": [
             [
               141,
-              2.5,
-              216
+              2.4,
+              230
             ]
           ],
-          "freezeMs": 463,
-          "load": 4,
+          "freezeMs": 213,
+          "load": 5.8,
           "fps": {
-            "median": 44,
-            "worst": 40,
+            "median": 53,
+            "worst": 48,
             "longestMs": 100,
-            "pressMs": 16,
+            "pressMs": 4,
             "stallMs": 100,
-            "stallAt": 31,
+            "stallAt": 19,
             "gaps200": 0,
-            "steps": 369,
-            "frames": 382,
-            "seconds": 8.6,
-            "calib": 1.05,
-            "load": 4,
+            "steps": 405,
+            "frames": 416,
+            "seconds": 8,
+            "calib": 1.04,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:32.313Z",
-              "to": "2026-12-28T05:57:40.996Z",
+              "from": "2026-12-29T21:13:10.769Z",
+              "to": "2026-12-29T21:13:18.835Z",
               "load": [
-                4.3,
-                4
+                5.7,
+                5.8
               ],
               "jobs": [
-                "9395-1 function 2 at step 0.00875, smaller steps on play",
-                "8880-1",
-                "42052-1 function 3 at step 0.035, smaller steps on play",
-                "42054-1"
+                "8110-1 function 14",
+                "Play by its own clock, 42037-1",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 8"
               ],
-              "othersSeconds": 26.4,
-              "othersCores": 3
+              "othersSeconds": 37.3,
+              "othersCores": 4.6
             }
           },
-          "reason": "a part listed to stay moved (p141 by 2.5)"
+          "reason": "a part listed to stay moved (p141 by 2.4)"
         },
         {
-          "controlMoved": 166.2,
+          "controlMoved": 177.5,
           "moves": [
             [
               577,
-              173.7
+              159.9
             ],
             [
               581,
-              168.9
+              155.7
             ],
             [
               588,
-              170.1
+              171.2
             ],
             [
               639,
-              168.5
+              172.6
             ],
             [
               499,
-              174.8
+              169.9
             ],
             [
               636,
-              152
+              136.3
             ],
             [
               648,
-              152.6
+              136.7
             ],
             [
               132,
-              143.8
+              128.9
             ]
           ],
           "stays": [
             [
               141,
-              2.6
+              2.3
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              45.08
+            ]
+          ],
           "eachFrame": [
             [
               141,
-              2.6,
-              204
+              2.3,
+              231
             ]
           ],
-          "freezeMs": 154,
-          "load": 5,
+          "freezeMs": 145,
+          "load": 5.6,
           "fps": {
-            "median": 43,
-            "worst": 32,
-            "longestMs": 117,
-            "pressMs": 14,
-            "stallMs": 117,
-            "stallAt": 28,
+            "median": 52,
+            "worst": 51,
+            "longestMs": 100,
+            "pressMs": 0,
+            "stallMs": 100,
+            "stallAt": 16,
             "gaps200": 0,
-            "steps": 351,
-            "frames": 363,
-            "seconds": 8.9,
-            "calib": 1.05,
-            "load": 5.1,
+            "steps": 402,
+            "frames": 413,
+            "seconds": 7.9,
+            "calib": 1.04,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:43.598Z",
-              "to": "2026-12-28T05:57:52.617Z",
+              "from": "2026-12-29T21:13:21.161Z",
+              "to": "2026-12-29T21:13:29.180Z",
               "load": [
-                4,
-                5.1
+                5.8,
+                5.6
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, smaller steps on play",
-                "42054-1"
+                "8110-1 function 8",
+                "Play by its own clock, 42037-1",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 11"
               ],
-              "othersSeconds": 38.7,
-              "othersCores": 4.3
+              "othersSeconds": 35.2,
+              "othersCores": 4.4
             }
           },
-          "reason": "a part listed to stay moved (p141 by 2.6)"
+          "reason": "a part listed to stay moved (p141 by 2.3)"
         }
       ]
     },
@@ -849,90 +902,94 @@
       "function": 4,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 426,
-      "load": 4.9,
+      "freezeMs": 226,
+      "load": 5.7,
       "fps": {
-        "median": 37,
-        "worst": 34,
+        "median": 47,
+        "worst": 45,
         "longestMs": 100,
-        "pressMs": 4,
+        "pressMs": 11,
         "stallMs": 100,
-        "stallAt": 18,
+        "stallAt": 27,
         "gaps200": 0,
-        "steps": 313,
-        "frames": 324,
-        "seconds": 8.9,
-        "calib": 1.05,
-        "load": 5.1,
+        "steps": 367,
+        "frames": 378,
+        "seconds": 8.1,
+        "calib": 1.04,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:57:54.827Z",
-          "to": "2026-12-28T05:58:03.798Z",
+          "from": "2026-12-29T21:13:41.849Z",
+          "to": "2026-12-29T21:13:50.054Z",
           "load": [
-            5,
-            5.1
+            5.7,
+            5.8
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.035, smaller steps on play",
-            "42054-1"
+            "8110-1 function 15",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42076-1 5, step part 0.25, cut-off 0.003",
+            "8110-1 function 5"
           ],
-          "othersSeconds": 35.3,
-          "othersCores": 3.9
+          "othersSeconds": 41.8,
+          "othersCores": 5.1
         }
       },
       "stall": {
-        "stallMs": 117,
+        "stallMs": 100,
         "stallAt": 25,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:58:06.353Z",
-          "to": "2026-12-28T05:58:15.410Z",
+          "from": "2026-12-29T21:13:31.335Z",
+          "to": "2026-12-29T21:13:39.511Z",
           "load": [
-            4.9,
-            4.8
+            5.6,
+            5.7
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.0175, smaller steps on play",
-            "42054-1"
+            "8110-1 function 11",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42076-1 5, step part 0.25, cut-off 0.0003",
+            "8110-1 function 15"
           ],
-          "othersSeconds": 37.6,
-          "othersCores": 4.2
+          "othersSeconds": 37.7,
+          "othersCores": 4.6
         }
       },
-      "seconds": 23,
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 168.9,
+          "controlMoved": 171,
           "moves": [
             [
               575,
-              175.2
+              126.7
             ],
             [
               525,
-              175.8
+              111.6
             ],
             [
               796,
-              171.1
+              179.4
             ],
             [
               751,
-              170.1
+              179.9
             ],
             [
               747,
-              152
+              168.7
             ],
             [
               746,
-              148.2
+              168.1
             ],
             [
               906,
-              6.2
+              6
             ]
           ],
           "stays": [
@@ -945,6 +1002,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              152.27
+            ]
+          ],
           "eachFrame": [
             [
               720,
@@ -952,71 +1015,73 @@
               0
             ]
           ],
-          "freezeMs": 426,
-          "load": 4.9,
+          "freezeMs": 226,
+          "load": 5.7,
           "fps": {
-            "median": 37,
-            "worst": 34,
+            "median": 47,
+            "worst": 44,
             "longestMs": 100,
-            "pressMs": 4,
+            "pressMs": 9,
             "stallMs": 100,
-            "stallAt": 18,
+            "stallAt": 25,
             "gaps200": 0,
-            "steps": 313,
-            "frames": 324,
-            "seconds": 8.9,
-            "calib": 1.05,
-            "load": 5.1,
+            "steps": 365,
+            "frames": 376,
+            "seconds": 8.1,
+            "calib": 1.04,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:57:54.827Z",
-              "to": "2026-12-28T05:58:03.798Z",
+              "from": "2026-12-29T21:13:31.335Z",
+              "to": "2026-12-29T21:13:39.511Z",
               "load": [
-                5,
-                5.1
+                5.6,
+                5.7
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.035, smaller steps on play",
-                "42054-1"
+                "8110-1 function 11",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42076-1 5, step part 0.25, cut-off 0.0003",
+                "8110-1 function 15"
               ],
-              "othersSeconds": 35.3,
-              "othersCores": 3.9
+              "othersSeconds": 37.7,
+              "othersCores": 4.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 158,
+          "controlMoved": 171.1,
           "moves": [
             [
               575,
-              174.4
+              122.3
             ],
             [
               525,
-              160.7
+              107.3
             ],
             [
               796,
-              175.2
+              176.9
             ],
             [
               751,
-              165.6
+              175.1
             ],
             [
               747,
-              151.8
+              165.8
             ],
             [
               746,
-              155.9
+              165.2
             ],
             [
               906,
-              6.3
+              6
             ]
           ],
           "stays": [
@@ -1029,6 +1094,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              152.79
+            ]
+          ],
           "eachFrame": [
             [
               720,
@@ -1036,37 +1107,39 @@
               0
             ]
           ],
-          "freezeMs": 136,
-          "load": 4.8,
+          "freezeMs": 139,
+          "load": 5.8,
           "fps": {
-            "median": 37,
-            "worst": 34,
-            "longestMs": 117,
+            "median": 47,
+            "worst": 45,
+            "longestMs": 100,
             "pressMs": 11,
-            "stallMs": 117,
-            "stallAt": 25,
+            "stallMs": 100,
+            "stallAt": 27,
             "gaps200": 0,
-            "steps": 316,
-            "frames": 327,
-            "seconds": 9,
-            "calib": 1.05,
-            "load": 4.8,
+            "steps": 367,
+            "frames": 378,
+            "seconds": 8.1,
+            "calib": 1.04,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:58:06.353Z",
-              "to": "2026-12-28T05:58:15.410Z",
+              "from": "2026-12-29T21:13:41.849Z",
+              "to": "2026-12-29T21:13:50.054Z",
               "load": [
-                4.9,
-                4.8
+                5.7,
+                5.8
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.0175, smaller steps on play",
-                "42054-1"
+                "8110-1 function 15",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42076-1 5, step part 0.25, cut-off 0.003",
+                "8110-1 function 5"
               ],
-              "othersSeconds": 37.6,
-              "othersCores": 4.2
+              "othersSeconds": 41.8,
+              "othersCores": 5.1
             }
           },
           "reason": null
@@ -1077,94 +1150,99 @@
       "function": 5,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 818,
-      "load": 5.1,
+      "freezeMs": 536,
+      "load": 6.3,
       "fps": {
-        "median": 47,
-        "worst": 44,
+        "median": 54,
+        "worst": 52,
         "longestMs": 100,
-        "pressMs": 10,
+        "pressMs": 8,
         "stallMs": 100,
-        "stallAt": 25,
+        "stallAt": 23,
         "gaps200": 0,
-        "steps": 390,
-        "frames": 402,
-        "seconds": 8.7,
-        "calib": 1.05,
-        "load": 5.1,
+        "steps": 431,
+        "frames": 442,
+        "seconds": 8.2,
+        "calib": 1.04,
+        "load": 5.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:58:17.603Z",
-          "to": "2026-12-28T05:58:26.449Z",
+          "from": "2026-12-29T21:13:52.202Z",
+          "to": "2026-12-29T21:14:00.528Z",
           "load": [
-            4.8,
-            5.1
+            5.8,
+            5.9
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.0175, smaller steps on play",
-            "42054-1"
+            "8110-1 function 5",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42076-1 5, step part 0.25, cut-off 0.003",
+            "Play by its own clock, 42037-1",
+            "8110-1 function 7"
           ],
-          "othersSeconds": 33.3,
-          "othersCores": 3.8
+          "othersSeconds": 40.4,
+          "othersCores": 4.9
         }
       },
       "stall": {
-        "stallMs": 433,
-        "stallAt": 27,
+        "stallMs": 233,
+        "stallAt": 30,
         "gaps200": 1,
         "beside": {
-          "from": "2026-12-28T05:58:29.800Z",
-          "to": "2026-12-28T05:58:39.055Z",
+          "from": "2026-12-29T21:14:03.325Z",
+          "to": "2026-12-29T21:14:11.834Z",
           "load": [
-            5.1,
-            5.1
+            5.9,
+            5.9
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.0175, smaller steps on play",
-            "42054-1"
+            "Play by its own clock, 42037-1",
+            "8110-1 function 4",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 12"
           ],
-          "othersSeconds": 36.3,
-          "othersCores": 3.9
+          "othersSeconds": 40.2,
+          "othersCores": 4.7
         }
       },
-      "seconds": 24,
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 175.5,
+          "controlMoved": 168.2,
           "moves": [
             [
               578,
-              171
+              177.4
             ],
             [
               530,
-              166
+              178.8
             ],
             [
               797,
-              176.4
+              168.5
             ],
             [
               724,
-              168.4
+              175.4
             ],
             [
               720,
-              169.9
+              173.3
             ],
             [
               719,
-              170.9
+              172.4
             ],
             [
               1206,
-              165.4
+              172.8
             ],
             [
               1315,
-              46.9
+              44.4
             ]
           ],
           "stays": [
@@ -1181,6 +1259,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              46.88
+            ]
+          ],
           "eachFrame": [
             [
               747,
@@ -1193,75 +1277,78 @@
               0
             ]
           ],
-          "freezeMs": 559,
-          "load": 5.1,
+          "freezeMs": 283,
+          "load": 5.9,
           "fps": {
-            "median": 47,
-            "worst": 44,
+            "median": 54,
+            "worst": 52,
             "longestMs": 100,
-            "pressMs": 10,
+            "pressMs": 8,
             "stallMs": 100,
-            "stallAt": 25,
+            "stallAt": 23,
             "gaps200": 0,
-            "steps": 390,
-            "frames": 402,
-            "seconds": 8.7,
-            "calib": 1.05,
-            "load": 5.1,
+            "steps": 431,
+            "frames": 442,
+            "seconds": 8.2,
+            "calib": 1.04,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:58:17.603Z",
-              "to": "2026-12-28T05:58:26.449Z",
+              "from": "2026-12-29T21:13:52.202Z",
+              "to": "2026-12-29T21:14:00.528Z",
               "load": [
-                4.8,
-                5.1
+                5.8,
+                5.9
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.0175, smaller steps on play",
-                "42054-1"
+                "8110-1 function 5",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42076-1 5, step part 0.25, cut-off 0.003",
+                "Play by its own clock, 42037-1",
+                "8110-1 function 7"
               ],
-              "othersSeconds": 33.3,
-              "othersCores": 3.8
+              "othersSeconds": 40.4,
+              "othersCores": 4.9
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 177.4,
+          "controlMoved": 171,
           "moves": [
             [
               578,
-              167.6
+              178.6
             ],
             [
               530,
-              162.9
+              177.8
             ],
             [
               797,
-              156.4
+              169.6
             ],
             [
               724,
-              164.4
+              173.8
             ],
             [
               720,
-              171.4
+              170.5
             ],
             [
               719,
-              172.3
+              169.7
             ],
             [
               1206,
-              163.6
+              173.5
             ],
             [
               1315,
-              47.5
+              44.7
             ]
           ],
           "stays": [
@@ -1278,6 +1365,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              539,
+              47.01
+            ]
+          ],
           "eachFrame": [
             [
               747,
@@ -1290,37 +1383,39 @@
               0
             ]
           ],
-          "freezeMs": 818,
-          "load": 5.1,
+          "freezeMs": 536,
+          "load": 6.3,
           "fps": {
-            "median": 46,
-            "worst": 28,
-            "longestMs": 433,
-            "pressMs": 13,
-            "stallMs": 433,
-            "stallAt": 27,
+            "median": 55,
+            "worst": 39,
+            "longestMs": 233,
+            "pressMs": 14,
+            "stallMs": 233,
+            "stallAt": 30,
             "gaps200": 1,
-            "steps": 391,
-            "frames": 403,
-            "seconds": 9.2,
-            "calib": 1.05,
-            "load": 5.1,
+            "steps": 434,
+            "frames": 446,
+            "seconds": 8.4,
+            "calib": 1.04,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:58:29.800Z",
-              "to": "2026-12-28T05:58:39.055Z",
+              "from": "2026-12-29T21:14:03.325Z",
+              "to": "2026-12-29T21:14:11.834Z",
               "load": [
-                5.1,
-                5.1
+                5.9,
+                5.9
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.0175, smaller steps on play",
-                "42054-1"
+                "Play by its own clock, 42037-1",
+                "8110-1 function 4",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 12"
               ],
-              "othersSeconds": 36.3,
-              "othersCores": 3.9
+              "othersSeconds": 40.2,
+              "othersCores": 4.7
             }
           },
           "reason": null
@@ -1331,59 +1426,63 @@
       "function": 6,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 1307,
-      "load": 5.2,
+      "freezeMs": 793,
+      "load": 6.8,
       "fps": {
-        "median": 33,
-        "worst": 4,
-        "longestMs": 483,
-        "pressMs": 12,
-        "stallMs": 483,
-        "stallAt": 27,
+        "median": 37,
+        "worst": 19,
+        "longestMs": 283,
+        "pressMs": 14,
+        "stallMs": 283,
+        "stallAt": 29,
         "gaps200": 7,
-        "steps": 291,
-        "frames": 269,
-        "seconds": 8.7,
-        "calib": 1.05,
-        "load": 5.3,
+        "steps": 311,
+        "frames": 279,
+        "seconds": 7.4,
+        "calib": 1.04,
+        "load": 6.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:58:54.433Z",
-          "to": "2026-12-28T05:59:03.185Z",
+          "from": "2026-12-29T21:14:13.942Z",
+          "to": "2026-12-29T21:14:21.371Z",
           "load": [
-            5.3,
-            5.3
+            6.3,
+            6.4
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42054-1"
+            "Play by its own clock, 42037-1",
+            "8110-1 function 12",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 17"
           ],
-          "othersSeconds": 34.6,
-          "othersCores": 4
+          "othersSeconds": 34.9,
+          "othersCores": 4.7
         }
       },
       "stall": {
-        "stallMs": 517,
-        "stallAt": 25,
+        "stallMs": 283,
+        "stallAt": 29,
         "gaps200": 7,
         "beside": {
-          "from": "2026-12-28T05:58:41.335Z",
-          "to": "2026-12-28T05:58:50.285Z",
+          "from": "2026-12-29T21:14:13.942Z",
+          "to": "2026-12-29T21:14:21.371Z",
           "load": [
-            5.1,
-            5.4
+            6.3,
+            6.4
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.0175, smaller steps on play",
-            "42054-1"
+            "Play by its own clock, 42037-1",
+            "8110-1 function 12",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 17"
           ],
-          "othersSeconds": 35.1,
-          "othersCores": 3.9
+          "othersSeconds": 34.9,
+          "othersCores": 4.7
         }
       },
-      "seconds": 25,
+      "seconds": 21,
       "runs": [
         {
           "controlMoved": 29.2,
@@ -1436,6 +1535,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              829,
+              0.48
+            ],
+            [
+              840,
+              0.48
+            ]
+          ],
           "eachFrame": [
             [
               576,
@@ -1448,37 +1557,39 @@
               0
             ]
           ],
-          "freezeMs": 899,
-          "load": 5.4,
+          "freezeMs": 451,
+          "load": 6.9,
           "fps": {
-            "median": 31,
-            "worst": 3,
-            "longestMs": 517,
-            "pressMs": 10,
-            "stallMs": 517,
-            "stallAt": 25,
+            "median": 37,
+            "worst": 19,
+            "longestMs": 283,
+            "pressMs": 14,
+            "stallMs": 283,
+            "stallAt": 29,
             "gaps200": 7,
-            "steps": 291,
-            "frames": 271,
-            "seconds": 8.9,
-            "calib": 1.05,
-            "load": 5.4,
+            "steps": 311,
+            "frames": 279,
+            "seconds": 7.4,
+            "calib": 1.04,
+            "load": 6.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:58:41.335Z",
-              "to": "2026-12-28T05:58:50.285Z",
+              "from": "2026-12-29T21:14:13.942Z",
+              "to": "2026-12-29T21:14:21.371Z",
               "load": [
-                5.1,
-                5.4
+                6.3,
+                6.4
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.0175, smaller steps on play",
-                "42054-1"
+                "Play by its own clock, 42037-1",
+                "8110-1 function 12",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 17"
               ],
-              "othersSeconds": 35.1,
-              "othersCores": 3.9
+              "othersSeconds": 34.9,
+              "othersCores": 4.7
             }
           },
           "reason": null
@@ -1534,6 +1645,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              829,
+              0.48
+            ],
+            [
+              840,
+              0.49
+            ]
+          ],
           "eachFrame": [
             [
               576,
@@ -1546,37 +1667,39 @@
               0
             ]
           ],
-          "freezeMs": 1307,
-          "load": 5.2,
+          "freezeMs": 793,
+          "load": 6.8,
           "fps": {
-            "median": 33,
-            "worst": 4,
-            "longestMs": 483,
-            "pressMs": 12,
-            "stallMs": 483,
-            "stallAt": 27,
+            "median": 40,
+            "worst": 19,
+            "longestMs": 267,
+            "pressMs": 13,
+            "stallMs": 267,
+            "stallAt": 28,
             "gaps200": 7,
-            "steps": 291,
-            "frames": 269,
-            "seconds": 8.7,
-            "calib": 1.05,
-            "load": 5.3,
+            "steps": 309,
+            "frames": 278,
+            "seconds": 7.3,
+            "calib": 1.04,
+            "load": 6.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:58:54.433Z",
-              "to": "2026-12-28T05:59:03.185Z",
+              "from": "2026-12-29T21:14:24.560Z",
+              "to": "2026-12-29T21:14:31.917Z",
               "load": [
-                5.3,
-                5.3
+                6.9,
+                6.7
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42054-1"
+                "Play by its own clock, 42037-1",
+                "8110-1 function 1",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 9"
               ],
-              "othersSeconds": 34.6,
-              "othersCores": 4
+              "othersSeconds": 36.4,
+              "othersCores": 4.9
             }
           },
           "reason": null
@@ -1587,123 +1710,126 @@
       "function": 7,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 1281,
-      "load": 5.4,
+      "freezeMs": 845,
+      "load": 6.7,
       "fps": {
-        "median": 30,
-        "worst": 25,
-        "longestMs": 133,
-        "pressMs": 47,
-        "stallMs": 133,
-        "stallAt": 7425,
+        "median": 34,
+        "worst": 23,
+        "longestMs": 150,
+        "pressMs": 48,
+        "stallMs": 150,
+        "stallAt": 5301,
         "gaps200": 0,
-        "steps": 314,
-        "frames": 282,
-        "seconds": 8.5,
-        "calib": 1.05,
-        "load": 5.3,
+        "steps": 423,
+        "frames": 276,
+        "seconds": 8.7,
+        "calib": 1.04,
+        "load": 6.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:59:18.234Z",
-          "to": "2026-12-28T05:59:26.853Z",
+          "from": "2026-12-29T21:14:35.172Z",
+          "to": "2026-12-29T21:14:44.003Z",
           "load": [
-            5.4,
-            5.3
+            6.8,
+            6.7
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42054-1",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "8110-1 function 9",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 6"
           ],
-          "othersSeconds": 32.9,
-          "othersCores": 3.8
+          "othersSeconds": 41.7,
+          "othersCores": 4.7
         }
       },
       "afterAnother": {
         "after": 2,
-        "median": 45,
-        "worst": 22,
-        "longestMs": 100,
-        "pressMs": 6,
-        "stallMs": 100,
-        "stallAt": 7470,
+        "median": 33,
+        "worst": 24,
+        "longestMs": 133,
+        "pressMs": 3,
+        "stallMs": 133,
+        "stallAt": 5685,
         "gaps200": 0,
-        "steps": 340,
-        "frames": 320,
-        "seconds": 8.5,
-        "calib": 1.05,
-        "load": 5.7,
+        "steps": 412,
+        "frames": 293,
+        "seconds": 9,
+        "calib": 1.04,
+        "load": 6.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:59:30.870Z",
-          "to": "2026-12-28T05:59:39.502Z",
+          "from": "2026-12-29T21:14:59.071Z",
+          "to": "2026-12-29T21:15:08.248Z",
           "load": [
-            5.3,
-            5.7
+            6.4,
+            6.2
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "third worker: motor's ends on two heads, the card's other turned rows"
           ],
-          "othersSeconds": 34.3,
-          "othersCores": 4
+          "othersSeconds": 26.8,
+          "othersCores": 2.9
         }
       },
       "stall": {
-        "stallMs": 167,
-        "stallAt": 7595,
+        "stallMs": 150,
+        "stallAt": 5301,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:59:07.278Z",
-          "to": "2026-12-28T05:59:16.038Z",
+          "from": "2026-12-29T21:14:35.172Z",
+          "to": "2026-12-29T21:14:44.003Z",
           "load": [
-            5.2,
-            5.4
+            6.8,
+            6.7
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42054-1"
+            "Play by its own clock, 42037-1",
+            "8110-1 function 9",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "8110-1 function 6"
           ],
-          "othersSeconds": 33.2,
-          "othersCores": 3.8
+          "othersSeconds": 41.7,
+          "othersCores": 4.7
         }
       },
       "seconds": 36,
       "runs": [
         {
-          "controlMoved": 156.5,
+          "controlMoved": 160.2,
           "moves": [
             [
               1344,
-              165
+              166.9
             ],
             [
               1342,
-              175.1
+              171.4
             ],
             [
               1343,
-              37
+              36.2
             ],
             [
               1337,
-              55.1
+              53
             ],
             [
               1339,
-              54.9
+              52.6
             ],
             [
               1340,
-              54.5
+              52.7
             ],
             [
               1353,
-              54.2
+              53
             ]
           ],
           "stays": [],
@@ -1711,144 +1837,158 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1281,
-          "load": 5.4,
+          "turned": [
+            [
+              1400,
+              46.28
+            ]
+          ],
+          "freezeMs": 845,
+          "load": 6.7,
           "fps": {
-            "median": 31,
+            "median": 34,
             "worst": 23,
-            "longestMs": 167,
-            "pressMs": 46,
-            "stallMs": 167,
-            "stallAt": 7595,
+            "longestMs": 150,
+            "pressMs": 48,
+            "stallMs": 150,
+            "stallAt": 5301,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 286,
+            "steps": 423,
+            "frames": 276,
             "seconds": 8.7,
-            "calib": 1.05,
-            "load": 5.4,
+            "calib": 1.04,
+            "load": 6.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:59:07.278Z",
-              "to": "2026-12-28T05:59:16.038Z",
+              "from": "2026-12-29T21:14:35.172Z",
+              "to": "2026-12-29T21:14:44.003Z",
               "load": [
-                5.2,
-                5.4
+                6.8,
+                6.7
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42054-1"
+                "Play by its own clock, 42037-1",
+                "8110-1 function 9",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "8110-1 function 6"
               ],
-              "othersSeconds": 33.2,
-              "othersCores": 3.8
+              "othersSeconds": 41.7,
+              "othersCores": 4.7
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 170.8,
+          "controlMoved": 171.2,
           "moves": [
             [
               1344,
-              174.4
+              175.3
             ],
             [
               1342,
-              164.7
+              177.1
             ],
             [
               1343,
-              36.7
+              36.3
             ],
             [
               1337,
-              54.4
+              53.3
             ],
             [
               1339,
-              54
+              52.8
             ],
             [
               1340,
+              52.4
+            ],
+            [
+              1353,
+              52.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1400,
+              46.28
+            ]
+          ],
+          "freezeMs": 129,
+          "load": 6.7,
+          "fps": {
+            "median": 33,
+            "worst": 23,
+            "longestMs": 83,
+            "pressMs": 48,
+            "stallMs": 83,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 421,
+            "frames": 274,
+            "seconds": 8.7,
+            "calib": 1.04,
+            "load": 6.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T21:14:46.200Z",
+              "to": "2026-12-29T21:14:55.074Z",
+              "load": [
+                6.7,
+                6.7
+              ],
+              "jobs": [
+                "Play by its own clock, 42037-1",
+                "8110-1 function 6",
+                "third worker: motor's ends on two heads, the card's other turned rows"
+              ],
+              "othersSeconds": 42.5,
+              "othersCores": 4.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.9,
+          "moves": [
+            [
+              1344,
+              179.7
+            ],
+            [
+              1342,
+              152.8
+            ],
+            [
+              1343,
+              36.4
+            ],
+            [
+              1337,
               53.6
             ],
             [
-              1353,
-              53.3
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 160,
-          "load": 5.3,
-          "fps": {
-            "median": 30,
-            "worst": 25,
-            "longestMs": 133,
-            "pressMs": 47,
-            "stallMs": 133,
-            "stallAt": 7425,
-            "gaps200": 0,
-            "steps": 314,
-            "frames": 282,
-            "seconds": 8.5,
-            "calib": 1.05,
-            "load": 5.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T05:59:18.234Z",
-              "to": "2026-12-28T05:59:26.853Z",
-              "load": [
-                5.4,
-                5.3
-              ],
-              "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42054-1",
-                "42056-1"
-              ],
-              "othersSeconds": 32.9,
-              "othersCores": 3.8
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 179.5,
-          "moves": [
-            [
-              1344,
-              179.9
-            ],
-            [
-              1342,
-              160.1
-            ],
-            [
-              1343,
-              36.9
-            ],
-            [
-              1337,
-              55.1
-            ],
-            [
               1339,
-              55
+              53.2
             ],
             [
               1340,
-              54.7
+              52.9
             ],
             [
               1353,
-              54.4
+              53.4
             ]
           ],
           "stays": [],
@@ -1856,37 +1996,43 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 155,
-          "load": 5.7,
+          "turned": [
+            [
+              1400,
+              46.28
+            ]
+          ],
+          "freezeMs": 140,
+          "load": 6.2,
           "fps": {
-            "median": 45,
-            "worst": 22,
-            "longestMs": 100,
-            "pressMs": 6,
-            "stallMs": 100,
-            "stallAt": 7470,
+            "median": 33,
+            "worst": 24,
+            "longestMs": 133,
+            "pressMs": 3,
+            "stallMs": 133,
+            "stallAt": 5685,
             "gaps200": 0,
-            "steps": 340,
-            "frames": 320,
-            "seconds": 8.5,
-            "calib": 1.05,
-            "load": 5.7,
+            "steps": 412,
+            "frames": 293,
+            "seconds": 9,
+            "calib": 1.04,
+            "load": 6.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:59:30.870Z",
-              "to": "2026-12-28T05:59:39.502Z",
+              "from": "2026-12-29T21:14:59.071Z",
+              "to": "2026-12-29T21:15:08.248Z",
               "load": [
-                5.3,
-                5.7
+                6.4,
+                6.2
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "third worker: motor's ends on two heads, the card's other turned rows"
               ],
-              "othersSeconds": 34.3,
-              "othersCores": 4
+              "othersSeconds": 26.8,
+              "othersCores": 2.9
             }
           },
           "reason": null,
@@ -1898,37 +2044,38 @@
       "function": 9,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 759,
-      "load": 5.8,
+      "freezeMs": 521,
+      "load": 6,
       "fps": {
         "median": 60,
         "worst": 55,
-        "longestMs": 83,
-        "pressMs": 52,
-        "stallMs": 83,
-        "stallAt": 12,
+        "longestMs": 100,
+        "pressMs": 57,
+        "stallMs": 100,
+        "stallAt": 0,
         "gaps200": 0,
-        "steps": 318,
-        "frames": 319,
-        "seconds": 5.4,
-        "calib": 1.05,
-        "load": 5.5,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T05:59:41.859Z",
-          "to": "2026-12-28T05:59:47.281Z",
+          "from": "2026-12-29T21:15:10.440Z",
+          "to": "2026-12-29T21:15:15.801Z",
           "load": [
-            5.7,
-            5.5
+            6.2,
+            6
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42077-1 function 1, 2, 3, 4, 5, 6, 7"
           ],
-          "othersSeconds": 21.1,
-          "othersCores": 3.9
+          "othersSeconds": 18.8,
+          "othersCores": 3.5
         }
       },
       "afterAnother": {
@@ -1936,56 +2083,58 @@
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 3,
+        "pressMs": 7,
         "stallMs": 33,
-        "stallAt": 35,
+        "stallAt": 39,
         "gaps200": 0,
-        "steps": 325,
-        "frames": 327,
-        "seconds": 5.5,
-        "calib": 1.05,
-        "load": 5.4,
+        "steps": 321,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 1.04,
+        "load": 6.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:00:00.405Z",
-          "to": "2026-12-28T06:00:05.901Z",
+          "from": "2026-12-29T21:15:27.948Z",
+          "to": "2026-12-29T21:15:33.382Z",
           "load": [
-            5.5,
-            5.4
+            6.4,
+            6.3
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+            "third worker: motor's ends on two heads, the card's other turned rows"
           ],
-          "othersSeconds": 21.6,
-          "othersCores": 3.9
+          "othersSeconds": 24.9,
+          "othersCores": 4.6
         }
       },
       "stall": {
         "stallMs": 100,
-        "stallAt": 7,
+        "stallAt": 0,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T05:59:50.283Z",
-          "to": "2026-12-28T05:59:55.716Z",
+          "from": "2026-12-29T21:15:10.440Z",
+          "to": "2026-12-29T21:15:15.801Z",
           "load": [
-            5.5,
-            5.8
+            6.2,
+            6
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42077-1 function 1, 2, 3, 4, 5, 6, 7"
           ],
-          "othersSeconds": 22,
-          "othersCores": 4.1
+          "othersSeconds": 18.8,
+          "othersCores": 3.5
         }
       },
-      "seconds": 27,
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 164.5,
+          "controlMoved": 167.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1996,54 +2145,65 @@
             "played": [
               {
                 "part": 141,
-                "moved": 179.9,
+                "moved": 179.8,
                 "shows": [
                   [
                     141,
-                    179.9
+                    179.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 309,
-          "load": 5.5,
+          "turned": [
+            [
+              141,
+              7.88
+            ],
+            [
+              199,
+              7.88
+            ]
+          ],
+          "freezeMs": 127,
+          "load": 6.3,
           "fps": {
             "median": 60,
             "worst": 55,
-            "longestMs": 83,
-            "pressMs": 52,
-            "stallMs": 83,
-            "stallAt": 12,
+            "longestMs": 100,
+            "pressMs": 57,
+            "stallMs": 100,
+            "stallAt": 0,
             "gaps200": 0,
-            "steps": 318,
-            "frames": 319,
-            "seconds": 5.4,
-            "calib": 1.05,
-            "load": 5.5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:59:41.859Z",
-              "to": "2026-12-28T05:59:47.281Z",
+              "from": "2026-12-29T21:15:10.440Z",
+              "to": "2026-12-29T21:15:15.801Z",
               "load": [
-                5.7,
-                5.5
+                6.2,
+                6
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42077-1 function 1, 2, 3, 4, 5, 6, 7"
               ],
-              "othersSeconds": 21.1,
-              "othersCores": 3.9
+              "othersSeconds": 18.8,
+              "othersCores": 3.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 163.9,
+          "controlMoved": 166.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -2065,43 +2225,54 @@
             ],
             "all": true
           },
-          "freezeMs": 759,
-          "load": 5.8,
+          "turned": [
+            [
+              141,
+              7.9
+            ],
+            [
+              199,
+              7.9
+            ]
+          ],
+          "freezeMs": 521,
+          "load": 6,
           "fps": {
             "median": 60,
             "worst": 55,
             "longestMs": 100,
-            "pressMs": 55,
+            "pressMs": 59,
             "stallMs": 100,
-            "stallAt": 7,
+            "stallAt": 12,
             "gaps200": 0,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.4,
-            "calib": 1.05,
-            "load": 5.8,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T05:59:50.283Z",
-              "to": "2026-12-28T05:59:55.716Z",
+              "from": "2026-12-29T21:15:18.323Z",
+              "to": "2026-12-29T21:15:23.705Z",
               "load": [
-                5.5,
-                5.8
+                6.3,
+                6
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+                "third worker: motor's ends on two heads, the card's other turned rows"
               ],
-              "othersSeconds": 22,
-              "othersCores": 4.1
+              "othersSeconds": 24.1,
+              "othersCores": 4.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 168.5,
+          "controlMoved": 166.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -2112,48 +2283,59 @@
             "played": [
               {
                 "part": 141,
-                "moved": 179.7,
+                "moved": 179.9,
                 "shows": [
                   [
                     141,
-                    179.7
+                    179.9
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 719,
-          "load": 5.4,
+          "turned": [
+            [
+              141,
+              8.04
+            ],
+            [
+              199,
+              8.04
+            ]
+          ],
+          "freezeMs": 247,
+          "load": 6.3,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 3,
+            "pressMs": 7,
             "stallMs": 33,
-            "stallAt": 35,
+            "stallAt": 39,
             "gaps200": 0,
-            "steps": 325,
-            "frames": 327,
-            "seconds": 5.5,
-            "calib": 1.05,
-            "load": 5.4,
+            "steps": 321,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 1.04,
+            "load": 6.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:00:00.405Z",
-              "to": "2026-12-28T06:00:05.901Z",
+              "from": "2026-12-29T21:15:27.948Z",
+              "to": "2026-12-29T21:15:33.382Z",
               "load": [
-                5.5,
-                5.4
+                6.4,
+                6.3
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+                "third worker: motor's ends on two heads, the card's other turned rows"
               ],
-              "othersSeconds": 21.6,
-              "othersCores": 3.9
+              "othersSeconds": 24.9,
+              "othersCores": 4.6
             }
           },
           "reason": null,
@@ -2165,61 +2347,64 @@
       "function": 11,
       "model": "omr/42042-1 Crawler Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 1088,
-      "load": 5,
+      "freezeMs": 732,
+      "load": 6.7,
       "fps": {
-        "median": 32,
-        "worst": 9,
-        "longestMs": 450,
-        "pressMs": 5,
-        "stallMs": 450,
-        "stallAt": 453,
-        "gaps200": 7,
-        "steps": 294,
-        "frames": 265,
-        "seconds": 8.4,
-        "calib": 1.05,
-        "load": 5,
+        "median": 38,
+        "worst": 19,
+        "longestMs": 267,
+        "pressMs": 13,
+        "stallMs": 267,
+        "stallAt": 28,
+        "gaps200": 6,
+        "steps": 310,
+        "frames": 278,
+        "seconds": 7.3,
+        "calib": 1.04,
+        "load": 6.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:00:21.053Z",
-          "to": "2026-12-28T06:00:29.477Z",
+          "from": "2026-12-29T21:15:35.825Z",
+          "to": "2026-12-29T21:15:43.141Z",
           "load": [
-            5.1,
-            5
+            6.3,
+            6.5
           ],
           "jobs": [
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+            "third worker: motor's ends on two heads, the card's other turned rows"
           ],
-          "othersSeconds": 22.2,
-          "othersCores": 2.6
+          "othersSeconds": 33.3,
+          "othersCores": 4.5
         }
       },
       "stall": {
-        "stallMs": 467,
-        "stallAt": 19,
-        "gaps200": 7,
+        "stallMs": 267,
+        "stallAt": 28,
+        "gaps200": 6,
         "beside": {
-          "from": "2026-12-28T06:00:08.804Z",
-          "to": "2026-12-28T06:00:17.256Z",
+          "from": "2026-12-29T21:15:35.825Z",
+          "to": "2026-12-29T21:15:43.141Z",
           "load": [
-            5.4,
-            5.3
+            6.3,
+            6.5
           ],
           "jobs": [
-            "42052-1 function 3 at step 0.00875, smaller steps on play",
-            "42056-1"
+            "Play by its own clock, 42037-1",
+            "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+            "third worker: motor's ends on two heads, the card's other turned rows"
           ],
-          "othersSeconds": 26.2,
-          "othersCores": 3.1
+          "othersSeconds": 33.3,
+          "othersCores": 4.5
         }
       },
-      "seconds": 24,
+      "seconds": 20,
       "runs": [
         {
-          "controlMoved": 27.7,
+          "controlMoved": 29.2,
           "moves": [
             [
               576,
@@ -2269,6 +2454,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              829,
+              0.49
+            ],
+            [
+              840,
+              0.48
+            ]
+          ],
           "eachFrame": [
             [
               575,
@@ -2281,37 +2476,38 @@
               0
             ]
           ],
-          "freezeMs": 771,
-          "load": 5.1,
+          "freezeMs": 494,
+          "load": 6.5,
           "fps": {
-            "median": 32,
-            "worst": 6,
-            "longestMs": 467,
-            "pressMs": 4,
-            "stallMs": 467,
-            "stallAt": 19,
-            "gaps200": 7,
-            "steps": 293,
-            "frames": 263,
-            "seconds": 8.4,
-            "calib": 1.05,
-            "load": 5.3,
+            "median": 38,
+            "worst": 19,
+            "longestMs": 267,
+            "pressMs": 13,
+            "stallMs": 267,
+            "stallAt": 28,
+            "gaps200": 6,
+            "steps": 310,
+            "frames": 278,
+            "seconds": 7.3,
+            "calib": 1.04,
+            "load": 6.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:00:08.804Z",
-              "to": "2026-12-28T06:00:17.256Z",
+              "from": "2026-12-29T21:15:35.825Z",
+              "to": "2026-12-29T21:15:43.141Z",
               "load": [
-                5.4,
-                5.3
+                6.3,
+                6.5
               ],
               "jobs": [
-                "42052-1 function 3 at step 0.00875, smaller steps on play",
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "42077-1 function 1, 2, 3, 4, 5, 6, 7",
+                "third worker: motor's ends on two heads, the card's other turned rows"
               ],
-              "othersSeconds": 26.2,
-              "othersCores": 3.1
+              "othersSeconds": 33.3,
+              "othersCores": 4.5
             }
           },
           "reason": null
@@ -2367,6 +2563,16 @@
             ],
             "all": true
           },
+          "turned": [
+            [
+              829,
+              0.48
+            ],
+            [
+              840,
+              0.48
+            ]
+          ],
           "eachFrame": [
             [
               575,
@@ -2379,36 +2585,38 @@
               0
             ]
           ],
-          "freezeMs": 1088,
-          "load": 5,
+          "freezeMs": 732,
+          "load": 6.7,
           "fps": {
-            "median": 32,
-            "worst": 9,
-            "longestMs": 450,
-            "pressMs": 5,
-            "stallMs": 450,
-            "stallAt": 453,
-            "gaps200": 7,
-            "steps": 294,
-            "frames": 265,
-            "seconds": 8.4,
-            "calib": 1.05,
-            "load": 5,
+            "median": 39,
+            "worst": 19,
+            "longestMs": 250,
+            "pressMs": 3,
+            "stallMs": 250,
+            "stallAt": 19,
+            "gaps200": 3,
+            "steps": 301,
+            "frames": 272,
+            "seconds": 7.1,
+            "calib": 1.04,
+            "load": 6.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:00:21.053Z",
-              "to": "2026-12-28T06:00:29.477Z",
+              "from": "2026-12-29T21:15:46.218Z",
+              "to": "2026-12-29T21:15:53.314Z",
               "load": [
-                5.1,
-                5
+                6.5,
+                6.7
               ],
               "jobs": [
-                "42056-1"
+                "Play by its own clock, 42037-1",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "first worker: tests that read the lists"
               ],
-              "othersSeconds": 22.2,
-              "othersCores": 2.6
+              "othersSeconds": 29.5,
+              "othersCores": 4.2
             }
           },
           "reason": null
