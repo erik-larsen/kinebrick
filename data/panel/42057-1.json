@@ -1,86 +1,92 @@
 {
   "set": "42057-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T06:39:23.920Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T21:54:59.069Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 151,
-      "load": 4.9,
+      "freezeMs": 73,
+      "load": 7.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 12,
+        "pressMs": 14,
         "stallMs": 17,
-        "stallAt": 10,
+        "stallAt": 13,
         "gaps200": 0,
         "steps": 313,
         "frames": 313,
         "seconds": 5.2,
         "calib": 1.01,
-        "load": 5,
+        "load": 7.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:38:12.018Z",
-          "to": "2026-12-28T06:38:17.266Z",
+          "from": "2026-12-29T21:53:47.083Z",
+          "to": "2026-12-29T21:53:52.343Z",
           "load": [
-            5,
-            5
+            7.3,
+            7.4
           ],
           "jobs": [
-            "8289-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42094-1 function 8",
+            "tests of ends asked on",
+            "42095-1 function 1, 2, 4, 5"
           ],
-          "othersSeconds": 16.4,
-          "othersCores": 3.1
+          "othersSeconds": 34.7,
+          "othersCores": 6.6
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 10,
+        "stallAt": 13,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:38:12.018Z",
-          "to": "2026-12-28T06:38:17.266Z",
+          "from": "2026-12-29T21:53:47.083Z",
+          "to": "2026-12-29T21:53:52.343Z",
           "load": [
-            5,
-            5
+            7.3,
+            7.4
           ],
           "jobs": [
-            "8289-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42094-1 function 8",
+            "tests of ends asked on",
+            "42095-1 function 1, 2, 4, 5"
           ],
-          "othersSeconds": 16.4,
-          "othersCores": 3.1
+          "othersSeconds": 34.7,
+          "othersCores": 6.6
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.5,
+          "controlMoved": 168.6,
           "moves": [
             [
               73,
-              167.5
+              168.6
             ],
             [
               72,
-              19.8
+              19.9
             ],
             [
               76,
-              19.7
+              19.8
             ],
             [
               68,
-              173.7
+              169.8
             ]
           ],
           "stays": [],
@@ -88,47 +94,56 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 151,
-          "load": 4.9,
+          "turned": [
+            [
+              113,
+              30.83
+            ]
+          ],
+          "freezeMs": 73,
+          "load": 7.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 14,
             "stallMs": 17,
-            "stallAt": 10,
+            "stallAt": 13,
             "gaps200": 0,
             "steps": 313,
             "frames": 313,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 5,
+            "load": 7.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:12.018Z",
-              "to": "2026-12-28T06:38:17.266Z",
+              "from": "2026-12-29T21:53:47.083Z",
+              "to": "2026-12-29T21:53:52.343Z",
               "load": [
-                5,
-                5
+                7.3,
+                7.4
               ],
               "jobs": [
-                "8289-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42094-1 function 8",
+                "tests of ends asked on",
+                "42095-1 function 1, 2, 4, 5"
               ],
-              "othersSeconds": 16.4,
-              "othersCores": 3.1
+              "othersSeconds": 34.7,
+              "othersCores": 6.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 166.8,
           "moves": [
             [
               73,
-              167.5
+              166.8
             ],
             [
               72,
@@ -140,7 +155,7 @@
             ],
             [
               68,
-              171.8
+              177.7
             ]
           ],
           "stays": [],
@@ -148,38 +163,45 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 43,
-          "load": 4.8,
+          "turned": [
+            [
+              113,
+              30.95
+            ]
+          ],
+          "freezeMs": 42,
+          "load": 7.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
+            "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 5,
+            "stallAt": 15,
             "gaps200": 0,
-            "steps": 313,
-            "frames": 313,
+            "steps": 314,
+            "frames": 315,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 4.8,
+            "load": 7.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:19.256Z",
-              "to": "2026-12-28T06:38:24.506Z",
+              "from": "2026-12-29T21:53:54.329Z",
+              "to": "2026-12-29T21:53:59.601Z",
               "load": [
-                4.9,
-                4.8
+                7.4,
+                7.3
               ],
               "jobs": [
-                "8289-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "42038-1"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "tests of ends asked on",
+                "42107-1 function 1, 2, 3, 4, 5, 6, 7, 8"
               ],
-              "othersSeconds": 18.5,
-              "othersCores": 3.5
+              "othersSeconds": 35.9,
+              "othersCores": 6.8
             }
           },
           "reason": null
@@ -190,70 +212,76 @@
       "function": 2,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 39,
-      "load": 4.9,
+      "freezeMs": 46,
+      "load": 7.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
+        "pressMs": 3,
         "stallMs": 17,
-        "stallAt": 6,
+        "stallAt": 0,
         "gaps200": 0,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
         "calib": 1.01,
-        "load": 4.8,
+        "load": 7.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:38:26.487Z",
-          "to": "2026-12-28T06:38:31.719Z",
+          "from": "2026-12-29T21:54:01.596Z",
+          "to": "2026-12-29T21:54:06.823Z",
           "load": [
-            4.8,
-            4.8
+            7.6,
+            7.7
           ],
           "jobs": [
-            "42038-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "tests of ends asked on",
+            "42107-1 function 1, 2, 3, 4, 5, 6, 7, 8",
+            "42110-1 function 10"
           ],
-          "othersSeconds": 16.7,
-          "othersCores": 3.2
+          "othersSeconds": 32,
+          "othersCores": 6.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 6,
+        "stallAt": 0,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:38:26.487Z",
-          "to": "2026-12-28T06:38:31.719Z",
+          "from": "2026-12-29T21:54:01.596Z",
+          "to": "2026-12-29T21:54:06.823Z",
           "load": [
-            4.8,
-            4.8
+            7.6,
+            7.7
           ],
           "jobs": [
-            "42038-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "tests of ends asked on",
+            "42107-1 function 1, 2, 3, 4, 5, 6, 7, 8",
+            "42110-1 function 10"
           ],
-          "othersSeconds": 16.7,
-          "othersCores": 3.2
+          "othersSeconds": 32,
+          "othersCores": 6.1
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 165.6,
+          "controlMoved": 167.1,
           "moves": [
             [
               113,
-              178.4
+              177.8
             ],
             [
               73,
-              178.4
+              177.8
             ]
           ],
           "stays": [],
@@ -261,51 +289,60 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 39,
-          "load": 4.9,
+          "turned": [
+            [
+              163,
+              30.75
+            ]
+          ],
+          "freezeMs": 46,
+          "load": 7.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 3,
             "stallMs": 17,
-            "stallAt": 6,
+            "stallAt": 0,
             "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 4.8,
+            "load": 7.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:26.487Z",
-              "to": "2026-12-28T06:38:31.719Z",
+              "from": "2026-12-29T21:54:01.596Z",
+              "to": "2026-12-29T21:54:06.823Z",
               "load": [
-                4.8,
-                4.8
+                7.6,
+                7.7
               ],
               "jobs": [
-                "42038-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "tests of ends asked on",
+                "42107-1 function 1, 2, 3, 4, 5, 6, 7, 8",
+                "42110-1 function 10"
               ],
-              "othersSeconds": 16.7,
-              "othersCores": 3.2
+              "othersSeconds": 32,
+              "othersCores": 6.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.9,
+          "controlMoved": 167.6,
           "moves": [
             [
               113,
-              176.4
+              177.4
             ],
             [
               73,
-              176.4
+              177.4
             ]
           ],
           "stays": [],
@@ -313,38 +350,45 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 39,
-          "load": 4.9,
+          "turned": [
+            [
+              163,
+              30.74
+            ]
+          ],
+          "freezeMs": 41,
+          "load": 7.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 4,
             "stallMs": 17,
-            "stallAt": 6,
+            "stallAt": 1,
             "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 4.9,
+            "load": 7.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:33.704Z",
-              "to": "2026-12-28T06:38:38.933Z",
+              "from": "2026-12-29T21:54:08.812Z",
+              "to": "2026-12-29T21:54:14.038Z",
               "load": [
-                4.9,
-                4.9
+                7.7,
+                7.4
               ],
               "jobs": [
-                "42038-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "9396-1"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "tests of ends asked on",
+                "42110-1 function 10"
               ],
-              "othersSeconds": 17.8,
-              "othersCores": 3.4
+              "othersSeconds": 32.6,
+              "othersCores": 6.2
             }
           },
           "reason": null
@@ -355,70 +399,74 @@
       "function": 3,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 41,
-      "load": 5,
+      "freezeMs": 45,
+      "load": 7.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
+        "pressMs": 5,
         "stallMs": 17,
-        "stallAt": 6,
+        "stallAt": 3,
         "gaps200": 0,
-        "steps": 611,
+        "steps": 614,
         "frames": 313,
         "seconds": 5.2,
         "calib": 1.01,
-        "load": 4.9,
+        "load": 8.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:38:40.920Z",
-          "to": "2026-12-28T06:38:46.169Z",
+          "from": "2026-12-29T21:54:16.026Z",
+          "to": "2026-12-29T21:54:21.271Z",
           "load": [
-            4.9,
-            4.9
+            7.7,
+            8.1
           ],
           "jobs": [
-            "9396-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "tests of ends asked on",
+            "42110-1 function 10"
           ],
-          "othersSeconds": 16.8,
-          "othersCores": 3.2
+          "othersSeconds": 30.8,
+          "othersCores": 5.9
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 6,
+        "stallAt": 3,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:38:40.920Z",
-          "to": "2026-12-28T06:38:46.169Z",
+          "from": "2026-12-29T21:54:16.026Z",
+          "to": "2026-12-29T21:54:21.271Z",
           "load": [
-            4.9,
-            4.9
+            7.7,
+            8.1
           ],
           "jobs": [
-            "9396-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "tests of ends asked on",
+            "42110-1 function 10"
           ],
-          "othersSeconds": 16.8,
-          "othersCores": 3.2
+          "othersSeconds": 30.8,
+          "othersCores": 5.9
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 22,
+          "controlMoved": 21.6,
           "moves": [
             [
               154,
-              22.1
+              21.7
             ],
             [
               60,
-              22.1
+              21.7
             ]
           ],
           "stays": [
@@ -431,70 +479,41 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "eachFrame": [
-            [
-              113,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 40,
-          "load": 4.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 8,
-            "stallMs": 17,
-            "stallAt": 6,
-            "gaps200": 0,
-            "steps": 611,
-            "frames": 313,
+          "rounds": {
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T06:38:40.920Z",
-              "to": "2026-12-28T06:38:46.169Z",
-              "load": [
-                4.9,
-                4.9
-              ],
-              "jobs": [
-                "9396-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
-              ],
-              "othersSeconds": 16.8,
-              "othersCores": 3.2
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 20.2,
-          "moves": [
-            [
-              154,
-              20.3
+            "ends": [
+              {
+                "part": 161,
+                "check": [
+                  -0.4,
+                  0.38
+                ],
+                "ends": [
+                  0.376,
+                  -0.414,
+                  0.381,
+                  -0.412,
+                  0.383,
+                  -0.412,
+                  0.382,
+                  -0.414,
+                  0.382,
+                  -0.414,
+                  0.382,
+                  -0.414,
+                  0.381,
+                  -0.414
+                ]
+              }
             ],
+            "why": null
+          },
+          "turned": [
             [
-              60,
-              20.7
+              161,
+              0.41
             ]
           ],
-          "stays": [
-            [
-              113,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
           "eachFrame": [
             [
               113,
@@ -503,37 +522,139 @@
             ]
           ],
           "freezeMs": 41,
-          "load": 5,
+          "load": 8.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
+            "pressMs": 5,
             "stallMs": 17,
-            "stallAt": 0,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 609,
+            "steps": 614,
             "frames": 313,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 5,
+            "load": 8.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:48.161Z",
-              "to": "2026-12-28T06:38:53.403Z",
+              "from": "2026-12-29T21:54:16.026Z",
+              "to": "2026-12-29T21:54:21.271Z",
               "load": [
-                5,
-                5
+                7.7,
+                8.1
               ],
               "jobs": [
-                "9396-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend",
-                "42076-1"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "tests of ends asked on",
+                "42110-1 function 10"
               ],
-              "othersSeconds": 18.2,
-              "othersCores": 3.5
+              "othersSeconds": 30.8,
+              "othersCores": 5.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 17.3,
+          "moves": [
+            [
+              154,
+              17.3
+            ],
+            [
+              60,
+              17.3
+            ]
+          ],
+          "stays": [
+            [
+              113,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "rounds": {
+            "seconds": 5.2,
+            "ends": [
+              {
+                "part": 161,
+                "check": [
+                  -0.4,
+                  0.38
+                ],
+                "ends": [
+                  0.378,
+                  -0.412,
+                  0.383,
+                  -0.412,
+                  0.383,
+                  -0.412,
+                  0.383,
+                  -0.413,
+                  0.382,
+                  -0.413,
+                  0.382,
+                  -0.414,
+                  0.38,
+                  -0.415
+                ]
+              }
+            ],
+            "why": null
+          },
+          "turned": [
+            [
+              161,
+              0.42
+            ]
+          ],
+          "eachFrame": [
+            [
+              113,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 45,
+          "load": 7.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 13,
+            "gaps200": 0,
+            "steps": 611,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 7.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T21:54:23.264Z",
+              "to": "2026-12-29T21:54:28.512Z",
+              "load": [
+                8.1,
+                7.8
+              ],
+              "jobs": [
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 10",
+                "42110-1 function 3"
+              ],
+              "othersSeconds": 23.7,
+              "othersCores": 4.5
             }
           },
           "reason": null
@@ -544,142 +665,158 @@
       "function": 4,
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 5,
+      "freezeMs": 53,
+      "load": 7.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 6,
+        "pressMs": 2,
         "stallMs": 17,
-        "stallAt": 4,
+        "stallAt": 0,
         "gaps200": 0,
-        "steps": 629,
+        "steps": 529,
         "frames": 312,
         "seconds": 5.2,
         "calib": 1.01,
-        "load": 5,
+        "load": 7.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:38:55.388Z",
-          "to": "2026-12-28T06:39:00.610Z",
+          "from": "2026-12-29T21:54:30.511Z",
+          "to": "2026-12-29T21:54:35.736Z",
           "load": [
-            5,
-            5
+            7.8,
+            7.7
           ],
           "jobs": [
-            "42076-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 3"
           ],
-          "othersSeconds": 16.9,
-          "othersCores": 3.2
+          "othersSeconds": 26.5,
+          "othersCores": 5.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 4,
+        "stallAt": 0,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:38:55.388Z",
-          "to": "2026-12-28T06:39:00.610Z",
+          "from": "2026-12-29T21:54:30.511Z",
+          "to": "2026-12-29T21:54:35.736Z",
           "load": [
-            5,
-            5
+            7.8,
+            7.7
           ],
           "jobs": [
-            "42076-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 3"
           ],
-          "othersSeconds": 16.9,
-          "othersCores": 3.2
+          "othersSeconds": 26.5,
+          "othersCores": 5.1
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 161.8,
+          "controlMoved": 163.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 40,
-          "load": 5,
+          "turned": [
+            [
+              142,
+              2.93
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 7.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
+            "pressMs": 2,
             "stallMs": 17,
-            "stallAt": 4,
+            "stallAt": 0,
             "gaps200": 0,
-            "steps": 629,
+            "steps": 529,
             "frames": 312,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 5,
+            "load": 7.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:38:55.388Z",
-              "to": "2026-12-28T06:39:00.610Z",
+              "from": "2026-12-29T21:54:30.511Z",
+              "to": "2026-12-29T21:54:35.736Z",
               "load": [
-                5,
-                5
+                7.8,
+                7.7
               ],
               "jobs": [
-                "42076-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 3"
               ],
-              "othersSeconds": 16.9,
-              "othersCores": 3.2
+              "othersSeconds": 26.5,
+              "othersCores": 5.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 161.6,
+          "controlMoved": 167.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 32,
-          "load": 4.7,
+          "turned": [
+            [
+              142,
+              2.93
+            ]
+          ],
+          "freezeMs": 41,
+          "load": 7.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 631,
-            "frames": 311,
+            "steps": 491,
+            "frames": 312,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 4.9,
+            "load": 7.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:39:02.583Z",
-              "to": "2026-12-28T06:39:07.795Z",
+              "from": "2026-12-29T21:54:37.721Z",
+              "to": "2026-12-29T21:54:42.946Z",
               "load": [
-                5,
-                4.9
+                7.7,
+                7.6
               ],
               "jobs": [
-                "8049-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 3"
               ],
-              "othersSeconds": 17.3,
-              "othersCores": 3.3
+              "othersSeconds": 24.8,
+              "othersCores": 4.7
             }
           },
           "reason": null
@@ -691,61 +828,63 @@
       "model": "omr/42057-1 Ultralight Helicopter.mpd",
       "verdict": "plays",
       "freezeMs": 42,
-      "load": 4.8,
+      "load": 6.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
+        "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 13,
         "gaps200": 0,
-        "steps": 314,
-        "frames": 314,
+        "steps": 313,
+        "frames": 313,
         "seconds": 5.2,
         "calib": 1.01,
-        "load": 4.8,
+        "load": 7.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T06:39:09.767Z",
-          "to": "2026-12-28T06:39:15.034Z",
+          "from": "2026-12-29T21:54:44.948Z",
+          "to": "2026-12-29T21:54:50.204Z",
           "load": [
-            4.7,
-            4.8
+            7.6,
+            7.2
           ],
           "jobs": [
-            "8049-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 1"
           ],
-          "othersSeconds": 15.3,
-          "othersCores": 2.9
+          "othersSeconds": 25.8,
+          "othersCores": 4.9
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 13,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T06:39:09.767Z",
-          "to": "2026-12-28T06:39:15.034Z",
+          "from": "2026-12-29T21:54:44.948Z",
+          "to": "2026-12-29T21:54:50.204Z",
           "load": [
-            4.7,
-            4.8
+            7.6,
+            7.2
           ],
           "jobs": [
-            "8049-1",
-            "42131-1 all, new closing with smaller steps on play and the ends mend"
+            "42100-1 4, step part 0.25, cut-off 0.0003",
+            "third worker: motor's ends on two heads, the card's other turned rows",
+            "42110-1 function 1"
           ],
-          "othersSeconds": 15.3,
-          "othersCores": 2.9
+          "othersSeconds": 25.8,
+          "othersCores": 4.9
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 166.4,
+          "controlMoved": 166.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -767,37 +906,52 @@
             ],
             "all": true
           },
-          "freezeMs": 30,
-          "load": 4.8,
+          "turned": [
+            [
+              7,
+              7.84
+            ],
+            [
+              175,
+              10.4
+            ],
+            [
+              188,
+              10.4
+            ]
+          ],
+          "freezeMs": 40,
+          "load": 7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
+            "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 8,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 4.8,
+            "load": 7.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:39:09.767Z",
-              "to": "2026-12-28T06:39:15.034Z",
+              "from": "2026-12-29T21:54:44.948Z",
+              "to": "2026-12-29T21:54:50.204Z",
               "load": [
-                4.7,
-                4.8
+                7.6,
+                7.2
               ],
               "jobs": [
-                "8049-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 1"
               ],
-              "othersSeconds": 15.3,
-              "othersCores": 2.9
+              "othersSeconds": 25.8,
+              "othersCores": 4.9
             }
           },
           "reason": null
@@ -814,48 +968,64 @@
             "played": [
               {
                 "part": 7,
-                "moved": 179.3,
+                "moved": 179.4,
                 "shows": [
                   [
                     7,
-                    179.3
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "turned": [
+            [
+              7,
+              7.84
+            ],
+            [
+              175,
+              10.4
+            ],
+            [
+              188,
+              10.4
+            ]
+          ],
           "freezeMs": 42,
-          "load": 4.8,
+          "load": 6.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 4,
             "stallMs": 17,
-            "stallAt": 6,
+            "stallAt": 3,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 5,
+            "load": 6.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T06:39:17.019Z",
-              "to": "2026-12-28T06:39:22.279Z",
+              "from": "2026-12-29T21:54:52.190Z",
+              "to": "2026-12-29T21:54:57.433Z",
               "load": [
-                4.8,
-                5
+                7,
+                6.9
               ],
               "jobs": [
-                "8416-1",
-                "42131-1 all, new closing with smaller steps on play and the ends mend"
+                "42100-1 4, step part 0.25, cut-off 0.0003",
+                "third worker: motor's ends on two heads, the card's other turned rows",
+                "42110-1 function 1",
+                "tests of ends asked on"
               ],
-              "othersSeconds": 16.5,
-              "othersCores": 3.1
+              "othersSeconds": 24.4,
+              "othersCores": 4.6
             }
           },
           "reason": null

@@ -1,120 +1,122 @@
 {
   "set": "8012-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T09:06:17.214Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-30T00:30:35.658Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
-      "freezeMs": 194,
-      "load": 3.6,
+      "freezeMs": 211,
+      "load": 5.3,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 7,
-        "stallMs": 33,
-        "stallAt": 300,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 3,
+        "stallMs": 17,
+        "stallAt": 1,
         "gaps200": 0,
-        "steps": 763,
-        "frames": 317,
+        "steps": 514,
+        "frames": 318,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.6,
+        "calib": 1.05,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:01:52.086Z",
-          "to": "2026-12-28T09:01:57.409Z",
+          "from": "2026-12-30T00:26:12.900Z",
+          "to": "2026-12-30T00:26:18.225Z",
           "load": [
-            3.7,
-            3.6
+            5.3,
+            5.4
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 9.5,
-          "othersCores": 1.8
+          "othersSeconds": 20.3,
+          "othersCores": 3.8
         }
       },
       "afterAnother": {
         "after": 3,
-        "median": 59,
-        "worst": 58,
-        "longestMs": 33,
-        "pressMs": 29,
-        "stallMs": 33,
-        "stallAt": 360,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 25,
+        "stallMs": 17,
+        "stallAt": 9,
         "gaps200": 0,
-        "steps": 515,
-        "frames": 318,
+        "steps": 523,
+        "frames": 321,
         "seconds": 5.4,
-        "calib": 1.01,
-        "load": 3.7,
+        "calib": 1.05,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:02:08.742Z",
-          "to": "2026-12-28T09:02:14.165Z",
+          "from": "2026-12-30T00:26:22.142Z",
+          "to": "2026-12-30T00:26:27.529Z",
           "load": [
-            3.5,
-            3.7
+            5.5,
+            5.4
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another",
-            "42114-1 fn 3, today new quiet 0 step 0.0175"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 19.4,
-          "othersCores": 3.6
+          "othersSeconds": 19.9,
+          "othersCores": 3.7
         }
       },
       "stall": {
         "stallMs": 33,
-        "stallAt": 300,
+        "stallAt": 22,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:01:52.086Z",
-          "to": "2026-12-28T09:01:57.409Z",
+          "from": "2026-12-30T00:26:05.446Z",
+          "to": "2026-12-30T00:26:10.833Z",
           "load": [
-            3.7,
-            3.6
+            5.4,
+            5.3
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 9.5,
-          "othersCores": 1.8
+          "othersSeconds": 20.8,
+          "othersCores": 3.9
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 62.7,
+          "controlMoved": 57.3,
           "moves": [
             [
               95,
-              62.7
+              57.3
             ],
             [
               90,
-              78.4
+              71.6
             ],
             [
               83,
-              78.4
+              71.6
             ],
             [
               3847,
-              227.6
+              210.8
             ],
             [
               3851,
-              281.9
+              243.9
             ]
           ],
           "stays": [
@@ -135,6 +137,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              96,
+              1.1
+            ]
+          ],
           "eachFrame": [
             [
               3456,
@@ -152,62 +160,63 @@
               0
             ]
           ],
-          "freezeMs": 194,
-          "load": 3.6,
+          "freezeMs": 211,
+          "load": 5.3,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 7,
+            "pressMs": 8,
             "stallMs": 33,
-            "stallAt": 300,
+            "stallAt": 22,
             "gaps200": 0,
-            "steps": 763,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.6,
+            "steps": 504,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 1.05,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:01:52.086Z",
-              "to": "2026-12-28T09:01:57.409Z",
+              "from": "2026-12-30T00:26:05.446Z",
+              "to": "2026-12-30T00:26:10.833Z",
               "load": [
-                3.7,
-                3.6
+                5.4,
+                5.3
               ],
               "jobs": [
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 9.5,
-              "othersCores": 1.8
+              "othersSeconds": 20.8,
+              "othersCores": 3.9
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 63.1,
+          "controlMoved": 42.3,
           "moves": [
             [
               95,
-              63.1
+              42.3
             ],
             [
               90,
-              78.9
+              52.9
             ],
             [
               83,
-              78.9
+              52.9
             ],
             [
               3847,
-              228.9
+              160.5
             ],
             [
               3851,
-              264.9
+              185.8
             ]
           ],
           "stays": [
@@ -228,112 +237,10 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "eachFrame": [
+          "turned": [
             [
-              3456,
-              0,
-              0
-            ],
-            [
-              3474,
-              0,
-              0
-            ],
-            [
-              2387,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 92,
-          "load": 3.6,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 3,
-            "stallMs": 33,
-            "stallAt": 3468,
-            "gaps200": 0,
-            "steps": 553,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T09:01:59.418Z",
-              "to": "2026-12-28T09:02:04.759Z",
-              "load": [
-                3.6,
-                3.6
-              ],
-              "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.035",
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 19.7,
-              "othersCores": 3.7
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 71.9,
-          "moves": [
-            [
-              95,
-              72.1
-            ],
-            [
-              90,
-              88
-            ],
-            [
-              83,
-              88
-            ],
-            [
-              3847,
-              250.3
-            ],
-            [
-              3851,
-              317.6
-            ]
-          ],
-          "stays": [
-            [
-              3456,
-              0
-            ],
-            [
-              3474,
-              0
-            ],
-            [
-              2387,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "putBack": [
-            [
-              3456,
-              0
-            ],
-            [
-              3474,
-              0
-            ],
-            [
-              2387,
-              0
+              96,
+              1.05
             ]
           ],
           "eachFrame": [
@@ -354,36 +261,150 @@
             ]
           ],
           "freezeMs": 80,
-          "load": 3.7,
+          "load": 5.5,
           "fps": {
-            "median": 59,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 29,
-            "stallMs": 33,
-            "stallAt": 360,
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "stallMs": 17,
+            "stallAt": 1,
             "gaps200": 0,
-            "steps": 515,
+            "steps": 514,
             "frames": 318,
-            "seconds": 5.4,
-            "calib": 1.01,
-            "load": 3.7,
+            "seconds": 5.3,
+            "calib": 1.05,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:02:08.742Z",
-              "to": "2026-12-28T09:02:14.165Z",
+              "from": "2026-12-30T00:26:12.900Z",
+              "to": "2026-12-30T00:26:18.225Z",
               "load": [
-                3.5,
-                3.7
+                5.3,
+                5.4
               ],
               "jobs": [
-                "pieces measure by the rule, 172 sets one after another",
-                "42114-1 fn 3, today new quiet 0 step 0.0175"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 19.4,
-              "othersCores": 3.6
+              "othersSeconds": 20.3,
+              "othersCores": 3.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 54.7,
+          "moves": [
+            [
+              95,
+              54.7
+            ],
+            [
+              90,
+              72.3
+            ],
+            [
+              83,
+              72.3
+            ],
+            [
+              3847,
+              212.3
+            ],
+            [
+              3851,
+              175.9
+            ]
+          ],
+          "stays": [
+            [
+              3456,
+              0
+            ],
+            [
+              3474,
+              0
+            ],
+            [
+              2387,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              3456,
+              0
+            ],
+            [
+              3474,
+              0
+            ],
+            [
+              2387,
+              0
+            ]
+          ],
+          "turned": [
+            [
+              96,
+              1.05
+            ]
+          ],
+          "eachFrame": [
+            [
+              3456,
+              0,
+              0
+            ],
+            [
+              3474,
+              0,
+              0
+            ],
+            [
+              2387,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 85,
+          "load": 5.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 25,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 523,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 1.05,
+            "load": 5.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T00:26:22.142Z",
+              "to": "2026-12-30T00:26:27.529Z",
+              "load": [
+                5.5,
+                5.4
+              ],
+              "jobs": [
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
+              ],
+              "othersSeconds": 19.9,
+              "othersCores": 3.7
             }
           },
           "reason": null,
@@ -395,102 +416,102 @@
       "function": 2,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
-      "freezeMs": 120,
-      "load": 3.8,
+      "freezeMs": 59,
+      "load": 5.6,
       "fps": {
-        "median": 60,
+        "median": 59,
         "worst": 59,
-        "longestMs": 33,
-        "pressMs": 6,
-        "stallMs": 33,
-        "stallAt": 305,
+        "longestMs": 50,
+        "pressMs": 7,
+        "stallMs": 50,
+        "stallAt": 2973,
         "gaps200": 0,
-        "steps": 550,
-        "frames": 313,
+        "steps": 494,
+        "frames": 311,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.8,
+        "calib": 1.05,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:02:16.296Z",
-          "to": "2026-12-28T09:02:21.580Z",
+          "from": "2026-12-30T00:26:29.559Z",
+          "to": "2026-12-30T00:26:34.856Z",
           "load": [
-            3.7,
-            3.8
+            5.8,
+            5.6
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.0175",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 16.6,
-          "othersCores": 3.1
+          "othersSeconds": 19.1,
+          "othersCores": 3.6
         }
       },
       "afterAnother": {
         "after": 3,
-        "median": 60,
-        "worst": 52,
-        "longestMs": 150,
-        "pressMs": 23,
-        "stallMs": 150,
-        "stallAt": 327,
+        "median": 59,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 18,
+        "stallMs": 50,
+        "stallAt": 1294,
         "gaps200": 0,
-        "steps": 558,
-        "frames": 314,
-        "seconds": 5.4,
-        "calib": 1.01,
-        "load": 3.9,
+        "steps": 486,
+        "frames": 309,
+        "seconds": 5.3,
+        "calib": 1.05,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:02:32.939Z",
-          "to": "2026-12-28T09:02:38.353Z",
+          "from": "2026-12-30T00:26:46.006Z",
+          "to": "2026-12-30T00:26:51.308Z",
           "load": [
-            3.9,
-            3.9
+            5.5,
+            5.6
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.2,
-          "othersCores": 3.2
+          "othersSeconds": 18.2,
+          "othersCores": 3.4
         }
       },
       "stall": {
-        "stallMs": 150,
-        "stallAt": 327,
+        "stallMs": 50,
+        "stallAt": 2973,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:02:32.939Z",
-          "to": "2026-12-28T09:02:38.353Z",
+          "from": "2026-12-30T00:26:29.559Z",
+          "to": "2026-12-30T00:26:34.856Z",
           "load": [
-            3.9,
-            3.9
+            5.8,
+            5.6
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 17.2,
-          "othersCores": 3.2
+          "othersSeconds": 19.1,
+          "othersCores": 3.6
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 157.1,
+          "controlMoved": 156.4,
           "moves": [
             [
               3456,
-              352.8
+              352.4
             ],
             [
               3441,
-              581.2
+              580.5
             ]
           ],
           "stays": [
@@ -507,6 +528,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              3474,
+              2.84
+            ]
+          ],
           "eachFrame": [
             [
               90,
@@ -519,51 +546,51 @@
               0
             ]
           ],
-          "freezeMs": 120,
-          "load": 3.8,
+          "freezeMs": 55,
+          "load": 5.6,
           "fps": {
-            "median": 60,
+            "median": 59,
             "worst": 59,
-            "longestMs": 33,
-            "pressMs": 6,
-            "stallMs": 33,
-            "stallAt": 305,
+            "longestMs": 50,
+            "pressMs": 7,
+            "stallMs": 50,
+            "stallAt": 2973,
             "gaps200": 0,
-            "steps": 550,
-            "frames": 313,
+            "steps": 494,
+            "frames": 311,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.8,
+            "calib": 1.05,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:02:16.296Z",
-              "to": "2026-12-28T09:02:21.580Z",
+              "from": "2026-12-30T00:26:29.559Z",
+              "to": "2026-12-30T00:26:34.856Z",
               "load": [
-                3.7,
-                3.8
+                5.8,
+                5.6
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.0175",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 16.6,
-              "othersCores": 3.1
+              "othersSeconds": 19.1,
+              "othersCores": 3.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 155.7,
+          "controlMoved": 147.2,
           "moves": [
             [
               3456,
-              351.9
+              348.7
             ],
             [
               3441,
-              579.7
+              574.5
             ]
           ],
           "stays": [
@@ -580,6 +607,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              3474,
+              2.84
+            ]
+          ],
           "eachFrame": [
             [
               90,
@@ -592,51 +625,51 @@
               0
             ]
           ],
-          "freezeMs": 104,
-          "load": 3.8,
+          "freezeMs": 45,
+          "load": 5.7,
           "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 34,
-            "pressMs": 15,
-            "stallMs": 34,
-            "stallAt": 313,
+            "median": 59,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 3,
+            "stallMs": 50,
+            "stallAt": 1301,
             "gaps200": 0,
-            "steps": 563,
-            "frames": 314,
+            "steps": 489,
+            "frames": 310,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.8,
+            "calib": 1.05,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:02:23.685Z",
-              "to": "2026-12-28T09:02:28.968Z",
+              "from": "2026-12-30T00:26:36.866Z",
+              "to": "2026-12-30T00:26:42.157Z",
               "load": [
-                3.8,
-                3.8
+                5.6,
+                5.7
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 18.2,
-              "othersCores": 3.4
+              "othersSeconds": 19,
+              "othersCores": 3.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 170.9,
+          "controlMoved": 169.2,
           "moves": [
             [
               3456,
-              358.9
+              356.6
             ],
             [
               3441,
-              591.1
+              587.4
             ]
           ],
           "stays": [
@@ -663,6 +696,12 @@
               0
             ]
           ],
+          "turned": [
+            [
+              3474,
+              2.84
+            ]
+          ],
           "eachFrame": [
             [
               90,
@@ -675,37 +714,37 @@
               0
             ]
           ],
-          "freezeMs": 97,
-          "load": 3.9,
+          "freezeMs": 59,
+          "load": 5.6,
           "fps": {
-            "median": 60,
-            "worst": 52,
-            "longestMs": 150,
-            "pressMs": 23,
-            "stallMs": 150,
-            "stallAt": 327,
+            "median": 59,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 18,
+            "stallMs": 50,
+            "stallAt": 1294,
             "gaps200": 0,
-            "steps": 558,
-            "frames": 314,
-            "seconds": 5.4,
-            "calib": 1.01,
-            "load": 3.9,
+            "steps": 486,
+            "frames": 309,
+            "seconds": 5.3,
+            "calib": 1.05,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:02:32.939Z",
-              "to": "2026-12-28T09:02:38.353Z",
+              "from": "2026-12-30T00:26:46.006Z",
+              "to": "2026-12-30T00:26:51.308Z",
               "load": [
-                3.9,
-                3.9
+                5.5,
+                5.6
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 17.2,
-              "othersCores": 3.2
+              "othersSeconds": 18.2,
+              "othersCores": 3.4
             }
           },
           "reason": null,
@@ -717,66 +756,66 @@
       "function": 3,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
-      "freezeMs": 110,
-      "load": 3.4,
+      "freezeMs": 127,
+      "load": 6.1,
       "fps": {
         "median": 60,
-        "worst": 51,
-        "longestMs": 67,
-        "pressMs": 58,
-        "stallMs": 67,
-        "stallAt": 15409,
+        "worst": 47,
+        "longestMs": 133,
+        "pressMs": 23,
+        "stallMs": 133,
+        "stallAt": 20959,
         "gaps200": 0,
-        "steps": 1455,
-        "frames": 1387,
-        "seconds": 23.3,
-        "calib": 1.01,
-        "load": 3.2,
+        "steps": 1428,
+        "frames": 1420,
+        "seconds": 24.1,
+        "calib": 1.05,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:02:40.424Z",
-          "to": "2026-12-28T09:03:03.754Z",
+          "from": "2026-12-30T00:27:19.638Z",
+          "to": "2026-12-30T00:27:43.787Z",
           "load": [
-            3.9,
-            3.2
+            6.1,
+            5.8
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 48.6,
-          "othersCores": 2.1
+          "othersSeconds": 89.5,
+          "othersCores": 3.7
         }
       },
       "stall": {
-        "stallMs": 100,
-        "stallAt": 12527,
+        "stallMs": 183,
+        "stallAt": 20945,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:03:05.921Z",
-          "to": "2026-12-28T09:03:29.550Z",
+          "from": "2026-12-30T00:26:53.333Z",
+          "to": "2026-12-30T00:27:17.525Z",
           "load": [
-            3.2,
-            3.4
+            5.6,
+            6
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 0 step 0.035",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 55,
-          "othersCores": 2.3
+          "othersSeconds": 88,
+          "othersCores": 3.6
         }
       },
-      "seconds": 51,
+      "seconds": 52,
       "runs": [
         {
-          "controlMoved": 244.9,
+          "controlMoved": 253.3,
           "moves": [
             [
               3851,
-              111.7
+              115.5
             ]
           ],
           "stays": [],
@@ -790,92 +829,110 @@
             "played": [
               {
                 "part": 3833,
-                "moved": 253.9,
+                "moved": 256.1,
                 "offHome": 0,
                 "shows": [
                   [
                     3851,
-                    115.8
+                    117.4
                   ]
                 ]
               },
               {
                 "part": 3441,
-                "moved": 236.8,
+                "moved": 237,
                 "offHome": 0,
                 "shows": [
                   [
                     3083,
-                    201.3
+                    201.4
                   ]
                 ]
               },
               {
                 "part": 3847,
-                "moved": 168,
+                "moved": 168.9,
                 "offHome": 0,
                 "shows": [
                   [
                     3847,
-                    168
+                    168.9
                   ]
                 ]
               },
               {
                 "part": 3456,
-                "moved": 179.7,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     3456,
-                    179.7
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 105,
-          "load": 3.2,
+          "turned": [
+            [
+              3833,
+              2.68
+            ],
+            [
+              3441,
+              2.24
+            ],
+            [
+              3847,
+              2.95
+            ],
+            [
+              3456,
+              3.8
+            ]
+          ],
+          "freezeMs": 127,
+          "load": 6.1,
           "fps": {
             "median": 60,
-            "worst": 51,
-            "longestMs": 67,
-            "pressMs": 58,
-            "stallMs": 67,
-            "stallAt": 15409,
+            "worst": 46,
+            "longestMs": 183,
+            "pressMs": 17,
+            "stallMs": 183,
+            "stallAt": 20945,
             "gaps200": 0,
-            "steps": 1455,
-            "frames": 1387,
-            "seconds": 23.3,
-            "calib": 1.01,
-            "load": 3.2,
+            "steps": 1428,
+            "frames": 1420,
+            "seconds": 24.2,
+            "calib": 1.05,
+            "load": 6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:02:40.424Z",
-              "to": "2026-12-28T09:03:03.754Z",
+              "from": "2026-12-30T00:26:53.333Z",
+              "to": "2026-12-30T00:27:17.525Z",
               "load": [
-                3.9,
-                3.2
+                5.6,
+                6
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 48.6,
-              "othersCores": 2.1
+              "othersSeconds": 88,
+              "othersCores": 3.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 252.1,
+          "controlMoved": 253.2,
           "moves": [
             [
               3851,
-              115
+              115.5
             ]
           ],
           "stays": [],
@@ -911,60 +968,78 @@
               },
               {
                 "part": 3847,
-                "moved": 168.5,
+                "moved": 169.1,
                 "offHome": 0,
                 "shows": [
                   [
                     3847,
-                    168.5
+                    169.1
                   ]
                 ]
               },
               {
                 "part": 3456,
-                "moved": 179.5,
+                "moved": 179.9,
                 "offHome": 0,
                 "shows": [
                   [
                     3456,
-                    179.5
+                    179.9
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 110,
-          "load": 3.4,
+          "turned": [
+            [
+              3833,
+              2.67
+            ],
+            [
+              3441,
+              2.24
+            ],
+            [
+              3847,
+              2.95
+            ],
+            [
+              3456,
+              3.8
+            ]
+          ],
+          "freezeMs": 123,
+          "load": 5.9,
           "fps": {
             "median": 60,
-            "worst": 50,
-            "longestMs": 100,
-            "pressMs": 59,
-            "stallMs": 100,
-            "stallAt": 12527,
+            "worst": 47,
+            "longestMs": 133,
+            "pressMs": 23,
+            "stallMs": 133,
+            "stallAt": 20959,
             "gaps200": 0,
-            "steps": 1473,
-            "frames": 1398,
-            "seconds": 23.6,
-            "calib": 1.01,
-            "load": 3.4,
+            "steps": 1428,
+            "frames": 1420,
+            "seconds": 24.1,
+            "calib": 1.05,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:03:05.921Z",
-              "to": "2026-12-28T09:03:29.550Z",
+              "from": "2026-12-30T00:27:19.638Z",
+              "to": "2026-12-30T00:27:43.787Z",
               "load": [
-                3.2,
-                3.4
+                6.1,
+                5.8
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 0 step 0.035",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 55,
-              "othersCores": 2.3
+              "othersSeconds": 89.5,
+              "othersCores": 3.7
             }
           },
           "reason": null
@@ -975,97 +1050,98 @@
       "function": 6,
       "model": "omr/8012-1 Super Battle Droid.mpd",
       "verdict": "plays",
-      "freezeMs": 105,
-      "load": 4.1,
+      "freezeMs": 116,
+      "load": 5.9,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 56,
+        "pressMs": 63,
         "stallMs": 67,
-        "stallAt": 1,
+        "stallAt": 47944,
         "gaps200": 0,
-        "steps": 3206,
-        "frames": 3074,
-        "seconds": 51.4,
-        "calib": 1.01,
-        "load": 3.9,
+        "steps": 3281,
+        "frames": 3270,
+        "seconds": 54.6,
+        "calib": 1.05,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:03:31.664Z",
-          "to": "2026-12-28T09:04:23.050Z",
+          "from": "2026-12-30T00:27:45.832Z",
+          "to": "2026-12-30T00:28:40.442Z",
           "load": [
-            3.4,
-            3.9
+            5.9,
+            5.3
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 110.4,
-          "othersCores": 2.1
+          "othersSeconds": 203,
+          "othersCores": 3.7
         }
       },
       "afterAnother": {
         "after": 3,
         "median": 60,
-        "worst": 54,
-        "longestMs": 117,
-        "pressMs": 95,
-        "stallMs": 117,
-        "stallAt": 45523,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 33,
+        "stallMs": 67,
+        "stallAt": 47149,
         "gaps200": 0,
-        "steps": 3271,
-        "frames": 3123,
-        "seconds": 52.3,
-        "calib": 1.01,
-        "load": 4.3,
+        "steps": 3234,
+        "frames": 3223,
+        "seconds": 53.8,
+        "calib": 1.05,
+        "load": 5.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:05:23.268Z",
-          "to": "2026-12-28T09:06:15.553Z",
+          "from": "2026-12-30T00:29:40.175Z",
+          "to": "2026-12-30T00:30:33.995Z",
           "load": [
-            4.1,
-            4.3
+            5.6,
+            5.5
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another",
-            "42114-1 fn 3, today new quiet 1 step 0.035"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "tests of ends asked on"
           ],
-          "othersSeconds": 152.6,
-          "othersCores": 2.9
+          "othersSeconds": 187.9,
+          "othersCores": 3.5
         }
       },
       "stall": {
         "stallMs": 117,
-        "stallAt": 47277,
+        "stallAt": 47322,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:04:25.116Z",
-          "to": "2026-12-28T09:05:19.310Z",
+          "from": "2026-12-30T00:28:42.488Z",
+          "to": "2026-12-30T00:29:36.320Z",
           "load": [
-            3.9,
-            4.1
+            5.3,
+            5.9
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another",
-            "42122-1 fn 0, today new quiet 1 step 0.00875"
+            "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+            "42131-1 5, step part 0.25, cut-off 0.0003"
           ],
-          "othersSeconds": 162.2,
-          "othersCores": 3
+          "othersSeconds": 199.9,
+          "othersCores": 3.7
         }
       },
-      "seconds": 166,
+      "seconds": 170,
       "runs": [
         {
-          "controlMoved": 171.4,
+          "controlMoved": 176.2,
           "moves": [
             [
               2378,
-              171.4
+              176.2
             ]
           ],
           "stays": [],
@@ -1079,100 +1155,100 @@
             "played": [
               {
                 "part": 2378,
-                "moved": 179.4,
+                "moved": 179.3,
                 "offHome": 0,
                 "shows": [
                   [
                     2378,
-                    179.4
+                    179.3
                   ]
                 ]
               },
               {
                 "part": 2431,
-                "moved": 179.7,
+                "moved": 179.8,
                 "offHome": 0,
                 "shows": [
                   [
                     2431,
-                    179.7
+                    179.8
                   ]
                 ]
               },
               {
                 "part": 2363,
-                "moved": 179.7,
+                "moved": 179.3,
                 "offHome": 0,
                 "shows": [
                   [
                     2363,
-                    179.7
+                    179.3
                   ]
                 ]
               },
               {
                 "part": 2416,
-                "moved": 179.4,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2416,
-                    179.4
+                    179.5
                   ]
                 ]
               },
               {
                 "part": 2012,
-                "moved": 179.5,
+                "moved": 179.4,
                 "offHome": 0,
                 "shows": [
                   [
                     2012,
-                    179.5
+                    179.4
                   ]
                 ]
               },
               {
                 "part": 2396,
-                "moved": 179.5,
+                "moved": 179.4,
                 "offHome": 0,
                 "shows": [
                   [
                     2396,
-                    179.5
+                    179.4
                   ]
                 ]
               },
               {
                 "part": 2387,
-                "moved": 112,
+                "moved": 112.1,
                 "offHome": 0,
                 "shows": [
                   [
                     2387,
-                    112
+                    112.1
                   ]
                 ]
               },
               {
                 "part": 2440,
-                "moved": 144,
+                "moved": 145.3,
                 "offHome": 0,
                 "shows": [
                   [
                     2440,
-                    144
+                    145.3
                   ]
                 ]
               },
               {
                 "part": 2369,
-                "moved": 88.1,
+                "moved": 88.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2369,
-                    88.1
+                    88.5
                   ]
                 ]
               },
@@ -1189,12 +1265,12 @@
               },
               {
                 "part": 2352,
-                "moved": 90.2,
+                "moved": 133.1,
                 "offHome": 0,
                 "shows": [
                   [
                     2352,
-                    90.2
+                    133.1
                   ]
                 ]
               },
@@ -1212,46 +1288,97 @@
             ],
             "all": true
           },
-          "freezeMs": 91,
-          "load": 3.9,
+          "turned": [
+            [
+              2378,
+              3.53
+            ],
+            [
+              2431,
+              3.94
+            ],
+            [
+              2363,
+              6.28
+            ],
+            [
+              2416,
+              6.28
+            ],
+            [
+              2012,
+              6.28
+            ],
+            [
+              2396,
+              6.28
+            ],
+            [
+              2387,
+              1.96
+            ],
+            [
+              2440,
+              2.54
+            ],
+            [
+              2369,
+              1.54
+            ],
+            [
+              2422,
+              1.45
+            ],
+            [
+              2352,
+              2.32
+            ],
+            [
+              2405,
+              2.06
+            ]
+          ],
+          "freezeMs": 64,
+          "load": 5.3,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 56,
+            "pressMs": 63,
             "stallMs": 67,
-            "stallAt": 1,
+            "stallAt": 47944,
             "gaps200": 0,
-            "steps": 3206,
-            "frames": 3074,
-            "seconds": 51.4,
-            "calib": 1.01,
-            "load": 3.9,
+            "steps": 3281,
+            "frames": 3270,
+            "seconds": 54.6,
+            "calib": 1.05,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:03:31.664Z",
-              "to": "2026-12-28T09:04:23.050Z",
+              "from": "2026-12-30T00:27:45.832Z",
+              "to": "2026-12-30T00:28:40.442Z",
               "load": [
-                3.4,
-                3.9
+                5.9,
+                5.3
               ],
               "jobs": [
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 110.4,
-              "othersCores": 2.1
+              "othersSeconds": 203,
+              "othersCores": 3.7
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 171.5,
+          "controlMoved": 176.3,
           "moves": [
             [
               2378,
-              171.5
+              176.3
             ]
           ],
           "stays": [],
@@ -1265,309 +1392,122 @@
             "played": [
               {
                 "part": 2378,
-                "moved": 179.5,
+                "moved": 179.3,
                 "offHome": 0,
                 "shows": [
                   [
                     2378,
-                    179.5
+                    179.3
                   ]
                 ]
               },
               {
                 "part": 2431,
-                "moved": 179.5,
+                "moved": 179.9,
                 "offHome": 0,
                 "shows": [
                   [
                     2431,
-                    179.5
+                    179.9
                   ]
                 ]
               },
               {
                 "part": 2363,
-                "moved": 179.4,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2363,
-                    179.4
-                  ]
-                ]
-              },
-              {
-                "part": 2416,
-                "moved": 179.5,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2416,
-                    179.5
-                  ]
-                ]
-              },
-              {
-                "part": 2012,
-                "moved": 179.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2012,
-                    179.6
-                  ]
-                ]
-              },
-              {
-                "part": 2396,
-                "moved": 179.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2396,
-                    179.6
-                  ]
-                ]
-              },
-              {
-                "part": 2387,
-                "moved": 112,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2387,
-                    112
-                  ]
-                ]
-              },
-              {
-                "part": 2440,
-                "moved": 145.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2440,
-                    145.3
-                  ]
-                ]
-              },
-              {
-                "part": 2369,
-                "moved": 88.4,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2369,
-                    88.4
-                  ]
-                ]
-              },
-              {
-                "part": 2422,
-                "moved": 83.2,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2422,
-                    83.2
-                  ]
-                ]
-              },
-              {
-                "part": 2352,
-                "moved": 131.8,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2352,
-                    131.8
-                  ]
-                ]
-              },
-              {
-                "part": 2405,
-                "moved": 117.9,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2405,
-                    117.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 95,
-          "load": 4.1,
-          "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 117,
-            "pressMs": 55,
-            "stallMs": 117,
-            "stallAt": 47277,
-            "gaps200": 0,
-            "steps": 3432,
-            "frames": 3237,
-            "seconds": 54.2,
-            "calib": 1.01,
-            "load": 4.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T09:04:25.116Z",
-              "to": "2026-12-28T09:05:19.310Z",
-              "load": [
-                3.9,
-                4.1
-              ],
-              "jobs": [
-                "pieces measure by the rule, 172 sets one after another",
-                "42122-1 fn 0, today new quiet 1 step 0.00875"
-              ],
-              "othersSeconds": 162.2,
-              "othersCores": 3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 172.8,
-          "moves": [
-            [
-              2378,
-              172.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "1 of 12"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 2378,
-                "moved": 179.5,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2378,
-                    179.5
-                  ]
-                ]
-              },
-              {
-                "part": 2431,
                 "moved": 179.7,
                 "offHome": 0,
                 "shows": [
                   [
-                    2431,
+                    2363,
                     179.7
                   ]
                 ]
               },
               {
-                "part": 2363,
-                "moved": 180,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2363,
-                    180
-                  ]
-                ]
-              },
-              {
                 "part": 2416,
-                "moved": 180,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2416,
-                    180
+                    179.5
                   ]
                 ]
               },
               {
                 "part": 2012,
-                "moved": 180,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2012,
-                    180
+                    179.5
                   ]
                 ]
               },
               {
                 "part": 2396,
-                "moved": 179.6,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2396,
-                    179.6
+                    179.5
                   ]
                 ]
               },
               {
                 "part": 2387,
-                "moved": 113.3,
+                "moved": 113.4,
                 "offHome": 0,
                 "shows": [
                   [
                     2387,
-                    113.3
+                    113.4
                   ]
                 ]
               },
               {
                 "part": 2440,
-                "moved": 145.3,
+                "moved": 144.2,
                 "offHome": 0,
                 "shows": [
                   [
                     2440,
-                    145.3
+                    144.2
                   ]
                 ]
               },
               {
                 "part": 2369,
-                "moved": 88,
+                "moved": 48.1,
                 "offHome": 0,
                 "shows": [
                   [
                     2369,
-                    88
+                    48.1
                   ]
                 ]
               },
               {
                 "part": 2422,
-                "moved": 82.4,
+                "moved": 82.5,
                 "offHome": 0,
                 "shows": [
                   [
                     2422,
-                    82.4
+                    82.5
                   ]
                 ]
               },
               {
                 "part": 2352,
-                "moved": 89.9,
+                "moved": 133.1,
                 "offHome": 0,
                 "shows": [
                   [
                     2352,
-                    89.9
+                    133.1
                   ]
                 ]
               },
@@ -1585,37 +1525,324 @@
             ],
             "all": true
           },
-          "freezeMs": 105,
-          "load": 4.1,
+          "turned": [
+            [
+              2378,
+              3.53
+            ],
+            [
+              2431,
+              4.45
+            ],
+            [
+              2363,
+              6.28
+            ],
+            [
+              2416,
+              6.28
+            ],
+            [
+              2012,
+              6.28
+            ],
+            [
+              2396,
+              6.28
+            ],
+            [
+              2387,
+              1.98
+            ],
+            [
+              2440,
+              2.52
+            ],
+            [
+              2369,
+              0.84
+            ],
+            [
+              2422,
+              1.44
+            ],
+            [
+              2352,
+              2.32
+            ],
+            [
+              2405,
+              2.06
+            ]
+          ],
+          "freezeMs": 116,
+          "load": 5.9,
           "fps": {
             "median": 60,
-            "worst": 54,
+            "worst": 52,
             "longestMs": 117,
-            "pressMs": 95,
+            "pressMs": 18,
             "stallMs": 117,
-            "stallAt": 45523,
+            "stallAt": 47322,
             "gaps200": 0,
-            "steps": 3271,
-            "frames": 3123,
-            "seconds": 52.3,
-            "calib": 1.01,
-            "load": 4.3,
+            "steps": 3229,
+            "frames": 3218,
+            "seconds": 53.8,
+            "calib": 1.05,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:05:23.268Z",
-              "to": "2026-12-28T09:06:15.553Z",
+              "from": "2026-12-30T00:28:42.488Z",
+              "to": "2026-12-30T00:29:36.320Z",
               "load": [
-                4.1,
-                4.3
+                5.3,
+                5.9
               ],
               "jobs": [
-                "pieces measure by the rule, 172 sets one after another",
-                "42114-1 fn 3, today new quiet 1 step 0.035"
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "42131-1 5, step part 0.25, cut-off 0.0003"
               ],
-              "othersSeconds": 152.6,
-              "othersCores": 2.9
+              "othersSeconds": 199.9,
+              "othersCores": 3.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 180,
+          "moves": [
+            [
+              2378,
+              180
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 12"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 2378,
+                "moved": 180,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2378,
+                    180
+                  ]
+                ]
+              },
+              {
+                "part": 2431,
+                "moved": 179.8,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2431,
+                    179.8
+                  ]
+                ]
+              },
+              {
+                "part": 2363,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2363,
+                    179.3
+                  ]
+                ]
+              },
+              {
+                "part": 2416,
+                "moved": 179.7,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2416,
+                    179.7
+                  ]
+                ]
+              },
+              {
+                "part": 2012,
+                "moved": 179.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2012,
+                    179.6
+                  ]
+                ]
+              },
+              {
+                "part": 2396,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2396,
+                    179.3
+                  ]
+                ]
+              },
+              {
+                "part": 2387,
+                "moved": 113.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2387,
+                    113.4
+                  ]
+                ]
+              },
+              {
+                "part": 2440,
+                "moved": 145.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2440,
+                    145.3
+                  ]
+                ]
+              },
+              {
+                "part": 2369,
+                "moved": 48.1,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2369,
+                    48.1
+                  ]
+                ]
+              },
+              {
+                "part": 2422,
+                "moved": 83.1,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2422,
+                    83.1
+                  ]
+                ]
+              },
+              {
+                "part": 2352,
+                "moved": 133.1,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2352,
+                    133.1
+                  ]
+                ]
+              },
+              {
+                "part": 2405,
+                "moved": 117.9,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2405,
+                    117.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              2378,
+              3.53
+            ],
+            [
+              2431,
+              4.45
+            ],
+            [
+              2363,
+              6.28
+            ],
+            [
+              2416,
+              6.28
+            ],
+            [
+              2012,
+              6.28
+            ],
+            [
+              2396,
+              6.28
+            ],
+            [
+              2387,
+              1.98
+            ],
+            [
+              2440,
+              2.54
+            ],
+            [
+              2369,
+              0.84
+            ],
+            [
+              2422,
+              1.45
+            ],
+            [
+              2352,
+              2.32
+            ],
+            [
+              2405,
+              2.06
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 5.3,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 33,
+            "stallMs": 67,
+            "stallAt": 47149,
+            "gaps200": 0,
+            "steps": 3234,
+            "frames": 3223,
+            "seconds": 53.8,
+            "calib": 1.05,
+            "load": 5.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T00:29:40.175Z",
+              "to": "2026-12-30T00:30:33.995Z",
+              "load": [
+                5.6,
+                5.5
+              ],
+              "jobs": [
+                "third worker: motor's ends, 2896651ab against 9c89517c4, five frame lengths",
+                "tests of ends asked on"
+              ],
+              "othersSeconds": 187.9,
+              "othersCores": 3.5
             }
           },
           "reason": null,

@@ -1,17 +1,52 @@
 {
   "set": "8270-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T12:50:22.606Z",
+  "commit": "6845be051",
+  "date": "2026-12-30T04:36:47.451Z",
   "models": [
     {
       "model": "8270-1 Rough Terrain Crane",
       "rows": [
+        1,
+        2,
         3,
         4,
-        6
+        5,
+        6,
+        8
       ],
-      "pairs": 4,
-      "fails": []
+      "pairs": 18,
+      "fails": [
+        {
+          "from": 5,
+          "to": 1,
+          "why": "a control the earlier row's first steps set is not back at its place as loaded (p88 by 148.9, counted as back, p89 by 167.0, counted as back, p90 by 147.6, counted as back, p91 by 167.4, counted as back)",
+          "load": 5.6
+        },
+        {
+          "from": 5,
+          "to": 2,
+          "why": "the new row's control did not move (the row: \"▶ Worm drive Stopped: it's jammed\"); the card did not mark the new row throughout (the row: \"▶ Worm drive Stopped: it's jammed\")",
+          "load": 5.6
+        },
+        {
+          "from": 5,
+          "to": 3,
+          "why": "the new row's control did not move (the row: \"▶ Winch: hook Stopped: it's jammed\"); the card did not mark the new row throughout (the row: \"▶ Winch: hook Stopped: it's jammed\")",
+          "load": 5.8
+        },
+        {
+          "from": 5,
+          "to": 6,
+          "why": "the new row's control did not move (the row: \"▶ Free wheels Stopped: it's jammed\"); the card did not mark the new row throughout (the row: \"▶ Free wheels Stopped: it's jammed\")",
+          "load": 5.9
+        },
+        {
+          "from": 5,
+          "to": 8,
+          "why": "the new row's control did not move (the row: \"▶ Hangs free: hook Stopped: it's jammed\"); the card did not mark the new row throughout (the row: \"▶ Hangs free: hook Stopped: it's jammed\")",
+          "load": 5.9
+        }
+      ]
     }
   ]
 }

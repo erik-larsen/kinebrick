@@ -1,74 +1,170 @@
 {
   "set": "852-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T10:16:23.102Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-30T01:42:35.991Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "models/852-Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 123,
-      "load": 5.7,
+      "freezeMs": 116,
+      "load": 4.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 11,
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 9,
         "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
+        "steps": 314,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1.03,
-        "load": 5.7,
+        "calib": 1,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:15:54.325Z",
-          "to": "2026-12-28T10:15:59.591Z",
+          "from": "2026-12-30T01:42:07.103Z",
+          "to": "2026-12-30T01:42:12.360Z",
           "load": [
-            5.7,
-            5.7
+            4.7,
+            4.5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42055-1, slides held only where they stood at their end"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.4,
-          "othersCores": 3.5
+          "othersSeconds": 15.2,
+          "othersCores": 2.9
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 9,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:15:54.325Z",
-          "to": "2026-12-28T10:15:59.591Z",
+          "from": "2026-12-30T01:42:07.103Z",
+          "to": "2026-12-30T01:42:12.360Z",
           "load": [
-            5.7,
-            5.7
+            4.7,
+            4.5
           ],
           "jobs": [
-            "one process, all read anew before each function: the 42115",
-            "42055-1, slides held only where they stood at their end"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 18.4,
-          "othersCores": 3.5
+          "othersSeconds": 15.2,
+          "othersCores": 2.9
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 161.3,
+          "controlMoved": 169.3,
           "moves": [
             [
               253,
-              166.8
+              169.7
+            ],
+            [
+              282,
+              557.8
+            ],
+            [
+              229,
+              169.3
+            ],
+            [
+              230,
+              169.3
+            ]
+          ],
+          "stays": [
+            [
+              184,
+              0
+            ],
+            [
+              37,
+              0
+            ],
+            [
+              193,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              143,
+              30.9
+            ]
+          ],
+          "eachFrame": [
+            [
+              184,
+              0,
+              0
+            ],
+            [
+              37,
+              0,
+              0
+            ],
+            [
+              193,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 116,
+          "load": 4.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T01:42:07.103Z",
+              "to": "2026-12-30T01:42:12.360Z",
+              "load": [
+                4.7,
+                4.5
+              ],
+              "jobs": [
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
+              ],
+              "othersSeconds": 15.2,
+              "othersCores": 2.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.1,
+          "moves": [
+            [
+              253,
+              166.7
             ],
             [
               282,
@@ -76,11 +172,11 @@
             ],
             [
               229,
-              161.3
+              166.1
             ],
             [
               230,
-              161.3
+              166.1
             ]
           ],
           "stays": [
@@ -101,6 +197,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              143,
+              30.97
+            ]
+          ],
           "eachFrame": [
             [
               184,
@@ -118,127 +220,37 @@
               0
             ]
           ],
-          "freezeMs": 123,
-          "load": 5.7,
+          "freezeMs": 42,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "stallMs": 17,
-            "stallAt": 3,
-            "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1.03,
-            "load": 5.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T10:15:54.325Z",
-              "to": "2026-12-28T10:15:59.591Z",
-              "load": [
-                5.7,
-                5.7
-              ],
-              "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42055-1, slides held only where they stood at their end"
-              ],
-              "othersSeconds": 18.4,
-              "othersCores": 3.5
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 167,
-          "moves": [
-            [
-              253,
-              167.2
-            ],
-            [
-              282,
-              556.6
-            ],
-            [
-              229,
-              167
-            ],
-            [
-              230,
-              167
-            ]
-          ],
-          "stays": [
-            [
-              184,
-              0
-            ],
-            [
-              37,
-              0
-            ],
-            [
-              193,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              184,
-              0,
-              0
-            ],
-            [
-              37,
-              0,
-              0
-            ],
-            [
-              193,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 43,
-          "load": 5.4,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 2,
+            "pressMs": 3,
             "stallMs": 17,
             "stallAt": 0,
             "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1.03,
-            "load": 5.4,
+            "calib": 1,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:16:01.594Z",
-              "to": "2026-12-28T10:16:06.842Z",
+              "from": "2026-12-30T01:42:14.362Z",
+              "to": "2026-12-30T01:42:19.618Z",
               "load": [
-                5.7,
-                5.4
+                4.5,
+                4.3
               ],
               "jobs": [
-                "one process, all read anew before each function: the 42115",
-                "42055-1, slides held only where they stood at their end"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 14.8,
-              "othersCores": 2.8
+              "othersSeconds": 15.2,
+              "othersCores": 2.9
             }
           },
           "reason": null
@@ -249,80 +261,82 @@
       "function": 2,
       "model": "models/852-Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 44,
-      "load": 4.9,
+      "freezeMs": 42,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
+        "pressMs": 14,
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 924,
-        "frames": 319,
+        "steps": 925,
+        "frames": 320,
         "seconds": 5.3,
-        "calib": 1.03,
-        "load": 5,
+        "calib": 1,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T10:16:08.825Z",
-          "to": "2026-12-28T10:16:14.164Z",
+          "from": "2026-12-30T01:42:21.616Z",
+          "to": "2026-12-30T01:42:26.988Z",
           "load": [
-            5,
-            5
+            4.3,
+            4.2
           ],
           "jobs": [
-            "42042-1, slides held only where they stood at their end"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 10.9,
-          "othersCores": 2
+          "othersSeconds": 15.3,
+          "othersCores": 2.8
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 2,
+        "stallAt": 12,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T10:16:08.825Z",
-          "to": "2026-12-28T10:16:14.164Z",
+          "from": "2026-12-30T01:42:21.616Z",
+          "to": "2026-12-30T01:42:26.988Z",
           "load": [
-            5,
-            5
+            4.3,
+            4.2
           ],
           "jobs": [
-            "42042-1, slides held only where they stood at their end"
+            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+            "42131-1 6, step part 0.25, cut-off 0.003"
           ],
-          "othersSeconds": 10.9,
-          "othersCores": 2
+          "othersSeconds": 15.3,
+          "othersCores": 2.8
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 27.5,
+          "controlMoved": 26.1,
           "moves": [
             [
               9,
-              27.5
+              26.1
             ],
             [
               23,
-              46.6
+              44.2
             ],
             [
               60,
-              31.4
+              29.8
             ],
             [
               184,
-              31.4
+              29.8
             ],
             [
               282,
-              45.7
+              43.2
             ]
           ],
           "stays": [
@@ -347,33 +361,78 @@
             "played": [
               {
                 "part": 37,
-                "moved": 28.4,
+                "moved": 28.3,
                 "shows": [
                   [
                     9,
-                    28.4
+                    28.3
                   ],
                   [
                     23,
-                    48.3
+                    48.1
                   ],
                   [
                     60,
-                    32.4
+                    32.3
                   ],
                   [
                     184,
-                    32.5
+                    32.4
                   ],
                   [
                     282,
-                    47.5
+                    47.3
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "rounds": {
+            "seconds": 5.4,
+            "ends": [
+              {
+                "part": 37,
+                "check": [
+                  -0.2,
+                  0.48
+                ],
+                "ends": [
+                  0.194,
+                  -0.488,
+                  0.195,
+                  -0.487,
+                  0.209,
+                  -0.493,
+                  0.209,
+                  -0.493,
+                  0.208,
+                  -0.494,
+                  0.208,
+                  -0.495,
+                  0.207,
+                  -0.494,
+                  0.209,
+                  -0.493,
+                  0.205,
+                  -0.48,
+                  0.196,
+                  -0.487
+                ]
+              }
+            ],
+            "why": null
+          },
+          "turned": [
+            [
+              37,
+              0
+            ],
+            [
+              41,
+              0
+            ]
+          ],
           "eachFrame": [
             [
               253,
@@ -391,36 +450,37 @@
               0
             ]
           ],
-          "freezeMs": 38,
-          "load": 5,
+          "freezeMs": 42,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
+            "pressMs": 14,
             "stallMs": 17,
-            "stallAt": 2,
+            "stallAt": 12,
             "gaps200": 0,
-            "steps": 924,
-            "frames": 319,
+            "steps": 925,
+            "frames": 320,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 5,
+            "calib": 1,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:16:08.825Z",
-              "to": "2026-12-28T10:16:14.164Z",
+              "from": "2026-12-30T01:42:21.616Z",
+              "to": "2026-12-30T01:42:26.988Z",
               "load": [
-                5,
-                5
+                4.3,
+                4.2
               ],
               "jobs": [
-                "42042-1, slides held only where they stood at their end"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 10.9,
-              "othersCores": 2
+              "othersSeconds": 15.3,
+              "othersCores": 2.8
             }
           },
           "reason": null
@@ -434,7 +494,7 @@
             ],
             [
               23,
-              46.9
+              47.1
             ],
             [
               60,
@@ -442,11 +502,11 @@
             ],
             [
               184,
-              31.6
+              31.7
             ],
             [
               282,
-              46.1
+              46.2
             ]
           ],
           "stays": [
@@ -498,6 +558,51 @@
             ],
             "all": true
           },
+          "rounds": {
+            "seconds": 5.4,
+            "ends": [
+              {
+                "part": 37,
+                "check": [
+                  -0.2,
+                  0.48
+                ],
+                "ends": [
+                  0.198,
+                  -0.484,
+                  0.193,
+                  -0.489,
+                  0.206,
+                  -0.496,
+                  0.206,
+                  -0.496,
+                  0.206,
+                  -0.496,
+                  0.206,
+                  -0.497,
+                  0.205,
+                  -0.477,
+                  0.2,
+                  -0.482,
+                  0.196,
+                  -0.481,
+                  0.202,
+                  -0.485
+                ]
+              }
+            ],
+            "why": null
+          },
+          "turned": [
+            [
+              37,
+              0
+            ],
+            [
+              41,
+              0
+            ]
+          ],
           "eachFrame": [
             [
               253,
@@ -515,36 +620,37 @@
               0
             ]
           ],
-          "freezeMs": 44,
-          "load": 4.9,
+          "freezeMs": 42,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 9,
             "stallMs": 17,
-            "stallAt": 8,
+            "stallAt": 1,
             "gaps200": 0,
-            "steps": 916,
-            "frames": 317,
+            "steps": 926,
+            "frames": 321,
             "seconds": 5.3,
-            "calib": 1.03,
-            "load": 4.9,
+            "calib": 1,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T10:16:16.152Z",
-              "to": "2026-12-28T10:16:21.463Z",
+              "from": "2026-12-30T01:42:28.977Z",
+              "to": "2026-12-30T01:42:34.349Z",
               "load": [
-                5,
-                4.9
+                4.2,
+                4
               ],
               "jobs": [
-                "42042-1, slides held only where they stood at their end"
+                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths",
+                "42131-1 6, step part 0.25, cut-off 0.003"
               ],
-              "othersSeconds": 9.2,
-              "othersCores": 1.7
+              "othersSeconds": 15.9,
+              "othersCores": 3
             }
           },
           "reason": null

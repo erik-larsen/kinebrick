@@ -1,46 +1,45 @@
 {
   "set": "42109-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T08:12:37.707Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "6845be051",
+  "date": "2026-12-29T23:32:56.664Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 123,
-      "load": 4.8,
+      "freezeMs": 130,
+      "load": 5.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
+        "pressMs": 5,
         "stallMs": 17,
-        "stallAt": 12,
+        "stallAt": 4,
         "gaps200": 0,
         "steps": 315,
         "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 4.7,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 5.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:10:55.657Z",
-          "to": "2026-12-28T08:11:00.937Z",
+          "from": "2026-12-29T23:31:14.992Z",
+          "to": "2026-12-29T23:31:20.265Z",
           "load": [
-            4.8,
-            4.7
+            5.2,
+            5.1
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering, rule new 0.03",
-            "42122 steering, clear old 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18,
-          "othersCores": 3.4
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "afterAnother": {
@@ -48,73 +47,72 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
+        "pressMs": 13,
         "stallMs": 17,
-        "stallAt": 12,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 314,
-        "frames": 314,
-        "seconds": 5.2,
-        "calib": 1.01,
-        "load": 4.5,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 1,
+        "load": 4.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:11:04.742Z",
-          "to": "2026-12-28T08:11:10.011Z",
+          "from": "2026-12-29T23:31:24.083Z",
+          "to": "2026-12-29T23:31:29.364Z",
           "load": [
-            4.6,
-            4.5
+            5.1,
+            4.9
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering, clear new 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.4,
-          "othersCores": 3.3
+          "othersSeconds": 15.5,
+          "othersCores": 2.9
         }
       },
       "stall": {
         "stallMs": 33,
-        "stallAt": 0,
+        "stallAt": 9,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:10:48.356Z",
-          "to": "2026-12-28T08:10:53.642Z",
+          "from": "2026-12-29T23:31:07.720Z",
+          "to": "2026-12-29T23:31:12.993Z",
           "load": [
-            5.1,
-            4.8
+            5.3,
+            5.2
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering, rule old 0.03",
-            "42122 steering, rule new 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18,
-          "othersCores": 3.4
+          "othersSeconds": 15.1,
+          "othersCores": 2.9
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 171.4,
+          "controlMoved": 174.6,
           "moves": [
             [
               351,
-              168.7
+              167
             ],
             [
               16,
-              165.5
+              163.2
             ],
             [
               969,
-              165.5
+              163.2
             ],
             [
               971,
-              165.5
+              163.2
             ]
           ],
           "stays": [
@@ -134,60 +132,59 @@
               0
             ]
           ],
-          "freezeMs": 123,
-          "load": 4.8,
+          "freezeMs": 130,
+          "load": 5.2,
           "fps": {
             "median": 60,
             "worst": 59,
-            "longestMs": 32,
+            "longestMs": 33,
             "pressMs": 10,
             "stallMs": 33,
-            "stallAt": 0,
+            "stallAt": 9,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4.8,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:10:48.356Z",
-              "to": "2026-12-28T08:10:53.642Z",
+              "from": "2026-12-29T23:31:07.720Z",
+              "to": "2026-12-29T23:31:12.993Z",
               "load": [
-                5.1,
-                4.8
+                5.3,
+                5.2
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering, rule old 0.03",
-                "42122 steering, rule new 0.02"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18,
-              "othersCores": 3.4
+              "othersSeconds": 15.1,
+              "othersCores": 2.9
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 178.8,
+          "controlMoved": 172.7,
           "moves": [
             [
               351,
-              167.8
+              161.5
             ],
             [
               16,
-              164.3
+              162.6
             ],
             [
               969,
-              164.3
+              162.6
             ],
             [
               971,
-              164.3
+              162.6
             ]
           ],
           "stays": [
@@ -207,38 +204,37 @@
               0
             ]
           ],
-          "freezeMs": 57,
-          "load": 4.6,
+          "freezeMs": 53,
+          "load": 5.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
+            "pressMs": 5,
             "stallMs": 17,
-            "stallAt": 12,
+            "stallAt": 4,
             "gaps200": 0,
             "steps": 315,
             "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4.7,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:10:55.657Z",
-              "to": "2026-12-28T08:11:00.937Z",
+              "from": "2026-12-29T23:31:14.992Z",
+              "to": "2026-12-29T23:31:20.265Z",
               "load": [
-                4.8,
-                4.7
+                5.2,
+                5.1
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering, rule new 0.03",
-                "42122 steering, clear old 0.02"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18,
-              "othersCores": 3.4
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
             }
           },
           "reason": null
@@ -248,7 +244,7 @@
           "moves": [
             [
               351,
-              159.9
+              160.9
             ],
             [
               16,
@@ -286,37 +282,37 @@
               0
             ]
           ],
-          "freezeMs": 53,
-          "load": 4.5,
+          "freezeMs": 54,
+          "load": 4.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
+            "pressMs": 13,
             "stallMs": 17,
-            "stallAt": 12,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.5,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:04.742Z",
-              "to": "2026-12-28T08:11:10.011Z",
+              "from": "2026-12-29T23:31:24.083Z",
+              "to": "2026-12-29T23:31:29.364Z",
               "load": [
-                4.6,
-                4.5
+                5.1,
+                4.9
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering, clear new 0.02"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 17.4,
-              "othersCores": 3.3
+              "othersSeconds": 15.5,
+              "othersCores": 2.9
             }
           },
           "reason": null,
@@ -328,72 +324,74 @@
       "function": 2,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 58,
-      "load": 4,
+      "freezeMs": 53,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 14,
-        "stallMs": 17,
-        "stallAt": 12,
+        "longestMs": 18,
+        "pressMs": 13,
+        "stallMs": 18,
+        "stallAt": 5210,
         "gaps200": 0,
-        "steps": 312,
-        "frames": 312,
+        "steps": 313,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 4,
+        "calib": 1,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:11:12.008Z",
-          "to": "2026-12-28T08:11:17.243Z",
+          "from": "2026-12-29T23:31:31.351Z",
+          "to": "2026-12-29T23:31:36.605Z",
           "load": [
-            4.2,
-            4
+            4.9,
+            4.7
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 9.1,
-          "othersCores": 1.7
+          "othersSeconds": 15.6,
+          "othersCores": 3
         }
       },
       "stall": {
-        "stallMs": 17,
-        "stallAt": 12,
+        "stallMs": 18,
+        "stallAt": 5210,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:11:12.008Z",
-          "to": "2026-12-28T08:11:17.243Z",
+          "from": "2026-12-29T23:31:31.351Z",
+          "to": "2026-12-29T23:31:36.605Z",
           "load": [
-            4.2,
-            4
+            4.9,
+            4.7
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 9.1,
-          "othersCores": 1.7
+          "othersSeconds": 15.6,
+          "othersCores": 3
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.4,
+          "controlMoved": 166,
           "moves": [
             [
               15,
-              167.4
+              166
             ],
             [
               27,
-              167.4
+              166
             ],
             [
               969,
-              167.4
+              166
             ]
           ],
           "stays": [
@@ -410,6 +408,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              971,
+              30.87
+            ]
+          ],
           "eachFrame": [
             [
               351,
@@ -422,54 +426,55 @@
               0
             ]
           ],
-          "freezeMs": 58,
-          "load": 4,
+          "freezeMs": 44,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "stallMs": 17,
-            "stallAt": 12,
+            "longestMs": 18,
+            "pressMs": 13,
+            "stallMs": 18,
+            "stallAt": 5210,
             "gaps200": 0,
-            "steps": 312,
-            "frames": 312,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4,
+            "calib": 1,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:12.008Z",
-              "to": "2026-12-28T08:11:17.243Z",
+              "from": "2026-12-29T23:31:31.351Z",
+              "to": "2026-12-29T23:31:36.605Z",
               "load": [
-                4.2,
-                4
+                4.9,
+                4.7
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 9.1,
-              "othersCores": 1.7
+              "othersSeconds": 15.6,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.8,
+          "controlMoved": 165.6,
           "moves": [
             [
               15,
-              166.8
+              165.6
             ],
             [
               27,
-              166.8
+              165.6
             ],
             [
               969,
-              166.8
+              165.6
             ]
           ],
           "stays": [
@@ -486,6 +491,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              971,
+              30.97
+            ]
+          ],
           "eachFrame": [
             [
               351,
@@ -499,35 +510,36 @@
             ]
           ],
           "freezeMs": 53,
-          "load": 3.9,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
+            "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 12,
+            "stallAt": 5,
             "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 3.9,
+            "calib": 1,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:19.241Z",
-              "to": "2026-12-28T08:11:24.504Z",
+              "from": "2026-12-29T23:31:38.607Z",
+              "to": "2026-12-29T23:31:43.868Z",
               "load": [
-                4,
-                3.9
+                4.7,
+                4.6
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 17.1,
-              "othersCores": 3.2
+              "othersSeconds": 15.6,
+              "othersCores": 3
             }
           },
           "reason": null
@@ -538,38 +550,37 @@
       "function": 3,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 60,
-      "load": 3.8,
+      "freezeMs": 52,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
+        "pressMs": 9,
         "stallMs": 17,
-        "stallAt": 5,
+        "stallAt": 7,
         "gaps200": 0,
-        "steps": 503,
-        "frames": 316,
+        "steps": 499,
+        "frames": 317,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.8,
+        "calib": 1,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:11:26.515Z",
-          "to": "2026-12-28T08:11:31.810Z",
+          "from": "2026-12-29T23:31:45.871Z",
+          "to": "2026-12-29T23:31:51.176Z",
           "load": [
-            3.9,
-            3.8
+            4.4,
+            4.3
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, today old 0.00875",
-            "42122 steering far, today old 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.9,
-          "othersCores": 3.4
+          "othersSeconds": 17.1,
+          "othersCores": 3.2
         }
       },
       "afterAnother": {
@@ -577,62 +588,238 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
+        "pressMs": 10,
         "stallMs": 17,
-        "stallAt": 6,
+        "stallAt": 7,
         "gaps200": 0,
-        "steps": 499,
-        "frames": 317,
+        "steps": 498,
+        "frames": 318,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.7,
+        "calib": 1,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:11:42.946Z",
-          "to": "2026-12-28T08:11:48.262Z",
+          "from": "2026-12-29T23:32:02.286Z",
+          "to": "2026-12-29T23:32:07.610Z",
           "load": [
-            3.8,
-            3.7
+            4.4,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, today new 0.005",
-            "42122 steering far, today new 0.00875"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18.1,
-          "othersCores": 3.4
+          "othersSeconds": 15.9,
+          "othersCores": 3
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 5,
+        "stallAt": 7,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:11:26.515Z",
-          "to": "2026-12-28T08:11:31.810Z",
+          "from": "2026-12-29T23:31:45.871Z",
+          "to": "2026-12-29T23:31:51.176Z",
           "load": [
-            3.9,
-            3.8
+            4.4,
+            4.3
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, today old 0.00875",
-            "42122 steering far, today old 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.9,
-          "othersCores": 3.4
+          "othersSeconds": 17.1,
+          "othersCores": 3.2
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 67,
+          "controlMoved": 68.8,
           "moves": [
             [
               692,
-              63.5
+              58.2
+            ],
+            [
+              686,
+              15.2
+            ],
+            [
+              670,
+              22.6
+            ],
+            [
+              674,
+              22.2
+            ],
+            [
+              965,
+              28
+            ],
+            [
+              967,
+              30.2
+            ]
+          ],
+          "stays": [
+            [
+              969,
+              0
+            ],
+            [
+              40,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              969,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 499,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T23:31:45.871Z",
+              "to": "2026-12-29T23:31:51.176Z",
+              "load": [
+                4.4,
+                4.3
+              ],
+              "jobs": [
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
+              ],
+              "othersSeconds": 17.1,
+              "othersCores": 3.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 78,
+          "moves": [
+            [
+              692,
+              63.6
+            ],
+            [
+              686,
+              16.6
+            ],
+            [
+              670,
+              24.9
+            ],
+            [
+              674,
+              24.3
+            ],
+            [
+              965,
+              30.8
+            ],
+            [
+              967,
+              30.2
+            ]
+          ],
+          "stays": [
+            [
+              969,
+              0
+            ],
+            [
+              40,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              969,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 47,
+          "load": 4.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 496,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 4.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-29T23:31:53.167Z",
+              "to": "2026-12-29T23:31:58.469Z",
+              "load": [
+                4.3,
+                4.7
+              ],
+              "jobs": [
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
+              ],
+              "othersSeconds": 16.2,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 67.2,
+          "moves": [
+            [
+              692,
+              58.3
             ],
             [
               686,
@@ -644,195 +831,15 @@
             ],
             [
               674,
-              24.6
+              26.5
             ],
             [
               965,
-              30.8
+              33.5
             ],
             [
               967,
-              30.5
-            ]
-          ],
-          "stays": [
-            [
-              969,
-              0
-            ],
-            [
-              40,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              969,
-              0,
-              0
-            ],
-            [
-              40,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 60,
-          "load": 3.8,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 7,
-            "stallMs": 17,
-            "stallAt": 5,
-            "gaps200": 0,
-            "steps": 503,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T08:11:26.515Z",
-              "to": "2026-12-28T08:11:31.810Z",
-              "load": [
-                3.9,
-                3.8
-              ],
-              "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, today old 0.00875",
-                "42122 steering far, today old 0.02"
-              ],
-              "othersSeconds": 17.9,
-              "othersCores": 3.4
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 62.8,
-          "moves": [
-            [
-              692,
-              48
-            ],
-            [
-              686,
-              12.6
-            ],
-            [
-              670,
-              18.4
-            ],
-            [
-              674,
-              18.2
-            ],
-            [
-              965,
-              22.9
-            ],
-            [
-              967,
-              22.7
-            ]
-          ],
-          "stays": [
-            [
-              969,
-              0
-            ],
-            [
-              40,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              969,
-              0,
-              0
-            ],
-            [
-              40,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 54,
-          "load": 3.7,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 5,
-            "stallMs": 17,
-            "stallAt": 3,
-            "gaps200": 0,
-            "steps": 502,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T08:11:33.816Z",
-              "to": "2026-12-28T08:11:39.125Z",
-              "load": [
-                3.8,
-                3.7
-              ],
-              "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, today old 0.03",
-                "42122 steering far, today old 0.1"
-              ],
-              "othersSeconds": 17.3,
-              "othersCores": 3.3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 59,
-          "moves": [
-            [
-              692,
-              63.4
-            ],
-            [
-              686,
-              16.6
-            ],
-            [
-              670,
-              24.5
-            ],
-            [
-              674,
-              24.2
-            ],
-            [
-              965,
-              30.4
-            ],
-            [
-              967,
-              30
+              32.9
             ]
           ],
           "stays": [
@@ -871,38 +878,37 @@
               0
             ]
           ],
-          "freezeMs": 53,
-          "load": 3.7,
+          "freezeMs": 51,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 10,
             "stallMs": 17,
-            "stallAt": 6,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 499,
-            "frames": 317,
+            "steps": 498,
+            "frames": 318,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.7,
+            "calib": 1,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:42.946Z",
-              "to": "2026-12-28T08:11:48.262Z",
+              "from": "2026-12-29T23:32:02.286Z",
+              "to": "2026-12-29T23:32:07.610Z",
               "load": [
-                3.8,
-                3.7
+                4.4,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, today new 0.005",
-                "42122 steering far, today new 0.00875"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18.1,
-              "othersCores": 3.4
+              "othersSeconds": 15.9,
+              "othersCores": 3
             }
           },
           "reason": null,
@@ -914,38 +920,37 @@
       "function": 4,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 92,
-      "load": 4.1,
+      "freezeMs": 89,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
+        "pressMs": 6,
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 6,
         "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.8,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:11:50.260Z",
-          "to": "2026-12-28T08:11:55.543Z",
+          "from": "2026-12-29T23:32:09.604Z",
+          "to": "2026-12-29T23:32:14.864Z",
           "load": [
-            3.7,
-            3.8
+            4.5,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, today new 0.00875",
-            "42122 steering far, today new 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18.2,
-          "othersCores": 3.4
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "afterAnother": {
@@ -953,57 +958,56 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
+        "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 12,
+        "stallAt": 14,
         "gaps200": 0,
         "steps": 314,
-        "frames": 314,
+        "frames": 315,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 4.2,
+        "calib": 1,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:12:06.838Z",
-          "to": "2026-12-28T08:12:12.107Z",
+          "from": "2026-12-29T23:32:26.028Z",
+          "to": "2026-12-29T23:32:31.300Z",
           "load": [
             4.3,
-            4.2
+            4.7
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, rule old 0.00875"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18.1,
-          "othersCores": 3.4
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 6,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:11:50.260Z",
-          "to": "2026-12-28T08:11:55.543Z",
+          "from": "2026-12-29T23:32:09.604Z",
+          "to": "2026-12-29T23:32:14.864Z",
           "load": [
-            3.7,
-            3.8
+            4.5,
+            4.4
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, today new 0.00875",
-            "42122 steering far, today new 0.02"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 18.2,
-          "othersCores": 3.4
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 165.1,
+          "controlMoved": 164.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1025,44 +1029,53 @@
             ],
             "all": true
           },
-          "freezeMs": 92,
-          "load": 4.1,
+          "turned": [
+            [
+              965,
+              7.87
+            ],
+            [
+              967,
+              7.87
+            ]
+          ],
+          "freezeMs": 89,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
+            "pressMs": 6,
             "stallMs": 17,
-            "stallAt": 8,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.8,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:50.260Z",
-              "to": "2026-12-28T08:11:55.543Z",
+              "from": "2026-12-29T23:32:09.604Z",
+              "to": "2026-12-29T23:32:14.864Z",
               "load": [
-                3.7,
-                3.8
+                4.5,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, today new 0.00875",
-                "42122 steering far, today new 0.02"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18.2,
-              "othersCores": 3.4
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.9,
+          "controlMoved": 166.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1084,43 +1097,53 @@
             ],
             "all": true
           },
-          "freezeMs": 89,
-          "load": 4.3,
+          "turned": [
+            [
+              965,
+              7.85
+            ],
+            [
+              967,
+              7.85
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
+            "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 0,
+            "stallAt": 13,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4.3,
+            "steps": 313,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:11:57.669Z",
-              "to": "2026-12-28T08:12:02.946Z",
+              "from": "2026-12-29T23:32:16.946Z",
+              "to": "2026-12-29T23:32:22.203Z",
               "load": [
-                4.1,
-                4.3
+                4.4,
+                4.4
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, today new 0.035"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 19.3,
-              "othersCores": 3.7
+              "othersSeconds": 15.8,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.2,
+          "controlMoved": 165,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1131,48 +1154,58 @@
             "played": [
               {
                 "part": 965,
-                "moved": 179.4,
+                "moved": 179.5,
                 "shows": [
                   [
                     965,
-                    179.4
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 88,
-          "load": 4.2,
+          "turned": [
+            [
+              965,
+              7.87
+            ],
+            [
+              967,
+              7.87
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
+            "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 12,
+            "stallAt": 14,
             "gaps200": 0,
             "steps": 314,
-            "frames": 314,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.2,
+            "calib": 1,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:12:06.838Z",
-              "to": "2026-12-28T08:12:12.107Z",
+              "from": "2026-12-29T23:32:26.028Z",
+              "to": "2026-12-29T23:32:31.300Z",
               "load": [
                 4.3,
-                4.2
+                4.7
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, rule old 0.00875"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18.1,
-              "othersCores": 3.4
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
             }
           },
           "reason": null,
@@ -1184,104 +1217,102 @@
       "function": 6,
       "model": "omr/42109-1 App-Controlled Top Gear Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 97,
-      "load": 4.3,
+      "freezeMs": 55,
+      "load": 5,
       "fps": {
         "median": 60,
-        "worst": 57,
-        "longestMs": 67,
-        "pressMs": 54,
-        "stallMs": 67,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 18,
+        "stallMs": 33,
         "stallAt": 12,
         "gaps200": 0,
-        "steps": 497,
+        "steps": 488,
         "frames": 312,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 3.9,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 5.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:12:14.188Z",
-          "to": "2026-12-28T08:12:19.468Z",
+          "from": "2026-12-29T23:32:33.313Z",
+          "to": "2026-12-29T23:32:38.568Z",
           "load": [
-            4.2,
-            3.9
+            4.7,
+            5.2
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, rule old 0.00875"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.1,
-          "othersCores": 3.2
+          "othersSeconds": 17.6,
+          "othersCores": 3.4
         }
       },
       "afterAnother": {
         "after": 2,
         "median": 60,
-        "worst": 54,
-        "longestMs": 117,
-        "pressMs": 96,
-        "stallMs": 117,
-        "stallAt": 7,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 29,
+        "stallMs": 33,
+        "stallAt": 10,
         "gaps200": 0,
-        "steps": 497,
-        "frames": 314,
+        "steps": 499,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 4.2,
+        "calib": 1,
+        "load": 4.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T08:12:30.677Z",
-          "to": "2026-12-28T08:12:36.042Z",
+          "from": "2026-12-29T23:32:49.681Z",
+          "to": "2026-12-29T23:32:55.000Z",
           "load": [
-            3.8,
-            4.2
+            5,
+            4.9
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, rule new 0.005",
-            "42122 steering far, rule new 0.00875"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.8,
-          "othersCores": 3.3
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 117,
-        "stallAt": 7,
+        "stallMs": 33,
+        "stallAt": 12,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T08:12:30.677Z",
-          "to": "2026-12-28T08:12:36.042Z",
+          "from": "2026-12-29T23:32:33.313Z",
+          "to": "2026-12-29T23:32:38.568Z",
           "load": [
-            3.8,
-            4.2
+            4.7,
+            5.2
           ],
           "jobs": [
-            "pieces measure, 170 sets one after another",
-            "42122 steering far, rule new 0.005",
-            "42122 steering far, rule new 0.00875"
+            "short strokes in the tests' viewer",
+            "third worker: motor's ends on dff019b15"
           ],
-          "othersSeconds": 17.8,
-          "othersCores": 3.3
+          "othersSeconds": 17.6,
+          "othersCores": 3.4
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 113.5,
+          "controlMoved": 130.4,
           "moves": [
             [
               893,
-              113.5
+              130.4
             ],
             [
               890,
-              138.1
+              149.9
             ]
           ],
           "stays": [],
@@ -1289,51 +1320,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 88,
-          "load": 3.9,
+          "turned": [
+            [
+              894,
+              2.28
+            ]
+          ],
+          "freezeMs": 55,
+          "load": 5,
           "fps": {
             "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 54,
-            "stallMs": 67,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 18,
+            "stallMs": 33,
             "stallAt": 12,
             "gaps200": 0,
-            "steps": 497,
+            "steps": 488,
             "frames": 312,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 3.9,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:12:14.188Z",
-              "to": "2026-12-28T08:12:19.468Z",
+              "from": "2026-12-29T23:32:33.313Z",
+              "to": "2026-12-29T23:32:38.568Z",
               "load": [
-                4.2,
-                3.9
+                4.7,
+                5.2
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, rule old 0.00875"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 17.1,
-              "othersCores": 3.2
+              "othersSeconds": 17.6,
+              "othersCores": 3.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 124.6,
+          "controlMoved": 120,
           "moves": [
             [
               893,
-              124.6
+              120
             ],
             [
               890,
-              146.2
+              143
             ]
           ],
           "stays": [],
@@ -1341,51 +1378,57 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 94,
-          "load": 3.8,
+          "turned": [
+            [
+              894,
+              2.28
+            ]
+          ],
+          "freezeMs": 55,
+          "load": 5.1,
           "fps": {
             "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 57,
-            "stallMs": 67,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 21,
+            "stallMs": 33,
             "stallAt": 5,
             "gaps200": 0,
-            "steps": 493,
+            "steps": 498,
             "frames": 313,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:12:21.529Z",
-              "to": "2026-12-28T08:12:26.817Z",
+              "from": "2026-12-29T23:32:40.587Z",
+              "to": "2026-12-29T23:32:45.851Z",
               "load": [
-                3.9,
-                4
+                5,
+                5.1
               ],
               "jobs": [
-                "42122 steering far, rule old 0.03",
-                "pieces measure, 170 sets one after another"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 18.6,
-              "othersCores": 3.5
+              "othersSeconds": 15.6,
+              "othersCores": 3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 125.6,
+          "controlMoved": 132.4,
           "moves": [
             [
               893,
-              125.6
+              124.9
             ],
             [
               890,
-              146.8
+              146.3
             ]
           ],
           "stays": [],
@@ -1393,38 +1436,43 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 97,
-          "load": 4.3,
+          "turned": [
+            [
+              894,
+              2.28
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 4.9,
           "fps": {
             "median": 60,
-            "worst": 54,
-            "longestMs": 117,
-            "pressMs": 96,
-            "stallMs": 117,
-            "stallAt": 7,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 29,
+            "stallMs": 33,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 497,
-            "frames": 314,
+            "steps": 499,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4.2,
+            "calib": 1,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T08:12:30.677Z",
-              "to": "2026-12-28T08:12:36.042Z",
+              "from": "2026-12-29T23:32:49.681Z",
+              "to": "2026-12-29T23:32:55.000Z",
               "load": [
-                3.8,
-                4.2
+                5,
+                4.9
               ],
               "jobs": [
-                "pieces measure, 170 sets one after another",
-                "42122 steering far, rule new 0.005",
-                "42122 steering far, rule new 0.00875"
+                "short strokes in the tests' viewer",
+                "third worker: motor's ends on dff019b15"
               ],
-              "othersSeconds": 17.8,
-              "othersCores": 3.3
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
             }
           },
           "reason": null,
