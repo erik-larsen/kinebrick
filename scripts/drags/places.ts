@@ -31,11 +31,12 @@ export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >
 // the least and the greatest place that they refused each control (null for one that was not on its way then). One part
 // twice: the ground. On every frame on which `before` still holds (asked in the page: the row is at its first steps, which
 // are not its motor's doing) it starts afresh, and so it does where it is asked for once more.
+// Of the `others`, parts that are not the row's controls, only how far they went is noted, after the controls'.
 // (Turning the control about once the row is paused is no such note: it chooses afresh what else is to hold still, and the
 // 8063, steered hard over, then went round and round where its row's motor turned back at the trailer each time.)
 type Ends = [number, number];
 export type Played = { went: number[]; ends: Ends[]; met: { pair: [number, number]; at: (Ends | null)[] }[] };
-export const notePlayed = (controls: Seen[], before = 'false') => `(() => {
+export const notePlayed = (controls: Seen[], before = 'false', others: Seen[] = []) => `(() => {
   const k = window.kinebrick;
   const parts = ${JSON.stringify(controls.map(([p]) => p))};
   const itself = (k.setup.blockedByItself ??= k.setup.blockedBy);
@@ -46,18 +47,18 @@ export const notePlayed = (controls: Seen[], before = 'false') => `(() => {
     if (mech !== k.mech) [mech, signs] = [k.mech, parts.map((p) => k.firstSteps.fromAsBuilt?.(k, p, 1) ?? 1)];
     return parts.map((p, i) => signs[i] * k.firstSteps.stepOffset(k, p));
   };
-  const poses = () => ${placesOf(controls)};
+  const poses = () => ${placesOf([...controls, ...others])};
   let from = poses();
   let stood = places();
   const wide = (ends, at) => (ends ? [Math.min(ends[0], at), Math.max(ends[1], at)] : [at, at]);
-  const seen = (window.asPlayed = { went: parts.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
+  const seen = (window.asPlayed = { went: from.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
   const look = () => {
     if (window.asPlayed !== seen) return;
     stood = places();
     const now = poses();
     if (${before}) {
       from = now;
-      Object.assign(seen, { went: parts.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
+      Object.assign(seen, { went: from.map(() => 0), ends: stood.map((at) => wide(null, at)), met: [] });
     } else {
       seen.ends = seen.ends.map((ends, i) => wide(ends, stood[i]));
       now.forEach((at, i) => (seen.went[i] = Math.max(seen.went[i], (${moved})(from[i], at))));

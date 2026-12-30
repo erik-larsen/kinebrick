@@ -298,6 +298,12 @@ describe('what the earlier row left in the way', () => {
     at[0] = 0.5;
     old(); // The look of the note before ends with it.
     expect(first.ends[0]).toEqual([0, 0.1]);
+    // Another part, no control of the row: how far it went, and nothing else.
+    new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1]], 'false', [[1, -1]])}`)(w, (look: () => void) => (draw = look));
+    at[1] = 0.8;
+    draw();
+    expect(w.asPlayed.went.map((x: number) => x.toFixed(6))).toEqual(['0.000000', '5.000000']);
+    expect(w.asPlayed.ends).toEqual([[0.5, 0.5]]);
     // What the row's first steps do, up to the last frame of them, is no part of the motor's way.
     w.steps = true;
     note();
