@@ -9,7 +9,7 @@
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
 // (measured first), each control that the new row alone moves in that time goes the least share of that way or more
 // (see leastWays in places.ts; within WAIT_MS of the end of its first
-// steps, shift or pin search; for a motor, the part it keeps turning; for a control on the frame,
+// steps, shift or pin search, and from there; for a motor, the part it keeps turning; for a control on the frame,
 // against the part it moves against, see measuredAgainst), and the card marks the new row as the one playing from the
 // click on. Not covered: an earlier row whose control is itself on the frame. It is measured against the
 // frame, where it cannot move, so if such a row goes on after the switch, this test does not see it. Pairs where the earlier row's control is one the new row lists to move (or the other way)
@@ -119,15 +119,15 @@ const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll(
 const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
 
 // How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
-// each control it works (see controlsOf).
+// each control it works (see controlsOf), from when its first steps are done.
 type Alone = { parts: Map<string, number>; controls: number[] };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
   const poses = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
   const controls = await controlsOf(page, rows[to]);
   const controlPoses = () => page.evaluate(placesOf(controls)) as Promise<number[][]>;
-  const from = await controlPoses();
-  const went = controls.map(() => 0);
+  let from = await controlPoses();
+  let went = controls.map(() => 0);
   const before = await poses();
   const most = parts.map(() => 0);
   await click(page, to);
@@ -137,8 +137,10 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
     (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
     (await controlPoses()).forEach((q, k) => (went[k] = Math.max(went[k], moved(from[k], q))));
     await page.waitForTimeout(200);
-    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
-    else if (Date.now() - t0 >= WATCH_MS) break;
+    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
+      t0 = Date.now();
+      [from, went] = [await controlPoses(), controls.map(() => 0)];
+    } else if (Date.now() - t0 >= WATCH_MS) break;
   }
   return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went };
 }
@@ -252,13 +254,13 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     document.querySelectorAll('${buttons}')[${to}].click();
     return { at: ${placesOf([[rows[from].control, -1], ...controls, ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
-  const toAt = rest.slice(0, controls.length);
+  let toAt = rest.slice(0, controls.length);
   const leftAt = rest.slice(controls.length);
   const leftMoved = left.map(() => 0);
   const asked = Date.now();
   let t0 = asked;
   let fromMoved = 0;
-  const toMoved = controls.map(() => 0);
+  let toMoved = controls.map(() => 0);
   const enough = () => toMoved.every((by, k) => by >= least[k]);
   let unmarked = false;
   for (;;) {
@@ -269,8 +271,11 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
-    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
-    else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;
+    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
+      // What its first steps move is not its motor's doing.
+      t0 = Date.now();
+      [toAt, toMoved] = [(await page.evaluate(placesOf(controls))) as number[][], controls.map(() => 0)];
+    } else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;
   }
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
