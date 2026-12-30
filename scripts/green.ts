@@ -59,11 +59,18 @@ export type Misjudged = { set: string; function: number; why: string; mend: stri
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// A control that what the earlier row left stops, by part number: how far it `went` of how far it goes when its row is
+// played `alone`, in LDU; the contact `left` in its way; and what stops it the other way.
+export type Blocked = { control: number; went: number; alone: number; left: [number, number]; other: [number, number] | null };
+export const blockedWords = ({ control, went, alone, left, other }: Blocked): string => {
+  const pair = ([a, b]: [number, number]) => (a === b ? `p${a} and the ground` : `p${a} and p${b}`);
+  return `p${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${pair(left)}, and the other way ${other ? pair(other) : 'its own end'}`;
+};
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
 // `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
 // `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; why: string }[]; error?: string }[] };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -126,7 +133,7 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
 // The pairs of rows where a control of the later row can go neither way because of what the earlier row left there, a
 // line each: the model's own way, shown on the status page and held against no set.
 export const blockedPairs = (pairs: Pairs | null): string[] =>
-  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.why}`));
+  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A

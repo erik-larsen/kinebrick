@@ -193,9 +193,9 @@ describe('the Working sets menu', () => {
     expect(says(tested([1, 2], [{ from: 1, to: 2, why: 'the wheel did not turn', load: 7 }]))).toEqual([3, ['function 2 after function 1: the wheel did not turn']]);
     expect(says(tested([1, 2], [], 'the page did not open'))).toEqual([3, ['x: the page did not open']]);
     // What the earlier row left in the way is told, and holds nothing back.
-    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, why: 'p5 between p3 and p5, and p5 and p6' }] }] };
+    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, controls: [{ control: 5, went: 1.26, alone: 40, left: [3, 5], other: [6, 6] }] }] }] };
     expect(says(inWay)).toEqual([4, null]);
-    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 between p3 and p5, and p5 and p6']);
+    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 goes 1.3 of 40.0 LDU: p3 and p5, and the other way p6 and the ground']);
     expect(blockedPairs(tested([1, 2]))).toEqual([]);
     expect(blockedPairs(null)).toEqual([]);
     // A row whose hold was lifted after the test: its pairs were never played.
