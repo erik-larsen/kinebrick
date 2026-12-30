@@ -147,10 +147,9 @@ describe("an earlier row's control", () => {
     expect(wentHome([false, false, false], loaded, loaded, false)).toEqual([false, false, false]);
   });
 
-  it("is turned home by the page's own word, asked once for each switch", () => {
-    const k = { turnedHome: new Set([2637]) };
-    expect(seenBy(k, turnedHome)).toEqual([2637]);
-    expect(seenBy(k, turnedHome)).toEqual([]);
+  // (That the page's word is of the last putting back only: tests/pins-back-in-line.test.ts, with a third row.)
+  it("is turned home by the page's own word", () => {
+    expect(seenBy({ turnedHome: new Set([2637]) }, turnedHome)).toEqual([2637]);
     expect(seenBy({}, turnedHome)).toEqual([]);
   });
 

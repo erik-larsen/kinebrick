@@ -279,7 +279,6 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const { at: [fromAt, ...rest], out } = (await page.evaluate(`(() => {
-    ${turnedHome};
     ${noteMet(controls.map(([p]) => p))};
     document.querySelectorAll('${buttons}')[${to}].click();
     return { at: ${placesOf([[rows[from].control, -1], ...controls, ...left])}, out: ${springsOut} };
