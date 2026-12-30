@@ -869,6 +869,12 @@ export class Drag {
     this.together = together;
   }
 
+  // Whether another drag holds what this one does.
+  holdsAs(other: Drag): boolean {
+    const same = <T>(a: Set<T>, b: Set<T>) => a.size === b.size && [...a].every((x) => b.has(x));
+    return same(this.held, other.held) && same(this.heldJoints, other.heldJoints) && same(this.wormJoints, other.wormJoints);
+  }
+
   // The same drag, its sets, maps and lists its own.
   copy(): Drag {
     const copy: any = Object.assign(new Drag(), this);
@@ -9477,7 +9483,9 @@ export class Kinematics {
       // dead point (the 42079 Heavy Duty Forklift's mast tilt, stopped after one step).
       // Nor against another drag's last step, in which other parts were held: pulled one way and back and let go, the 42022 Hot
       // Rod's steering stood at a dead point the other way before it had moved.
-      const last = this.lastStep?.drag === this.drag ? this.lastStep : null;
+      // One that holds the same is held against it: let go and pulled anew just before its dead point, the 8283
+      // Telehandler's steering went a step past it.
+      const last = this.lastStep && (this.lastStep.drag === this.drag || this.lastStep.drag.holdsAs(this.drag)) ? this.lastStep : null;
       const onPlay = this.options.loopPlay && (this.played || last?.played === true);
       const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
