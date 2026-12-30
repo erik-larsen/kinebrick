@@ -69,7 +69,7 @@ import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
-import { furthest, screwWay } from './glide.ts';
+import { furthest, goAlone, screwWay } from './glide.ts';
 import { driveOf, RowWait, toPutBack, type StepDone } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
@@ -78,7 +78,7 @@ import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
+import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf, type Stops } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -2234,6 +2234,7 @@ async function start() {
     const middleWas = followedNow(true);
     interaction.stopMotor();
     undoCardSettings();
+    playing = null;
     clearFocus();
     turns.length = 0;
     showTurns();
@@ -2347,6 +2348,16 @@ async function start() {
   // from where the mechanism stands), the promise gives the row's note instead, and the row does not
   // start: the card does not fall back on a reset without saying so.
   const placedNow = () => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
+  // Each part's box, by its own axes, once asked for (see furthest in glide.ts).
+  let boxesKept: Box3[] | null = null;
+  const partBoxes = () => (boxesKept ??= shapes.map((meshes) => {
+    const box = new Box3();
+    for (const { geometry, matrix } of meshes) {
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      box.union(geometry.boundingBox!.clone().applyMatrix4(matrix));
+    }
+    return box;
+  }));
   // `tell` shows the row's note while the row waits for the air after its first steps (see airDone).
   const prepareRow = (row: PanelRow, tell: (text: string) => void): Promise<boolean | string> | null => {
     // Play pressed again on the row while it does its first steps: this press waits for the same steps.
@@ -2445,15 +2456,20 @@ async function start() {
     const undone = cardSet.undone;
     // The parts drawn on their way from where they stood to where they stand now, for `most` ms at most.
     const glide = async (from: Matrix4[], most: number) => {
-      const far = furthest(from, placedNow());
+      const to = placedNow();
+      const far = furthest(from, to, partBoxes());
       if (far < GLIDE_FROM) return;
       const ms = Math.min(most, far * GLIDE_MS);
       const stand = kin.poses;
       const ways = mech.bodies.map((body, b) => (body.parts.length ? screwWay(from[body.parts[0]].clone().multiply(partObjects[body.parts[0]].userData.startMatrix.clone().invert()), stand[b]) : () => stand[b]));
+      const alone = goAlone(from, to, mech.bodies.map((body) => body.parts)).filter((i) => !standing.has(i)).map((i) => [i, screwWay(from[i], to[i])] as const);
       const begun = performance.now();
       for (let t = 0; t < 1; t = (performance.now() - begun) / ms) {
-        kin.poses = ways.map((way) => way(t * t * (3 - 2 * t)));
+        const gone = t * t * (3 - 2 * t);
+        kin.poses = ways.map((way) => way(gone));
+        for (const [i, way] of alone) standing.set(i, way(gone));
         showPoses();
+        for (const [i] of alone) standing.delete(i);
         kin.poses = stand;
         await nextFrame();
         if (cardSet.undone !== undone) return; // Reset or another row has posed the model since
@@ -2485,7 +2501,7 @@ async function start() {
     };
     // A part slid on its axle back where it was built: turned back to its angle as loaded first where
     // it can't go as it stands (see uprightSteps in first-steps.ts), and asked to slide again, where its
-    // step had left it read where it stood (afterSlide). Whether it went.
+    // step had left it read where it stood (afterSlide). Drawn on its way, as its slide out is. Whether it went.
     // And the holes it goes back into stand in line first (see holesInLineSteps). `keptBy`: what kept it, for the note.
     let keptBy = '';
     const goesHome = async (steps: Generator<void, string | null>): Promise<boolean> => {
@@ -2498,7 +2514,11 @@ async function start() {
     const unslide = async ({ control: part, by, worked, held }: StepDone): Promise<boolean> => {
       if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE, by === undefined ? by : -by)))) return false;
       if (!(await goesHome(firstSteps.holesInLineSteps(viewerApi, loadedMech, part, worked ?? [], held ?? [], FIRST_STEP_SLICE)))) return false;
-      return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
+      if (!slid.has(part) && !slideOnAxle(part)) return false;
+      const out = placedNow();
+      if (!unslideOnAxle(part)) return false;
+      await glide(out, STEP_GLIDE_MS);
+      return cardSet.undone === undone;
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:
     // each control back to its place as loaded.
@@ -2682,7 +2702,7 @@ async function start() {
   }
   const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
-    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
+    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.note()}`;
     const tip = () => controls[inTurn.place() - 1].ref;
     // Where a control stands: a motor's, the part it turns, as its housing stands still.
     const standsAt = (c: RowControl) => placeSeen(motorRunPart(mech, c.part), -1);
@@ -2697,9 +2717,9 @@ async function start() {
       const home = c.open && !slides ? () => seen.home() : undefined;
       return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: reachOf(c, slides), home, done, paddle: row.paddle === true });
     };
-    const done = () => {
+    const done = (stops: Stops) => {
       if (playing !== inTurn) return;
-      inTurn.ended(apart(began, standsAt(controls[inTurn.place() - 1])));
+      inTurn.ended(apart(began, standsAt(controls[inTurn.place() - 1])), stops);
       const c = inTurn.next();
       holdForRow(c.held ?? []);
       const why = (text: string | null) => {
@@ -2707,6 +2727,7 @@ async function start() {
         interaction.stopMotor();
         next(text, text.endsWith('…'));
       };
+      if (inTurn.allStill()) return why('Stopped: it ran into something, both ways');
       next(note(), true, tip());
       if (goesAsRead(c.part)) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
