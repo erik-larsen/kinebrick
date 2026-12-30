@@ -49,6 +49,7 @@ import { ALIGN_TOLERANCE, MIN_OVERLAP } from '../src/inference/shared.ts';
 import { progress } from './progress.ts';
 import type { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
+import { hungOn, otherWayRound, wayOf, waysAsBuilt } from '../src/way-as-built.ts';
 
 // The tool's search widths (LDU and degrees).
 const ANGLE_MAX = 3; // degrees between two axes taken as lying the same way
@@ -143,6 +144,7 @@ function firstSteps(m: any, state: State, first: { control: string; by: number; 
   let sliders: Slider[] = findSliders(parts, mech, table, m.slides ?? []);
   let catches: Catch[] = findCatches(parts, sliders, mech.roles, []);
   const slid = new Set<number>();
+  const wayAsBuilt = waysAsBuilt(m.parts, () => hungOn(m.mech, m.kin));
   const use = (s: State) => {
     ({ parts, mech, kin } = s);
     sliders = findSliders(parts, mech, table, m.slides ?? []);
@@ -187,7 +189,10 @@ function firstSteps(m: any, state: State, first: { control: string; by: number; 
     const link = kin.parentLink(b);
     if (!link) { notes.push(`first step ${step.control}: no joint`); continue; }
     kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(link.joint) !== null, link.joint);
-    const went = kin.turnJoint(link.joint, step.by, mayGo);
+    // (The list's way is the model's as built, and pins are freed here: see src/way-as-built.ts.)
+    const place = kin.poses[mech.bodyOf[p]].clone().multiply(parts[p].matrix);
+    const by = otherWayRound(wayAsBuilt(p), wayOf(mech, link.joint, b, kin.poses[mech.joints[link.joint].bodyA], place)) ? -step.by : step.by;
+    const went = kin.turnJoint(link.joint, by, mayGo);
     kin.letGoAfterDrag();
     if (Math.abs(went) < 0.9 * Math.abs(step.by)) notes.push(`first step ${step.control}: went ${round(went)} of ${step.by}`);
     const shifts = catchShifts(placedNow(), table, catches);

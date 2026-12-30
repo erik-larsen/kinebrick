@@ -11,6 +11,7 @@ import { Matrix4, Vector3 } from 'three';
 import { type Mechanism, motorOutput } from './mechanism.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { slideSteps, staysWhereSlid } from './slide.ts';
+import { otherWayRound, wayOf } from './way-as-built.ts';
 
 // What a first step came to. `went` of `asked`: LDU for a slide, radians for a turn, both from the place in the
 // model as loaded; for a ring set to a click-in place, 1 of 1 where it stands there and 0 where not. `met`: the
@@ -178,7 +179,7 @@ export function* uprightSteps(k: any, part: number, slice: number, by?: number):
   const upright = turnToUpright(k, part);
   if (upright === null) return;
   if (by !== undefined && (yield* slidesAsTurned(k, part, by, k.kin.parentLink(bodyAt(k, part)).joint, slice))) return;
-  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice, false);
 }
 
 // The angle a part's body must be turned to for that, or null where it stands so, or has no turn.
@@ -266,7 +267,7 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
       const turns = turnsOf(k, link.joint) / (2 * Math.PI);
       const nearest = Math.round(turns);
       for (const target of [nearest, nearest > turns ? nearest - 1 : nearest + 1]) {
-        yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice);
+        yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice, false);
         if (Math.abs(turnsOf(k, link.joint) - 2 * Math.PI * target) <= BACK_TURN) break;
       }
     }
@@ -290,8 +291,9 @@ export function workFirst(k: any, part: number, by: number, target: number | nul
 }
 
 // shiftOrTurnFirst, its turns in pieces of `slice` radians with a pause after each (and after each
-// of a catch's small turns, where `slice` is finite). `done`: whether it moved.
-export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, StepWent & { done: boolean }> {
+// of a catch's small turns, where `slice` is finite). `done`: whether it moved. `listed`: `by` is a list's, whose
+// way is the model's as built; false for whole turns counted on the joint as it is now (see turnToUpright).
+export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number, listed = true): Generator<void, StepWent & { done: boolean }> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
     // `by` is counted from where the ring stood in the model as loaded (`built`), as the check and
@@ -313,6 +315,9 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const body = stepBody(k, part);
   const link = k.kin.parentLink(body);
   if (!link) return { done: false, went: 0, asked: Math.abs(by), met: null, shifted: [] };
+  // The list's way is the model's as built (see way-as-built.ts); an angle read on the joint as it is now is its own.
+  const wayNow = () => wayOf(k.mech, link.joint, body, k.kin.poses[k.mech.joints[link.joint].bodyA], k.matrices()[part]);
+  if (listed && k.wayAsBuilt && otherWayRound(k.wayAsBuilt(part), wayNow())) by = -by;
   const a0 = k.kin.jointAngles[link.joint];
   // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
