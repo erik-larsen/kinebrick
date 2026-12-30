@@ -61,6 +61,14 @@ export function sorted(pulls: Pull[]): 'home' | 'aimed' | 'none' | null {
   if (!natural || natural.home === undefined || natural.holds !== undefined) return null;
   return comes(natural) ? 'home' : pulls.some(comes) ? 'aimed' : 'none';
 }
+// Whether the check found an end for a function's control `i` (from 0), or turned it less than its whole reach (1.5 radians)
+// some way: only such a control has a place to be brought back from. `g`: what the check found.
+export const hasEnd = (g: { stop?: (string | null)[][]; turned?: number[][] } | null | undefined, i: number): boolean =>
+  !!g?.stop?.[i]?.some((end) => end) || !!g?.turned?.[i]?.some((x) => Math.abs(x) < 1.45);
+// Whether a function is also played on the floor (sweep.ts --floor): its list has the model lifted, and a hand works a control
+// of it that has an end. A wheel without one is left out, as the floor holds it still by right.
+export const onFloor = (fn: { lifted?: boolean; springBack?: boolean; hangs?: string[]; control?: unknown }, g: Parameters<typeof hasEnd>[0]): boolean =>
+  !!fn.lifted && !fn.springBack && !fn.hangs?.length && [fn.control ?? []].flat().some((_, i) => hasEnd(g, i));
 export const stayed = (pulls: Pull[]) => ['aimed', 'none'].includes(sorted(pulls) ?? '');
 
 // How far a pull came home, as a share of the way out. By the joint's turn, where it tells both; else by the three

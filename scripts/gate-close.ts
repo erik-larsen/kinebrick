@@ -5,7 +5,7 @@
 //   npx --no-install tsx scripts/gate-close.ts origin/preview
 //   npx --no-install tsx scripts/gate-close.ts origin/preview --pairs <log> [--pairs-before <log>]
 //
-// The records: the function check's (data/sets), the sweep's (data/viewer), the Play test's
+// The records: the function check's (data/sets), the sweep's (data/viewer, and data/viewer-floor on the floor), the Play test's
 // (data/panel), the menu test's (data/menu), the locomotion gate's (data/locomotion), those of
 // the pairs of rows (data/pairs, scripts/drags/switch.ts --pairs) and the holds (data/holds.json). The
 // printed log of the pairs is read too, where --pairs names it.
@@ -26,6 +26,7 @@ import { foundOf, type Hold } from './holds.ts';
 export interface Records {
   sets: Map<string, any>;
   viewer: Map<string, any>;
+  floor: Map<string, any>; // the lifted functions, played on the floor (sweep.ts --floor): a report only
   panel: Map<string, any>;
   menu: Map<string, any>;
   locomotion: Map<string, any>;
@@ -35,7 +36,7 @@ export interface Records {
   misjudged?: Misjudged[];
   lapsed?: Misjudged[];
 }
-const KINDS = ['sets', 'viewer', 'panel', 'menu', 'locomotion', 'pairs'] as const;
+const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs'] as const;
 
 // The records in a folder that has data/ in it, as they stand at the commit `at`.
 export function readRecords(folder: string, at = 'HEAD'): Records {
@@ -50,7 +51,7 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
   const file = join(folder, 'data', 'play-misjudged.json');
   const all: Misjudged[] = existsSync(file) ? read(file) : [];
   const misjudged = misjudgedAt(all, at);
-  return { sets: of('sets'), viewer: of('viewer'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
+  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
@@ -113,6 +114,29 @@ export function checkSection(now: Records, then: Records): string[] {
   return [`Now: ${count(now)}.`, `At the ref: ${count(then)}.`, ...listed('Functions with another result', results), ...listed('The same result by another cause', causes), ...listed('Sets with another number of functions (what is said of them by number, here and below, may be of two different functions)', lists)];
 }
 
+// Whether a hand brings each control back (see pull-home.ts).
+function pullsHome(now: Map<string, any>, then: Map<string, any>): string[] {
+  const pulls: PullLines = { none: [], aimed: [], second: [], notMade: [] };
+  for (const [set, record] of now) {
+    const lines = pullLines(set, record, then.get(set));
+    for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind]);
+  }
+  return (Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind]));
+}
+
+// The functions that the sweep plays lifted, played on the floor as well (sweep.ts --floor). A report only.
+function floorLines(now: Records, then: Records): string[] {
+  const rows = [...now.floor].flatMap(([set, record]) => record.functions.map((f: any) => ({ set, f })));
+  if (!rows.length) return ['ON THE FLOOR: not played.'];
+  const commits = [...new Set([...now.floor.values()].map((r) => r.commit))].join(', ');
+  const fails = rows.filter(({ set, f }) => f.verdict !== 'shown' && verdictOf(now, set, f.function) === 'shown');
+  return [
+    `ON THE FLOOR (a report only): ${some(rows.length, 'function')} that the sweep plays lifted, played at ${commits}.`,
+    ...listed('Shown lifted, not on the floor', fails.map(({ set, f }) => `${set} fn ${f.function}: ${f.verdict}${f.why ? `: ${short(String(f.why))}` : ''}`)),
+    ...pullsHome(now.floor, then.floor),
+  ];
+}
+
 // 2. The sweep.
 export function sweepSection(now: Records, then: Records): string[] {
   const count = (r: Records) => {
@@ -151,12 +175,6 @@ export function sweepSection(now: Records, then: Records): string[] {
       else if (isShown(now, set, i + 1)) byPlay.push(`${set} fn ${i + 1}: ${verdictOf(now, set, i + 1)} by hand${why(set, i + 1)}`);
     });
   }
-  // Whether a hand brings each control back (see pull-home.ts).
-  const pulls: PullLines = { none: [], aimed: [], second: [], notMade: [] };
-  for (const [set, record] of now.viewer) {
-    const lines = pullLines(set, record, then.viewer.get(set));
-    for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind]);
-  }
   // What the check itself finds of a held function: where that is not "works", the hold does nothing more.
   const found = (h: Hold) => {
     const f = resultsOf(now, h.set)[h.function - 1];
@@ -176,7 +194,8 @@ export function sweepSection(now: Records, then: Records): string[] {
     ...listed('Shown by Play, not by hand (worked by their motor)', byPlay),
     ...listed('Marks "worked by its motor" that are wrong or not needed', wrongMarks),
     ...listed('Marks "worked by its motor" that are proposed and not signed, and count for nothing yet', unsigned),
-    ...(Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind])),
+    ...pullsHome(now.viewer, then.viewer),
+    ...floorLines(now, then),
   ];
 }
 

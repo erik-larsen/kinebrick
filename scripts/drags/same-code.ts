@@ -3,7 +3,7 @@
 // list, the test itself), so every one counts but those named here: the viewer tests' own records, and text.
 import { spawnSync } from 'node:child_process';
 
-const RECORDS = ['data/locomotion', 'data/viewer', 'data/panel', 'data/menu', 'data/pairs', 'data/decisions.json', 'docs', '*.md'];
+const RECORDS = ['data/locomotion', 'data/viewer', 'data/viewer-floor', 'data/panel', 'data/menu', 'data/pairs', 'data/decisions.json', 'docs', '*.md'];
 
 const but = ['.', ...RECORDS.map((path) => `:(exclude)${path}`)];
 // `folder`: the copy of the files asked about, this one unless a test says otherwise.

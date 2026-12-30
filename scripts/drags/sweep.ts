@@ -54,6 +54,11 @@
 //   … --new-mode  with --force, a record swept in another mode (its options --a, --shift, --listed,
 //      stored as `mode`) is written over; without both, such a run says so at its start and end and
 //      leaves the record as it is (decision 474).
+//   … --floor  the functions whose list has the model lifted, played with it standing on the floor (the orchestrator,
+//      30 December 2026: the 42022's steering stayed at its end on the floor only, where no test looked). Which: onFloor
+//      in pull-home.ts. As the check's run on the floor (scripts/on-floor.ts), what the list has to stay is not asked.
+//      Its records are in data/viewer-floor, a report only: no verdict reads them, the gate's close prints them.
+//      No roll, and no frames measured again.
 //   … --no-pull  without part B's pulls home after each way (see pull-home.ts; on by default).
 //   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the
 //      wait is on by default, and part of the mode).
@@ -88,9 +93,10 @@ import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetG
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
+import { floorRow } from '../on-floor.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
-import { type Began, began, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
+import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -145,6 +151,7 @@ const force = args.includes('--force');
 const aOnly = args.includes('--a');
 const shiftFirst = args.includes('--shift');
 const listed = args.includes('--listed');
+const floor = args.includes('--floor');
 // After a way of part B, the control is pulled home (see pull-home.ts), which took the place of the stroke back of
 // decision 502 (--back). --no-pull leaves it out. Not in the mode (decision 474), as it turns no verdict.
 const pulled = !args.includes('--no-pull') && !args.includes('--frames-again');
@@ -153,32 +160,36 @@ const pulled = !args.includes('--no-pull') && !args.includes('--frames-again');
 // 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
 // one after another, as before; it is part of the mode.
 const settleMoves = !args.includes('--no-settle');
-const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
+const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '') + (floor ? ', the lifted ones on the floor' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
 // a set's stored record says so as it starts and as it ends, and writes no record over it unless
 // given --force and --new-mode both (a sweep without --shift --listed gives other verdicts).
 // `viewer`: the settings KB_VIEWER_SETTINGS put on every viewer address (e.g. freeparts=off), absent
 // where there are none (the orchestrator's ruling of 2026-12-03): a record made with a setting never
 // writes over one made without, or the other way, unless --force --new-mode.
-type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean; viewer?: string };
-const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves, ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
+type Mode = { a: boolean; shift: boolean; listed: boolean; settle: boolean; floor?: true; viewer?: string };
+const mode: Mode = { a: aOnly, shift: shiftFirst, listed, settle: settleMoves, ...(floor ? { floor } : {}), ...(process.env.KB_VIEWER_SETTINGS ? { viewer: process.env.KB_VIEWER_SETTINGS } : {}) };
 const newMode = args.includes('--new-mode');
 // A record's mode: its own, or, for a record from before decision 474, read from its `part`.
 // A record from before decision 506 was swept without the settle.
-const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true, ...(rec.mode.viewer ? { viewer: rec.mode.viewer } : {}) } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
-const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
+const modeOf = (rec: { mode?: Partial<Mode>; part?: string }): Mode => (rec.mode ? { a: !!rec.mode.a, shift: !!rec.mode.shift, listed: !!rec.mode.listed, settle: rec.mode.settle === true, ...(rec.mode.floor ? { floor: true } : {}), ...(rec.mode.viewer ? { viewer: rec.mode.viewer } : {}) } : { a: (rec.part ?? 'A and B').startsWith('A') && !(rec.part ?? 'A and B').startsWith('A and B'), shift: (rec.part ?? '').includes('Shift'), listed: (rec.part ?? '').includes('lifted and held'), settle: false });
+const modeText = (m: Mode) => [m.a ? '--a' : '', m.shift ? '--shift' : '', m.listed ? '--listed' : '', m.settle ? '' : '--no-settle', m.floor ? '--floor' : '', m.viewer ? `KB_VIEWER_SETTINGS=${m.viewer}` : ''].filter(Boolean).join(' ') || 'no options';
 // How the set's stored record's mode differs from this run's, or null where it doesn't (or there is none).
 const modeDiffers = (set: string): string | null => {
   if (!existsSync(outFile(set))) return null;
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
-  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
+  return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && stored.floor === mode.floor && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
 const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
-const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
+const outDir = process.env.KB_SWEEP_OUT || (floor ? 'data/viewer-floor' : 'data/viewer');
 // A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
 // 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
 if (mode.viewer && resolve(outDir) === resolve('data/viewer')) {
   console.error(`KB_VIEWER_SETTINGS=${mode.viewer} writes no records into data/viewer: give KB_SWEEP_OUT=<dir>`);
+  process.exit(1);
+}
+if (floor && resolve(outDir) === resolve('data/viewer')) {
+  console.error('--floor writes no records into data/viewer');
   process.exit(1);
 }
 const browserMb = (parts: number | undefined) => (parts ? Math.round(1000 + 0.85 * parts) : 3000);
@@ -195,7 +206,11 @@ const own = (v: Viewer) => (fnViewers.add(v), v);
 const outFile = (set: string) => `${outDir}/${set}.json`;
 // A held function (data/holds.json) is swept by what the check found (decision 279): a sweep that
 // shows it is what may lift its hold.
-const worksIn = (set: string) => (JSON.parse(readFileSync(setFile(set), 'utf-8')).generated?.functions ?? []).filter((g: { result?: string } | null) => foundOf(g)?.result === 'works').length;
+const plays = (fn: any, g: any): boolean => g?.result === 'works' && (!floor || onFloor(fn, g));
+const worksIn = (set: string): number => {
+  const { curated, generated } = JSON.parse(readFileSync(setFile(set), 'utf-8'));
+  return (generated?.functions ?? []).filter((g: any, i: number) => plays(curated.functions[i], foundOf(g))).length;
+};
 
 const oneAt = args.indexOf('--one');
 const quiet = args.includes('--quiet');
@@ -275,7 +290,7 @@ if (args[0] === '--judge') {
     process.exit(1);
   }
   const nothing = named.filter((s) => worksIn(s) === 0);
-  for (const s of nothing) console.error(`${s}: NOT SWEPT: no function that the check found to work`);
+  for (const s of nothing) console.error(`${s}: NOT SWEPT: no function that the check found to work${floor ? ' and that is played on the floor' : ''}`);
   if (nothing.length) process.exitCode = 1;
   const counts = partCounts();
   // Sets named go in the order named; else the slowest first (decision 389's step 9), as the check
@@ -307,7 +322,7 @@ if (args[0] === '--judge') {
     if (differs) console.log(`${differs}; ${force && newMode ? 'its record will be written over (--force --new-mode)' : 'its record will not be written over (that takes --force --new-mode)'}`);
   }
   const queue = [...sets];
-  const modeArgs = [...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(pulled ? [] : ['--no-pull']), ...(settleMoves ? [] : ['--no-settle'])];
+  const modeArgs = [...(aOnly ? ['--a'] : []), ...(shiftFirst ? ['--shift'] : []), ...(listed ? ['--listed'] : []), ...(force ? ['--force'] : []), ...(newMode ? ['--new-mode'] : []), ...(pulled ? [] : ['--no-pull']), ...(settleMoves ? [] : ['--no-settle']), ...(floor ? ['--floor'] : [])];
   await Promise.all(Array.from({ length: jobs }, async () => {
     for (let set = queue.shift(); set; set = queue.shift()) {
       const started = Date.now();
@@ -320,7 +335,7 @@ if (args[0] === '--judge') {
   }));
   // The frame measure once more, alone (one set at a time, after all the sets): each function and
   // roll whose worst second came out under AGAIN_FPS (see againFrames).
-  const again = aOnly ? [] : sets.filter(framesDue);
+  const again = aOnly || floor ? [] : sets.filter(framesDue);
   if (again.length) console.log(`${again.length} sets with frames to measure again, one at a time`);
   for (const set of again) {
     const started = Date.now();
@@ -338,6 +353,7 @@ async function sweepSet(set: string) {
   // `load`: the machine's load average when the set's timing starts (decision 261): the times
   // hold as ratios on a loaded machine, not as times.
   if (framesAgain) return againFrames(set, data, model);
+  if (floor && !worksIn(set)) return console.log(`${set}: nothing of it is played on the floor`);
   const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; stalls: string; parts: number | null; seconds: number; functions: unknown[]; roll?: unknown } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, stalls: STALLS_NOT_JUDGED, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
   const differs = quiet ? null : modeDiffers(set);
   if (differs) console.log(`${differs}: the verdicts below are this mode's, not the record's`);
@@ -397,10 +413,11 @@ async function sweepSet(set: string) {
   // (Asked only once a function's sweep fails, since a load costs as much as a function.)
   const fails = new Map<string, string | null>();
   const onlyQuiet = quiet ? new Set(quietFunctions(set)) : null;
-  for (const [i, fn] of (data.curated.functions as any[]).entries()) {
+  for (const [i, listedFn] of (data.curated.functions as any[]).entries()) {
     const stored = data.generated.functions[i];
     const g = foundOf(stored);
-    if (g?.result !== 'works') continue;
+    if (!plays(listedFn, g)) continue;
+    const fn = floor ? floorRow(listedFn) : listedFn;
     if (onlyQuiet && !onlyQuiet.has(i + 1)) continue;
     if (only && !only.has(`${set} ${i + 1}`)) continue;
     const fnStarted = Date.now();
@@ -436,7 +453,7 @@ async function sweepSet(set: string) {
   for (const v of viewers.values()) await v.close();
   // The roll (see rollMeasure), for a whole sweep of the set: not with --a or the quiet pass, and with KB_SWEEP_ONLY
   // only where that names it ("<set> roll").
-  if (!aOnly && !quiet && (!only || only.has(`${set} roll`))) {
+  if (!aOnly && !quiet && !floor && (!only || only.has(`${set} roll`))) {
     progress(`${set} roll`);
     out.roll = await rollMeasure(model).catch((e) => ({ error: String(e).slice(0, 200) }));
     for (const viewer of fnViewers) await viewer.close().catch(() => {});
@@ -1253,10 +1270,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const keepB = () => v.page.evaluate(() => { const k = (window as any).kinebrick; (window as any).sweepB = { snap: k.kin.snapshot(), mech: k.mech }; });
       await keepB();
       let firstWay = true;
-      // Whether it is to be pulled home (see pull-home.ts): the check found an end, or turned it less than its whole
-      // reach (1.5 radians) some way, and it is no part of a stepper, whose pawl lets it go one way only.
+      // Whether it is to be pulled home (see pull-home.ts): it has an end, and is no part of a stepper, whose pawl lets
+      // it go one way only.
       const ratchets = await v.page.evaluate((p) => { const { mech } = (window as any).kinebrick; return (mech.steppers ?? []).some((x: any) => x.wheel === mech.bodyOf[p] || x.carriers.includes(mech.bodyOf[p])); }, control);
-      const pullsBack = pulled && !ratchets && (!!g.stop?.[controls.indexOf(ref)]?.some((end: string | null) => end) || !!g.turned?.[controls.indexOf(ref)]?.some((x: number) => Math.abs(x) < 1.45));
+      const pullsBack = pulled && !ratchets && hasEnd(g, controls.indexOf(ref));
       const stood: number[][][] = [];
       for (const w of ways) {
         // Where a way worked the mechanism out afresh (a ring shifted at its drag's end), the snapshot

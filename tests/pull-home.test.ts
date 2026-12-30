@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { keepAtRelease } from '../scripts/drags/drag.ts';
-import { motionHome, pathHome, pullHome, pullLines, pullsOf, shareHome, sorted } from '../scripts/drags/pull-home.ts';
+import { foundOf } from '../scripts/holds.ts';
+import { motionHome, onFloor, pathHome, pullHome, pullLines, pullsOf, shareHome, sorted } from '../scripts/drags/pull-home.ts';
 
 afterEach(() => { for (const name of ['window', 'location', 'requestAnimationFrame']) delete (globalThis as any)[name]; });
 
@@ -166,6 +168,25 @@ describe('the share of the way out that a pull brought back', () => {
     expect(shareHome([0, 21.5, null], [0, 43, null], [0, 21.5])).toBeCloseTo(2);
     expect(shareHome([20, 0, null], [18, 0, null], [2, 0])).toBeCloseTo(0.9);
     expect(shareHome([20, 0, null], [3, 0, null], [23, 0])).toBeCloseTo(-0.15);
+  });
+});
+
+describe('the functions that are played on the floor too', () => {
+  const steering = { lifted: true, control: 'p177 59443' };
+  const ends = { stop: [['limit', 'limit']], turned: [[0.31, -0.55]] };
+  it('are those of a lifted model that a hand turns to an end', () => {
+    expect(onFloor(steering, ends)).toBe(true);
+    expect(onFloor(steering, { turned: [[0.52, -0.52]] })).toBe(true); // no end named, but not its whole reach
+    expect(onFloor({ ...steering, lifted: undefined }, ends)).toBe(false);
+    expect(onFloor({ ...steering, springBack: true }, ends)).toBe(false);
+    expect(onFloor({ ...steering, hangs: ['p5 1'] }, ends)).toBe(false);
+  });
+  it('leave out a wheel that turns without end, which the floor holds by right', () => {
+    expect(onFloor({ lifted: true, control: ['p1 1', 'p2 1'] }, { stop: [[null, null], [null, null]], turned: [[1.5, -1.5], [1.5, -1.5]] })).toBe(false);
+  });
+  it('are found in the lists, the 42022\'s steering among them', () => {
+    const d = JSON.parse(readFileSync('data/sets/42022-1.json', 'utf-8'));
+    expect(onFloor(d.curated.functions[0], foundOf(d.generated.functions[0]))).toBe(true);
   });
 });
 

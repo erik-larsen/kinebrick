@@ -106,11 +106,12 @@ npx tsx scripts/runner/dispatch.ts script claude/some-count scripts/count-someth
 
 ## Play the viewer's runs
 
-A gate plays every set in the viewer five times over. A runner can do any of these runs for a share of the sets:
+A gate plays every set in the viewer five times over, and some functions once more on the floor. A runner can do any of these runs for a share of the sets:
 
 | Run | Script in `scripts/drags/` | Its records |
 | --- | --- | --- |
 | `sweep` | `sweep.ts`, with `--shift --listed` | `data/viewer/` |
+| `floor` | `sweep.ts`, with `--shift --listed --floor`: the functions that a list plays lifted, with the model on the floor. A report only | `data/viewer-floor/` |
 | `play` | `panel.ts` | `data/panel/` |
 | `menu` | `menu.ts` | `data/menu/` |
 | `pairs` | `switch.ts --pairs` | `data/pairs/` |
