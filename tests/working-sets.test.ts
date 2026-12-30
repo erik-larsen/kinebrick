@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -192,6 +192,15 @@ describe('the Working sets menu', () => {
     expect(says(tested([1, 2]))).toEqual([4, null]);
     expect(says(tested([1, 2], [{ from: 1, to: 2, why: 'the wheel did not turn', load: 7 }]))).toEqual([3, ['function 2 after function 1: the wheel did not turn']]);
     expect(says(tested([1, 2], [], 'the page did not open'))).toEqual([3, ['x: the page did not open']]);
+    // What the earlier row left in the way is told, and holds nothing back.
+    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, controls: [{ control: 'p5 3700', went: 1.3, alone: 40, stops: [{ met: ['p3 3001', 'p5 3700'], of: ['p3', 'p5'], why: 'left' }, { met: ['p6 3002'], of: ['p5'], why: 'own' }] }] }] }] };
+    expect(says(inWay)).toEqual([4, null]);
+    const said = (why: 'own' | 'unseen', met: string[]) => blockedWords({ control: 'p5 3700', went: 1, alone: 40, stops: [{ met: ['p3 3001', 'p5 3700'], of: ['p3', 'p5'], why: 'left' }, { met, of: [], why }] });
+    expect(said('unseen', ['p6 3002', 'p5 3700'])).toBe('p5 3700 goes 1.0 of 40.0 LDU: p3 3001 meets p5 3700, and the other way p6 3002 meets p5 3700 (alone it does not come so far that way)');
+    expect(said('own', [])).toBe('p5 3700 goes 1.0 of 40.0 LDU: p3 3001 meets p5 3700, and the other way it goes as far as alone');
+    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 3700 goes 1.3 of 40.0 LDU: p3 3001 meets p5 3700, and the other way p6 3002 meets the ground (its own stop)']);
+    expect(blockedPairs(tested([1, 2]))).toEqual([]);
+    expect(blockedPairs(null)).toEqual([]);
     // A row whose hold was lifted after the test: its pairs were never played.
     expect(says(tested([1]))).toEqual([3, ['function 2 not in the test of the pairs']]);
   });
