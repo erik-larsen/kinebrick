@@ -23,63 +23,60 @@ export const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU o
 export const LEAST_SHARE = 0.4;
 export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >= MOVED ? Math.max(MOVED, LEAST_SHARE * a) : i === 0 ? MOVED : 0));
 
-// What stops a control each way, asked of the page: its joint is turned one way and the other from where it stands, as the
-// page turns it, and put back. For each way the two parts that meet there (one part twice: the ground; null: no contact)
-// and where the joint then stands, in radians from its place as loaded; or null for a way that it goes `far` or more (as
-// `moved` counts it) or once round, or where it has no joint that turns.
-export type Stop = { met: [number, number] | null; at: number | null };
-export const stopsOf = (part: number, far: number) => `(() => {
+// What a row's motor meets as it plays, noted in the page from here on (window.metAsPlayed): of each of `parts` how far
+// it stood at the least and at the greatest, in radians from its place as loaded, counted as the joint turns as built;
+// and the pairs of parts that stopped it, each with the least and the greatest place that they refused it (null for one
+// of `parts` that was not on its way then). One part twice: the ground. Asked for once more, it starts afresh.
+// (Turning the control about once the row is paused is no such note: it chooses afresh what else is to hold still, and the
+// 8063, steered hard over, then went round and round where its row's motor turned back at the trailer each time.)
+type Ends = [number, number];
+export type Played = { ends: Ends[]; met: { pair: [number, number]; at: (Ends | null)[] }[] };
+export const noteMet = (parts: number[]) => `(() => {
   const k = window.kinebrick;
-  const body = k.firstSteps.stepBody(k, ${part});
-  const link = k.kin.parentLink(body);
-  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return [null, null];
-  const was = k.kin.snapshot();
-  const place = () => k.kin.poses[0].clone().invert().multiply(k.matrices()[${part}]).elements.slice();
-  const from = place();
-  const went = () => Math.max(...place().map((x, i) => Math.abs(x - from[i]) * (i >= 12 ? 1 : 20)));
-  // The first way is towards a greater angle as built: read afresh after a lever's shift, the joint may count the other way.
-  const sign = k.firstSteps.fromAsBuilt?.(k, ${part}, 1) ?? 1;
-  return [sign, -sign].map((way) => {
-    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    try {
-      for (let round = 0; round <= 2 * Math.PI; round += 0.025) {
-        // (A step is cut short to where nothing meets, so the pair that cut it is kept.)
-        let met = null;
-        const turned = k.kin.turnJoint(link.joint, way * 0.025, () => {
-          const pair = k.setup.blockedBy();
-          if (pair) met = pair;
-          return pair === null;
-        });
-        if (went() >= ${far}) return null;
-        if (Math.abs(turned - way * 0.025) > 1e-9) return { met, at: sign * k.firstSteps.stepOffset(k, ${part}) };
-      }
-      return null;
-    } finally {
-      k.kin.letGoAfterDrag();
-      k.kin.restore(was);
+  const parts = ${JSON.stringify(parts)};
+  const itself = (k.setup.blockedByItself ??= k.setup.blockedBy);
+  let mech = null;
+  let signs = [];
+  const places = () => {
+    // (Read afresh after a lever's shift, a joint may count the other way.)
+    if (mech !== k.mech) [mech, signs] = [k.mech, parts.map((p) => k.firstSteps.fromAsBuilt?.(k, p, 1) ?? 1)];
+    return parts.map((p, i) => signs[i] * k.firstSteps.stepOffset(k, p));
+  };
+  let stood = places();
+  const wide = (ends, at) => (ends ? [Math.min(ends[0], at), Math.max(ends[1], at)] : [at, at]);
+  const seen = (window.metAsPlayed = { ends: stood.map((at) => wide(null, at)), met: [] });
+  k.setup.blockedBy = () => {
+    const pair = itself();
+    const now = places();
+    if (!pair) {
+      stood = now;
+      seen.ends = seen.ends.map((ends, i) => wide(ends, now[i]));
+      return pair;
     }
-  });
+    let known = seen.met.find((m) => m.pair[0] === pair[0] && m.pair[1] === pair[1]);
+    if (!known) seen.met.push((known = { pair: [pair[0], pair[1]], at: parts.map(() => null) }));
+    known.at = known.at.map((ends, i) => (Math.abs(now[i] - stood[i]) > 1e-6 ? wide(ends, now[i]) : ends));
+    return pair;
+  };
 })()`;
 
-// Which of the contacts that stop a control now (`stops`, each way) the earlier row left, of those and of what stops it in
-// the model as loaded: one that does not stop it there, on a way that goes further there. Null where it is not stopped by
-// a contact both ways, or by none that the earlier row left. (As loaded it is asked without what the later row does before
-// its motor: its first steps, freed pins, lift and held parts. A control that a pin holds until then goes no way there
-// that says anything, and any contact counts as left: to be thought of in reading scripts/gate-close.ts's list.)
-const NO_FURTHER = 0.02; // radians: how much further a control may go as loaded that is counted as no further
-export function leftInWay(stops: (Stop | null)[], asLoaded: (Stop | null)[]): boolean[] | null {
-  const same = (a: Stop | null, b: Stop) => !!a?.met && !!b.met && Math.min(...a.met) === Math.min(...b.met) && Math.max(...a.met) === Math.max(...b.met);
-  // (The first way is towards a greater angle, the second towards a lesser one: see stopsOf.)
-  const asFar = (s: Stop, way: number) => s.at !== null && !!asLoaded[way] && (asLoaded[way].at! - s.at) * (way ? -1 : 1) <= NO_FURTHER;
-  if (!stops.every((s) => s?.met)) return null;
-  const left = stops.map((s, way) => !asFar(s!, way) && !asLoaded.some((l) => same(l, s!)));
-  return left.includes(true) ? left : null;
+// The contacts that stopped control `k` (its place in what noteMet was given) at the two ends of its way, the greater
+// first, as the later row played after the earlier one (`after`), each with whether the earlier row `left` it there: played
+// `alone`, the control went further that way, and was not stopped by those two parts. Null where it had not a contact at
+// both ends, or none that the earlier row left.
+const AT_ITS_END = 0.05; // radians: as near the end of its way as a motor's step brings a control that meets something
+const NO_FURTHER = 0.02; // radians: how much further a control may go alone that is counted as no further
+export function leftInWay(after: Played, alone: Played, k: number): { met: [number, number]; left: boolean }[] | null {
+  const key = (pair: [number, number]) => [...pair].sort((a, b) => a - b).join();
+  const own = new Set(alone.met.filter((m) => m.at[k]).map((m) => key(m.pair)));
+  const stops = [1, 0].flatMap((end) => {
+    const sign = end ? 1 : -1;
+    const furthest = sign * after.ends[k][end];
+    const met = after.met.filter((m) => m.at[k] && sign * m.at[k][end] >= furthest - AT_ITS_END).sort((a, b) => sign * (b.at[k]![end] - a.at[k]![end]))[0];
+    return met ? [{ met: met.pair, left: sign * alone.ends[k][end] - furthest > NO_FURTHER && !own.has(key(met.pair)) }] : [];
+  });
+  return stops.length === 2 && stops.some((s) => s.left) ? stops : null;
 }
-
-// The controls that the card itself says ran into something both ways, each with the two pairs of parts, first the way
-// it went first (see cardTurn in src/main.ts). Of a row of one control it says none; nor of one that swung a
-// tenth or more of its way: for those the test asks stopsOf.
-export const cardStops = '(window.kinebrick.cardTurn?.()?.blocked ?? []).map(({ part, met }) => ({ part, stops: met.map((pair) => ({ met: pair, at: null })) }))';
 
 // The part that `row`'s motor moves (a control of the row, or a part it lists to move) and that carries `part`, the
 // nearest first; -1 (the frame) where there is none.
