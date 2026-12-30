@@ -23,6 +23,8 @@ import { ShapesNoted, tellShapes } from '../src/shapes-told.ts';
 import { keptPivots, keptPressPins, readParts, touchingFor } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 
+// A model from the OMR is read with the whole library's table; one of ours, in models/, as the page's packed files have it.
+const fromOmr = (file: string) => file.startsWith('omr/');
 const json = (file: string) => JSON.parse(readFileSync(file, 'utf-8'));
 export const whole = (mech: Mechanism) => JSON.stringify(mech, (_, v) => (v instanceof Map || v instanceof Set ? [...v] : v));
 
@@ -66,7 +68,7 @@ function primitivesAndPieces(text: string, roles: Record<string, string>) {
 // not, it has to ask for all of it.
 export async function rowsReadAhead(set: string, file: string, load = loadAfresh, tell = true) {
   const roles: Record<string, string> = json('data/roles.json');
-  const { parts, paths, table, text } = readParts(file, true);
+  const { parts, paths, table, text } = readParts(file, fromOmr(file));
   const shapes: PartMesh[][] = (await partShapes(file, text, parts)).map((s, i) => (parts[i]?.path || parts[i]?.flexible ? [] : s.shape));
   const built = parts.map((p) => p.matrix);
   // As the page has them: the touches from the kept collision pass where there is one, the shapes always.
@@ -81,7 +83,7 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const turnsAsLoaded = first.connections.filter((c) => c.freed).map(pinOf);
 
   // The helper, told of the model as the page tells it, and answered as the page answers.
-  const packed = primitivesAndPieces(text, roles);
+  const packed: { primitives: string[]; pieces: Record<string, string[]> } = fromOmr(file) ? primitivesAndPieces(text, roles) : json('packed/models.json')[file.replace(/^.*\/|\.mpd$/g, '')];
   const helper = await startHelper(load);
   let answered: { key: string; answer: { mech: Mechanism; paths: typeof paths } | null } | null = null;
   let [asked, paid] = [0, 0]; // questions the helper had for the page, and the page's time to answer
@@ -98,7 +100,7 @@ export async function rowsReadAhead(set: string, file: string, load = loadAfresh
   const carriers: Carriers = json('data/carriers.json');
   const touches = touching.prepare || !tell ? [] : [...touching(built, parts.map((_, i) => i), true)];
   let t = performance.now();
-  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: carriers[set] ?? null, joins, proposed: false, touches, shapes: tell ? tellShapes(ownShapes.noted(), ownShapes, shapes) : null } });
+  helper.send({ model: { text, primitives: packed.primitives, pieces: packed.pieces, table, roles, carriers: fromOmr(file) ? carriers[set] ?? null : null, joins, proposed: false, touches, shapes: tell ? tellShapes(ownShapes.noted(), ownShapes, shapes) : null } });
   const modelMs = performance.now() - t;
 
   const record = json(`data/sets/${set}.json`);
@@ -145,7 +147,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const file = record.curated?.model;
     if (!file || !existsSync(file)) continue;
     const frees = (record.generated?.functions ?? []).some((f: any) => f.shiftPressed?.length || f.freedFor?.length);
-    if (!wanted.length && !frees && !ropesOf(readParts(file, true).paths, json('data/roles.json')).length) continue;
+    if (!wanted.length && !frees && !ropesOf(readParts(file, fromOmr(file)).paths, json('data/roles.json')).length) continue;
     const r = await rowsReadAhead(set, file);
     models++;
     readings += r.found.length;
