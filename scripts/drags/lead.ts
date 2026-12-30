@@ -55,6 +55,24 @@ export async function leadRound(page: Page, start: { centre: [number, number]; f
   return led;
 }
 
+type Point = [number, number, number];
+// Where the camera is and what it looks at, in the scene's own space, whose y is up.
+export interface View {
+  eye: Point;
+  target: Point;
+}
+
+// The view gone round the upright through a wheel's `middle` by as much as the wheel's axle went round on the ground, from
+// `was` to `axle`: the wheel is seen from the same side, and drawn where it was. `by`: how far, in radians.
+export function roundWith(view: View, middle: Point, was: Point, axle: Point): View & { by: number } {
+  const by = Math.atan2(was[0] * axle[2] - was[2] * axle[0], was[0] * axle[0] + was[2] * axle[2]);
+  const round = ([x, y, z]: Point): Point => {
+    const [dx, dz] = [x - middle[0], z - middle[2]];
+    return [middle[0] + dx * Math.cos(by) - dz * Math.sin(by), y, middle[2] + dx * Math.sin(by) + dz * Math.cos(by)];
+  };
+  return { eye: round(view.eye), target: round(view.target), by };
+}
+
 // Where a wheel's middle is and how its axle stands, in the ground's own coordinates (LDU, y down).
 export interface Place {
   middle: [number, number, number];

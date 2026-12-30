@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { Ray, Vector3 } from 'three';
 import { expect, test } from 'vitest';
-import { driven, leadRound, type Page, type Place } from '../scripts/drags/lead.ts';
+import { driven, leadRound, type Page, type Place, roundWith, type View } from '../scripts/drags/lead.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { knobTurn } from '../src/turn.ts';
@@ -82,6 +82,30 @@ test('it says where a wheel turned back or ran on, though the pointer was led ev
   const led = await leadRound(odd, start, 5 / (20 * Math.PI), 5); // 0.1 radians at a move
   expect(led.most).toBeCloseTo(5, 6);
   expect(led.turnedBack).toBe(true);
+});
+
+test('the view goes round with a wheel by as much as its axle goes round, and sees it as before', () => {
+  const middle: [number, number, number] = [300, 20, -100];
+  const axle = (angle: number): [number, number, number] => [Math.cos(angle), 0, Math.sin(angle)];
+  const start = { eye: [500, 150, 250] as [number, number, number], target: [280, 60, -60] as [number, number, number] };
+  // How a point of the view stands to the wheel: along its axle, up, and across, whichever way the axle points.
+  const stands = (p: [number, number, number], angle: number) => {
+    const [x, z] = [p[0] - middle[0], p[2] - middle[2]];
+    return [x * Math.cos(angle) + z * Math.sin(angle), p[1] - middle[1], z * Math.cos(angle) - x * Math.sin(angle)];
+  };
+  for (const by of [0, 0.3, -1.2, Math.PI / 2, 3]) {
+    const view = roundWith(start, middle, axle(0.5), axle(0.5 + by));
+    expect(view.by).toBeCloseTo(by, 9);
+    for (const end of ['eye', 'target'] as const) stands(view[end], 0.5 + by).forEach((x, i) => expect(x).toBeCloseTo(stands(start[end], 0.5)[i], 6));
+  }
+  // Once all the way round in small steps, the view is where it began, and has gone round 360 degrees.
+  let [view, went] = [start as View, 0];
+  for (let i = 0; i < 144; i++) {
+    const next = roundWith(view, middle, axle((2 * Math.PI * i) / 144), axle((2 * Math.PI * (i + 1)) / 144));
+    [view, went] = [next, went + next.by];
+  }
+  expect(went).toBeCloseTo(2 * Math.PI, 9);
+  view.eye.forEach((x, i) => expect(x).toBeCloseTo(start.eye[i], 6));
 });
 
 test('it counts the moves a page did not take in', async () => {

@@ -52,7 +52,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY, workedOff } from './drag.ts';
-import { driven, leadRound, type Place } from './lead.ts';
+import { driven, leadRound, type Place, roundWith, type View } from './lead.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { bears, gapsUnder, listedWheels } from './bears.ts';
@@ -679,23 +679,30 @@ async function wheel(page: Page, info: Info) {
     // round (the 42095 most of a circle), and seen from where it began its wheel would come to stand edge-on, where the page
     // takes the pointer's way for a push along the wheel, there and back again as it goes round, and then to show its other
     // side, where the same way round on the screen turns it back.
-    let [axleAt, viewWent, leastSeen] = [null as number | null, 0, 1];
+    let [viewWent, leastSeen] = [0, 1];
+    let axleWas: [number, number, number] | null = null;
     const goRound = async () => {
-      const [now, seen] = (await page.evaluate(`(() => {
+      const now = (await page.evaluate(`(() => {
         const k = window.kinebrick, s = k.setup, { point, dir } = k.kin.jointAxisNow(k.kin.parentLink(k.mech.bodyOf[${w.part}]).joint);
         const at = point.clone().setFromMatrixPosition(k.matrices()[${w.part}]);
         const middle = point.clone().addScaledVector(dir, at.sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
-        const axle = dir.clone().transformDirection(s.ldrawSpace.matrixWorld), now = Math.atan2(axle.z, axle.x);
-        const by = ${axleAt} === null ? 0 : ${axleAt} - now;
-        if (Math.abs(by) > 1e-6) {
-          for (const p of [s.camera.position, s.controls.target]) p.sub(middle).applyAxisAngle(p.clone().set(0, 1, 0), by).add(middle);
+        const axle = dir.clone().transformDirection(s.ldrawSpace.matrixWorld);
+        return { eye: s.camera.position.toArray(), target: s.controls.target.toArray(), middle: middle.toArray(), axle: axle.toArray() };
+      })()`)) as View & { middle: [number, number, number]; axle: [number, number, number] };
+      const view = roundWith(now, now.middle, axleWas ?? now.axle, now.axle);
+      axleWas = now.axle;
+      viewWent += view.by;
+      const seen = (await page.evaluate(`(() => {
+        const s = window.kinebrick.setup;
+        if (${Math.abs(view.by) > 1e-6}) {
+          s.camera.position.set(${view.eye.join()});
+          s.controls.target.set(${view.target.join()});
           s.controls.update();
           s.camera.updateMatrixWorld(true);
         }
-        return [now, Math.abs(middle.sub(s.camera.position).normalize().dot(axle))];
-      })()`)) as [number, number];
-      if (axleAt !== null) viewWent += Math.atan2(Math.sin(now - axleAt), Math.cos(now - axleAt));
-      axleAt = now;
+        const at = s.camera.position.clone().set(${now.middle.join()}).sub(s.camera.position).normalize();
+        return Math.abs(at.dot(at.clone().set(${now.axle.join()})));
+      })()`)) as number;
       leastSeen = Math.min(leastSeen, seen);
     };
     const hand = {
