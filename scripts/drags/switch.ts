@@ -345,8 +345,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       const stops = toMoved[k] < least[k] ? leftInWay(played, playedAlone, k) : null;
       if (!stops) continue;
       const names = (await page.evaluate(`${JSON.stringify([[p], ...stops.map((s) => s.met ?? [])])}.map((all) => [...new Set(all)].map((i) => 'p' + i + ' ' + window.kinebrick.parts[i].name.replace(/\\.dat$/i, '')))`)) as string[][];
+      const of = (await page.evaluate(`${JSON.stringify(stops.map((s) => s.met ?? []))}.map((met) => [...new Set(met.map((i) => 'p' + Math.min(...window.kinebrick.mech.bodies[window.kinebrick.mech.bodyOf[i]].parts)))])`)) as string[][];
       const tenth = (x: number) => Math.round(x * 10) / 10;
-      inWay.push({ control: names[0][0], went: tenth(toMoved[k]), alone: tenth(alone[k]), stops: stops.map(({ why }, way) => ({ met: names[way + 1], why })) });
+      inWay.push({ control: names[0][0], went: tenth(toMoved[k]), alone: tenth(alone[k]), stops: stops.map(({ why }, way) => ({ met: names[way + 1], of: of[way], why })) });
     }
   }
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)

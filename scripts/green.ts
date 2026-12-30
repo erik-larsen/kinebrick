@@ -61,8 +61,10 @@ export type Misjudged = { set: string; function: number; why: string; mend: stri
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
 // A control that what the earlier row left stops, the parts as the lists name them ("p38 3004"): how far it `went` of how
 // far it goes `alone`, and what stopped it each way: the two parts that `met` (one: that part and the ground; none: it
-// goes no further that way alone), and `why` (see leftInWay in scripts/drags/places.ts).
-export type Blocked = { control: string; went: number; alone: number; stops: { met: string[]; why: 'left' | 'own' | 'unseen' }[] };
+// goes no further that way alone), and `why` (see leftInWay in scripts/drags/places.ts). `of`: the rigid pieces that those
+// two belong to, each by its first part, for the same stop has other parts of them named from run to run: the 8245's
+// arm p244 runs into the buggy's wheel by its tyre p38 or its rim p37 (30 December 2026).
+export type Blocked = { control: string; went: number; alone: number; stops: { met: string[]; of: string[]; why: 'left' | 'own' | 'unseen' }[] };
 const STOPPED = { left: '', own: ' (its own stop)', unseen: ' (alone it does not come so far that way)' };
 export const blockedWords = ({ control, went, alone, stops }: Blocked): string =>
   `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], why }) => (a ? `${a} meets ${b}${STOPPED[why]}` : 'it goes as far as alone')).join(', and the other way ')}`;
