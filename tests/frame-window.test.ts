@@ -198,7 +198,7 @@ describe('the frame window round a stroke', () => {
   });
   // As the sweep measures a stroke: each part's distance from where it stood, by the readings that keepAtRelease keeps in
   // the page. `atUp`: what the viewer does in the let-go's own event; `later`: what the frames after it do.
-  const strokeReads = async (held: Record<string, number>, atUp: (at: Record<string, number>) => void, later: (at: Record<string, number>) => void) => {
+  const strokeReads = async (held: Record<string, number>, atUp: (at: Record<string, number>) => void, later: (at: Record<string, number>) => void, up = true) => {
     const page = madePage({ moves: 0, late: 0 });
     const at = { ...held };
     page.window.kinebrick.matrices = () => ({ ...at });
@@ -206,7 +206,7 @@ describe('the frame window round a stroke', () => {
     page.window.addEventListener('pointerup', () => atUp(at));
     const none = async () => {};
     const v = { moveSettle: 10_000, airWait: 0, framesClose: none, letGoOpen: none };
-    await endStroke(v, page, { caughtUp: async () => true, settle: none, keep: () => page.evaluate(keepAtRelease), letGo: page.letGo }, true);
+    await endStroke(v, page, { caughtUp: async () => true, settle: none, keep: () => page.evaluate(keepAtRelease), letGo: up ? page.letGo : none }, true);
     later(at); // before the readings are asked for, which takes frames
     const most: Record<string, number> = {};
     await measureStroke(async (when) => {
@@ -225,6 +225,8 @@ describe('the frame window round a stroke', () => {
   });
   it('does not count a part that falls after the let-go', async () => {
     expect(await strokeReads({ lever: 20, arm: 0 }, () => {}, (at) => (at.arm = 40))).toEqual({ lever: 20, arm: 0 });
+    // Nor where the page never hears the let-go: then the reading from before it stands for both.
+    expect(await strokeReads({ lever: 20, arm: 0 }, () => {}, (at) => (at.arm = 40), false)).toEqual({ lever: 20, arm: 0 });
   });
   it('closes the let-go’s window by itself, with nothing waiting for it', async () => {
     const page = madePage({ moves: 0, late: 0, atLetGo: 1500 });

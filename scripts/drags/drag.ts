@@ -208,9 +208,12 @@ export async function endStroke(
 export const keepAtRelease = () => {
   const w = window as any;
   const k = w.kinebrick;
-  const kept: any = { places: { release: k.matrices() }, mech: k.mech, jointAngles: k.kin.jointAngles.slice() };
+  const release = k.matrices();
+  // Until that event comes, and where it never does (the pointer already up), the first reading stands for both: the
+  // places at the moment of asking would count what fell since.
+  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice() };
   w.atRelease = kept;
-  w.addEventListener('pointerup', () => { kept.places.letGo ??= k.matrices(); }, { once: true });
+  w.addEventListener('pointerup', () => { kept.places.letGo = k.matrices(); }, { once: true });
 };
 export type HandReading = 'release' | 'letGo';
 
