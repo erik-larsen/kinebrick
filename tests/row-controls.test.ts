@@ -106,7 +106,46 @@ describe('the account of a row played in turn', () => {
     inTurn.ended(58.5);
     inTurn.next();
     inTurn.ended(0.2);
-    expect(inTurn.account()).toEqual({ played: [7, 9], now: 7, rounds: 1, home: [[7, 0], [9, 58.5], [7, 0.2]] });
+    expect(inTurn.account()).toEqual({ played: [7, 9], now: 7, rounds: 1, home: [[7, 0], [9, 58.5], [7, 0.2]], blocked: [] });
+  });
+
+  // The 8245's arm, held between its own stop and the buggy: 0.04 radians of the 2.9 its check turned it.
+  it('keeps which controls ran into something both ways, and forgets one that swings again', () => {
+    const control = (part: number): RowControl => ({ part, ref: `p${part}`, reach: [-1.4, 1.5], shows: [[part, -1]] });
+    const inTurn = controlsInTurn([control(242), control(246)], () => 0, () => 0);
+    const [own, buggy]: [number, number][] = [[244, 249], [38, 244]];
+    inTurn.ended(0, [{ at: -0.009, met: own }, { at: 0.029, met: buggy }]);
+    inTurn.next();
+    expect([inTurn.note(), inTurn.account().blocked]).toEqual(['2 of 2 playing. 1 of 2 ran into something, both ways', [{ part: 242, met: [own, buggy] }]]);
+    // An arm that swings as far as it should, contacts at both its ends.
+    inTurn.ended(0, [{ at: -1.4, met: own }, { at: 1.5, met: buggy }]);
+    inTurn.next();
+    expect(inTurn.note()).toBe('1 of 2 playing. 1 of 2 ran into something, both ways');
+    // At an end where nothing says what it met, what was known stays.
+    inTurn.ended(0, [{ at: -0.009, met: null }, { at: 0.029, met: buggy }]);
+    expect(inTurn.account().blocked).toHaveLength(1);
+    inTurn.ended(0, [{ at: -1.4, met: own }, { at: 0.5, met: null }]);
+    expect([inTurn.note(), inTurn.allStill()]).toEqual(['1 of 2', false]);
+  });
+
+  it('forgets a control that has gone a whole turn, which nothing stopped', () => {
+    const wheel: RowControl = { part: 7, ref: 'p7', reach: [-1.5, 1.5], shows: [[7, -1]] };
+    const inTurn = controlsInTurn([wheel, { ...wheel, part: 9 }], () => 0, () => 0);
+    inTurn.ended(0, [{ at: 0, met: [7, 1] }, { at: 0.01, met: [7, 2] }]);
+    expect(inTurn.account().blocked).toHaveLength(1);
+    inTurn.ended(0, []);
+    expect(inTurn.account().blocked).toEqual([]);
+  });
+
+  it('knows when none of its controls can move at all', () => {
+    const control = (part: number): RowControl => ({ part, ref: `p${part}`, reach: [0, 1], shows: [[part, -1]] });
+    const inTurn = controlsInTurn([control(7), control(9)], () => 0, () => 0);
+    for (const part of [7, 9]) {
+      expect(inTurn.allStill()).toBe(false);
+      inTurn.ended(0, [{ at: 0, met: [part, 1] }, { at: 0, met: [part, 2] }]);
+      inTurn.next();
+    }
+    expect([inTurn.allStill(), inTurn.note()]).toEqual([true, '1 of 2 playing. 1, 2 of 2 ran into something, both ways']);
   });
 });
 

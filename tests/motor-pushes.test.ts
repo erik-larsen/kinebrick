@@ -1,11 +1,16 @@
-import { existsSync } from 'node:fs';
-import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { existsSync, readFileSync } from 'node:fs';
+import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { partShapes } from '../scripts/part-shapes.ts';
 import { AirPlay } from '../src/airPlay.ts';
-import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
+import { pushSpeed, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
+import { likeParts, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import type { RowControl } from '../src/panel-rows.ts';
 import { pointDirections, sparingDirections } from '../src/push.ts';
+import { controlsInTurn, reachOf, type Stops } from '../src/row-controls.ts';
 
 // Parts the viewer's motor keeps moving by pushing them (startPush and runPush in src/interaction.ts), on
 // a page of stand-ins: what two rows of the Mechanisms card did in gate 757's tests.
@@ -107,6 +112,8 @@ const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const CHARGER = "omr/42111-1 Dom's Dodge Charger.mpd";
+const LOADER = 'omr/42094-1 Tracked Loader.mpd';
+const BACKHOE = 'omr/42004-1 Mini Backhoe.mpd';
 const PORSCHE = 'omr/42056-1 Porsche 911 GT3 RS.mpd';
 const BUGATTI = 'omr/42083-1 Bugatti Chiron.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
@@ -127,13 +134,16 @@ describe('a part kept moving by a push', () => {
     }, 60_000);
   }
 
-  // The same said of a pushed part that goes there and back once.
-  it.skipIf(missing(CAFE_RACER))('says that it ran into something where every step of its push meets a part (the 8810)', async () => {
+  // A pushed part that goes there and back once tells its row, which says it and goes on with the next.
+  it.skipIf(missing(CAFE_RACER))('tells its row that it ran into something where every step of its push meets a part (the 8810)', async () => {
     const v = await viewer(CAFE_RACER);
     v.s.blockedBy = () => [0, 32];
-    expect(v.interaction.startMotor(32, v.seenFrom, false, undefined, false, -1, [], true, false, { reach: [-1, 1], done: () => {} })).toBeNull();
+    let ended: Stops = [];
+    expect(v.interaction.startMotor(32, v.seenFrom, false, undefined, false, -1, [], true, false, { reach: [-1, 1], done: (stops) => (ended = stops) })).toBeNull();
     await v.run(20);
-    expect(v.interaction.motorEnded()).toBe('Stopped: it ran into something, both ways');
+    expect(ended.map((stop) => stop?.met)).toEqual([[0, 32], [0, 32]]);
+    expect(ended[0]!.at).toBeCloseTo(ended[1]!.at, 6);
+    expect(v.interaction.motorEnded()).toBeNull();
   }, 60_000);
 
   // The 42111's rear axle (p0, function 6) ends in a ball: its box's middle, 49 LDU from the ball's
@@ -162,6 +172,53 @@ describe('a part kept moving by a push', () => {
     expect(v.interaction.motorEnded()).toBeNull();
     expect(most).toBeGreaterThan(1.5);
   }, 60_000);
+
+  // At the turns a minute the page asks for, at its joint: at a tenth of the car's size a second the 42111's front
+  // (p959, function 9) took 9.8 seconds there and back. A push by hand goes at that speed still.
+  it.skipIf(missing(CHARGER))("turns its joint at the page's speed as a card row, and not as a part set going by hand (the 42111's front)", async () => {
+    const fastest = async (row: boolean, rpm: number) => {
+      const v = await viewer(CHARGER);
+      const link = v.s.kin.parentLink(v.mech.bodyOf[959])!;
+      v.interaction.setMotorRpm(rpm);
+      expect(row ? v.interaction.startMotor(959, v.seenFrom, false, undefined, false, -1, [], true, false) : v.interaction.startMotor(959, v.seenFrom, false)).toBeNull();
+      const at: number[] = [];
+      await v.run(70, () => at.push(v.s.kin.jointAngles[link.joint]));
+      return (Math.abs(at[69] - at[49]) / 20) * 60; // radians a second, once under way
+    };
+    expect(await fastest(true, 15)).toBeCloseTo(Math.PI / 2, 1);
+    expect(await fastest(true, 5)).toBeCloseTo(Math.PI / 6, 1);
+    expect(await fastest(false, 15)).toBeLessThan(0.8);
+  }, 60_000);
+
+  // The 42094's p1064 (function 5) turns 1.6 times as far as its joint; the 42004's p159 (function 9) turns while its
+  // own joint stands.
+  it.skipIf(missing(LOADER) || missing(BACKHOE))("goes by the part's own turn where that is more than its joint's (the 42094, the 42004)", async () => {
+    const speed = async (file: string, part: number, freed: number[]) => {
+      const v = await viewer(file, false, freed);
+      const joint = v.s.kin.parentLink(v.mech.bodyOf[part])!.joint;
+      const facing = () => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(v.pose(part)));
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false)).toBeNull();
+      await v.run(30);
+      const [angle, faced] = [v.s.kin.jointAngles[joint], facing()];
+      await v.run(1);
+      return [Math.abs(v.s.kin.jointAngles[joint] - angle) * 60, facing().angleTo(faced) * 60];
+    };
+    for (const [file, part, freed, most] of [[LOADER, 1064, [1116], 1.2], [BACKHOE, 159, [153, 180], 0.01]] as const) {
+      const [joint, turned] = await speed(file, part, [...freed]);
+      expect(joint).toBeLessThan(most);
+      expect(turned).toBeCloseTo(Math.PI / 2, 1);
+    }
+  }, 60_000);
+
+  it('goes within bounds of the speed of a push by hand, both at the pace the page asks for', () => {
+    const turn = Math.PI / 2; // 15 turns a minute
+    expect(pushSpeed(50, turn, 0.01)).toBeCloseTo(50 * Math.PI);
+    expect(pushSpeed(50, turn, 3)).toBeCloseTo(5); // the point stands nearly still
+    expect(pushSpeed(50, turn, 1e-6)).toBeCloseTo(1000); // the part does
+    expect(pushSpeed(50, turn, 0)).toBeCloseTo(50);
+    expect(pushSpeed(50, turn, undefined)).toBeCloseTo(50); // its first step
+    for (const each of [0.01, 3, 1e-6, undefined]) expect(pushSpeed(50, 3 * turn, each)).toBeCloseTo(3 * pushSpeed(50, turn, each));
+  });
 
   // The 8838's p225, half a front shock absorber (function 2): pushed away from the camera with the shocks
   // held still, it steered the fork.
@@ -236,6 +293,45 @@ describe('a spring row', () => {
     const account = v.interaction.springAccount()!;
     expect(account.rounds).toBe(1);
     for (const shock of account.shocks) expect(shock.most).toBeGreaterThan(0.45);
+  }, 60_000);
+
+  // Every push refused: the row went from one control to the other for ever, marked as playing, and said nothing (the
+  // 42124's front suspension after its steering).
+  it.skipIf(missing(SHOCK_CYCLE))('stops and says so after a round in which nothing moved', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    v.s.blockedBy = () => [225, 167];
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236])).toBeNull();
+    for (let i = 0; i < 200 && v.interaction.motorPart() >= 0; i++) await v.run(1);
+    expect(v.interaction.motorPart()).toBe(-1);
+    expect(v.interaction.motorEnded()).toBe('Stopped: no push of these parts moves anything');
+    expect(v.interaction.springAccount()!.rounds).toBe(1);
+  }, 60_000);
+
+  // A push goes on up to what bars it, by less than a step (pushAsFarAs), and the springs give that back: a round of
+  // nothing else is one in which nothing moved, and one of more than a step is not.
+  it.skipIf(missing(SHOCK_CYCLE))('stops so too where each push is barred within a step, and not where it goes further', async () => {
+    for (const [gap, stops] of [[0.05, true], [0.9, true], [1.3, false]] as const) {
+      const v = await viewer(SHOCK_CYCLE);
+      const { parts } = await loadModel(SHOCK_CYCLE, true);
+      const at = (i: number) => new Vector3().setFromMatrixPosition(v.s.kin.poses[v.mech.bodyOf[i]].clone().multiply(parts[i].matrix));
+      const built = [225, 167].map(at);
+      const off = () => Math.max(...[225, 167].map((i, k) => at(i).distanceTo(built[k])));
+      v.s.blockedBy = () => (off() > gap ? [225, 167] : v.s.kin.atLimit());
+      let far = 0;
+      expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236])).toBeNull();
+      for (let i = 0; i < 3000 && v.interaction.motorPart() >= 0 && v.interaction.springAccount()!.rounds < 3; i++) await v.run(1, () => (far = Math.max(far, off())));
+      expect(far).toBeGreaterThan(0.8 * gap);
+      expect(v.interaction.motorEnded()).toBe(stops ? 'Stopped: no push of these parts moves anything' : null);
+      expect(v.interaction.springAccount()!.rounds).toBe(stops ? 1 : 3);
+    }
+  }, 60_000);
+
+  it.skipIf(missing(SHOCK_CYCLE))('goes on for as long as its pushes move something', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236])).toBeNull();
+    for (let i = 0; i < 4000 && v.interaction.springAccount()!.rounds < 3; i++) await v.run(1);
+    expect(v.interaction.springAccount()!.rounds).toBe(3);
+    expect(v.interaction.motorEnded()).toBeNull();
   }, 60_000);
 });
 
@@ -427,18 +523,19 @@ describe('a part kept turning from a stop', () => {
   }, 60_000);
 
   // A row's control goes there and back once: one that never moves says what stopped it. It said "it's jammed"
-  // where it met something too, which sent whoever read it to the wrong cause (27 December 2026).
+  // where it met something too, which sent whoever read it to the wrong cause (27 December 2026). One that ran into
+  // something tells its row, which says it and goes on with the next (30 December 2026); one that is jammed stops.
   for (const meets of [true, false]) {
-    it.skipIf(missing(TOW_TRUCK))(`says that it ${meets ? 'ran into something' : 'is jammed'} where it can go neither way there and back`, async () => {
+    it.skipIf(missing(TOW_TRUCK))(`${meets ? 'tells its row that it ran into something' : 'says that it is jammed'} where it can go neither way there and back`, async () => {
       const v = await viewer(TOW_TRUCK);
       const { part, joint } = turning(v, 1);
       if (meets) v.s.blockedBy = () => (Math.abs(v.s.kin.jointAngles[joint]) > 1e-9 ? [0, part] : null);
-      let done = 0;
-      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1, [], false, false, { reach: [-1, 1], done: () => done++ })).toBeNull();
+      let ended: Stops | null = null;
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1, [], false, false, { reach: [-1, 1], done: (stops) => (ended = stops) })).toBeNull();
       if (!meets) vi.spyOn(v.s.kin, 'turnJoint').mockReturnValue(0);
       await v.run(20);
-      expect(done).toBe(0);
-      expect(v.interaction.motorEnded()).toBe(meets ? 'Stopped: it ran into something, both ways' : "Stopped: it's jammed");
+      expect(ended).toEqual(meets ? [{ at: 0, met: [0, part] }, { at: 0, met: [0, part] }] : null);
+      expect(v.interaction.motorEnded()).toBe(meets ? null : "Stopped: it's jammed");
     }, 60_000);
   }
 
@@ -544,13 +641,13 @@ describe('the ends a part kept turning finds', () => {
       let: () => (letBy = true),
       hold: () => (letBy = false),
       isLet: () => letBy,
-      overlap: meets,
+      overlap: () => depth() > 0,
       deeper: (by: number) => depth() > by,
       stands: () => {
         limited ||= kin.triesLeft !== null;
         return depth() <= (letBy ? 0.1 : 0);
       },
-      forgetClear: () => (letBy &&= meets()),
+      forgetClear: () => (letBy &&= depth() > 0),
     } as unknown as NonNullable<typeof kin.grazes>;
     // How far each frame asks the joint to turn at first: less where it looks for an end.
     const asked: number[] = [];
@@ -575,7 +672,10 @@ describe('the ends a part kept turning finds', () => {
       back = now < most - 1e-9;
       most = Math.max(most, now);
     }
-    return { back, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
+    // Turned back, it goes on that way.
+    for (let frame = 0; back && frame < 60 && v.interaction.motorRunning() && kin.jointAngles[joint] > most - 0.2; frame++) await v.run(1, () => {}, seconds);
+    const home = back && v.interaction.motorRunning() && kin.jointAngles[joint] <= most - 0.2;
+    return { back, home, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
   };
 
   for (const seconds of [1 / 120, 1 / 40]) {
@@ -592,6 +692,18 @@ describe('the ends a part kept turning finds', () => {
       }
     }, 120_000);
   }
+
+  // As fast as the page lets it go, one frame's big step is refused 0.1 radians short of the contact, with tries left: from
+  // there too the look found the two clear before they met. The 8275 Motorized Bulldozer's blade was let by the end of its
+  // travel so, sank 0.1 LDU into it over the next half radian, and then stopped, "both ways".
+  it.skipIf(missing(TOW_TRUCK))('are not what it only brushes, at 60 turns a minute', async () => {
+    for (const from of [0.3, 0.32, 0.35, 0.38]) {
+      const stopped = await past(from, from + 3, 0.05, (into) => 0.18 * into, 60);
+      expect.soft(stopped, `from ${from}`).toMatchObject({ back: true, home: true, grazed: 0 });
+      expect.soft(stopped.most, `from ${from}`).toBeLessThanOrEqual(from);
+      expect(await past(from, from + 0.04, 0.05, () => 0.05, 60)).toMatchObject({ back: false }); // or stepped over whole
+    }
+  }, 120_000);
 
   // Nor does it take its frames in pieces from there on (see MOTOR_PIECE), as after an end.
   it.skipIf(missing(TOW_TRUCK))('are not what one that has none brushes: its frames stay whole', async () => {
@@ -883,4 +995,155 @@ describe("a pushed card row's aim", () => {
   it.skipIf(!existsSync('ldraw/parts'))('takes the crane along by hand', async () => {
     expect((await play(99, false)).rolled).toBeGreaterThan(1);
   });
+});
+
+// A turn stopped at an end of travel, asked on from there: the slide stands right at its end, and held there it found
+// another way on, on play. The page asks again at every frame, and a motor's frame a few times over. The function check
+// can't see it, as it ends a way at the first turn that falls short.
+describe('an end of travel, asked on again', () => {
+  // The part turned, the way looked at, how far it goes at most that way (degrees), and how far apart the places may lie
+  // where the motor turns back there. (The 42037's other way ends at a contact that wanders with its loose steering.)
+  const ROWS: [string, string, number, 1 | -1, number, number][] = [
+    ["the 42037's function 4", 'omr/42037-1 Formula Off-Roader.mpd', 58, 1, 2.3, 0.2],
+    ["the 42115's function 7", 'omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd', 1468, -1, 29, 0.2],
+    ["the 42056's function 6", PORSCHE, 757, 1, 7.2, 0.2],
+    ["the 42000's function 6", GRAND_PRIX, 278, 1, 6, 0.2],
+  ];
+  const degrees = (x: number) => (x * 180) / Math.PI;
+  for (const [name, file, part, way, end, apart] of ROWS) {
+    it.skipIf(missing(file))(`stands under a hand (${name})`, async () => {
+      const { mech, kin } = await loadModel(file, true);
+      const body = mech.bodyOf[part];
+      const { joint } = kin.parentLink(body)!;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      const allowed = () => kin.atLimit() === null;
+      while (Math.abs(kin.turnJoint(joint, way * 0.1, allowed) - way * 0.1) < 1e-9);
+      const stopped = kin.jointAngles[joint];
+      expect(Math.abs(degrees(stopped))).toBeLessThan(end);
+      for (let k = 0; k < 3; k++) expect(kin.turnJoint(joint, way * 0.1, allowed)).toBe(0);
+      expect(kin.jointAngles[joint]).toBe(stopped);
+      expect(Math.abs(kin.turnJoint(joint, -way * 0.01, allowed))).toBeGreaterThan(0.009); // and turns back from there
+    }, 60_000);
+
+    // A motor's part goes on from there where it has an exact way on, the slide held at its end, but never on play, and
+    // turns back at the same place each time: the end is remembered by the slide, whatever a loose part has done since.
+    for (const frame of name.includes('42037') ? [0.012, 1 / 30, 0.04] : [1 / 30]) it.skipIf(missing(file))(`is where the motor turns back, each time (${name}, frames of ${Math.round(1000 * frame)} ms)`, async () => {
+      const v = await viewer(file);
+      const kin = v.s.kin;
+      const { joint } = kin.parentLink(v.mech.bodyOf[part])!;
+      v.interaction.setMotorRpm(20);
+      expect(v.interaction.startMotor(part, v.seenFrom, false)).toBeNull();
+      const seen: number[] = [];
+      await v.run(200, () => seen.push(way * degrees(kin.jointAngles[joint])), frame, frame);
+      expect(v.interaction.motorRunning()).toBe(true);
+      expect(kin.onPlay).toBe(0);
+      const back: number[] = [];
+      let up = false;
+      let [turnedAt, shortest] = [NaN, Infinity]; // where it last turned back, either way, and its shortest stroke since the first
+      for (const [i, at] of seen.entries()) {
+        const by = at - (seen[i - 1] ?? at);
+        if (Math.abs(by) <= 1e-3) continue;
+        if (by > 0 !== up && i > 1) {
+          if (up) back.push(seen[i - 1]);
+          if (!Number.isNaN(turnedAt)) shortest = Math.min(shortest, Math.abs(seen[i - 1] - turnedAt));
+          turnedAt = seen[i - 1];
+        }
+        up = by > 0;
+      }
+      expect(back.length).toBeGreaterThan(2);
+      expect(shortest).toBeGreaterThan(1); // it does not tremble at an end, both ways one step on
+      expect(Math.max(...back) - Math.min(...back)).toBeLessThan(apart);
+      // (Without the contacts the 42056's arm has an exact way on past its slide's end.)
+      if (file !== PORSCHE) expect(Math.max(...back)).toBeLessThan(end);
+    }, 120_000);
+  }
+});
+
+// A row of two controls after a row whose parts it left in the way: the 8245's buggy rolls 106 LDU, up against
+// the robot, and there the robot's first arm (p242) can swing only between its own stop and the buggy. The row
+// said nothing of it, and showed the other arm alone.
+describe('a control that the parts an earlier row moved stand in the way of', () => {
+  const ROBOT = "omr/8245-1 Robot's Revenge.mpd";
+  const arms: RowControl[] = [
+    { part: 242, ref: 'p242 32009', reach: [-1.4, 1.5], open: [false, true], shows: [[244, -1], [248, -1]] },
+    { part: 246, ref: 'p246 32009', reach: [-1.5, 1.4], open: [true, false], shows: [[244, -1], [248, -1]] },
+  ];
+  // Played as playInTurn in src/main.ts plays them, for one round and a control more: the note as each was done.
+  const play = async (rolled: boolean) => {
+    const v = await viewer(ROBOT, false);
+    const { text, parts } = await loadModel(ROBOT, true);
+    const { s, mech } = v;
+    const shapes = await partShapes(ROBOT, text, parts);
+    const at = (poses = s.kin.poses) => parts.map((p, i) => poses[mech.bodyOf[i]].clone().multiply(p.matrix));
+    const built = at();
+    const connected = connectedPairs(mech);
+    const stop = new Collisions(parts.map((p, i) => (p.path || p.flexible ? [] : shapes[i].shape)), mech.bodyOf, connected, built, true);
+    stop.like = likeParts(mech, parts.map((p, i) => ({ name: p.name, matrix: built[i] })));
+    for (const key of stop.faceToFace(mech, built).keys()) connected.add(key);
+    stop.ignored = neverStops(mech);
+    stop.turning = turnsWithAWheel(mech, parts.map((p) => p.matrix));
+    s.feel = true; // the motor's ramp, as on the page: at full speed at once the first arm pushes the other aside
+    const near: [number, number][] = JSON.parse(readFileSync(`data/collisions/${keptFileName(ROBOT)}.json`, 'utf8')).near;
+    stop.setNear(stop.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, parts.length))), built, built);
+    s.blockedBy = () => {
+      const met = stop.check(at(), s.kin.movedBy);
+      s.kin.met = () => met;
+      s.kin.grazes ??= { ...stop.grazes(() => at(), () => s.kin.movedBy), stands: () => s.blockedBy() === null };
+      return met ?? s.kin.atLimit();
+    };
+    if (rolled) {
+      // Row 2, until the buggy has gone as far as it can and turns back.
+      const place = () => new Vector3().setFromMatrixPosition(at()[38]).distanceTo(new Vector3().setFromMatrixPosition(built[38]));
+      let most = 0;
+      expect(v.interaction.startMotor(28, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
+      for (let i = 0; i < 3000 && place() >= most; i++) {
+        most = place();
+        await v.run(1);
+      }
+      v.interaction.stopMotor();
+      expect(most).toBeGreaterThan(100);
+    }
+    // Seen from the frame, as the page sees them.
+    const place = (part: number, against: number) => at()[against < 0 ? mech.bodies[0].parts[0] : against].clone().invert().multiply(at()[part]);
+    const far = (a: Matrix4, b: Matrix4) => new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b));
+    const inTurn = controlsInTurn(arms, place, far);
+    const angle = (part: number) => s.kin.jointAngles[s.kin.parentLink(mech.bodyOf[part])!.joint];
+    const swings: number[] = [];
+    const notes: string[] = [];
+    let [least, most] = [0, 0];
+    const work = (c: RowControl) => {
+      least = most = angle(c.part);
+      expect(v.interaction.startMotor(c.part, v.seenFrom, false, undefined, false, c.way, [], false, false, { reach: reachOf(c, false), done: (stops) => {
+        inTurn.ended(0, stops);
+        swings.push(most - least);
+        const next = inTurn.next();
+        notes.push(inTurn.note());
+        work(next);
+      } })).toBeNull();
+    };
+    work(arms[0]);
+    for (let i = 0; i < 6000 && notes.length < 3; i++) {
+      await v.run(1, () => {
+        inTurn.look();
+        const now = angle(v.interaction.motorPart());
+        if (Number.isFinite(now)) [least, most] = [Math.min(least, now), Math.max(most, now)];
+      });
+    }
+    return { notes, swings, account: inTurn.account() };
+  };
+
+  it.skipIf(missing(ROBOT))('is named on the row, with what it ran into, and the row goes on with the next (the 8245)', async () => {
+    const { notes, swings, account } = await play(true);
+    const said = ' playing. 1 of 2 ran into something, both ways';
+    expect(notes).toEqual([`2 of 2${said}`, `1 of 2${said}`, `2 of 2${said}`]);
+    expect(swings[0]).toBeLessThan(0.1);
+    expect(swings[1]).toBeGreaterThan(1);
+    expect(account.blocked).toEqual([{ part: 242, met: expect.arrayContaining([[244, 249], [38, 244]]) }]);
+  }, 120_000);
+
+  it.skipIf(missing(ROBOT))('is not named where nothing stands in its way', async () => {
+    const { notes, swings } = await play(false);
+    expect(notes).toEqual(['2 of 2', '1 of 2', '2 of 2']);
+    for (const swing of swings) expect(swing).toBeGreaterThan(1);
+  }, 120_000);
 });

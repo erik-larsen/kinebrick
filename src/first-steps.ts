@@ -8,9 +8,10 @@
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
 
 import { Matrix4, Vector3 } from 'three';
-import { motorOutput } from './mechanism.ts';
+import { type Mechanism, motorOutput } from './mechanism.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { slideSteps, staysWhereSlid } from './slide.ts';
+import { otherWayRound, wayOf } from './way-as-built.ts';
 
 // What a first step came to. `went` of `asked`: LDU for a slide, radians for a turn, both from the place in the
 // model as loaded; for a ring set to a click-in place, 1 of 1 where it stands there and 0 where not. `met`: the
@@ -128,6 +129,16 @@ export function stepOffset(k: any, part: number): number {
   return link ? turnsOf(k, link.joint) : 0;
 }
 
+// An angle counted the way a part's joint turns as built, told as the joint runs now; and the other way about, since
+// the way is either the same or turned round (see way-as-built.ts).
+export function fromAsBuilt(k: any, part: number, angle: number): number {
+  const body = stepBody(k, part);
+  const link = k.kin.parentLink(body);
+  if (!link || !k.wayAsBuilt) return angle;
+  const now = wayOf(k.mech, link.joint, body, k.kin.poses[k.mech.joints[link.joint].bodyA], k.matrices()[part]);
+  return otherWayRound(k.wayAsBuilt(part), now) ? -angle : angle;
+}
+
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
 export const BACK_TURN = 0.02;
 
@@ -178,7 +189,7 @@ export function* uprightSteps(k: any, part: number, slice: number, by?: number):
   const upright = turnToUpright(k, part);
   if (upright === null) return;
   if (by !== undefined && (yield* slidesAsTurned(k, part, by, k.kin.parentLink(bodyAt(k, part)).joint, slice))) return;
-  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice, false);
 }
 
 // The angle a part's body must be turned to for that, or null where it stands so, or has no turn.
@@ -188,6 +199,247 @@ export function turnToUpright(k: any, part: number): number | null {
   const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
   return Math.abs(angle - upright) > BACK_TURN ? upright : null;
+}
+
+// How far apart, in LDU, the holes may stand that a slid part goes back into: with the 8270's legs left so that
+// they stood 0.18 apart every other row still went, and with 0.6 one did not.
+const HOLES_APART = 0.1;
+
+// How far apart the holes stand that a part slid out of goes back into: the most that any joint it has in the
+// model as loaded (`loaded`) would stand open with the part put back where it now hangs, a turn out of line
+// counted at a stud away. A hole whose part has moved without its body's pose is passed over, as its place cannot be
+// told from here: a wheel on the pin, and, once the model was read where it stood (readWhereItIs in main.ts), every
+// part that had moved by then.
+export const holesApart = (k: any, loaded: Mechanism, part: number): number => worstHole(k, loaded, part).apart;
+function worstHole(k: any, loaded: Mechanism, part: number): { apart: number; mate: number } {
+  const now: Matrix4[] = k.matrices();
+  const built = (i: number): Matrix4 => k.parts[i].matrix;
+  const goesBack: Matrix4 = k.kin.poses[k.mech.bodyOf[part]];
+  // Where a part's body now is, unless the part has slid itself (the 8270's wheels, on the pins).
+  const poseOf = (p: number): Matrix4 | null => {
+    const pose: Matrix4 = k.kin.poses[k.mech.bodyOf[p]];
+    return pose.clone().multiply(built(p)).elements.every((x, e) => Math.abs(x - now[p].elements[e]) < 1e-3) ? pose : null;
+  };
+  const apart = (pose: Matrix4, from: Vector3, to: Vector3, along: boolean): number => {
+    const [a, b] = [from, to].map((v) => v.clone().applyMatrix4(goesBack));
+    const [c, d] = [from, to].map((v) => v.clone().applyMatrix4(pose));
+    const axis = b.sub(a).normalize();
+    const turned = 20 * d.sub(c).normalize().sub(axis).length();
+    const off = c.sub(a);
+    if (along) off.addScaledVector(axis, -off.dot(axis));
+    return Math.max(off.length(), turned);
+  };
+  const own = loaded.bodyOf[part];
+  // The parts of another body that its own body's parts sit in: each by itself, as what was one body as loaded may
+  // have come apart once the part was out.
+  const mates = (body: number): number[] => [...new Set(loaded.connections.flatMap(({ male, female }) =>
+    loaded.bodyOf[male] === own && loaded.bodyOf[female] === body ? [female] : loaded.bodyOf[female] === own && loaded.bodyOf[male] === body ? [male] : []))];
+  let worst = { apart: 0, mate: -1 };
+  const see = (mate: number, by: number) => void (by > worst.apart && (worst = { apart: by, mate }));
+  for (const j of loaded.joints) {
+    if (j.bodyA !== own && j.bodyB !== own) continue;
+    for (const mate of mates(j.bodyA === own ? j.bodyB : j.bodyA)) {
+      const pose = poseOf(mate);
+      if (pose) see(mate, j.kind === 'ball' ? j.from.clone().applyMatrix4(goesBack).distanceTo(j.from.clone().applyMatrix4(pose)) : apart(pose, j.from, j.to, j.kind === 'slide'));
+    }
+  }
+  // And what it was fast to.
+  for (const c of loaded.connections) {
+    const other = c.male === part ? c.female : c.female === part ? c.male : -1;
+    if (other < 0 || loaded.bodyOf[other] !== own) continue;
+    const pose = poseOf(other);
+    if (!pose) continue;
+    const [here, there] = [goesBack, pose].map((m) => m.clone().multiply(built(part)));
+    see(other, Math.max(...here.elements.map((x, e) => Math.abs(x - there.elements[e]) * (e >= 12 ? 1 : 20))));
+  }
+  return worst;
+}
+
+// Play on another row puts back what the earlier row's first steps set. Where a step cannot go home because of what that
+// row's own controls (`worked`) moved, they are turned back first, with the parts the row holds (`held`) held, and only
+// then: everything else that a motor moved stays where it is. The two ways in which a control is in the way follow: the
+// holes of a part that a step slid stand out of line (holesInLineSteps), or a turned step meets a part that the control
+// moved (goesHomeSteps). Each returns null where the step can go home, or has gone, else where it is kept, in words for
+// the row's note.
+
+// The parts a row holds, held: returns what lets go of those that were not held before.
+function holdThese(k: any, held: number[]): () => void {
+  const frozen = (p: number) => k.kin.isFrozen(bodyAt(k, p));
+  const holds = held.filter((p) => !frozen(p));
+  for (const p of holds) if (!frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  return () => {
+    for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  };
+}
+
+// The control turned to its place as loaded: `rounds`, to the nearest whole turn, or where that is barred the next the
+// other way (a leg of the 8270 more than half a turn out); else all the way it went.
+function* controlHomeSteps(k: any, control: number, held: number[], rounds: boolean, slice: number): Generator<void, void> {
+  const link = k.kin.parentLink(stepBody(k, control));
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
+  const letGo = holdThese(k, held);
+  try {
+    // Counted as built, as the end of the first try may read the mechanism afresh (see goesHomeSteps).
+    const stands = () => {
+      const now = k.kin.parentLink(stepBody(k, control));
+      return now ? fromAsBuilt(k, control, turnsOf(k, now.joint)) : 0;
+    };
+    const turns = stands() / (2 * Math.PI);
+    const nearest = Math.round(turns);
+    for (const target of rounds ? [nearest, nearest > turns ? nearest - 1 : nearest + 1] : [0]) {
+      yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice);
+      if (Math.abs(stands() - 2 * Math.PI * target) <= BACK_TURN) break;
+    }
+  } finally {
+    letGo();
+  }
+}
+
+// The same for the eye, not a trial: noted in k.turnedHome, by which the test of the pairs of rows (scripts/drags) tells
+// a control that the page turned home from one that went there by a fault. The note holds what the putting back before
+// the row now playing turned home, and nothing older: see forgetTurnedHome.
+function* turnHomeSteps(k: any, control: number, held: number[], rounds: boolean, slice: number): Generator<void, void> {
+  k.turnedHome.add(control);
+  yield* controlHomeSteps(k, control, held, rounds, slice);
+}
+
+// Empties that note: called as the putting back for another row begins, and at Reset. (A model is loaded with an empty one.)
+export function forgetTurnedHome(k: any) {
+  k.turnedHome.clear();
+}
+
+// What must come before a part that a step slid goes back into its holes: they must stand in line again. Where
+// they do not, the row's own controls that the part held as loaded are turned back. The 8270's four lock pins (function
+// 5) went back in beside legs that the row had turned, which tied each leg to the chassis where it stood: every other
+// row but the slewing then stopped at once, "it's jammed" (gate 763's pairs, 29 December 2026). What moved a control and
+// leaves the holes in line stays as it is: the 42078's door stands open with its lock bars back down. Where they do not
+// stand in line after that, or no control could be turned back, the part stays out.
+export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worked: number[], held: number[], slice: number): Generator<void, string | null> {
+  if (holesApart(k, loaded, part) <= HOLES_APART) return null;
+  const own = loaded.bodyOf[part];
+  const near = new Set([own, ...loaded.joints.flatMap((j) => (j.bodyA === own ? [j.bodyB] : j.bodyB === own ? [j.bodyA] : []))]);
+  for (const control of worked) if (control !== part && near.has(loaded.bodyOf[control])) yield* turnHomeSteps(k, control, held, true, slice);
+  const { apart, mate } = worstHole(k, loaded, part);
+  return apart <= HOLES_APART ? null : `, where p${part} and p${mate} stand out of line`;
+}
+
+// A control that a first step turned or shifted, back to its place as loaded. The 42114's grille (function 7) meets the
+// hood that its row opened, where that stands 0.025 to 0.15 radians open, and the 42031's boom (function 2), raised
+// first and then slewed, cannot come down over what it then stands above (30 December 2026).
+export function* goesHomeSteps(k: any, part: number, worked: number[], held: number[], slice: number): Generator<void, string | null> {
+  // Counted as built: the end of a turn may read the mechanism afresh (a ring that a lever shifts), and its joint may
+  // run the other way after it.
+  const slides = !!k.setup.slideOf?.(part);
+  const from = slides ? 0 : fromAsBuilt(k, part, stepOffset(k, part));
+  yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
+  if (isBack(k, part)) return null;
+  const met = metGoingHome(k, part);
+  // (Not isBack's 0.02: the 41999's shell bars its door from 0.01 radians on.)
+  const inWay = worked.filter((control) => control !== part && Math.abs(stepOffset(k, control)) > 1e-3 && movesApart(k, control, held, met));
+  // A control may be barred in its turn by the part, half way home: the 41999's shell by its door (function 7). Then
+  // the part goes out again to where it stood, and the control comes home past it. Each way is tried unseen first, so
+  // that nothing is turned back for nothing: the 42055's motor (function 2) once its gear lever is home drives other
+  // parts than it did, and five turns back left the knob p2253 barred as it was.
+  // The second way helps only where a control was barred in the first, and a ring does not go out.
+  for (const out of inWay.length ? [false, true] : []) {
+    const way = yield* unseen(k, clearsTheWay(k, part, out ? fromAsBuilt(k, part, from) : null, inWay, held, slice));
+    if (!way.part && (way.controls || slides)) break;
+    if (!way.part) continue;
+    if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
+    for (const control of inWay) yield* turnHomeSteps(k, control, held, false, slice);
+    yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
+    if (isBack(k, part)) return null;
+  }
+  return !met ? '' : met[0] === met[1] ? `, where p${met[0]} meets the ground` : `, where p${met[0]} meets p${met[1]}`;
+}
+
+// The steps run with the model standing where it was at each pause, and after them: a trial that nobody sees.
+function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
+  const stood = k.kin.snapshot();
+  try {
+    for (;;) {
+      k.setup.longStep = true; // (the sweep counts no stop for it)
+      const next = steps.next();
+      if (next.done) return next.value;
+      const trial = k.kin.snapshot();
+      k.setup.longStep = false;
+      k.kin.restore(stood);
+      yield;
+      k.kin.restore(trial);
+    }
+  } finally {
+    steps.return(undefined as T);
+    k.setup.longStep = false;
+    k.kin.restore(stood);
+  }
+}
+
+// Whether a part, turned out to `out` first where that is given, comes home once the controls have, and whether they
+// all came home: their joints alone turned, with nothing read afresh.
+function* clearsTheWay(k: any, part: number, out: number | null, controls: number[], held: number[], slice: number): Generator<void, { part: boolean; controls: boolean }> {
+  const turnTo = function* (control: number, target: number): Generator<void, boolean> {
+    const body = stepBody(k, control);
+    const link = k.kin.parentLink(body);
+    if (!link) return false;
+    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+    try {
+      yield* turnFar(k.kin, link.joint, target - turnsOf(k, link.joint), () => k.setup.blockedBy() === null, slice, k.matrices);
+    } finally {
+      k.kin.letGoAfterDrag();
+    }
+    return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
+  };
+  const turned = turnedBy(k, part);
+  if (turned === null) return { part: false, controls: false };
+  if (out !== null) yield* turnTo(turned, out);
+  let all = true;
+  for (const control of controls) {
+    const letGo = holdThese(k, held);
+    try {
+      if (!(yield* turnTo(control, 0))) all = false;
+    } finally {
+      letGo();
+    }
+  }
+  return { part: yield* turnTo(turned, 0), controls: all };
+}
+
+// The part whose turning puts a step's control back: itself, or for a ring the catch that shifts it (null: no catch).
+const turnedBy = (k: any, part: number): number | null => (k.setup.slideOf?.(part) ? (k.catchOf?.(part) ?? null) : part);
+
+// What a control that a step set, or the catch that shifts it, meets on its way to its place as loaded.
+function metGoingHome(k: any, part: number): [number, number] | null {
+  const turned = turnedBy(k, part);
+  if (turned === null) return null;
+  const body = stepBody(k, turned);
+  const link = k.kin.parentLink(body);
+  return link && whyShort(k, body, link.joint, -Math.sign(turnsOf(k, link.joint))).met;
+}
+
+// Whether a control, turned, moves one of two parts that meet against the other (one part twice: against the ground).
+function movesApart(k: any, control: number, held: number[], met: [number, number] | null): boolean {
+  const body = stepBody(k, control);
+  const link = k.kin.parentLink(body);
+  if (!met || !link) return false;
+  const before = k.kin.snapshot();
+  const letGo = holdThese(k, held);
+  k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+  try {
+    const motion = k.kin.jointMotion(link.joint);
+    if (!motion) return false;
+    const [a, b] = met.map((p) => k.mech.bodyOf[p]);
+    const at = new Vector3().setFromMatrixPosition(k.matrices()[met[0]]);
+    // At four points: at one alone the two may go the same way, on the line that one turns about on the other.
+    return [[0, 0, 0], [20, 0, 0], [0, 20, 0], [0, 0, 20]].some(([x, y, z]) => {
+      const p = at.clone().add(new Vector3(x, y, z));
+      const by: Vector3 = k.kin.pointVelocity(motion, a, p).clone();
+      return (met[0] === met[1] ? by : by.sub(k.kin.pointVelocity(motion, b, p))).length() > 1e-6;
+    });
+  } finally {
+    k.kin.letGoAfterDrag();
+    letGo();
+    k.kin.restore(before);
+  }
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
@@ -204,8 +456,9 @@ export function workFirst(k: any, part: number, by: number, target: number | nul
 }
 
 // shiftOrTurnFirst, its turns in pieces of `slice` radians with a pause after each (and after each
-// of a catch's small turns, where `slice` is finite). `done`: whether it moved.
-export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, StepWent & { done: boolean }> {
+// of a catch's small turns, where `slice` is finite). `done`: whether it moved. `listed`: `by` is a list's, whose
+// way is the model's as built; false for an angle read on the joint as it is now (see turnToUpright, controlHomeSteps).
+export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number, listed = true): Generator<void, StepWent & { done: boolean }> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
     // `by` is counted from where the ring stood in the model as loaded (`built`), as the check and
@@ -227,6 +480,8 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const body = stepBody(k, part);
   const link = k.kin.parentLink(body);
   if (!link) return { done: false, went: 0, asked: Math.abs(by), met: null, shifted: [] };
+  // The list's way is the model's as built (see way-as-built.ts); an angle read on the joint as it is now is its own.
+  if (listed) by = fromAsBuilt(k, part, by);
   const a0 = k.kin.jointAngles[link.joint];
   // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
@@ -235,14 +490,12 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const want = by - turnsOf(k, link.joint);
   if (Math.abs(want) < 1e-9) return { done: false, went: Math.abs(by), asked: Math.abs(by), met: null, shifted: [] };
   if (!motor && k.kin.turnsLikeAKnob(body)) {
-    yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
-    // A knob turns as the camera sees it, which may be the other way round: then the rest of the way
-    // to its place is turned the other way. Counted from where the first turn left it, which may
-    // have stopped short on something: a lever at 0.4 of a travel of 0.5, asked back to 0, went 0.1
-    // the wrong way to its end, and "twice the turn back" then carried it to -0.3 (the 42000's p246,
-    // the 42054's p825 and the 42070's p1770 would not go back, gate 754's card test).
-    const went = k.kin.jointAngles[link.joint] - a0;
-    if (Math.sign(went) !== Math.sign(want)) yield* k.interaction.turnPartSteps(part, -(want - went), k.setup.camera.position, slice);
+    // A knob turns as the camera sees it, which may be the other way round than its joint counts: asked first
+    // (turnSense), and turned once. Turned and then looked at, as it was until 30 December 2026, it could go the whole
+    // way wrong and come back; and barred at once the right way, it was turned the other way as far (the 41999's door
+    // p1235, asked home from 1.05, swung out to 1.73).
+    const eye = k.setup.camera.position;
+    yield* k.interaction.turnPartSteps(part, want * (k.interaction.turnSense?.(part, eye) ?? 1), eye, slice);
   } else {
     // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
     // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,

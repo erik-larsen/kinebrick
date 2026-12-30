@@ -96,6 +96,21 @@ export function legOver(round: Round, went: number, met: boolean): boolean {
   return true;
 }
 
+// What ended a control's first two legs, the one way and the other: where it stood, from where it began, and
+// the two parts that met there (null: no contact, but a dead point, or as far as it is to go).
+export type Stops = ({ at: number; met: [number, number] | null } | undefined)[];
+
+// A control that ran into something both ways within this much of the way its check turned it has not done its
+// work, though it moved a little: the 8245's first arm, with the buggy rolled against it, goes 0.04 radians of 2.9.
+const BLOCKED = 0.1;
+
+// The two contacts between which a control is held so, or null where it is not (one that went a whole turn has no
+// stops). Undefined where that cannot be told.
+export function heldBetween([one, other]: Stops, reach: [number, number]): [[number, number], [number, number]] | null | undefined {
+  if (!one || !other || Math.abs(one.at - other.at) > BLOCKED * (reach[1] - reach[0])) return null;
+  return one.met && other.met ? [one.met, other.met] : undefined;
+}
+
 // Whether a row's controls are wheels, by their parts' titles. A part its model file brings along may have
 // none, or only its number ("13971"): then the others say (the 42057's front wheel).
 export function areWheels(titles: string[]): boolean {
@@ -113,6 +128,9 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
   let now = 0; // the one playing, by its place in `played`
   let rounds = 0; // how many times they have all been played
   const home: [number, number][] = []; // each control played, and how far from where it began it ended
+  // The controls that ran into something both ways when last played (see heldBetween), by their place in the
+  // list; `still`: not moved at all.
+  const blocked = new Map<number, { met: [[number, number], [number, number]]; still: boolean }>();
   return {
     // As the parts move: notes what has moved.
     look() {
@@ -122,7 +140,15 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
     // Whether the first control shows all there is: it then plays on as a row of one control does.
     firstShowsAll: () => rounds === 0 && played.length === 1 && controls.slice(1).every(allSeen),
     // The one playing is done, `off` from where it began (LDU or degrees): it should be home.
-    ended: (off: number) => home.push([controls[played[now]].part, off]),
+    ended(off: number, stops: Stops = []) {
+      const c = controls[played[now]];
+      home.push([c.part, off]);
+      const met = heldBetween(stops, c.reach);
+      if (met) blocked.set(played[now], { met, still: Math.abs(stops[0]!.at - stops[1]!.at) <= 1e-6 });
+      else if (met === null) blocked.delete(played[now]);
+    },
+    // Whether none of the controls played could move at all, each held between two contacts.
+    allStill: () => rounds > 0 && played.every((k) => blocked.get(k)?.still),
     // The control to play once the one playing is done.
     next(): RowControl {
       if (rounds === 0) {
@@ -137,7 +163,14 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
       return controls[played[now]];
     },
     // For the card's note and for tests: the controls played so far, the one playing and the rounds.
-    account: () => ({ played: played.map((k) => controls[k].part), now: controls[played[now]].part, rounds, home }),
+    account: () => ({ played: played.map((k) => controls[k].part), now: controls[played[now]].part, rounds, home, blocked: [...blocked].map(([k, { met }]) => ({ part: controls[k].part, met })) }),
+    // The card's note: which control plays, and which ran into something both ways, by their place in the list.
+    // (The parts that an earlier row moved may stand in a control's way: the 8245's buggy, rolled against the
+    // robot's arm.)
+    note(): string {
+      const held = [...blocked.keys()].map((k) => k + 1).sort((a, b) => a - b);
+      return `${played[now] + 1} of ${controls.length}${held.length ? ` playing. ${held.join(', ')} of ${controls.length} ran into something, both ways` : ''}`;
+    },
     place: () => played[now] + 1,
   };
 }

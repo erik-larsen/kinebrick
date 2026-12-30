@@ -42,10 +42,12 @@ describe('the ring of a catch slid across (findCatches)', () => {
     expect(slid.catches[0].fork.toArray()).toEqual(built.catches[0].fork.toArray());
     expect(ringOf(parts, slid.catches).ring).toBe(FIRST_RING);
   });
-  it('stays the one it had where it stands at none', () => {
+  it('is none where it stands at none, and the one it comes to from there', () => {
     const built = ringOf(parts, []);
-    expect(ringOf(moved(parts, [CATCH], across(20)), built.catches).ring).toBe(FIRST_RING);
-    expect(ringOf(moved(parts, [CATCH], across(-30)), built.catches).ring).toBe(FIRST_RING);
+    const between = ringOf(moved(parts, [CATCH], across(20)), built.catches);
+    expect(between.ring).toBeUndefined();
+    expect(ringOf(moved(parts, [CATCH], across(-30)), built.catches).ring).toBeUndefined();
+    expect(ringOf(parts, between.catches).ring).toBe(FIRST_RING);
   });
   it('stays the one it shifted, though a fresh look finds none there', () => {
     const built = ringOf(parts, []);
@@ -78,7 +80,12 @@ describe('the catches of the sets that slide across', () => {
       const ring = (list: Catch[]) => list.find((c) => c.part === catchPart)?.ring.part;
       const asBuilt = catches(L.parts, []);
       expect(ring(asBuilt)).toBe(built);
-      for (const [by, part] of Object.entries(rings)) expect(ring(catches(moved(L.parts, group, across(Number(by))), asBuilt))).toBe(part);
+      for (const [by, part] of Object.entries(rings)) {
+        const slid = catches(moved(L.parts, group, across(Number(by))), asBuilt);
+        expect(ring(slid)).toBe(part);
+        // Slid home, or put back by Reset, it holds what it held as loaded: the 42042's none.
+        expect(ring(catches(L.parts, slid))).toBe(built);
+      }
     }, 120_000);
   }
 });

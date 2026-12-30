@@ -7,7 +7,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
-import { shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { forgetTurnedHome, goesHomeSteps, holesInLineSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { pinOf } from '../src/inference/pins.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -18,6 +19,7 @@ import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { catchesOff, catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { whereSlid } from '../src/slide.ts';
 import { turnedBefore } from '../src/turned-before.ts';
+import { hungOn, waysAsBuilt } from '../src/way-as-built.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 
@@ -69,12 +71,15 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   }
   const start = whole ? all : kept.map((i) => ({ ...all[i] }));
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  const freed = new Set<number>(); // the friction pins freed (see freePins)
   const readModel = (placed: PlacedPart[], slid: Set<number>, built: Set<string> | null = null) => {
-    if (whole) return (model as any).read(placed, new Set(), new Set(slid), built);
+    if (whole) return (model as any).read(placed, new Set(freed), new Set(slid), built);
     const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid), null, built);
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
   let { mech, kin, parts } = whole ? (model as any) : readModel(start, new Set());
+  const hungAsBuilt = hungOn(mech, kin);
+  const wayAsBuilt = waysAsBuilt(start, () => hungAsBuilt);
   const builtMeshes = meshNames(mech.gears, mech.meshes); // these three as main.ts's
   let lasting = builtMeshes;
   const lastingNow = () => new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
@@ -213,11 +218,17 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }),
   };
   const interaction = {
-    *turnPartSteps(part: number, by: number, _from: Vector3, slice: number) {
+    // As interaction.ts's turnSense: 1 where the part, turned counter-clockwise as seen from there, turns as its joint counts.
+    turnSense(part: number, seenFrom: Vector3): number {
+      const body = kin.whole(mech.bodyOf[part]);
+      const { from, to, bodyB } = mech.joints[kin.parentLink(body)!.joint];
+      return (bodyB === body ? 1 : -1) * (to.clone().sub(from).dot(seenFrom.clone().sub(from)) < 0 ? -1 : 1);
+    },
+    *turnPartSteps(part: number, by: number, seenFrom: Vector3, slice: number) {
       const body = kin.whole(mech.bodyOf[part]);
       const { joint } = kin.parentLink(body)!;
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-      yield* turnFar(kin, joint, by, () => setup.blockedBy() === null, slice, matrices);
+      yield* turnFar(kin, joint, by * interaction.turnSense(part, seenFrom), () => setup.blockedBy() === null, slice, matrices);
       kin.letGoAfterDrag();
     },
   };
@@ -235,15 +246,50 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       nextSlide.wants(-1);
     }
   }
+  // The steps undone, the last first, as main.ts's prepareRow does it for the row played next (`putBack` and
+  // `unslide` there, and unslideOnAxle). Whether each went back, or what kept one.
+  function* putBack(worked: number[], held: number[]): Generator<void, boolean | string> {
+    forgetTurnedHome(k);
+    for (const { part, by, slide } of [...steps].reverse()) {
+      if (!slide) {
+        const kept = yield* goesHomeSteps(k, part, worked, held, 0.035);
+        if (kept !== null) return kept;
+        continue;
+      }
+      yield* uprightSteps(k, part, 0.035, -by);
+      const kept = yield* holesInLineSteps(k, loaded, part, worked, held, 0.035);
+      if (kept !== null) return kept;
+      if (!slid.has(part) && !setup.slideOnAxle(part)) return false;
+      slid.delete(part);
+      const back = kin.poses[0].clone().invert();
+      const moves = new Map<number, Matrix4>();
+      for (const i of mech.bodies[mech.bodyOf[part]].parts) {
+        const toBuilt = start[i].matrix.clone().multiply(parts[i].matrix.clone().invert());
+        const onFrame = back.clone().multiply(kin.poses[mech.bodyOf[i]]);
+        if (!toBuilt.equals(new Matrix4())) moves.set(i, onFrame.clone().multiply(toBuilt).multiply(onFrame.clone().invert()));
+      }
+      readAsBuilt(moves);
+    }
+    return true;
+  }
+  const loaded = mech;
+  // The friction pins of a row's `shift` freed, as the card frees them before the row's motor starts, with those that
+  // turn as the model is loaded.
+  const freePins = (pins: number[]) => {
+    for (const c of loaded.connections) if (c.freed) freed.add(pinOf(c));
+    for (const pin of pins) freed.add(pin);
+    readAsBuilt(new Map());
+  };
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
     matrices, setup, interaction, pushStep, pointDirections, pushDirections,
     turnsBefore: (joint: number) => before[joint] ?? 0,
+    wayAsBuilt,
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),
-    steps, controls, kept, spent, count, slid, nextSlide, run,
+    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack, freePins, turnedHome: new Set<number>(),
   };
   return k;
 }

@@ -140,6 +140,8 @@ const timed = async <T>(answer: Promise<T>): Promise<T> => {
 };
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 const click = (v: Viewer, i: number) => timed(v.page.evaluate(([sel, i]) => (document.querySelectorAll(sel as string)[i as number] as HTMLButtonElement).click(), [buttons, i] as const));
+// Until a row has done what it does before its motor (its first steps, a search for pins): its note ends in "…" till then.
+const rowReady = async (v: Viewer, i: number) => void (await v.page.waitForFunction(([sel, k]) => { const note = document.querySelectorAll(sel as string)[k as number].closest('li')!.querySelector('.note') as HTMLElement; return note.hidden || !note.textContent!.endsWith('…'); }, [buttons, i] as const, { timeout: ANSWER_MS }));
 const state = (v: Viewer) =>
   timed(v.page.evaluate((sel) => {
     const all = [...document.querySelectorAll(sel)];
@@ -257,6 +259,9 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   let stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   if (before !== undefined) {
     await click(v, before);
+    // Its motor has the moment, not its first steps: the press after it pauses a motor that runs (the 41999's
+    // row 7 takes longer than 1.5 s over its doors, and the press came while it was still at them).
+    await rowReady(v, before);
     await wait(v, 1500);
     // Play on another row puts back only what the earlier row set (src/row-settings.ts, 18 December
     // 2026): what its motor moved stays where it is. So this row is measured from where the earlier
@@ -289,7 +294,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   const putBack: [number, number][] = [];
   if (before !== undefined || row.first?.length) {
     // Not timed: the row's own waiting is no freeze of the page.
-    await v.page.waitForFunction(([sel, k]) => { const note = document.querySelectorAll(sel as string)[k as number].closest('li')!.querySelector('.note') as HTMLElement; return note.hidden || !note.textContent!.endsWith('…'); }, [buttons, i] as const, { timeout: ANSWER_MS });
+    await rowReady(v, i);
   }
   if (before !== undefined) {
     for (const [k, f] of stays.entries()) putBack.push([row.stays[k][0], Math.round((await f()) * 10) / 10]);
