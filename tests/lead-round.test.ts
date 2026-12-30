@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
-import { Ray, Vector3 } from 'three';
+import { Matrix4, Ray, Vector3 } from 'three';
 import { expect, test } from 'vitest';
-import { driven, leadRound, type Page, type Place, roundWith, type View } from '../scripts/drags/lead.ts';
+import { driven, leadRound, leftOnTheWay, type Page, type Place, roundWith, type Stand, type View } from '../scripts/drags/lead.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { knobTurn } from '../src/turn.ts';
@@ -126,11 +126,29 @@ test('a wheel driven round a circle was driven its whole way, though it ends whe
   expect(driven(steps.map((s) => ({ middle: [0, 0, 500 * s], axle: [1, 0, 0] }))).drove).toBeCloseTo(500, 6);
 });
 
+test('a part that stays behind on a full circle is found, though the model ends beside it as it began', () => {
+  // A model of three parts goes round a point 160 LDU to its side: the first goes with it, the second goes to and fro in it
+  // by 18 LDU, as an engine's connecting rod does, and the third stays where it was.
+  const about = new Vector3(160, 0, 0);
+  const parts = [new Vector3(0, 0, 0), new Vector3(20, -50, 60), new Vector3(-40, -30, 100)];
+  const stands = (angle: number): Stand => {
+    const frame = new Matrix4().makeTranslation(about).multiply(new Matrix4().makeRotationY(angle)).multiply(new Matrix4().makeTranslation(about.clone().negate()));
+    const rod = parts[1].clone().add(new Vector3(0, 0, 18 * Math.sin(10 * angle)));
+    return { at: [parts[0].clone().applyMatrix4(frame), rod.applyMatrix4(frame), parts[2]].map((p) => p.toArray()), frame: frame.toArray() };
+  };
+  const run = Array.from({ length: 24 }, (_, i) => stands((2 * Math.PI * (i + 1)) / 24));
+  const left = leftOnTheWay(stands(0), run);
+  expect(left.map((l) => l.part)).toEqual([2]);
+  expect(left[0].off).toBeCloseTo(left[0].way, 6);
+  // By the end alone there is nothing to see.
+  expect(leftOnTheWay(stands(0), run.slice(-1))).toEqual([]);
+});
+
 // Each of the 8275's tracks is geared to a motor of its own, which holds it while the other is turned: the model goes
 // in a circle about the track that stands. The way from start to end is then the luck of where the turn stops.
 const BULLDOZER = 'omr/8275-1 Motorized Bulldozer.mpd';
 test.skipIf(!existsSync(BULLDOZER))('the 8275, one track turned until it has gone full circle, was driven all that way and ends where it began', async () => {
-  const { mech } = await loadModel(BULLDOZER, true);
+  const { mech, parts } = await loadModel(BULLDOZER, true);
   const kin = new Kinematics(mech);
   const wheel = 2612; // the left track's front wheel, as the locomotion test turns it
   const link = kin.parentLink(mech.bodyOf[wheel])!;
@@ -145,12 +163,26 @@ test.skipIf(!existsSync(BULLDOZER))('the 8275, one track turned until it has gon
   const full = (2 * Math.PI * 320) / 47.5;
   kin.holdWhatTheDragDoesntNeed(mech.bodyOf[wheel], () => kin.jointMotion(link.joint) !== null, link.joint);
   const start = new Vector3().setFromMatrixPosition(kin.poses[0]);
+  // Its parts as they stand, but for a track's links, which go round with the track. One of its body is said to stay where it was.
+  const built = kin.poses.map((pose) => pose.clone().invert());
+  const links = new Set(mech.loops.flatMap((loop) => loop.links));
+  const own = parts.flatMap((_, i) => (mech.bodyOf[i] === 0 && !links.has(i) ? [i] : []));
+  const stays = 5;
+  const stand = (): Stand => ({
+    at: own.map((i, k) => {
+      const place = new Vector3().setFromMatrixPosition(parts[i].matrix);
+      return (k === stays ? place : place.applyMatrix4(kin.poses[0].clone().multiply(built[0]))).toArray();
+    }),
+    frame: kin.poses[0].toArray(),
+  });
+  const run = [stand()];
   const places = [place()];
   let half = 0;
   const steps = 400;
   for (let i = 1; i <= steps; i++) {
     kin.turnJoint(link.joint, full / steps, () => true);
     places.push(place());
+    if (i % 16 === 0) run.push(stand());
     if (i === steps / 2) half = new Vector3().setFromMatrixPosition(kin.poses[0]).distanceTo(start);
   }
   const least = 2 * Math.PI * 47.5; // one turn of the wheel, which way (b) asks for
@@ -160,4 +192,7 @@ test.skipIf(!existsSync(BULLDOZER))('the 8275, one track turned until it has gon
   expect(way.drove).toBeGreaterThan(0.95 * full * 47.5);
   expect(way.round).toBeGreaterThan(350);
   expect(way.round).toBeLessThan(370);
+  // The part that stayed is found on the way; at the end the model stands beside it nearly as it began.
+  expect(leftOnTheWay(run[0], run.slice(1)).map((left) => left.part)).toEqual([stays]);
+  expect(leftOnTheWay(run[0], run.slice(-1))).toEqual([]);
 }, 240_000);

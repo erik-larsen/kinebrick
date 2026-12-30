@@ -17,7 +17,7 @@
 // A way (a) or (b) passes where the body the model stands on travels at least LEAST: one turn of its
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
-// least half as far as that body). For (b) the way is the one the wheel was driven over the ground, forwards less
+// least half as far as that body; for (b) at every sixth move too, see leftOnTheWay in lead.ts). For (b) the way is the one the wheel was driven over the ground, forwards less
 // backwards (see driven in lead.ts), as a model with one track turned goes in a circle (the orchestrator's rule of
 // 2026-12-29); and the body is the one the turned wheel stands on, where a file holds
 // two vehicles (the 8245's robot and buggy); and a way that such a second vehicle cuts short passes at it, as
@@ -52,7 +52,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY, workedOff } from './drag.ts';
-import { driven, leadRound, type Place, roundWith, type View } from './lead.ts';
+import { driven, leadRound, leftOnTheWay, type Place, type Stand, roundWith, type View } from './lead.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { bears, gapsUnder, listedWheels } from './bears.ts';
@@ -216,7 +216,8 @@ const INFO_FOR = (stand: string) => `((standOf) => {
 const INFO = INFO_FOR('null');
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[]; hitches: Hitch[] };
-type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; wheels: number[][]; bodyOf: number[]; names: string[]; frame: number[] };
+// `run`: for (b), where the parts were on the way there (see leftOnTheWay in lead.ts).
+type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; wheels: number[][]; bodyOf: number[]; names: string[]; frame: number[]; run?: Stand[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
 let measuredPart = 0;
@@ -294,9 +295,8 @@ const LEFT_MOST = 1;
 // is: a tracked model with one track turned goes in a circle, and may end where it began; and its middle hardly moves
 // as it turns about its other track (the 42100's superstructure, 7.6 LDU off its undercarriage, was left behind where
 // the left track was driven 82 LDU and the undercarriage's middle went 13).
-// Owed: the parts are compared at the end alone, so that a full circle hides a part truly left behind. To be compared
-// over the run, by the most each was off at any move (the case: the 8275 with one track turned through a full circle,
-// and a part that stays where it was).
+// A part of the model itself is also left behind where it was so anywhere on the way (`after.run`, for (b)): at the end of
+// a full circle a part that stayed where it was stands where it should. A towed one is judged at the end alone.
 function judge(info: Info, before: Snap, after: Snap, least: number, folding: Matrix4 | null = null, drove: number | null = null) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const went = drove ?? travel;
@@ -316,8 +316,11 @@ function judge(info: Info, before: Snap, after: Snap, least: number, folding: Ma
   const leftOfTrailer = new Set(folding ? leftByTrailer(info.towed, before.at, after.at, folding, bar) : []);
   const leftBehind = (i: number) => (folding && towed.has(i) ? leftOfTrailer.has(i) : towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
   if (went >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
+  const onTheWay = new Map(leftOnTheWay({ at: before.axisAt, frame: before.frame }, went >= least ? (after.run ?? []) : []).map((left) => [left.part, left]));
+  for (const i of onTheWay.keys()) if (!skip.has(i) && !towed.has(i) && !behind.includes(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
-  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off`);
+  const wayOff = (i: number) => (onTheWay.has(i) && !towed.has(i) ? `, ${round(onTheWay.get(i)!.off)} off on the way where it should have gone ${round(onTheWay.get(i)!.way)}` : '');
+  const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off${wayOff(i)}`);
   // How far off a part must be, and the farthest there is but for a trailer's, left behind or not.
   let far = -1;
   for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && !towed.has(i) && (far < 0 || offOnAxis(i) > offOnAxis(far))) far = i;
@@ -705,9 +708,16 @@ async function wheel(page: Page, info: Info) {
       })()`)) as number;
       leastSeen = Math.min(leastSeen, seen);
     };
+    // Where the parts are at every sixth move, and at the end.
+    const run: Stand[] = [];
+    const parts = async () => {
+      const now = await snap(page, []);
+      run.push({ at: now.axisAt, frame: now.frame });
+    };
     const hand = {
       hub: async () => {
         await stands();
+        if (places.length % 6 === 0) await parts();
         await goRound();
         return hub();
       },
@@ -721,7 +731,8 @@ async function wheel(page: Page, info: Info) {
     await page.waitForTimeout(300);
     await stands();
     const way = driven(places);
-    const after = await snap(page, info.wheels.map((v) => v.part));
+    await parts();
+    const after = { ...(await snap(page, info.wheels.map((v) => v.part))), run };
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
     return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(led.late ? { movesLate: led.late } : {}), mostAtAMove: round(led.most), turnedBack: led.turnedBack, viewWent: Math.round((viewWent * 180) / Math.PI), leastSeen: Math.round(leastSeen * 100) / 100, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };

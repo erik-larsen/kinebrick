@@ -1,4 +1,5 @@
 // The pointer led round a wheel's hub, as a hand turns a knob, for the locomotion test's second way (b).
+import { Matrix4, Vector3 } from 'three';
 
 // What the hand needs of the page: where the hub is drawn now, in pixels (null where it can't be said), to put the
 // pointer somewhere, to wait until the page has worked off that move, however slow it is, and how far the wheel has
@@ -77,6 +78,41 @@ export function roundWith(view: View, middle: Point, was: Point, axle: Point): V
 export interface Place {
   middle: [number, number, number];
   axle: [number, number, number];
+}
+
+// Where a model's parts are at one moment of a run: each part's place, and the matrix (sixteen numbers) of the body the
+// model stands on.
+export interface Stand {
+  at: number[][];
+  frame: number[];
+}
+// A part left behind somewhere on the way of a run.
+export interface Left {
+  part: number;
+  off: number; // how far it was from where the model would have carried it, and
+  way: number; // how far the model would have carried it (LDU), both where the first was the greatest share of the second
+}
+
+// The parts left behind anywhere on the way: off by more than half of the way that the body the model stands on would have
+// carried them by then. A part that stays where it was is off by all of that way, however the model goes round and wherever
+// it ends; seen at the end alone, a model that has gone a full circle stands beside it as it did before.
+// Only once the model would have carried the part WAY_TOLD: the most any part of the 186 sets was off then was 0.23 of the
+// way (30 December 2026). Before that, an engine's connecting rod, which goes to and fro by 18 LDU as the wheels turn it, is
+// off by as much as 0.8 of the little way the model has gone.
+const WAY_TOLD = 80;
+export function leftOnTheWay(before: Stand, run: Stand[]): Left[] {
+  const back = new Matrix4().fromArray(before.frame).invert();
+  const carries = run.map((now) => new Matrix4().fromArray(now.frame).multiply(back));
+  return before.at.flatMap((place, part) => {
+    const from = new Vector3(...place);
+    let most: Left = { part, off: 0, way: 1 };
+    run.forEach((now, k) => {
+      const carried = from.clone().applyMatrix4(carries[k]);
+      const [off, way] = [carried.distanceTo(new Vector3(...now.at[part])), carried.distanceTo(from)];
+      if (way >= WAY_TOLD && off / way > most.off / most.way) most = { part, off, way };
+    });
+    return most.off > most.way / 2 ? [most] : [];
+  });
 }
 
 // How far a wheel was driven over the ground, forwards less backwards, along the way it stood to roll at each
