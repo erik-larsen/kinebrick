@@ -20,7 +20,7 @@ describe('trains on track', () => {
     expect(run.travelled).toBeGreaterThan(8200);
     expect(run.offTrack).toBeLessThan(1);
     expect(run.rolled).toBeCloseTo(20, 0); // the wheel of the car with the motor, which runs it
-    // Its own time limit, with room: the lap takes 134 to 152 s on a busy machine (a full check
-    // running beside it), over the 120 s every other test has.
-  }, 300_000);
+    // Its own time limit, with room: alone the lap takes 78 s on the PC that runs the tests, 134 to 162 s with the
+    // whole suite or a full check beside it, and on the slowest test runner, an iMac, 372 s with the whole suite.
+  }, 450_000);
 });
