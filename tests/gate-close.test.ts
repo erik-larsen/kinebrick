@@ -182,11 +182,11 @@ describe("the gate's report", () => {
     expect(menuSection(now, then, 'the run broke off', null).join()).toContain('the run did not end');
   });
 
-  it('lists the pairs of rows that are blocked, the new ones first, with the parts that meet and how far the control went', () => {
+  it('lists the pairs of rows that are blocked, the new ones first, with the parts that meet, their rigid pieces, why, and how far the control went', () => {
     const control = { control: 'p5 3700', went: 1.3, alone: 213, stops: [{ met: ['p38 3004', 'p5 3700'], of: ['p36', 'p5'], why: 'left' }, { met: ['p6 3002'], of: ['p5'], why: 'own' }] };
     const by = (...blocked: object[]) => ({ ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2, 3], pairs: 2, fails: [], blocked }] }]]) });
     const old = { from: 1, to: 2, controls: [control] };
-    const words = 'p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700, and the other way p6 3002 meets the ground (its own stop)';
+    const words = 'p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700 (rigid pieces p36 and p5): left, and the other way p6 3002 meets the ground (rigid piece p5): its own stop';
     // The same, whichever part of the two pieces is named and which first, however far it went, and whether its own stop was seen alone.
     const again = { ...old, controls: [{ ...control, went: 2, stops: [{ ...control.stops[1], why: 'unseen' }, { met: ['p5 3700', 'p37 2994'], of: ['p5', 'p36'], why: 'left' }] }] };
     expect(blockedSection(by(old, { ...old, from: 3 }), by(again))).toEqual([
@@ -194,6 +194,9 @@ describe("the gate's report", () => {
     ]);
     // Another contact is new, and the old one gone.
     expect(blockedSection(by({ ...old, controls: [{ ...control, stops: [{ met: ['p5 3700', 'p7 3003'], of: ['p5', 'p7'], why: 'left' }, control.stops[1]] }] }), by(old)).filter((l) => /: 1$/.test(l))).toEqual(['New since the ref: 1', 'Blocked at the ref, and no longer so: 1']);
+    // A stop that it does not come to alone, and one that goes on that way as far as it does alone.
+    const other = { ...control, stops: [{ met: ['p6 3002', 'p5 3700'], of: ['p6', 'p5'], why: 'unseen' }, { met: [], of: [], why: 'own' }] };
+    expect(blockedSection(by({ ...old, controls: [other] }), then)[1]).toBe('  1-1: function 2 after function 1: p5 3700 goes 1.3 of 213.0 LDU: p6 3002 meets p5 3700 (rigid pieces p6 and p5): alone it does not come so far that way, and the other way it goes as far as alone');
     expect(blockedSection(now, then)).toEqual(['New since the ref: 0', 'As at the ref: 0', 'Blocked at the ref, and no longer so: 0']);
   });
 
