@@ -2,9 +2,12 @@ import { existsSync } from 'node:fs';
 import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { partShapes } from '../scripts/part-shapes.ts';
 import { AirPlay } from '../src/airPlay.ts';
+import { Collisions, connectedPairs } from '../src/collisions.ts';
 import { pushSpeed, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
+import { neverStops } from '../src/mechanism.ts';
 import { pointDirections, sparingDirections } from '../src/push.ts';
 
 // Parts the viewer's motor keeps moving by pushing them (startPush and runPush in src/interaction.ts), on
@@ -22,9 +25,10 @@ afterAll(() => {
 });
 
 // `freed`: loose pins pulled first, as a row pulls them. `middles`: where a part's middle lies, by its own
-// axes, for one whose origin is elsewhere (each part here is a cube round its origin).
-async function viewer(file: string, lifted = true, freed: number[] = [], middles: Record<number, Vector3> = {}) {
-  const loaded = await loadModel(file, true);
+// axes, for one whose origin is elsewhere (each part here is a cube round its origin). `given`: the model as read
+// already, with its own kinematics (see withContacts).
+async function viewer(file: string, lifted = true, freed: number[] = [], middles: Record<number, Vector3> = {}, given?: Awaited<ReturnType<typeof loadModel>>) {
+  const loaded = given ?? (await loadModel(file, true));
   const { parts } = loaded;
   const mech = freed.length ? loaded.read(parts, new Set(freed)).mech : loaded.mech;
   const element = () => ({ addEventListener: () => {}, style: {}, offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) });
@@ -54,7 +58,7 @@ async function viewer(file: string, lifted = true, freed: number[] = [], middles
     model,
     partNames: parts.map((p) => p.name),
     mech,
-    kin: new Kinematics(mech, { lifted }),
+    kin: given?.kin ?? new Kinematics(mech, { lifted }),
     appearance: { update: nothing, flashBlocked: nothing } as any,
     partTitle: async (name) => name,
     onMoved: place,
@@ -92,6 +96,30 @@ async function viewer(file: string, lifted = true, freed: number[] = [], middles
   const pose = (part: number) => s.kin.poses[0].clone().invert().multiply(s.kin.poses[mech.bodyOf[part]]).elements.slice();
   const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
   return { s, mech, interaction, seenFrom, run, pose, moved };
+}
+
+// The same with the model read by its parts' shapes and stopped by its real contacts, as the page and the function check
+// have it: what parts meet decides how a motor's frame looks for an end.
+async function withContacts(file: string) {
+  const plain = await loadModel(file, true);
+  const read = await partShapes(file, plain.text, plain.parts);
+  const loaded = await loadModel(file, true, undefined, read);
+  const { parts, mech, kin } = { ...loaded, ...loaded.read(loaded.parts, new Set()) };
+  const built = parts.map((p) => p.matrix);
+  const connected = connectedPairs(mech);
+  const collisions = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : read[i].shape)), mech.bodyOf, connected, built);
+  for (const k of collisions.faceToFace(mech, built).keys()) connected.add(k);
+  collisions.watch(mech.bodyOf, connected, built);
+  collisions.ignored = neverStops(mech);
+  const v = await viewer(file, true, [], {}, { ...loaded, parts, mech, kin });
+  const now = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
+  v.s.blockedBy = () => {
+    const met = collisions.check(now(), kin.movedBy);
+    kin.met = () => met;
+    return met ?? kin.atLimit();
+  };
+  kin.grazes = { ...collisions.grazes(now, () => kin.movedBy), stands: () => v.s.blockedBy() === null };
+  return v;
 }
 
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
@@ -1008,5 +1036,32 @@ describe('an end of travel, asked on again', () => {
       // (Without the contacts the 42056's arm has an exact way on past its slide's end.)
       if (file !== PORSCHE) expect(Math.max(...back)).toBeLessThan(end);
     }, 120_000);
+  }
+});
+
+// The 42037's rear arm (function 4) between its two ends: up, where its shock absorbers' slides end, and down, where it
+// meets a part at 8.5 degrees or further on. A motor's frame that took each slide's end for the arm's made it tremble,
+// strokes of a tenth of a degree, by the fifth frame of 20 ms. And turning back from the contact, a whole first step went
+// past a slide's end: asked no smaller, the arm found no way and its Play stopped for good, after 152 frames of a
+// sixtieth of a second and after 160 of 25 ms the other way.
+describe("the 42037's rear arm with its real contacts", () => {
+  const FILE = 'omr/42037-1 Formula Off-Roader.mpd';
+  for (const [way, frame] of [[1, 0.02], [1, 1 / 60], [-1, 0.025]]) {
+    it.skipIf(missing(FILE))(`goes to and fro without trembling or stopping (frames of ${Math.round(1000 * frame)} ms, ${way > 0 ? 'up' : 'down'} first)`, async () => {
+      const v = await withContacts(FILE);
+      const kin = v.s.kin;
+      const { joint } = kin.parentLink(v.mech.bodyOf[58])!;
+      v.interaction.setMotorRpm(20);
+      expect(v.interaction.startMotor(58, v.seenFrom, false, undefined, false, way)).toBeNull();
+      const at: number[] = [];
+      await v.run(170, () => {
+        const now = (kin.jointAngles[joint] * 180) / Math.PI;
+        if (Math.abs(now - (at.at(-1) ?? 0)) > 1e-3) at.push(now); // (a frame that looks for an end may stand still)
+      }, frame, frame);
+      expect(v.interaction.motorRunning()).toBe(true);
+      const turns = at.filter((x, i) => i > 0 && i < at.length - 1 && (x - at[i - 1]) * (at[i + 1] - x) < 0);
+      expect(turns.length).toBeGreaterThan(8);
+      expect(Math.min(...turns.slice(1).map((x, i) => Math.abs(x - turns[i])))).toBeGreaterThan(1);
+    }, 240_000);
   }
 });
