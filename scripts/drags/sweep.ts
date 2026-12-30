@@ -57,7 +57,8 @@
 //   … --floor  the functions whose list has the model lifted, played with it standing on the floor (the orchestrator,
 //      30 December 2026: the 42022's steering stayed at its end on the floor only, where no test looked). Which: onFloor
 //      in pull-home.ts. As the check's run on the floor (scripts/on-floor.ts), what the list has to stay is not asked.
-//      Its records are in data/viewer-floor, a report only: no verdict reads them, the gate's close prints them.
+//      Its records are in data/viewer-floor, a report only: no verdict reads them, the gate's close prints them. They may
+//      be a runner's, each with the machine's name (madeOn).
 //      No roll, and no frames measured again.
 //   … --no-pull  without part B's pulls home after each way (see pull-home.ts; on by default).
 //   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the

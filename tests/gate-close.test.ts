@@ -253,7 +253,7 @@ describe('what the sweep finds on the floor', () => {
   const lifted = { 'sets/9-1.json': set('9-1', [works, works]), 'viewer/9-1.json': swept('9-1', [['shown', fps(60)], ['shown', fps(60)]]) };
   const went = [0, 50, 0.9];
   const stuck = [{ by: 'straight', home: 0.02 }];
-  const floor = { set: '9-1', commit: 'abc1234', functions: [
+  const floor = { madeOn: 'linux-pc: its verdicts count', set: '9-1', commit: 'abc1234', functions: [
     { function: 1, verdict: 'shown', B: [{ control: 'p177 59443', drags: [{ kind: 'round', amount: 1.5, home: { out: went, pulls: stuck, again: { out: went, pulls: stuck } } }] }] },
     { function: 2, verdict: 'not shown', why: 'B: no listed part moved by hand' },
   ] };
@@ -261,11 +261,20 @@ describe('what the sweep finds on the floor', () => {
   it('is printed as a report, against what the sweep shows lifted', () => {
     const lines = sweepSection(played, without).join('\n');
     expect(lines).toContain('ON THE FLOOR (a report only): 2 functions that the sweep plays lifted, played at abc1234.');
-    expect(lines).toContain('9-1 fn 2: not shown: B: no listed part moved by hand');
-    expect(lines).toContain('9-1 function 1: p177 does not come back from 1 of 1 places, not pulled back before');
+    expect(lines).toContain('9-1 fn 2: not shown: B: no listed part moved by hand (on linux-pc)');
+    expect(lines).toContain('9-1 function 1: p177 does not come back from 1 of 1 places, not pulled back before (on linux-pc)');
     expect(sweepSection(without, without).join('\n')).toContain('ON THE FLOOR: not played.');
+  });
+  it('names the main machine where a record names none', () => {
+    const { madeOn, ...own } = floor;
+    expect(sweepSection(records({ ...lifted, 'viewer-floor/9-1.json': own }), without).join('\n')).toContain('9-1 fn 2: not shown: B: no listed part moved by hand (on the main machine)');
   });
   it('is read by no verdict: the other sections say the same with it as without it', () => {
     for (const section of [checkSection, framesSection, locomotionSection, greenSection]) expect(section(played, without)).toEqual(section(without, without));
+    expect(playSection(played, without, [])).toEqual(playSection(without, without, []));
+    expect(menuSection(played, without, null, null)).toEqual(menuSection(without, without, null, null));
+    const ownLines = (lines: string[]) => lines.slice(0, lines.findIndex((l) => l.startsWith('ON THE FLOOR')));
+    expect(ownLines(sweepSection(played, without))).toEqual(ownLines(sweepSection(without, without)));
+    expect(ownLines(sweepSection(played, without)).length).toBeGreaterThan(2);
   });
 });

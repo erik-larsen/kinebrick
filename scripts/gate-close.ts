@@ -114,26 +114,29 @@ export function checkSection(now: Records, then: Records): string[] {
   return [`Now: ${count(now)}.`, `At the ref: ${count(then)}.`, ...listed('Functions with another result', results), ...listed('The same result by another cause', causes), ...listed('Sets with another number of functions (what is said of them by number, here and below, may be of two different functions)', lists)];
 }
 
-// Whether a hand brings each control back (see pull-home.ts).
-function pullsHome(now: Map<string, any>, then: Map<string, any>): string[] {
+// Whether a hand brings each control back (see pull-home.ts). `ends`: what each line of a set's record ends with.
+function pullsHome(now: Map<string, any>, then: Map<string, any>, ends = (_: any) => ''): string[] {
   const pulls: PullLines = { none: [], aimed: [], second: [], notMade: [] };
   for (const [set, record] of now) {
     const lines = pullLines(set, record, then.get(set));
-    for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind]);
+    for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind].map((l) => l + ends(record)));
   }
   return (Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind]));
 }
 
-// The functions that the sweep plays lifted, played on the floor as well (sweep.ts --floor). A report only.
+// The functions that the sweep plays lifted, played on the floor as well (sweep.ts --floor). A report only. These records may be
+// a runner's, which no other in data/ is (the orchestrator, 30 December 2026), so each finding names its machine: `madeOn`,
+// which the dispatcher writes. A finding is a lead, played on the main machine's page before anyone acts on it.
 function floorLines(now: Records, then: Records): string[] {
   const rows = [...now.floor].flatMap(([set, record]) => record.functions.map((f: any) => ({ set, f })));
   if (!rows.length) return ['ON THE FLOOR: not played.'];
   const commits = [...new Set([...now.floor.values()].map((r) => r.commit))].join(', ');
+  const on = (record: any) => ` (on ${record.madeOn ? String(record.madeOn).split(':')[0] : 'the main machine'})`;
   const fails = rows.filter(({ set, f }) => f.verdict !== 'shown' && verdictOf(now, set, f.function) === 'shown');
   return [
-    `ON THE FLOOR (a report only): ${some(rows.length, 'function')} that the sweep plays lifted, played at ${commits}.`,
-    ...listed('Shown lifted, not on the floor', fails.map(({ set, f }) => `${set} fn ${f.function}: ${f.verdict}${f.why ? `: ${short(String(f.why))}` : ''}`)),
-    ...pullsHome(now.floor, then.floor),
+    `ON THE FLOOR (a report only): ${some(rows.length, 'function')} that the sweep plays lifted, played at ${commits}. A finding from a runner is a lead: play it on the main machine first.`,
+    ...listed('Shown lifted, not on the floor', fails.map(({ set, f }) => `${set} fn ${f.function}: ${f.verdict}${f.why ? `: ${short(String(f.why))}` : ''}${on(now.floor.get(set))}`)),
+    ...pullsHome(now.floor, then.floor, on),
   ];
 }
 
