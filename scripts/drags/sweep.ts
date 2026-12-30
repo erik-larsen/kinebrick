@@ -146,7 +146,8 @@ const listed = args.includes('--listed');
 // --back (decision 502): after each of part B's ways, one stroke back, and the control's distance from
 // where B began kept as the drag's `back`. Off by default: nobody judges it, and it nearly doubled part
 // B's time. Not in the mode (decision 474), as it turns no verdict (proved on six sets).
-const strokeBack = args.includes('--back');
+const strokeBack = true; // TRIAL
+const FLOOR: number = 0; // TRIAL: pulls what the list lifts on the floor
 // Decision 506: part B waits after each pointer move until the viewer has worked it off (see
 // MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
 // 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
@@ -172,7 +173,7 @@ const modeDiffers = (set: string): string | null => {
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
   return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
-const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
+const only: Set<string> | null = new Set<string>(FLOOR ? ["42022-1 1", "42036-1 5", "42037-1 3", "42037-1 4", "42038-1 1", "42056-1 5", "42063-1 1", "42083-1 8", "42107-1 5", "42112-1 2", "8081-1 7", "8208-1 1", "8448-1 5", "8810-1 1", "8826-1 1", "8838-1 1", "8849-1 3", "8880-1 7", "9392-1 1", "9392-1 5"] : ["42078-1 11", "42083-1 9", "8859-1 4", "42055-1 9", "42114-1 3", "42069-1 6", "42108-1 4", "8110-1 5", "8285-1 14", "42111-1 6", "42043-1 18", "8448-1 6", "42125-1 6", "42077-1 4", "42077-1 7", "42056-1 3", "42043-1 7", "42096-1 4", "8289-1 6", "8868-1 5", "42053-1 4", "8865-1 6", "42066-1 7", "8002-1 1", "42110-1 12", "8865-1 5", "42063-1 5", "8273-1 6", "42054-1 10", "8851-1 2", "9392-1 4", "42021-1 2", "42102-1 3", "42063-1 1", "42063-1 4", "42004-1 3", "42075-1 5", "8868-1 6", "852-1 2", "42121-1 1", "8837-1 2", "42107-1 6", "42040-1 7", "8257-1 6", "8845-1 2", "8838-1 3", "8270-1 4", "42068-1 6", "42080-1 3", "8840-1 3", "42057-1 3", "8865-1 11", "42032-1 2", "42032-1 3", "42004-1 9", "42075-1 7", "8849-1 3", "8810-1 2", "8854-1 8", "8851-1 3", "42042-1 6", "42076-1 5", "8464-1 7", "42036-1 3", "8868-1 7", "42060-1 6", "42113-1 3", "8002-1 3", "8049-1 5", "42077-1 5", "42107-1 3", "8832-1 2", "8838-1 2", "8855-1 2", "42049-1 3", "8257-1 2", "42043-1 16", "42109-1 3", "8820-1 2", "42065-1 5"]);
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
 // A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
 // 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
@@ -407,9 +408,9 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && !FLOOR && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
       if (aOnly) {
-        const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
+        const why = await untrusted(file, listed && !FLOOR && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
       }
     } catch (e) {
@@ -654,7 +655,7 @@ async function sweepSpring(file: string, fn: any, g: any, fnKey: string): Promis
 // the control stopped; else not shown, with why.
 async function sweepHangs(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
   progress(`${fnKey} hangs`);
-  const v = own(await open(file, `option=weight&rpm=${HANGS_RPM}${listed && fn.lifted ? '&lifted=1' : ''}`));
+  const v = own(await open(file, `option=weight&rpm=${HANGS_RPM}${listed && !FLOOR && fn.lifted ? '&lifted=1' : ''}`));
   await collisionsReady(v);
   const control = refOf([fn.control].flat()[0]).part;
   const hanging = (fn.hangs as string[]).map((ref) => refOf(ref).part);
@@ -718,7 +719,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
     const t0 = Date.now();
     try { return await job; } finally { time[key] += (Date.now() - t0) / 1000; }
   };
-  const v = own(await timed('open', open(file, listed && fn.lifted ? 'lifted=1' : '')));
+  const v = own(await timed('open', open(file, listed && !FLOOR && fn.lifted ? 'lifted=1' : '')));
   await timed('collisions', collisionsReady(v));
   v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
   const B: { part: string; seen: boolean; closeView?: CloseView; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
@@ -790,7 +791,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   // How far A asked each control to turn, by the joint's way ([its + way, its - way], as the check's
   // record turned): the most B's strokes in that way go (see keepTurning).
   const askedA = new Map<string, number[]>();
-  const settings = listed && fn.lifted ? 'lifted=1' : '';
+  const settings = listed && !FLOOR && fn.lifted ? 'lifted=1' : '';
   // The model opened, the list's first steps done, and (--listed) what it says is held frozen.
   const prepare = async (ref: string, noteLimits: boolean) => {
     const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
@@ -1146,7 +1147,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const was = most.get(ref) ?? [0, 0];
       most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
     };
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number; wayOff?: number | null }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number; wayOff?: number | null; pulls?: Record<string, any> }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][], at: false | HandReading = false) => {
@@ -1292,15 +1293,54 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // one ended, used to show): one stroke the other way, and the control's distance from where
         // B began, in LDU and degrees, as `back`; null where the control can't be taken again. With --back
         // only (decision 502); without it, no stroke back and no `back`.
+        // TRIAL: the hand takes the control again where the let-go left it, and pulls it back in three ways, each from
+        // that same place: `now`, against the way its grabbed point goes as it stands now; `old`, against the way out's
+        // own direction on the screen; `path`, along the way back that the grabbed point takes, no further than it came.
+        // Each of [LDU, degrees, radians of its joint, or LDU along its slide] with its sign: `out` from the way's
+        // beginning to where it stood when taken again, `home` the pull from there.
         let back: [number, number] | null = null;
-        if (strokeBack && (await v.aim(control))) {
-          await v.press();
-          if (w.kind === 'round') await v.turn(control, -w.amount);
-          else await v.push(-dx, -dy);
-          const [b] = await v.moved([control], bStart, -1, 'release');
-          back = [b.ldu, b.degrees];
+        const pulls: Record<string, any> = {};
+        const [far] = await v.moved([control], [before[0], before[before.length - 1]], -1);
+        const startJoints = start;
+        const signed = async (from: [number, number][], released: boolean) => {
+          const now = new Map(await jointsNow(released));
+          const by = new Map(from.map(([joint, angle]) => [joint, (now.get(joint) ?? NaN) - angle]));
+          const tells = whichTells([...by.keys()], (joint) => Math.abs(by.get(joint)!));
+          return tells < 0 ? null : [tells, by.get(tells)!];
+        };
+        const outBy = await signed(startJoints, false);
+        pulls.out = [far.ldu, far.degrees, outBy];
+        if (strokeBack && (far.ldu >= 2 || far.degrees >= 2)) {
+          await v.page.evaluate(() => { const k = (window as any).kinebrick; (window as any).sweepEnd = { snap: k.kin.snapshot(), mech: k.mech }; });
+          // The first follows the let-go with nothing between, as a person's would; the two others from the place kept.
+          for (const how of ['now', 'old', 'path']) {
+            const there = how === 'now' || await v.page.evaluate(() => {
+              const k = (window as any).kinebrick;
+              const e = (window as any).sweepEnd;
+              if (k.mech !== e.mech) return false;
+              k.kin.restore(e.snap);
+              k.setup.onMoved();
+              return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
+            });
+            if (!there) { pulls[how] = 'read afresh'; continue; }
+            if (!(await v.aim(control))) { pulls[how] = 'not taken'; continue; }
+            const from = await v.where([control]);
+            const fromJoints = await jointsNow();
+            const at = how === 'now' && w.kind === 'along' ? await wayAtGrab(v, control) : null;
+            const points = how === 'path' ? await wayHome(v, control, startJoints) : null;
+            if ((how === 'now' && w.kind === 'along' && !at) || (how === 'path' && !points)) { pulls[how] = 'no such way'; continue; }
+            const t = Date.now();
+            await v.press();
+            if (points) await v.follow(points);
+            else if (at) await v.push(-Math.sign(w.amount) * HAND_PUSH * at[0], -Math.sign(w.amount) * HAND_PUSH * at[1]);
+            else if (w.kind === 'round') await v.turn(control, -w.amount);
+            else await v.push(-dx, -dy);
+            const [h] = await v.moved([control], from, -1, 'release');
+            const [left] = await v.moved([control], [before[0], before[before.length - 1]], -1, 'release');
+            pulls[how] = { home: [h.ldu, h.degrees, await signed(fromJoints, true)], left: [left.ldu, left.degrees, await signed(startJoints, true)], ms: Date.now() - t };
+          }
         }
-        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
+        drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), pulls, ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await turnedSince(start)) ?? 0) * 180) / Math.PI);
@@ -1467,6 +1507,34 @@ async function wayAtGrab(v: Viewer, control: number): Promise<[number, number] |
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return len > 1 ? ([(b[0] - a[0]) / len, (b[1] - a[1]) / len] as [number, number]) : null;
   }, { control, x, y });
+}
+
+// The points on the screen along which the grabbed point goes as the control turns (or slides) back on its own joint
+// to where it stood at `start`; null where that joint did not turn or slide, or the pointer is not on it.
+async function wayHome(v: Viewer, control: number, start: [number, number][]): Promise<[number, number][] | null> {
+  const [x, y] = v.pointer();
+  return v.page.evaluate(({ control, x, y, start }) => {
+    const k = (window as any).kinebrick;
+    const { kin, mech } = k;
+    const body = mech.bodyOf[control];
+    const hit = k.interaction.hitAt(x, y);
+    const link = kin.parentLink(body);
+    if (!hit || !link || mech.bodyOf[hit.part] !== body) return null;
+    const was = start.find(([joint]) => joint === link.joint);
+    const joint = mech.joints[link.joint];
+    if (!was || joint.kind !== 'revolute') return null;
+    const home = was[1] - kin.jointAngles[link.joint];
+    if (Math.abs(home) < 0.01) return null;
+    const P = kin.poses[joint.bodyA === body ? joint.bodyB : joint.bodyA];
+    const sign = joint.bodyA === body ? -1 : 1;
+    const from = joint.from.clone().applyMatrix4(P);
+    const axis = joint.to.clone().applyMatrix4(P).sub(from).normalize();
+    const r = k.setup.renderer.domElement.getBoundingClientRect();
+    return Array.from({ length: 25 }, (_, i) => {
+      const q = hit.point.clone().sub(from).applyAxisAngle(axis, (sign * home * (i + 1)) / 25).add(from).applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(k.setup.camera);
+      return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height] as [number, number];
+    });
+  }, { control, x, y, start });
 }
 
 // The drags a person makes on a control (decision 329): round its middle on the screen, each way,

@@ -28,6 +28,8 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // The same along `points` on the screen.
+  follow(points: [number, number][]): Promise<void>;
   // Where aim() last put the pointer, in pixels: the point a press grabs.
   pointer(): [number, number];
   // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
@@ -553,6 +555,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       let caught = true;
       for (let i = 1; i <= 20; i++) {
         await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
+        caught = await caughtUp();
+      }
+      await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
+    },
+    async follow(points) {
+      let caught = true;
+      for (const [x, y] of points) {
+        await page.mouse.move(x, y);
         caught = await caughtUp();
       }
       await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
