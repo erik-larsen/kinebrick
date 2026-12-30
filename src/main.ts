@@ -53,10 +53,10 @@ import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from 
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
-import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
+import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
+import { ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
-import { ropesOf } from './inference/ropes.ts';
 import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
@@ -245,6 +245,9 @@ const PLAY_NOW = 'Ready to play: drag a part';
 // How long one slice of building the collision test's search trees in idle time takes at most, in
 // ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
 const PREPARE_SLICE = 8;
+// How many of the card's rows have their reading made ahead at a time (see readRowsAhead): half of what is kept
+// (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than four such rows.
+const ROWS_AHEAD = 6;
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -754,7 +757,8 @@ async function start() {
   const keptPass = await keptPairs(keptName, keptKey);
   const touching = keptPass?.all ? keptTouching(keptPass.near) : touchingFrom(shapes, startParts.map((p) => p.matrix));
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
-  touching.shapes = shapesFrom(shapes);
+  const ownShapes = new ShapesNoted(shapesFrom(shapes));
+  touching.shapes = ownShapes;
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE). The kept pins are for the model as loaded, with none
   // asked to slide (see isLoaded).
@@ -838,6 +842,8 @@ async function start() {
     history.replaceState(null, '', address());
   };
   let pinWorker: Worker | null = null;
+  let helperMayStart = false; // once the first collision pass has its answer (see startPinWorker)
+  let helperReady = false; // told to get ready for questions about pins (see readRowsAhead)
   let asked = 0;
   const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | null) => void>();
   // Started once the first collision pass has its answer (see read), so the two helpers don't
@@ -854,13 +860,13 @@ async function start() {
       // The helper asks what loose parts touch as built (see pinWorker.ts): from the shapes here, in
       // slices as the collision test's trees are built (see prepareCollisions), so the page stays live.
       if (e.data.need) {
-        const { need, retry } = e.data;
+        const { need, shapes: asked, retry } = e.data;
         const worker = pinWorker;
         const built = startParts.map((p) => p.matrix);
         const slice = () => {
           if (!worker || pinWorker !== worker) return;
           if (touching.prepare && !touching.prepare(built, need, PREPARE_SLICE)) setTimeout(slice, 0);
-          else worker.postMessage({ touches: [...touching(built, need, true)], retry });
+          else worker.postMessage({ touches: [...touching(built, need, true)], shapes: asked && tellShapes(asked, ownShapes, shapes), retry });
         };
         slice();
         return;
@@ -869,18 +875,23 @@ async function start() {
       if (e.data.key !== undefined) {
         aside.delete(e.data.key);
         if (e.data.answer) keptReadings.keep(e.data.key, readingBack(e.data.answer, paths));
+        setTimeout(readRowsAhead, 0);
         return;
       }
       answers.get(e.data.ask)?.(e.data.pins, e.data.why);
       answers.delete(e.data.ask);
+      setTimeout(readRowsAhead, 0);
     };
     pinWorker.onerror = () => {
       pinWorker = null;
+      helperReady = false;
       aside.clear();
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed') } });
+    // What the parts touch as built, told at once where the kept collision pass has it; else the helper asks.
+    const touches = touching.prepare ? [] : [...touching(startParts.map((p) => p.matrix), startParts.map((_, i) => i), true)];
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed'), touches, shapes: tellShapes(ownShapes.noted(), ownShapes, shapes) } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
@@ -985,20 +996,43 @@ async function start() {
     readAsBuilt(new Map());
   };
   // Has the helper read the model as freeClutches will, with those clutches freed too, while the part
-  // kept turning is on its way to its end; kept for it when it comes (see readAside in readings.ts). Not
-  // a model with a rope, which is read from the parts' shapes: the helper has none.
+  // kept turning is on its way to its end; kept for it when it comes (see readAside in readings.ts). So
+  // too with the pins that Play on a row of the card will free (see readRowsAhead). The reading's key, and
+  // whether it was asked for now: not if it is kept or on its way already.
   const aside = new Set<string>(); // the keys of the readings asked for that haven't come
-  const readAhead = (clutches: number[]) => {
-    if (ropesOf(paths, roles).length) return;
-    const free = new Set([...readFree(), ...clutches]);
-    const given = keptForFree(clutches);
+  const readAhead = (more: number[]): { key: string; asked: boolean } => {
+    const free = readFree(more);
+    const given = keptForFree(more);
     const key = keyOfReading(parts, free, given);
-    if (keptReadings.has(key) || aside.has(key)) return;
+    if (keptReadings.has(key) || aside.has(key)) return { key, asked: false };
     startPinWorker();
-    if (!pinWorker) return;
+    if (!pinWorker) return { key, asked: false };
     aside.add(key);
     pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, given, lasting), key });
+    return { key, asked: true };
   };
+  let slipReading = ''; // the key of the one a slip clutch waits for, among them
+  // The readings that Play on the card's rows will need, made ahead by the helper one after another, so that
+  // a first click needn't wait for its own: 0.3 to 1.0 s of it on seven rows (29 December 2026). Planned
+  // afresh at each reading of the parts as loaded, as each row's differs with the pins free by then. Asked
+  // for one at a time, and none while a question about pins waits, as the helper answers in turn.
+  let rowsAhead: number[][] | null = null; // the pins of each still to ask for; null: not planned yet
+  function readRowsAhead() {
+    if (!helperMayStart || aside.size || answers.size) return;
+    if (mechanisms && !slid.size && isLoaded(parts)) {
+      rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
+      const pins = rowsAhead.shift();
+      if (pins) {
+        if (!readAhead(pins).asked) setTimeout(readRowsAhead, 0); // known already: the next, in a task of its own
+        return;
+      }
+    }
+    // Then the helper gets ready for questions about pins (see pinWorker.ts).
+    if (pinWorker && !helperReady) {
+      pinWorker.postMessage({ ready: true });
+      helperReady = true;
+    }
+  }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
   const showSlid = () => {
@@ -1194,7 +1228,8 @@ async function start() {
   // partObjects already there.
   const isLoaded = (placed: PlacedPart[]) => !slid.size && placed.every((p, i) => p === startParts[i]);
   // The pins a reading has free: those freed, and those that hold again (see read).
-  const readFree = () => (freed.size || holding.size ? new Set([...freed, ...holding, ...turnsAsLoaded]) : freed);
+  // With `more` pins freed too, for a reading made ahead.
+  const readFree = (more: number[] = []) => (freed.size || holding.size || more.length ? new Set([...freed, ...holding, ...more, ...turnsAsLoaded]) : freed);
   // The kept pins of such a reading are kept by the pins freed alone.
   const keptForFree = (more: number[] = []) => {
     const pins = new Set([...freed, ...holding, ...more]);
@@ -1217,6 +1252,8 @@ async function start() {
     mech = known ?? keptReadings.mechanism(keyOfReading(parts, free, given), () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
+    rowsAhead = null;
+    setTimeout(readRowsAhead, 0);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1338,7 +1375,9 @@ async function start() {
         collisions!.setNear(tested, new Set(near.map(([a, b]) => pairNumber(a, b, n))), placedAt, partMatrices());
         prepareCollisions();
         collisionNote.textContent = '';
+        helperMayStart = true;
         startPinWorker();
+        setTimeout(readRowsAhead, 0);
       };
       collisionNote.textContent = 'Finding the parts that touch as built: until then, a drag or a motor isn\u2019t stopped where parts meet.';
       // The pairs tested beside the page, or on it if no helper can be started.
@@ -1965,8 +2004,8 @@ async function start() {
     pinsToShift,
     freePins: (pins: number[], forMotor = false) => freePins(pins, forMotor ? rowPlaying() : -1),
     freeClutches,
-    readAhead,
-    readingAhead: () => aside.size > 0,
+    readAhead: (clutches) => void (slipReading = readAhead(clutches).key),
+    readingAhead: () => aside.has(slipReading),
     slideOnAxle,
     slidOut: () => afterSlide(),
     unslideOnAxle,
