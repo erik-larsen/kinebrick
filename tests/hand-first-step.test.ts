@@ -7,42 +7,59 @@ import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/col
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { likeParts, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 
-// A step of a hand's turn that only the whole of meets a contact, every half the solver closed on it by having gone, is
-// tried again in two halves (turnOwed in src/interaction.ts). The 42022's steering knob on the floor, pulled to its end at
-// -0.90 radian, let go and pulled back, met p61 on p200 a whole step on, closed on it and stood there for good. In two
-// half steps it comes to the same place and meets nothing. Held at its middle and beside its axle.
+// A drag's first turn step that is refused at a contact is tried again in two halves (turnOwed in src/interaction.ts). The
+// 42022's steering knob on the floor, pulled to its end at -0.90 radian, let go and pulled back, met p61 on p200 a whole step
+// on, closed on it and stood there for good. In two half steps it comes to the same place and meets nothing. Held 20 LDU
+// beside its axle: held on it, a pull has no way of its own. And the way of a pull is worked out before the press: asked
+// after it, the solver leaves a loose part 2e-15 LDU off, and the step no longer counts as the drag's first.
 
 const KNOB = 177;
 const HOT_ROD = 'omr/42022-1 Hot Rod.mpd';
 const [WIDTH, HEIGHT] = [1200, 900];
 const page = globalThis as any;
-const was = { document: page.document, window: page.window, requestAnimationFrame: page.requestAnimationFrame };
-afterAll(() => Object.assign(page, was));
+const was = { now: performance.now, document: page.document, window: page.window, requestAnimationFrame: page.requestAnimationFrame };
+afterAll(() => {
+  performance.now = was.now;
+  Object.assign(page, { document: was.document, window: was.window, requestAnimationFrame: was.requestAnimationFrame });
+});
 
 const there = existsSync(HOT_ROD) && existsSync('ldraw/parts');
-it.skipIf(!there).each([['its middle', 0], ['a point 20 LDU beside its axle', 20]] as const)("the 42022's knob, held by %s and let go at its end, is pulled back", async (_, off) => {
+it.skipIf(!there).each([[177], [175]])("the 42022's knob, held 20 LDU beside its axle at p%i and let go at its end, is pulled back", async (part) => {
   const { text, mech, kin, parts } = await loadModel(HOT_ROD, true);
   const nothing = () => {};
   const flashed: [number, number][] = []; // the parts shown as stopping the hand
   const listeners = new Map<string, ((e: any) => void)[]>();
-  const frames: (() => void)[] = [];
+  const frames: ((now: number) => void)[] = [];
+  // A clock of its own: a turn takes 18 ms and a frame at least 17, whatever the machine.
+  let clock = 0;
+  performance.now = () => clock;
+  let within = 0;
+  const turnJoint = kin.turnJoint;
+  kin.turnJoint = function (...args) {
+    within++;
+    try {
+      return turnJoint.apply(this, args);
+    } finally {
+      if (--within === 0) clock += 18;
+    }
+  };
   const element = () => ({ addEventListener: nothing, style: {}, textContent: '', offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: WIDTH, height: HEIGHT }) });
   const canvas = { ...element(), setPointerCapture: nothing, releasePointerCapture: nothing, hasPointerCapture: () => false, addEventListener: (type: string, f: (e: any) => void) => listeners.set(type, [...(listeners.get(type) ?? []), f]) };
   page.document = { getElementById: element };
   page.window = { addEventListener: nothing, innerWidth: WIDTH, innerHeight: HEIGHT };
-  page.requestAnimationFrame = (f: () => void) => frames.push(f);
+  page.requestAnimationFrame = (f: (now: number) => void) => frames.push(f);
 
-  // Where on the knob the hand holds it, in the knob's own coordinates.
+  // Where on the knob the hand holds it, in that part's own coordinates.
   const { joint } = kin.parentLink(mech.bodyOf[KNOB])!;
   const axis = mech.joints[joint].to.clone().sub(mech.joints[joint].from).normalize();
-  const held = new Vector3().setFromMatrixPosition(parts[KNOB].matrix).addScaledVector(new Vector3(0, 1, 0).cross(axis).normalize(), off).applyMatrix4(parts[KNOB].matrix.clone().invert());
-  // The model as drawn: only the knob has a shape, a small block there.
+  const held = new Vector3().setFromMatrixPosition(parts[part].matrix).addScaledVector(new Vector3(1, 0, 0).cross(axis).normalize(), 20).applyMatrix4(parts[part].matrix.clone().invert());
+  // The model as drawn: only the part held has a shape, a small block there.
   const model = new Group();
   parts.forEach((_, i) => {
     const object = new Group();
     object.matrixAutoUpdate = false;
     object.userData.partIndex = i;
-    if (i === KNOB) {
+    if (i === part) {
       const block = new Mesh(new BoxGeometry(2, 2, 2));
       block.position.copy(held);
       object.add(block);
@@ -57,7 +74,7 @@ it.skipIf(!there).each([['its middle', 0], ['a point 20 LDU beside its axle', 20
     ldrawSpace.updateMatrixWorld(true);
   };
   place();
-  const point = () => held.clone().applyMatrix4(model.children[KNOB].matrixWorld);
+  const point = () => held.clone().applyMatrix4(model.children[part].matrixWorld);
   const camera = new PerspectiveCamera(45, WIDTH / HEIGHT, 1, 1e5);
   camera.position.copy(point()).add(new Vector3(-0.9, 0.5, 1).normalize().multiplyScalar(900));
   camera.lookAt(point());
@@ -112,7 +129,9 @@ it.skipIf(!there).each([['its middle', 0], ['a point 20 LDU beside its axle', 20
     const pointer = (k: number) => [0, 1].map((c) => start[c] + ((to[c] - start[c]) / long) * way * 7.5 * k);
     const work = async () => {
       for (let k = 0; frames.length && k < 200; k++) {
-        frames.splice(0).forEach((f) => f());
+        const before = clock;
+        frames.splice(0).forEach((f) => f(clock));
+        clock = Math.max(clock, before + 17);
         await new Promise((r) => setImmediate(r));
       }
     };
