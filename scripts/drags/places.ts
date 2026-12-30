@@ -116,9 +116,10 @@ export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], 
   return may.map((m, k) => there[k] && (m || (turned && there[0])));
 };
 
-// The controls that the page has turned home since this was last asked, as they barred the way of what a first step set
-// (kinebrick.turnedHome, see src/first-steps.ts; none on a page that keeps no such account).
-export const turnedHome = '(() => { const all = [...(window.kinebrick.turnedHome ?? [])]; window.kinebrick.turnedHome?.clear(); return all; })()';
+// The controls that the page turned home before the row now playing, as they barred the way of what a first step set
+// (kinebrick.turnedHome, which the page empties as the next putting back begins: see src/first-steps.ts; none on a page
+// that keeps no such account).
+export const turnedHome = '[...(window.kinebrick.turnedHome ?? [])]';
 
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved
