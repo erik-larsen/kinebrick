@@ -764,6 +764,7 @@ async function start() {
   // asked to slide (see isLoaded).
   const slid = new Set(SLIDE.filter((p) => p < startParts.length));
   let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, slid.size ? null : keptFor(new Set(FREE.filter((p) => p < startParts.length))), slid, touching);
+  const loadedMech = mech; // the model as loaded, whatever is read after
   // Its meshes as built, which last in a model in use while the teeth are in each other (see findMeshes).
   const builtMeshes = meshNames(mech.gears, mech.meshes);
   // Those that last where the parts were last read: as built, or with those in force as the model was read where
@@ -2463,8 +2464,13 @@ async function start() {
     // A part slid on its axle back where it was built: turned back to its angle as loaded first where
     // it can't go as it stands (see uprightSteps in first-steps.ts), and asked to slide again, where its
     // step had left it read where it stood (afterSlide). Whether it went.
-    const unslide = async ({ control: part, by }: StepDone): Promise<boolean> => {
+    // And the holes it goes back into stand in line first (see holesInLineSteps).
+    const unslide = async ({ control: part, by, worked, held }: StepDone): Promise<boolean> => {
       if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE, by === undefined ? by : -by)))) return false;
+      let inLine = false;
+      const line = firstSteps.holesInLineSteps(viewerApi, loadedMech, part, worked ?? [], held ?? [], FIRST_STEP_SLICE);
+      const all = (function* () { inLine = yield* line; })();
+      if (!(await runInFrames(all)) || !inLine) return false;
       return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:
@@ -2519,6 +2525,7 @@ async function start() {
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
       done.own = own;
       if (!before) cardSet.steps.push(done);
+      if (f.slide) [done.worked, done.held] = [[...controls, ...(row.controls ?? []).map((c) => c.part)], row.held ?? []];
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
       const turned = before !== undefined && before.by === undefined;
       delete done.by;
