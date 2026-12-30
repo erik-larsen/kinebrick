@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
+import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, rowsNotPlaying, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
 
@@ -133,6 +134,12 @@ export function sweepSection(now: Records, then: Records): string[] {
       if (f.result === 'works' && verdict !== 'shown' && !holdOf(now, set, i + 1)) unheld.push(`${set} fn ${i + 1}: ${verdict}${isSpring(now, set, i + 1) ? ' (a spring function)' : ''}${why(set, i + 1)}`);
     });
   }
+  // Whether a hand brings each control back (see pull-home.ts).
+  const pulls: PullLines = { stay: [], second: [], later: [], notMade: [] };
+  for (const [set, record] of now.viewer) {
+    const lines = pullLines(set, record, then.viewer.get(set));
+    for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind]);
+  }
   // What the check itself finds of a held function: where that is not "works", the hold does nothing more.
   const found = (h: Hold) => {
     const f = resultsOf(now, h.set)[h.function - 1];
@@ -149,6 +156,7 @@ export function sweepSection(now: Records, then: Records): string[] {
     ...listed('Works by the check, not shown, no hold (each needs a hold or a mend)', unheld),
     ...listed(`Holds whose function is now shown (to lift; ${some(now.holds.length, 'hold')} in all)`, lift),
     ...listed('Holds of the ref that are gone here, their function still not shown', removed),
+    ...(Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind])),
   ];
 }
 
