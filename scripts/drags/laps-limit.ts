@@ -11,4 +11,7 @@ export const ownPlay = (kind: string): number => (kind === 'revolute' ? 0.35 : k
 
 export const PRINTED = 0.001;
 
+// Signed by the orchestrator (decision 424), 2026-12-30: "the laps test's bar for an open loop is the joint's own play,
+// on play or not, since the solver accepts any step within it; 0.001 is kept for a joint without play and as the line
+// above which an opening is printed by name".
 export const openLimit = (play: number): number => (play > 0 ? play : 0.001);
