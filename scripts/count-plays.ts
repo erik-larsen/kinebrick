@@ -3,7 +3,7 @@
 // nothing is timed: the clock goes on by one frame's length a frame.
 //
 //   npx tsx scripts/count-plays.ts --out counts.json [--tree <folder>] [--rows 42022/1,42037/4] [--frames 17,20,25,33]
-//                                  [--rpm own,60] [--seconds 10] [--share 1/4]
+//                                  [--rpm own,60] [--seconds 10] [--plain] [--share 1/4]
 //   npx tsx scripts/count-plays.ts --compare <before.json> <after.json>
 //
 // --tree plays the code of another checkout, which must have its own node_modules, ldraw and omr: every head is
@@ -24,7 +24,10 @@
 //     `together`, the model lifted, the parts held (startHeld in src/first-steps.ts) and the pins freed (`shift`);
 //   several controls: played in turn, one round each, as playInTurn in src/main.ts, by controlsInTurn, homeAgain and
 //     reachOf (src/row-controls.ts); a first control that shows all there is plays on by itself;
-//   the motor: setUpInteraction (src/interaction.ts) with `feel` on, so that it runs up to speed (FEEL in src/main.ts);
+//   the motor: setUpInteraction (src/interaction.ts) with `feel` on, so that it runs up to speed (FEEL in src/main.ts).
+//     The Play test (scripts/drags/panel.ts) opens the page with option=plain, which turns that off, and plays a row of
+//     several controls at 15 turns a minute and any other at 60 or its own speed where that is more: to hold a count
+//     against its records, give --plain and the row's speed there;
 //   what stops a part: blockedBy in src/main.ts: a part met, else an end of travel, else the ground; with grazes;
 //   the contacts (`new Collisions` in src/main.ts): the parts' shapes without hoses and paths, connected pairs and those
 //     face to face left out, `like`, `ignored`, `turning`, what stands in the way (data/obstacles.json), and the kept
@@ -108,7 +111,7 @@ const one = (x: number | null) => (x === null ? '-' : x.toFixed(1));
 const inWords = (p: Play) => p.error ? `${p.row}: NOT PLAYED: ${p.error}` :
   `${keyOf(p)}${p.card ? '' : ' (not on the card)'}: ${p.strokes} strokes, ${p.short} short (least ${one(p.shortest)}), ${p.jumps.length} jumps${p.jumps.length ? ` (${p.jumps.map(one).join(' ')})` : ''}, turns ${p.first.map(one).join('/')} then ${p.last.map(one).join('/')}${dies(p) ? ' DIES AWAY' : ''}${p.stop ? ` STOPS at frame ${p.stop.frame}: ${p.stop.why}` : ''}, open ${p.open.toFixed(3)}`;
 
-export async function count(tree: string, rows: string[], frames: number[], rpms: Play['rpm'][], seconds: number, done: (p: Play) => void, ways = [1, -1]) {
+export async function count(tree: string, rows: string[], frames: number[], rpms: Play['rpm'][], seconds: number, done: (p: Play) => void, ways = [1, -1], feel = true) {
   if (process.cwd() !== tree) process.chdir(tree);
   const from = <T>(path: string): Promise<T> => import(pathToFileURL(join(tree, path)).href);
   const three = await from<typeof import('three')>('node_modules/three/build/three.module.js');
@@ -214,7 +217,7 @@ export async function count(tree: string, rows: string[], frames: number[], rpms
           onMoved: () => { place(); moved(); }, onFreezeChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
           // Called as the motor turns back, among others.
           onMotorChanged: () => void (going && interaction.motorRunning() && play.turns.at(-1)!.push([turning, at()])),
-          feel: true, allowScrub: () => null, scrubLimit: 0, blockedBy,
+          feel, allowScrub: () => null, scrubLimit: 0, blockedBy,
           slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
           pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
         };
@@ -315,7 +318,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       plays.push(p);
       writeFileSync(file, `${JSON.stringify(plays, null, 1)}\n`); // each as it comes: a run cut short keeps what it has
       console.log(inWords(p));
-    });
+    }, [1, -1], !args.includes('--plain'));
     console.log(`${plays.length} Plays: ${plays.filter((p) => p.stop).length} stop, ${plays.filter((p) => p.short).length} with short strokes, ${plays.filter((p) => p.jumps.length).length} with jumps, ${plays.filter(dies).length} die away, ${plays.filter((p) => p.error).length} rows not played`);
   }
 }
