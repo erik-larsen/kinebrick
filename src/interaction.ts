@@ -53,7 +53,7 @@ import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
 import { carriedAlong } from './carriedAlong.ts';
 import { heldBack, type HeldPair, stepHoldingBack } from './heldBack.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
-import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
+import { legOver, newRound, room, toEnd, type Round, type Stops } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
@@ -715,11 +715,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // The air row playing (see AIR_WAIT_MS): its valve, the place it goes to, since when it has waited
   // for the air, and what it has done; `lastAir` keeps the last one's account after it stops.
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
-  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
+  type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; moved: boolean; once: boolean };
   // A control turned there and back, once (see Round in row-controls.ts), and what is called when it is back.
   // `ranInto`: whether something stood in its way, for what is said where it never moved. `paddle`: its check found
-  // that it steps a wheel (see letGoPaddle).
-  type MotorRound = { round: Round; done: () => void; ranInto?: boolean; paddle?: boolean };
+  // that it steps a wheel (see letGoPaddle). `stops`: what ended its first two legs.
+  type MotorRound = { round: Round; done: (stops: Stops) => void; stops: Stops; ranInto?: boolean; paddle?: boolean };
   let motorRound: MotorRound | null = null;
   let motorOnCard = false; // the part kept moving is a Mechanisms card row's, not one set going by hand
   // How far a card row's part turned on its joint has gone from where it began, where it has no round; and the
@@ -1699,7 +1699,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   // `once`: it goes there and back, once, as far as `reach` each way (see Round), and then `done` is called.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void; paddle?: boolean }): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: (stops: Stops) => void; paddle?: boolean }): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1781,7 +1781,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorHooks = null;
     motorPush = null;
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done, paddle: once.paddle } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done, stops: [], paddle: once.paddle } : null;
     motorOnCard = endless !== undefined;
     motorSlips = SLIP_BY_HAND && !motorOnCard;
     motorTogether = togetherBodies;
@@ -1798,7 +1798,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // away from rest, each the way it has more room, until each has gone half its travel or met its end,
   // or the push stops; then let go, and the springs bring it back, a settling step a frame
   // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
-  // control, and round again, until stopped.
+  // control, and round again, until stopped, or until a round moves nothing.
   function startSpring(controls: number[], shockParts: number[], once = false): string | null {
     const shocks = shockParts.flatMap((p) => {
       const b = s.mech.bodyOf[p];
@@ -1811,7 +1811,7 @@ export function setUpInteraction(s: InteractionSetup) {
     });
     if (!shocks.length) return 'This row names no shock absorber with a spring';
     setMotor(controls[0]);
-    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, once };
+    motorSpring = lastSpring = { controls, shocks, k: 0, phase: 'push', push: null, pushed: 0, idle: 0, rounds: 0, settled: 0, moved: false, once };
     s.onMotionStarted();
     return null;
   }
@@ -1831,6 +1831,10 @@ export function setUpInteraction(s: InteractionSetup) {
       if (run.k === 0) run.rounds++;
       // `once` (the sweep's judge): stopped as the round ends, every spring let settle.
       if (run.k === 0 && run.once) return setMotor(-1);
+      // A round in which neither a push nor the springs moved anything: the next would be the same (the 42124's front
+      // suspension, once its steering was turned, went round so for ever, marked as playing).
+      if (run.k === 0 && !run.moved) return endMotor(`Stopped: no push of ${run.controls.length > 1 ? 'these parts' : 'this part'} moves anything`);
+      if (run.k === 0) run.moved = false;
       run.phase = 'push';
       run.push = null;
       run.pushed = 0;
@@ -1838,7 +1842,10 @@ export function setUpInteraction(s: InteractionSetup) {
     if (run.phase === 'settle') {
       const went = kin.settleStep(Math.min(seconds, 1 / 20), allowed);
       run.settled++;
-      if (went > 0) s.onMoved();
+      if (went > 0) {
+        if (run.pushed === 0) run.moved = true; // else it may only give back what a push short of a step took
+        s.onMoved();
+      }
       run.idle = went > 0 ? 0 : run.idle + 1;
       if (kin.springTargets(1 / 30).length === 0 || run.idle >= 3) next();
       return;
@@ -1871,6 +1878,8 @@ export function setUpInteraction(s: InteractionSetup) {
     const { how, went } = mine.every(far) || run.pushed >= SPRING_PUSH_MOST ? { how: 'done', went: 0 } : pushAsFarAs(kin, body, push.grab, push.dir, SPRING_PUSH_STEP, allowed);
     if (went > 0) {
       run.pushed += went;
+      // Less than a step is none: a push that something bars goes on by a hair, up to it (see pushAsFarAs).
+      if (run.pushed > SPRING_PUSH_STEP * (1 - 1e-6)) run.moved = true;
       for (const sh of mine) sh.most = Math.max(sh.most, Math.abs(offset(sh)) / sh.length);
       s.onMoved();
       if (how === 'moved' && !mine.every(far)) return;
@@ -1957,7 +1966,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // take the model along, as the pointer's does. One that slides is pushed along its slide, as the check
   // pushes it (see ownSlide): the 8838's p225, half a front shock absorber, pushed away from the camera with
   // the shocks held still, steered the fork 68 degrees and never slid (function 2, gate 761).
-  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }, onFrame = false): string | null {
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: (stops: Stops) => void }, onFrame = false): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
@@ -2019,7 +2028,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent, row, alongSlide: slide >= 0 };
     setMotor(part);
     motorOnCard = onFrame;
-    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done, stops: [] } : null;
     s.onMotionStarted();
     return null;
   }
@@ -2268,6 +2277,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const largest = search && !again ? search.size * (1 + 1e-9) : steps.maxStep;
     let turned = 0;
     let blocked = false;
+    let met: [number, number] | null = null; // the parts that met
     // Whether it met the ground (a part against itself: see Collisions.belowGround), where the model may roll:
     // no end to remember.
     let grounded = false;
@@ -2281,7 +2291,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // was allowed, and read from the last call alone, the motor took the end it reached for being
       // stuck both ways, and stopped where it should have turned back (the 8854's steering, worm
       // and stabiliser feet, and a fifth of the panel's rows, once contact halving came in).
-      if (pair) blocked = true;
+      if (pair) [blocked, met] = [true, pair];
       return !pair;
     };
     // The frame's time in turns, the creep's with it and its holds' left out (worked out once, see
@@ -2450,14 +2460,16 @@ export function setUpInteraction(s: InteractionSetup) {
     // An end found now, on the way there: remembered, but only where something says that it is one (it met something, or
     // came to a dead point).
     const remember = () => {
-      if (!atKnown && motorMoved && !grounded && (blocked || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
+      if (atKnown || !motorMoved || grounded || !(blocked || atDeadPoint())) return;
+      motorEnds.note(s.kin, link.joint, way);
+      motorEnds.known(s.kin, link.joint, way)!.met = blocked ? met : null;
     };
     let done: (() => void) | null = null;
     if (motorRound && blocked) motorRound.ranInto = true;
     if (!motorRound) motorAt += turned;
     if (motorRound && legOver(motorRound.round, turned, short && !looksOn && (atKnown || blocked || atDeadPoint() || s.kin.scrubNeeded === null))) {
       if (short) remember();
-      done = roundTurns(motorRound, short);
+      done = roundTurns(motorRound, short, atKnown ? (motorEnds.known(s.kin, link.joint, way)?.met ?? null) : blocked && short ? met : null);
     } else if (short && !looksOn) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
       // came to a dead point), it turns back, as long as it got somewhere since it last did:
@@ -2583,9 +2595,11 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // A leg of a control's round is over (see Round): it turns back for the next one, or, back where it
   // began, what is to be called then. One that could not move at all stops, and says why.
-  // `stopped`: it could go no further, and had not just gone as far as its leg goes.
-  function roundTurns({ round, done, ranInto }: MotorRound, stopped: boolean): (() => void) | null {
+  // `stopped`: it could go no further, and had not just gone as far as its leg goes. `met`: the parts that met.
+  // One that ran into something both ways is done too, moved or not: its row says so, and goes on.
+  function roundTurns({ round, done, stops, ranInto }: MotorRound, stopped: boolean, met: [number, number] | null): (() => void) | null {
     if (round.leg < 3) {
+      stops[round.leg - 1] = { at: round.at, met };
       if (letGoPaddle(round.at, stopped)) round.at = 0;
       reverseMotor();
       motorReversed = false;
@@ -2593,7 +2607,7 @@ export function setUpInteraction(s: InteractionSetup) {
       motorTurnedBack = true;
       return null;
     }
-    if (round.way !== 0 && round.furthest > 1e-6) return done;
+    if ((round.way !== 0 && round.furthest > 1e-6) || (stops[0]?.met && stops[1]?.met)) return () => done(stops);
     endMotor(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`);
     return null;
   }
@@ -2630,6 +2644,7 @@ export function setUpInteraction(s: InteractionSetup) {
     let legDone = false;
     let stuck = false;
     let ranInto = false;
+    let met: [number, number] | null = null; // the parts it ran into something with
     // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
@@ -2652,7 +2667,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const { how, went } = pushOn(s.kin, body, push.grabStart, push, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
-          if (pair) noteLobe(pair);
+          if (pair) noteLobe((met = pair));
           return !pair;
         }, aim);
         moved += went;
@@ -2679,7 +2694,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (motorRound && legOver(motorRound.round, jointAt() - from, stuck && (ranInto || s.kin.scrubNeeded === null))) {
       const { round } = motorRound;
       if (round.leg === 3 && round.furthest <= 1e-6 && !motorRound.ranInto && grabAgain(push)) motorRound.round = newRound(round.reach, round.home);
-      else done = roundTurns(motorRound, stuck);
+      else done = roundTurns(motorRound, stuck, stuck && ranInto ? met : null);
     } else if (stuck) {
       if (motorMoved) {
         reverseMotor();
