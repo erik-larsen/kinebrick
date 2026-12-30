@@ -8,7 +8,7 @@
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
 
 import { Matrix4, Vector3 } from 'three';
-import { motorOutput } from './mechanism.ts';
+import { type Mechanism, motorOutput } from './mechanism.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { slideSteps, staysWhereSlid } from './slide.ts';
 
@@ -188,6 +188,85 @@ export function turnToUpright(k: any, part: number): number | null {
   const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
   return Math.abs(angle - upright) > BACK_TURN ? upright : null;
+}
+
+// How far apart, in LDU, the holes may stand that a slid part goes back into: with the 8270's legs left so that
+// they stood 0.18 apart every other row still went, and with 0.6 one did not.
+const HOLES_APART = 0.1;
+
+// How far apart the holes stand that a part slid out of goes back into: the most that any joint it has in the
+// model as loaded (`loaded`) would stand open with the part put back where it now hangs, a turn out of line
+// counted at a stud away.
+export function holesApart(k: any, loaded: Mechanism, part: number): number {
+  const now: Matrix4[] = k.matrices();
+  const built = (i: number): Matrix4 => k.parts[i].matrix;
+  const goesBack: Matrix4 = k.kin.poses[k.mech.bodyOf[part]];
+  // Where a part's body now is, unless the part has slid itself (the 8270's wheels, on the pins).
+  const poseOf = (p: number): Matrix4 | null => {
+    const pose: Matrix4 = k.kin.poses[k.mech.bodyOf[p]];
+    return pose.clone().multiply(built(p)).elements.every((x, e) => Math.abs(x - now[p].elements[e]) < 1e-3) ? pose : null;
+  };
+  const apart = (pose: Matrix4, from: Vector3, to: Vector3, along: boolean): number => {
+    const [a, b] = [from, to].map((v) => v.clone().applyMatrix4(goesBack));
+    const [c, d] = [from, to].map((v) => v.clone().applyMatrix4(pose));
+    const axis = b.sub(a).normalize();
+    const turned = 20 * d.sub(c).normalize().sub(axis).length();
+    const off = c.sub(a);
+    if (along) off.addScaledVector(axis, -off.dot(axis));
+    return Math.max(off.length(), turned);
+  };
+  const own = loaded.bodyOf[part];
+  // The parts of another body that its own body's parts sit in: each by itself, as what was one body as loaded may
+  // have come apart once the part was out.
+  const mates = (body: number): number[] => [...new Set(loaded.connections.flatMap(({ male, female }) =>
+    loaded.bodyOf[male] === own && loaded.bodyOf[female] === body ? [female] : loaded.bodyOf[female] === own && loaded.bodyOf[male] === body ? [male] : []))];
+  let most = 0;
+  for (const j of loaded.joints) {
+    if (j.bodyA !== own && j.bodyB !== own) continue;
+    for (const mate of mates(j.bodyA === own ? j.bodyB : j.bodyA)) {
+      const pose = poseOf(mate);
+      if (pose) most = Math.max(most, j.kind === 'ball' ? j.from.clone().applyMatrix4(goesBack).distanceTo(j.from.clone().applyMatrix4(pose)) : apart(pose, j.from, j.to, j.kind === 'slide'));
+    }
+  }
+  // And what it was fast to.
+  for (const c of loaded.connections) {
+    const other = c.male === part ? c.female : c.female === part ? c.male : -1;
+    if (other < 0 || loaded.bodyOf[other] !== own) continue;
+    const pose = poseOf(other);
+    if (!pose) continue;
+    const [here, there] = [goesBack, pose].map((m) => m.clone().multiply(built(part)));
+    most = Math.max(most, ...here.elements.map((x, e) => Math.abs(x - there.elements[e]) * (e >= 12 ? 1 : 20)));
+  }
+  return most;
+}
+
+// What must come before a part that a step slid goes back into its holes: they must stand in line again. Where
+// they do not, the row's own controls (`worked`) that the part held as loaded are turned back to their angle as
+// loaded, with the parts the row holds (`held`) held. The 8270's four lock pins (function 5) went back in beside
+// legs that the row had turned, which tied each leg to the chassis where it stood: every other row but the
+// slewing then stopped at once, "it's jammed" (gate 763's pairs, 29 December 2026). What moved a control and
+// leaves the holes in line stays as it is: the 42078's door stands open with its lock bars back down. Returns
+// false where they still do not stand in line after that.
+export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worked: number[], held: number[], slice: number): Generator<void, boolean> {
+  if (holesApart(k, loaded, part) <= HOLES_APART) return true;
+  const own = loaded.bodyOf[part];
+  let turned = false;
+  const near = new Set([own, ...loaded.joints.flatMap((j) => (j.bodyA === own ? [j.bodyB] : j.bodyB === own ? [j.bodyA] : []))]);
+  const frozen = (p: number) => k.kin.isFrozen(bodyAt(k, p));
+  const holds = held.filter((p) => !frozen(p));
+  for (const p of holds) if (!frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  try {
+    for (const control of worked) {
+      if (control === part || !near.has(loaded.bodyOf[control])) continue;
+      const link = k.kin.parentLink(bodyAt(k, control));
+      if (!link || k.mech.joints[link.joint].kind !== 'revolute') continue;
+      turned = true;
+      yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * Math.round(turnsOf(k, link.joint) / (2 * Math.PI)), null, slice);
+    }
+  } finally {
+    for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  }
+  return !turned || holesApart(k, loaded, part) <= HOLES_APART;
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does

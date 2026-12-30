@@ -1,0 +1,59 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
+import { runSteps } from '../src/pieces.ts';
+
+// Play on another row puts back what a row's first steps slid. Where the row's motor has turned one of the parts
+// that a lock pin goes back into, that part is turned back first (see holesInLineSteps in src/first-steps.ts).
+const ready = (set: string, fn: number) => existsSync('ldraw/parts') && existsSync(rowOf(set, fn).file);
+const inFrame = (k: any, part: number): number[] => k.kin.poses[0].clone().invert().multiply(k.matrices()[part]).elements.slice();
+const moved = (a: number[], b: number[]) => Math.max(...a.map((x, i) => Math.abs(x - b[i]) * (i >= 12 ? 1 : 20)));
+// A control turned as its row's motor turns it, `by` radians at most: how far it went.
+function turn(k: any, part: number, by: number): number {
+  const body = k.kin.whole(k.mech.bodyOf[part]);
+  const { joint } = k.kin.parentLink(body);
+  k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+  let went = 0;
+  for (let n = 0; n < Math.abs(by) / 0.025; n++) {
+    const step = k.kin.turnJoint(joint, Math.sign(by) * 0.025, () => k.setup.blockedBy() === null);
+    went += step;
+    if (Math.abs(step) < 1e-9) break;
+  }
+  k.kin.letGoAfterDrag();
+  return went;
+}
+const hold = (k: any, parts: number[]) => parts.map((p) => k.kin.whole(k.mech.bodyOf[p])).filter((b) => !k.kin.isFrozen(b)).forEach((b) => k.kin.toggleFreeze(b));
+
+describe('what a row slid first, put back for the next row', () => {
+  // Its outriggers (function 5): four lock pins, p88 to p91, the legs p73 and p75, the arms p64 and p65 held.
+  it.skipIf(!ready('8270-1', 5))("the 8270's lock pins go in with the legs back in line, and the other rows go", async () => {
+    for (const way of [1, -1]) {
+      const k: any = await firstStepsViewer(rowOf('8270-1', 5));
+      const parts = [73, 75, 88, 89, 90, 91];
+      const built = parts.map((p) => inFrame(k, p));
+      hold(k, [64, 65]);
+      runSteps(k.run(true));
+      hold(k, [64, 65]);
+      expect(Math.abs(turn(k, 73, way))).toBeGreaterThan(0.3);
+      expect(Math.abs(turn(k, 75, way))).toBeGreaterThan(0.3);
+      k.kin.unfreezeAll(); // what the row held is let go before its steps are undone
+      expect(runSteps(k.putBack([73, 75], [64, 65]))).toBe(true);
+      expect(k.kin.loopOpening().most).toBeLessThan(1e-3);
+      parts.forEach((p, i) => expect(moved(built[i], inFrame(k, p))).toBeLessThan(0.1));
+      // The controls of functions 2, 3, 6 and 8.
+      for (const control of [39, 33, 93]) expect(turn(k, control, 0.4)).toBeCloseTo(0.4, 6);
+    }
+  }, 120_000);
+
+  // Its door (function 12): p2631 and p2665, whose lock bars p2641 and p2675 go back down beside no hole.
+  it.skipIf(!ready('42078-1', 12))("the 42078's door stays open as its lock bars go back", async () => {
+    const k: any = await firstStepsViewer(rowOf('42078-1', 12));
+    const built = inFrame(k, 2631);
+    runSteps(k.run(true));
+    turn(k, 2631, 1);
+    const open = inFrame(k, 2631);
+    expect(moved(built, open)).toBeGreaterThan(20);
+    expect(runSteps(k.putBack([2631, 2665], []))).toBe(true);
+    expect(moved(open, inFrame(k, 2631))).toBeLessThan(0.1);
+  }, 120_000);
+});

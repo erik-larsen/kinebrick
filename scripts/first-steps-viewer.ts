@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
-import { shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { holesInLineSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -235,6 +235,27 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       nextSlide.wants(-1);
     }
   }
+  // The slid steps undone, the last first, as main.ts's prepareRow does it for the row played next (`unslide`,
+  // and unslideOnAxle). Whether each part went back.
+  function* putBack(worked: number[], held: number[]): Generator<void, boolean> {
+    for (const { part, by, slide } of [...steps].reverse()) {
+      if (!slide) continue;
+      yield* uprightSteps(k, part, 0.035, -by);
+      if (!(yield* holesInLineSteps(k, loaded, part, worked, held, 0.035))) return false;
+      if (!slid.has(part) && !setup.slideOnAxle(part)) return false;
+      slid.delete(part);
+      const back = kin.poses[0].clone().invert();
+      const moves = new Map<number, Matrix4>();
+      for (const i of mech.bodies[mech.bodyOf[part]].parts) {
+        const toBuilt = start[i].matrix.clone().multiply(parts[i].matrix.clone().invert());
+        const onFrame = back.clone().multiply(kin.poses[mech.bodyOf[i]]);
+        if (!toBuilt.equals(new Matrix4())) moves.set(i, onFrame.clone().multiply(toBuilt).multiply(onFrame.clone().invert()));
+      }
+      readAsBuilt(moves);
+    }
+    return true;
+  }
+  const loaded = mech;
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
@@ -243,7 +264,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),
-    steps, controls, kept, spent, count, slid, nextSlide, run,
+    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack,
   };
   return k;
 }
