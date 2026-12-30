@@ -147,7 +147,7 @@ const listed = args.includes('--listed');
 // where B began kept as the drag's `back`. Off by default: nobody judges it, and it nearly doubled part
 // B's time. Not in the mode (decision 474), as it turns no verdict (proved on six sets).
 const strokeBack = true; // TRIAL
-const FLOOR: number = 0; // TRIAL: pulls what the list lifts on the floor
+const FLOOR: number = 1; // TRIAL: pulls what the list lifts on the floor
 // Decision 506: part B waits after each pointer move until the viewer has worked it off (see
 // MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
 // 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
