@@ -23,6 +23,42 @@ export const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU o
 export const LEAST_SHARE = 0.4;
 export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >= MOVED ? Math.max(MOVED, LEAST_SHARE * a) : i === 0 ? MOVED : 0));
 
+// What stops a control both ways, asked of the page: its joint is turned each way from where it stands, as the page
+// turns it, and put back. The two pairs of parts that stop it (one part twice: the ground), or null where one way it
+// goes `far` or more (as `moved` counts it), where no contact stops it, or where it has no joint that turns.
+export const stopsOf = (part: number, far: number) => `(() => {
+  const k = window.kinebrick;
+  const body = k.firstSteps.stepBody(k, ${part});
+  const link = k.kin.parentLink(body);
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return null;
+  const was = k.kin.snapshot();
+  const at = () => k.kin.poses[link.parent].clone().invert().multiply(k.kin.poses[body]).elements.slice();
+  const from = at();
+  const went = () => Math.max(...at().map((x, i) => Math.abs(x - from[i]) * (i >= 12 ? 1 : 20)));
+  const pairs = [];
+  for (const way of [1, -1]) {
+    let pair = null;
+    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+    try {
+      for (;;) {
+        pair = null;
+        const turned = k.kin.turnJoint(link.joint, way * 0.025, () => (pair = k.setup.blockedBy()) === null);
+        if (went() >= ${far} || Math.abs(turned - way * 0.025) > 1e-9) break;
+      }
+      if (went() >= ${far} || !pair) return null;
+    } finally {
+      k.kin.letGoAfterDrag();
+      k.kin.restore(was);
+    }
+    pairs.push(pair);
+  }
+  return pairs;
+})()`;
+
+// Every part's place now, kept in the page under `name`, and where part b then stood against part a.
+export const keepPlaces = (name: string) => `((window.keptPlaces ??= {}).${name} = window.kinebrick.matrices().map((m) => m.clone()), null)`;
+export const keptPlace = (name: string, [a, b]: [number, number]) => `(() => { const at = window.keptPlaces.${name}; return at[${a}].clone().invert().multiply(at[${b}]).elements.slice(); })()`;
+
 // The part that `row`'s motor moves (a control of the row, or a part it lists to move) and that carries `part`, the
 // nearest first; -1 (the frame) where there is none.
 // Play on another row leaves it where the motor brought it (see row-settings.ts), so a control of the row's first

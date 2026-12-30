@@ -62,7 +62,7 @@ export type Menu = { models: { model: string; rows: { name: string; passes: bool
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
 // `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; error?: string }[] };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; why: string }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).

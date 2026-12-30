@@ -27,6 +27,10 @@
 // and offPlace in places.ts), or on the part that carries it of those the new row moves. Two things may go home as the
 // new row plays, to their places as loaded and nowhere else: what the earlier row left pressed on a spring, where the
 // new row works a spring (see springsOut), and what a part that its first steps slid out goes through (see lockedBy).
+// A verdict of its own, neither passed nor failed: "blocked by what the earlier row left", where each control that
+// comes short is stopped both ways by a contact, and one of the two is between parts that the earlier row had brought
+// to other places against each other. What a motor moved stays where it is, so that is the model's own way: the
+// 8245's row 2 rolls the buggy 106 LDU, to where its p38 stands in the way of row 8's arm p242 (30 December 2026).
 // The page must show the model asked for, and its card the rows expected: else the
 // model fails.
 //
@@ -57,7 +61,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
-import { carrierOf, leastWays, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut } from './places.ts';
+import { carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, stopsOf } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -182,9 +186,10 @@ async function controlsOf(page: Page, row: PanelRow): Promise<Seen[]> {
   return of;
 }
 
-// One switch: from `from` (playing, or paused) to `to`. `why` it fails, null where it passes; and how far each control of
+// One switch: from `from` (playing, or paused) to `to`. `why` it fails, null where it passes; `blocked`: what is in the new row's
+// way, where that is all that is wrong; and how far each control of
 // the new row went, of how far it goes when that row is played alone.
-async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<{ why: string | null; went: string }> {
+async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<{ why: string | null; blocked: string; went: string }> {
   // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
   // by right: the 42029's steering wheel, which its list says steers nothing, turns the steering
   // gear's upright axle): the switch may move it that much, and MOVED more.
@@ -235,6 +240,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   }
   // The earlier row's control and what it moves, as loaded, and which of them a part it slides out goes through.
   const watched: Seen[] = [[rows[from].control, -1], ...left];
+  await page.evaluate(keepPlaces('loaded'));
   const loadedAt = (await page.evaluate(placesOf(watched))) as number[][];
   const locked = (await page.evaluate(lockedBy(rows[from], watched.map(([p]) => p)))) as boolean[];
   await click(page, from);
@@ -252,6 +258,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // can't move its control between the reading and the click.
   const { at: [fromAt, ...rest], out } = (await page.evaluate(`(() => {
     document.querySelectorAll('${buttons}')[${to}].click();
+    ${keepPlaces('left')};
     return { at: ${placesOf([[rows[from].control, -1], ...controls, ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
   let toAt = rest.slice(0, controls.length);
@@ -317,8 +324,25 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
   const short = controls.flatMap(([p], k) => (toMoved[k] < least[k] ? [`p${p} by ${toMoved[k].toFixed(1)}, alone by ${alone[k].toFixed(1)}`] : []));
   const note = short.length || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return { why: why.length ? why.join('; ') : null, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
+  // What stops the controls that come short, with the row paused.
+  const inWay: string[] = [];
+  if (short.length && !unmarked) {
+    if ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].textContent.includes('⏸')`)) as boolean) await click(page, to);
+    await page.waitForTimeout(300);
+    for (const [k, [p]] of controls.entries()) {
+      if (toMoved[k] >= least[k]) continue;
+      const pairs = (await page.evaluate(stopsOf(p, least[k]))) as [number, number][] | null;
+      for (const pair of pairs ?? []) {
+        const [asLoaded, asLeft] = [(await page.evaluate(keptPlace('loaded', pair))) as number[], (await page.evaluate(keptPlace('left', pair))) as number[]];
+        if (moved(asLoaded, asLeft) < MOVED) continue;
+        inWay.push(`p${p} between ${pairs!.map(([a, b]) => `p${a} and p${b}`).join(', and ')}`);
+        break;
+      }
+    }
+  }
+  const blocked = short.length > 0 && inWay.length === short.length ? `blocked by what the earlier row left (${inWay.join('; ')})` : '';
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
 }
 
 const started = Date.now();
@@ -358,8 +382,9 @@ async function playModel(m: (typeof models)[number]) {
     const alones = new Map<number, Alone>();
     type Pair = [number, number, boolean];
     const play = async ([from, to, pause]: Pair, again: boolean) => {
-      const { why, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
-      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
+      const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
+      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked || 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
+      if (!why && blocked) (of.blocked ??= []).push({ from: rows[from].n, to: rows[to].n, why: blocked });
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why === null;
     };

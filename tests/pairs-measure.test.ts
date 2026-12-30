@@ -1,9 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut } from '../scripts/drags/places.ts';
+import { carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, stopsOf } from '../scripts/drags/places.ts';
+import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { motorRunPart } from '../src/mechanism.ts';
+import * as firstSteps from '../src/first-steps.ts';
 import { placements } from '../src/placed.ts';
 
 // What the card's switching test measures a first step's control against (scripts/drags/places.ts).
@@ -132,4 +134,31 @@ describe('how far the new row must work its controls', () => {
     expect(leastWays([0.3, 20])).toEqual([1, 8]);
     expect(leastWays([0])).toEqual([1]);
   });
+});
+
+describe('what the earlier row left in the way', () => {
+  // The 8245's row 2 rolls the buggy to where its p38 meets the arm p244, which row 8 turns at p242; the other way the
+  // arm stands at its own stop, p249, as loaded.
+  it.skipIf(!fileOf('8245-1'))('is one of the two contacts that stop a control, between parts it brought together', async () => {
+    const k: any = await firstStepsViewer({ file: `omr/${fileOf('8245-1')}`, steps: [], controls: [28] });
+    k.firstSteps = firstSteps;
+    k.kin.findGround(k.parts);
+    const page = { kinebrick: k };
+    const ask = (text: string) => new Function('window', `return ${text}`)(page);
+    expect(ask(stopsOf(242, 12))).toBeNull();
+    ask(keepPlaces('loaded'));
+    const body = k.kin.whole(k.mech.bodyOf[28]);
+    const { joint } = k.kin.parentLink(body);
+    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+    while (Math.abs(k.kin.turnJoint(joint, -0.025, () => k.setup.blockedBy() === null)) > 1e-9);
+    k.kin.letGoAfterDrag();
+    ask(keepPlaces('left'));
+    const before = k.matrices()[244].elements.slice();
+    const pairs = ask(stopsOf(242, 12)) as [number, number][];
+    expect(pairs).toEqual([[38, 244], [244, 249]]);
+    expect(moved(before, k.matrices()[244].elements)).toBeLessThan(1e-6); // asked, and left as it was
+    const broughtBy = pairs.map((pair) => moved(ask(keptPlace('loaded', pair)), ask(keptPlace('left', pair))));
+    expect(broughtBy[0]).toBeGreaterThan(50);
+    expect(broughtBy[1]).toBeLessThan(0.01);
+  }, 60_000);
 });
