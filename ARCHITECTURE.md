@@ -1475,6 +1475,7 @@ Browser-level tests for these paths can come later.
 | `scripts/check-functions.ts` | Works each set's functions and writes what happened into its `generated` (`npm run functions`; see [The function check](#the-function-check)) |
 | `scripts/check-pool.ts`, `scripts/pool-watch.ts`, `scripts/beside.ts` | The machine's pool and its quiet, the look for jobs that hang, and what else ran beside a measure (see [The function check](#the-function-check)) |
 | `scripts/runner/` | The test runners: `dispatch.ts` splits a run and collects its results, `runner.ts` does the work on the other computer, `transport.ts` connects the two, `compare.ts` holds a branch's records against others, and `viewer.ts` does so for the viewer's runs (see [Test runners](docs/test-runners.md)) |
+| `scripts/check-reads.ts` | Lists the files the function check reads by its imports, or says which of them differ between two commits (`npx tsx scripts/check-reads.ts <commit> <commit>`): a change that touches none of them, nor anything the check opens by its path, can't change a result |
 | `scripts/branch-check.ts`, `scripts/stored-readings.ts` | The helpers of the check on GitHub's machines (see [The branch check](docs/branch-check/README.md)) |
 | `scripts/readings.ts` | Keeps every reading of the mechanism a check asks for, with a digest of its answer, and makes them again to tell whether all come out the same (the check's `--skip`) |
 | `scripts/value-digest.ts` | A digest of any value the check works with, numbers to the last bit: the same digest for the same value |
