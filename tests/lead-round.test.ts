@@ -10,10 +10,11 @@ import { knobTurn } from '../src/turn.ts';
 // It works for one frame at a time, each `frameMs` long, and turns the wheel at most 0.2 radians in it. For its
 // first `searchMs` it looks for the pins that hold the wheel, and takes no notice of the pointer meanwhile.
 const RADIUS = 50;
-function wheelPage(frameMs: number, searchMs = 0) {
+// `rolls`: how far it rolls on the screen for each radian, against the circle the pointer is led on.
+function wheelPage(frameMs: number, searchMs = 0, rolls = 1) {
   let [time, turned, owed] = [0, 0, 0];
   let last: [number, number] = [RADIUS, 0];
-  const hub = (): [number, number] => [-turned * RADIUS, 0]; // it rolls the other way on the screen: y is up here
+  const hub = (): [number, number] => [-turned * RADIUS * rolls, 0]; // it rolls the other way on the screen: y is up here
   const ray = ([x, y]: [number, number]) => new Ray(new Vector3(x, y, 100), new Vector3(0, 0, -1));
   const frame = () => {
     time += frameMs;
@@ -34,6 +35,7 @@ function wheelPage(frameMs: number, searchMs = 0) {
       while (time < searchMs || Math.abs(owed) > 1e-9) frame();
       return true;
     },
+    turned: async () => turned,
   };
   let moves = 1;
   return { page, turned: () => turned + owed };
@@ -42,7 +44,7 @@ const start = { centre: [0, 0] as [number, number], from: 0, radius: RADIUS };
 
 test('a slow page turns the wheel as far as a fast one', async () => {
   const fast = wheelPage(1000 / 60);
-  expect(await leadRound(fast.page, start, 2, 144)).toBe(0);
+  expect((await leadRound(fast.page, start, 2, 144)).late).toBe(0);
   expect(Math.abs(fast.turned())).toBeGreaterThan(4 * Math.PI * 0.9);
   for (const slow of [wheelPage(100), wheelPage(500), wheelPage(1000 / 60, 4000)]) {
     await leadRound(slow.page, start, 2, 144);
@@ -50,7 +52,7 @@ test('a slow page turns the wheel as far as a fast one', async () => {
   }
 });
 
-test('led by the clock, the slow page loses turns: the wheel it is told of stands where it was', async () => {
+test('led by the clock, a page that looks for pins loses the turns, and one that is only slow does not', async () => {
   const byClock = (page: Page): Page => ({ ...page, takenIn: async () => true });
   const fast = wheelPage(1000 / 60);
   await leadRound(fast.page, start, 2, 144);
@@ -59,12 +61,32 @@ test('led by the clock, the slow page loses turns: the wheel it is told of stand
   expect(searching.turned()).toBe(0);
   const slow = wheelPage(500);
   await leadRound(byClock(slow.page), start, 2, 144);
-  expect(Math.abs(slow.turned() - fast.turned())).toBeGreaterThan(1);
+  expect(slow.turned()).toBeCloseTo(fast.turned(), 6);
+});
+
+test('a wheel turns as far as the pointer is led, however far it rolls on the screen meanwhile', async () => {
+  for (const rolls of [0, 0.5, 1, 2, 4]) {
+    const wheel = wheelPage(1000 / 60, 0, rolls);
+    const led = await leadRound(wheel.page, start, 2, 144);
+    expect(Math.abs(wheel.turned())).toBeCloseTo(4 * Math.PI, 1);
+    expect(led.most).toBeGreaterThan(0.9);
+    expect(led.most).toBeLessThan(1.1);
+    expect(led.turnedBack).toBe(false);
+  }
+});
+
+test('it says where a wheel turned back or ran on, though the pointer was led evenly one way', async () => {
+  const angles = [0, 0.1, 0.2, 0.7, 0.6, 0.7];
+  let i = 0;
+  const odd: Page = { hub: async () => [0, 0], moveTo: async () => {}, takenIn: async () => true, turned: async () => angles[i++] };
+  const led = await leadRound(odd, start, 5 / (20 * Math.PI), 5); // 0.1 radians at a move
+  expect(led.most).toBeCloseTo(5, 6);
+  expect(led.turnedBack).toBe(true);
 });
 
 test('it counts the moves a page did not take in', async () => {
-  const stuck: Page = { hub: async () => null, moveTo: async () => {}, takenIn: async () => false };
-  expect(await leadRound(stuck, start, 2, 12)).toBe(12);
+  const stuck: Page = { hub: async () => null, moveTo: async () => {}, takenIn: async () => false, turned: async () => null };
+  expect((await leadRound(stuck, start, 2, 12)).late).toBe(12);
 });
 
 test('a wheel driven round a circle was driven its whole way, though it ends where it began', () => {

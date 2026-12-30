@@ -681,8 +681,9 @@ async function wheel(page: Page, info: Info) {
       },
       moveTo: (x: number, y: number) => page.mouse.move(x, y),
       takenIn: () => page.evaluate(workedOff(MOVE_SETTLE_MS)) as Promise<boolean>,
+      turned: () => page.evaluate(`(() => { const k = window.kinebrick, link = k.kin.parentLink(k.mech.bodyOf[${w.part}]); return link ? k.kin.jointAngles[link.joint] : null; })()`) as Promise<number | null>,
     };
-    const movesLate = await leadRound(hand, { centre: [cx, cy], from: a0, radius: r }, hit.otherSide ? -2 : 2, 144);
+    const led = await leadRound(hand, { centre: [cx, cy], from: a0, radius: r }, hit.otherSide ? -2 : 2, 144);
     const caughtUp = await waitCaughtUp(page);
     await page.mouse.up();
     await page.waitForTimeout(300);
@@ -691,7 +692,7 @@ async function wheel(page: Page, info: Info) {
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(movesLate ? { movesLate } : {}), caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, drove: round(way.drove), wentRound: round(way.round), ...(led.late ? { movesLate: led.late } : {}), mostAtAMove: round(led.most), turnedBack: led.turnedBack, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius, way.drove)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }

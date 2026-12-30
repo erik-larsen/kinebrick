@@ -1,30 +1,58 @@
 // The pointer led round a wheel's hub, as a hand turns a knob, for the locomotion test's second way (b).
 
 // What the hand needs of the page: where the hub is drawn now, in pixels (null where it can't be said), to put the
-// pointer somewhere, and to wait until the page has worked off that move, however slow it is. `takenIn` says false
-// where the page had not done so within its own limit.
+// pointer somewhere, to wait until the page has worked off that move, however slow it is, and how far the wheel has
+// turned (radians, null where it can't be said). `takenIn` says false where the page had not done so within its own limit.
 export interface Page {
   hub(): Promise<[number, number] | null>;
   moveTo(x: number, y: number): Promise<void>;
   takenIn(): Promise<boolean>;
+  turned(): Promise<number | null>;
 }
 
-// Leads the pointer `turns` times round the hub in `moves` moves, `radius` pixels from it, from the angle `from`
-// (radians) on. The hub rolls on as the wheel turns, so each move is made round where it is drawn by then.
+// What came of it: how many moves the page did not take in within its limit; the most the wheel turned at one move, as a
+// multiple of what the pointer was led; and whether it ever turned back, though the pointer was led one way only.
+export interface Led {
+  late: number;
+  most: number;
+  turnedBack: boolean;
+}
+const BACK = 0.1; // of what the pointer is led in a move: less than that is no turning back
+
+// Leads the pointer round a wheel's hub for `turns` turns in `moves` moves, `radius` pixels from it, from the angle
+// `from` (radians) on. The hub rolls on as the wheel turns, and the hand goes on from where the pointer stands about it by
+// then: a move is the same small angle each time. Led round a circle that travels with the hub instead, the pointer was
+// carried along as well, and the page rightly took that way for turning too: the farther the hub had rolled, the more the
+// next move turned the wheel, and the farther it rolled. Led two turns, 141 wheels of 171 turned more than 15 radians,
+// one 105, and the 42099's now and then turned back, where a pixel decided which way round half a turn was.
 // Each move waits until the page has taken in the one before. Led by the clock instead, one move a frame, the
 // pointer went on while the page was still at work: a page that searched for the pins that hold a wheel took no
-// notice of the moves made meanwhile, and a hub that was still to roll was led round where it no longer was. What
-// was measured then was the computer's speed. Gives how many moves were not taken in within the page's limit.
-export async function leadRound(page: Page, start: { centre: [number, number]; from: number; radius: number }, turns: number, moves: number): Promise<number> {
+// notice of the moves made meanwhile. What was measured then was the computer's speed.
+export async function leadRound(page: Page, start: { centre: [number, number]; from: number; radius: number }, turns: number, moves: number): Promise<Led> {
+  const led: Led = { late: 0, most: 0, turnedBack: false };
+  const step = (turns * 2 * Math.PI) / moves;
+  let [x, y] = [start.centre[0] + start.radius * Math.cos(start.from), start.centre[1] + start.radius * Math.sin(start.from)];
+  let way = 0; // which way the wheel turned first
   await page.takenIn(); // what the press itself set going
-  let late = 0;
+  let before = await page.turned();
   for (let i = 1; i <= moves; i++) {
-    const angle = start.from + (turns * 2 * Math.PI * i) / moves;
-    const [x, y] = (await page.hub()) ?? start.centre;
-    await page.moveTo(x + start.radius * Math.cos(angle), y + start.radius * Math.sin(angle));
-    if (!(await page.takenIn())) late++;
+    const [hx, hy] = (await page.hub()) ?? start.centre;
+    const angle = Math.atan2(y - hy, x - hx) + step;
+    [x, y] = [hx + start.radius * Math.cos(angle), hy + start.radius * Math.sin(angle)];
+    await page.moveTo(x, y);
+    if (!(await page.takenIn())) led.late++;
+    const now = await page.turned();
+    if (now !== null && before !== null) {
+      const share = (now - before) / Math.abs(step);
+      led.most = Math.max(led.most, Math.abs(share));
+      if (Math.abs(share) > BACK) {
+        way ||= Math.sign(share);
+        if (Math.sign(share) !== way) led.turnedBack = true;
+      }
+    }
+    before = now;
   }
-  return late;
+  return led;
 }
 
 // Where a wheel's middle is and how its axle stands, in the ground's own coordinates (LDU, y down).
