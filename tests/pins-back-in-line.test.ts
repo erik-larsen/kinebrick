@@ -114,4 +114,24 @@ describe('what a row slid first, put back for the next row', () => {
       expect(moved(built, inFrame(k, 139))).toBeLessThan(0.5);
     }
   }, 120_000);
+
+  // Its two front doors (function 7), opened for the shell p1351, which its row then tilts with the pins 1434 and 1462
+  // freed. Up to 0.05 the shell stands in the way of the door p1235 (p1338 meets p1242), from 0.075 on no more.
+  it.skipIf(!ready('41999-1', 7))("the 41999's shell comes down before its doors close, where it stands in their way", async () => {
+    for (const [tilt, comesDown] of [[-0.01, true], [-0.05, true], [-0.1, false], [-0.3, false]] as const) {
+      const k: any = await firstStepsViewer(rowOf('41999-1', 7));
+      const built = [1190, 1235, 1351].map((p) => inFrame(k, p));
+      runSteps(k.run(true));
+      k.freePins([1434, 1462]);
+      const body = k.kin.whole(k.mech.bodyOf[1351]);
+      const { joint } = k.kin.parentLink(body);
+      k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+      expect(k.kin.turnJoint(joint, tilt, () => k.setup.blockedBy() === null)).toBeCloseTo(tilt, 6);
+      k.kin.letGoAfterDrag();
+      const tilted = inFrame(k, 1351);
+      expect(runSteps(k.putBack([1351], []))).toBe(true);
+      [0, 1].forEach((i) => expect(moved(built[i], inFrame(k, [1190, 1235][i]))).toBeLessThan(comesDown ? 0.5 : Infinity));
+      expect(moved(comesDown ? built[2] : tilted, inFrame(k, 1351))).toBeLessThan(0.1);
+    }
+  }, 120_000);
 });

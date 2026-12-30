@@ -290,23 +290,24 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
 // hood that its row opened, where that stands 0.025 to 0.15 radians open, and the 42031's boom (function 2), raised
 // first and then slewed, cannot come down over what it then stands above (30 December 2026).
 export function* goesHomeSteps(k: any, part: number, worked: number[], held: number[], slice: number): Generator<void, string | null> {
-  const { kin } = k;
-  const from = kin.snapshot();
+  const from = stepOffset(k, part);
   yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
   if (isBack(k, part)) return null;
   const inWay = worked.filter((control) => control !== part && movesApart(k, control, metGoingHome(k, part)));
+  // The step again once a control has come home, and not before: barred from the first, it would turn the other way (see
+  // shiftOrTurnFirstSteps).
+  const again = function* (): Generator<void, boolean> {
+    for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
+    if (!inWay.some((control) => isBack(k, control))) return false;
+    yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
+    return isBack(k, part);
+  };
   if (inWay.length) {
-    const home = function* () {
-      for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
-      yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
-    };
-    yield* home();
-    // The controls may be barred in their turn by the part, part of the way home: again, from where it stood.
-    if (!isBack(k, part) && k.kin === kin) {
-      kin.restore(from);
-      yield* home();
-    }
-    if (isBack(k, part)) return null;
+    if (yield* again()) return null;
+    // A control may be barred in its turn by the part, half way home: the 41999's shell by its door (function 7). Then
+    // the part goes out again to where it stood, and the control comes home past it.
+    yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
+    if (yield* again()) return null;
   }
   const met = metGoingHome(k, part);
   return !met ? '' : met[0] === met[1] ? `, where p${met[0]} meets the ground` : `, where p${met[0]} meets p${met[1]}`;
