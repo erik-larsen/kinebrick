@@ -15,6 +15,7 @@
 //       in the folder. For the sets named it also lists, by the ratchet's rules (see worseIn in
 //       ratchet.ts), what got worse since the branch was cut (see cutOf): what an earlier branch mended
 //       and preview doesn't have yet can't be lost unseen, not even by a branch that stores the loss.
+//       What preview itself changed since, and the branch merged in, is named but not counted (see lostSinceCut).
 //       (The others' records are preview's own: the ratchet itself holds the new ones against those.)
 //       Fails if a function's result differs, if one got worse, or if no record was made of a set named.
 //   npx tsx scripts/branch-check.ts compare <commit> [file]
@@ -285,6 +286,24 @@ export function cutOf(mine: string[], others: Map<string, Set<string>>): { commi
   return null;
 }
 
+// The function a line of the ratchet's is about ("42082-1 function 9"), or the set, for a line about how a model stands.
+const aboutOf = (line: string) => /^\S+ function \d+/.exec(line)?.[0] ?? line.split(':')[0];
+
+// What a set lost since the branch was cut, by four of its files: at the cut (`cut`), at the commit of preview that the
+// cut stood on (`under`), at the commit of preview that the branch stands on now (`preview`), and as just checked
+// (`now`). A branch that lives long merges preview again and again, and preview may have lowered a function for good
+// reason, by a hold: on 30 December 2026 the train branch was red on every push for the 42082's function 9 and the
+// 8865's function 11, which worked where another branch had been cut from it and are held at partly in preview since.
+// So a function that was no better at the cut than in the preview under it, and is no worse now than in the preview
+// under the branch, is `lowered`, not lost: the branch has only what preview gave it.
+export function lostSinceCut(cut: SetFile, under: SetFile | null, preview: SetFile | null, now: SetFile): { lost: string[]; lowered: string[] } {
+  const { worse } = worseIn(cut, now);
+  // A set that preview does not have is the branch's own.
+  if (!under || !preview) return { lost: worse, lowered: [] };
+  const ownOf = [...worseIn(cut, under).worse, ...worseIn(preview, now).worse].map(aboutOf);
+  return { lost: worse.filter((line) => ownOf.includes(aboutOf(line))), lowered: worse.filter((line) => !ownOf.includes(aboutOf(line))) };
+}
+
 // What got worse in these sets, by the records just made, since the branch was cut from another.
 function printSinceCut(folder: string, sets: string[]) {
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
@@ -300,17 +319,28 @@ function printSinceCut(folder: string, sets: string[]) {
     console.log('\nThe branch was cut from preview itself: what it lost stands below, against preview.');
     return;
   }
-  const worse = sets.filter((set) => existsSync(join(folder, `${set}.json`))).flatMap((set) => {
+  const [under] = git('merge-base', cut.commit, 'origin/preview');
+  const fileAt = (commit: string, set: string): SetFile | null => {
+    if (!git('ls-tree', '--name-only', commit, `${SETS_DIR}/${set}.json`).length) return null;
+    return JSON.parse(execFileSync('git', ['show', `${commit}:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
+  };
+  const worse: string[] = [];
+  const lowered: string[] = [];
+  for (const set of sets.filter((name) => existsSync(join(folder, `${name}.json`)))) {
+    const was = fileAt(cut.commit, set);
     // A set that the branch itself brought in has no record there.
-    if (!git('ls-tree', '--name-only', cut.commit, `${SETS_DIR}/${set}.json`).length) return [];
-    const was: SetFile = JSON.parse(execFileSync('git', ['show', `${cut.commit}:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
-    return worseIn(was, JSON.parse(readFileSync(join(folder, `${set}.json`), 'utf-8'))).worse;
-  });
+    if (!was) continue;
+    const found = lostSinceCut(was, fileAt(under, set), fileAt(left, set), JSON.parse(readFileSync(join(folder, `${set}.json`), 'utf-8')));
+    worse.push(...found.lost);
+    lowered.push(...found.lowered);
+  }
   const more = cut.branches.length > 3 ? ` and ${cut.branches.length - 3} more` : '';
   console.log(`\n#### Worse than where the branch was cut: ${worse.length}\n\nCut at ${cut.commit.slice(0, 9)}, which it shares with ${cut.branches.slice(0, 3).join(', ')}${more}. If that commit is one of this branch's own, another branch was cut from it since: what this branch lost before it stands only in the run of that commit.`);
-  if (!worse.length) return;
-  console.log(`\n${worse.map((line) => `- ${line}`).join('\n')}`);
-  process.exitCode = 1;
+  if (worse.length) {
+    console.log(`\n${worse.map((line) => `- ${line}`).join('\n')}`);
+    process.exitCode = 1;
+  }
+  if (lowered.length) console.log(`\nNot counted: ${lowered.length} that preview itself changed since then, from ${under.slice(0, 9)} to ${left.slice(0, 9)}, and that the branch has as preview has them:\n\n${lowered.map((line) => `- ${line}`).join('\n')}`);
 }
 
 // The records the branch stores for these sets held against those just made, in the folder.
