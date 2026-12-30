@@ -173,7 +173,7 @@ const modeDiffers = (set: string): string | null => {
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
   return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
-const only: Set<string> | null = new Set<string>(["42053-1 6", "42076-1 6", "42081-1 1", "42082-1 1", "42099-1 9", "8828-1 3"]);
+const only: Set<string> | null = new Set<string>(["42036-1 5", "42043-1 7", "42053-1 6", "42054-1 10", "42063-1 1", "42069-1 7", "42076-1 6", "42081-1 1", "42082-1 1", "42099-1 9", "8466-1 1", "8828-1 3", "8855-1 2", "9392-1 5"]);
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
 // A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
 // 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
@@ -1323,8 +1323,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         if (strokeBack && (far.ldu >= 2 || far.degrees >= 2)) {
           await v.page.evaluate(() => { const k = (window as any).kinebrick; (window as any).sweepEnd = { snap: k.kin.snapshot(), mech: k.mech }; });
           // The first follows the let-go with nothing between, as a person's would; the two others from the place kept.
-          for (const how of ['now', 'old', 'path']) {
-            const there = how === 'now' || await v.page.evaluate(() => {
+          for (const how of ['toward', 'now', 'old', 'path']) {
+            const there = how === 'toward' || await v.page.evaluate(() => {
               const k = (window as any).kinebrick;
               const e = (window as any).sweepEnd;
               if (k.mech !== e.mech) return false;
@@ -1336,14 +1336,18 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             if (!(await v.aim(control))) { pulls[how] = 'not taken'; continue; }
             const from = await v.where([control]);
             const fromJoints = await jointsNow();
-            const at = how === 'now' && w.kind === 'along' ? await wayAtGrab(v, control) : null;
+            // TRIAL: towards home by the control's own joint: the way its grabbed point goes as that joint turns, with the
+            // sign of the turn that is left, whichever way the hand went out.
+            const at = how === 'toward' || (how === 'now' && w.kind === 'along') ? await wayAtGrab(v, control) : null;
+            const homeward = how === 'toward' ? await turnLeft(v, control, startJoints) : 0;
             const points = how === 'path' ? await wayHome(v, control, startJoints) : null;
-            if ((how === 'now' && w.kind === 'along' && !at) || (how === 'path' && !points)) { pulls[how] = 'no such way'; continue; }
+            if ((how === 'toward' && (!at || !homeward)) || (how === 'now' && w.kind === 'along' && !at) || (how === 'path' && !points)) { pulls[how] = 'no such way'; continue; }
             const t = Date.now();
             await v.press();
             // The part that the press took hold of: another may lie under the pointer by then (the 8845's p6, by the runners' frames).
             const holds = await v.page.evaluate(() => (window as any).kinebrick.interaction.dragState()?.part ?? null);
             if (points) await v.follow(points);
+            else if (at && homeward) await v.push(Math.sign(homeward) * HAND_PUSH * at[0], Math.sign(homeward) * HAND_PUSH * at[1]);
             else if (at) await v.push(-Math.sign(w.amount) * HAND_PUSH * at[0], -Math.sign(w.amount) * HAND_PUSH * at[1]);
             else if (w.kind === 'round') await v.turn(control, -w.amount);
             else await v.push(-dx, -dy);
@@ -1519,6 +1523,16 @@ async function wayAtGrab(v: Viewer, control: number): Promise<[number, number] |
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return len > 1 ? ([(b[0] - a[0]) / len, (b[1] - a[1]) / len] as [number, number]) : null;
   }, { control, x, y });
+}
+
+// How far the control's own joint has still to turn to where it stood at `start`; 0 where it did not turn or is not told.
+async function turnLeft(v: Viewer, control: number, start: [number, number][]): Promise<number> {
+  return v.page.evaluate(({ control, start }) => {
+    const { kin, mech } = (window as any).kinebrick;
+    const link = kin.parentLink(mech.bodyOf[control]);
+    const was = link && start.find(([joint]) => joint === link.joint);
+    return was ? was[1] - kin.jointAngles[link.joint] : 0;
+  }, { control, start });
 }
 
 // The points on the screen along which the grabbed point goes as the control turns (or slides) back on its own joint
