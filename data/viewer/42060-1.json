@@ -261,7 +261,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 13
+      "seconds": 13,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -703,7 +708,12 @@
           "stops": []
         }
       ],
-      "seconds": 47
+      "seconds": 47,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -894,7 +904,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 8
+      "seconds": 8,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
@@ -1121,7 +1136,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 12,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 6,
@@ -1130,43 +1150,42 @@
         "result": "partly",
         "reason": "Under a hand the function is not shown apart from the boom: a push on the elbow's axle p287 moves the boom part p277, listed to stay, 39 and 18, while the arm's link p295 moves only 2.8 and 8.0 against it; the viewer's own turn does not turn this control (the sweep at 55ee538d, judged by hand, decision 359)."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 60.1,
-        "worst": 56.5,
-        "longestMs": 67,
-        "pressMs": 17,
-        "stallMs": 67,
-        "stallAt": 31,
+        "median": 60.7,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 1,
         "gaps200": 0,
-        "steps": 43,
-        "frames": 104,
+        "steps": 55,
+        "frames": 109,
         "seconds": 1.8,
-        "calib": 1.05,
-        "load": 4.7,
+        "calib": 1,
+        "load": 2.3,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T18:48:35.253Z",
-          "to": "2026-12-29T18:48:39.695Z",
+          "from": "2026-12-30T23:51:53.849Z",
+          "to": "2026-12-30T23:51:58.314Z",
           "load": [
-            4.8,
-            4.7
+            2.3,
+            2.3
           ],
           "jobs": [
-            "sweep 42065-1",
-            "42131-1 6, step part 0.5, cut-off 0.001"
+            "sweep 8049-1"
           ],
-          "othersSeconds": 8.5,
-          "othersCores": 1.9
+          "othersSeconds": 6.9,
+          "othersCores": 1.5
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 36
+        "ms": 49
       },
       "msOneCall": 0,
       "msNextCall": 0,
@@ -1185,7 +1204,7 @@
         {
           "control": "p287 59443",
           "way": 1,
-          "asked": 0.1,
+          "asked": 0.11,
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
@@ -1209,7 +1228,7 @@
         {
           "control": "p287 59443",
           "way": -1,
-          "asked": 0.2,
+          "asked": 0.21,
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
@@ -1239,40 +1258,39 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 60.1,
-            "worst": 56.5,
-            "longestMs": 67,
-            "pressMs": 17,
-            "stallMs": 67,
-            "stallAt": 31,
+            "median": 60.7,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 1,
             "gaps200": 0,
-            "steps": 43,
-            "frames": 104,
+            "steps": 55,
+            "frames": 109,
             "seconds": 1.8,
-            "calib": 1.05,
-            "load": 4.7,
+            "calib": 1,
+            "load": 2.3,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T18:48:35.253Z",
-              "to": "2026-12-29T18:48:39.695Z",
+              "from": "2026-12-30T23:51:53.849Z",
+              "to": "2026-12-30T23:51:58.314Z",
               "load": [
-                4.8,
-                4.7
+                2.3,
+                2.3
               ],
               "jobs": [
-                "sweep 42065-1",
-                "42131-1 6, step part 0.5, cut-off 0.001"
+                "sweep 8049-1"
               ],
-              "othersSeconds": 8.5,
-              "othersCores": 1.9
+              "othersSeconds": 6.9,
+              "othersCores": 1.5
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 36
+            "ms": 49
           },
           "shift": [],
           "drags": [
@@ -1289,7 +1307,7 @@
           ],
           "controlWent": [
             0,
-            7.65
+            11.72
           ],
           "moved": [
             "p288 42060 - 33299b",
@@ -1298,11 +1316,11 @@
           "went": {
             "p288 42060 - 33299b": [
               0,
-              7.65
+              11.72
             ],
             "p295 32524 against p277 32316": [
-              2.67,
-              7.66
+              4.09,
+              11.72
             ]
           },
           "staysWent": {
@@ -1314,6 +1332,7 @@
           "staysMoved": [],
           "stops": [
             "294/308",
+            "281/288",
             "159/294"
           ]
         }
@@ -1322,12 +1341,12 @@
       "stopsJudged": [
         {
           "control": "p287 59443",
-          "judged": "to compare with the booklet",
+          "judged": "stands",
           "byHand": true,
-          "why": "a travel of 0.2 rad or less each way, stopped at 7.65 degrees by hand (294/308, 159/294)"
+          "why": "stopped at 11.72 degrees by hand (294/308, 281/288, 159/294); kinds crank-and-link: arm"
         }
       ],
-      "stopVerdict": "not shown",
+      "stopVerdict": "shown",
       "byHand": {
         "stop": "not shown",
         "why": "the arm and bucket swing in and out, as the picture shows, far past 0.2 rad",
@@ -1336,8 +1355,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "why": "a collision stops a control: p287 59443: a travel of 0.2 rad or less each way, stopped at 7.65 degrees by hand (294/308, 159/294) (the arm and bucket swing in and out, as the picture shows, far past 0.2 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6182000.pdf#page=83)",
-      "seconds": 6
+      "seconds": 6,
+      "from": {
+        "commit": "c39fc35df",
+        "date": "2026-12-30T23:51:52.041Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 7,
@@ -1682,7 +1705,12 @@
           "stops": []
         }
       ],
-      "seconds": 34
+      "seconds": 34,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 8,
@@ -1916,7 +1944,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 14
+      "seconds": 14,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:47:13.415Z",
+        "machine": "darwin arm64"
+      }
     }
   ],
   "roll": {
@@ -1957,6 +1990,11 @@
     },
     "moved": 361.497,
     "caughtUp": true,
-    "ms": 4111
+    "ms": 4111,
+    "from": {
+      "commit": "6845be051",
+      "date": "2026-12-29T18:47:13.415Z",
+      "machine": "darwin arm64"
+    }
   }
 }
