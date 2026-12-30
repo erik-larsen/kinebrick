@@ -127,10 +127,22 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 - **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
-- **The order.** Play has a row only where the commit's own sweep record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So run Play on a commit that has the sweep's new records, and the other two on one that has both. The menu and the pairs are short, and by default stay on the main machine.
+- **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
 - **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. A set is stopped after 60 minutes, or after `--limit`.
 - **No software drawing.** Before it plays, the runner opens the viewer once and asks which graphics card draws it. Without a card, or without the browser, it plays nothing and says why.
 - **Nothing is left running.** When the job ends or is stopped, the runner ends its viewer and every browser. Where the runner's script itself is killed, the next job of any kind does so before it begins.
+
+### The order in a gate
+
+Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
+
+1. The locomotion test and the sweep go out, on the gate's commit.
+2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself, and committed.
+3. Play goes out, on that commit.
+4. Play's records are finished in `data/panel/` in the same way, and committed.
+5. The menu and the pairs are played, on that commit. They are short, and by default stay on the main machine.
+
+Before steps 3 and 5, look that the commit named holds the records of the step before. With older records nothing fails and the report says nothing of it: the rows are only missing. On 29 December 2026 all five went out on one commit with an older sweep and Play. The menu then left out 13 rows and the pairs 79 switches, and 11 of the gate's failures were among them.
 
 ### What the main machine plays itself
 
