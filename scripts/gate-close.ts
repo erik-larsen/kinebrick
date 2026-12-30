@@ -483,10 +483,11 @@ export function greenSection(now: Records, then: Records): string[] {
 
 // 8. The pairs of rows that the test calls blocked, by their records. To be read one by one, the new ones first: no fault
 // where a motor left the model so, but one where the two parts should never touch (one put back inside another). New
-// is one with a control or a contact that it did not have at the ref; how far the control went is no part of that.
+// is one with a control that it did not have at the ref, or with another two rigid pieces that meet, or that the earlier
+// row now left so; how far the control went is no part of that, nor which parts of the two pieces are named.
 export function blockedSection(now: Records, then: Records): string[] {
   const pairs = (r: Records) => new Map([...r.pairs].flatMap(([set, record]) => (record as Pairs).models.flatMap((m) => (m.blocked ?? []).map((b): [string, string] => {
-    const same = JSON.stringify([m.model, b.from, b.to, b.controls.map((c) => [c.control, c.stops.map((s) => `${[...s.met].sort().join(' ')} ${s.why}`).sort()])]);
+    const same = JSON.stringify([m.model, b.from, b.to, b.controls.map((c) => [c.control, c.stops.map((s) => `${[...s.of].sort().join(' ')}${s.why === 'left' ? ' left' : ''}`).sort()])]);
     return [same, `${set}: function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`];
   }))));
   const [is, was] = [pairs(now), pairs(then)];
