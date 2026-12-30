@@ -31,11 +31,11 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 
 - The two tracks run freely round their sprockets; nothing drives them. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it. (works)
 
-**2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1)**
+**2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer)**
 
 - The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket. (works)
 - The right XL motor drives the right track the same way, from the back: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the right rear sprocket. (works)
@@ -83,7 +83,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 - The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 - The idler sprockets and the eight white road wheels turn freely as the tracks run round them. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - The four track units roll; each pivots on its axle to follow the ground. (works)
 

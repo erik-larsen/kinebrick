@@ -37,9 +37,9 @@ describe('the Mechanisms panel rows', () => {
           const checked = record.generated?.functions?.[row.n - 1];
           const freedFor = [...new Set((checked?.freedFor ?? []).map((f: { pin: string }) => Number(f.pin.split(' ')[0].slice(1))))];
           expect(row.shift ?? []).toEqual(checked?.shiftPressed?.length ? checked.shiftPressed : freedFor);
-          // Pushed on Play where the check pushed it.
+          // Pushed on Play where the check pushed it, but for a paddle.
           const result = record.generated?.functions?.[row.n - 1];
-          expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0));
+          expect(row.pushed ?? false).toBe(result?.pushed?.[0] === true && !result.stepAsked);
           expect(row.control).toBe(partOf(Array.isArray(fn.control) ? fn.control[0] : fn.control!));
           // Its own row, in a group with the functions of the same control and play.
           expect(row.does).toBe(fn.does);
@@ -127,7 +127,7 @@ describe('the Mechanisms panel rows', () => {
     expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
   });
 
-  it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
+  it("pushes a control on the card where the check pushed it, but for a paddle", () => {
     const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
     // The nine rows played both ways. Pushed, no stop at the start: the 8832 fn2, 42096 fn4 and
     // 9392 fn4 played only so; the 8820 fn2 played both ways. (The ninth, the 8862 fn7, was pushed by
@@ -136,9 +136,11 @@ describe('the Mechanisms panel rows', () => {
     expect(rowOf('8862-1', 7)?.control).toBe(660);
     expect(rowOf('8862-1', 7)?.pushed).toBeUndefined();
     expect(rowOf('8862-1', 7)?.air).toBeTruthy();
-    // Turned, the check's push met a part at once one way: the 42055 fn9, 42062 fn7 and 42106 fn4
-    // played only so; the 8110 fn14 was too slow both ways, its freeze 4 s turned against 39 s pushed.
-    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['8110-1', 14]] as const) {
+    // The check's push met a part at once one way, and on 11 December 2026 the 42055 fn9, 42062 fn7 and
+    // 42106 fn4 played only turned. On 27 December all three played pushed, and the 42075 fn7 only so.
+    for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['42075-1', 7]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    // The check did not push the 8110 fn14; the 42056 fn3 is a pair of paddles.
+    for (const [set, n] of [['8110-1', 14], ['42056-1', 3]] as const) {
       expect(rowOf(set, n), `${set} fn${n}`).toBeDefined();
       expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBeUndefined();
     }

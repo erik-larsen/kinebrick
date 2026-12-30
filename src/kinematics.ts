@@ -1005,7 +1005,8 @@ export class Kinematics {
   // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
   private endSlack = END_CLOSE;
   endReached = false;
-  private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
+  // Where a turn last stopped at one (see turnJoint), and whether that turn was hurried (see inFull).
+  private deadPoint: { joint: number; way: number; angles: number[]; hurried: boolean } | null = null;
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
@@ -1106,7 +1107,10 @@ export class Kinematics {
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
   strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
 
-  constructor(mech: Mechanism, options: Partial<Options> = {}) {
+  // `standing`: made by another solver of the same mechanism to find something as built (see asBuilt). It
+  // stands on the ground, and its strings and air are, as that one's, and it is left as built: not settled
+  // on its tyres nor set on its rails, which closes the loops and asks for what is to be found.
+  constructor(mech: Mechanism, options: Partial<Options> = {}, standing: Kinematics | null = null) {
     this.options = { ...experiments, ...options };
     this.mech = mech;
     this.bodyCount = mech.bodies.length;
@@ -1124,6 +1128,11 @@ export class Kinematics {
     this.findCouplings();
     this.findMounts();
     this.reset();
+    if (standing) {
+      [this.contactTreads, this.hangingBears, this.slidersDown, this.strings] = [standing.contactTreads, standing.hangingBears, standing.slidersDown, standing.strings];
+      this.airHeld = new Map(standing.airAtStart?.map((j) => [j, 0]));
+      return;
+    }
     this.settleFooting();
     // The sliders still on the ground once the model has settled, each held at the height it then has.
     this.slidersDown = this.slidersDown.flatMap((s) => {
@@ -2151,6 +2160,7 @@ export class Kinematics {
   }
 
   private findMounts() {
+    const others = new Map<number, number[]>(); // what else each slides on
     for (const root of this.rootPoses.keys()) {
       if (this.frames.includes(root)) continue;
       const own = this.mech.joints.filter((j) => j.bodyA === root || j.bodyB === root);
@@ -2160,7 +2170,29 @@ export class Kinematics {
       // Or that only slides along one line, turning or not, in the holes of one or more (a loose
       // axle, such as the one through the tops of the 8865 Test Car's cylinder banks), on the
       // first of those: left standing in the world, it would come out of them as the car rolls.
-      else if (own.length > 0 && own.every((j) => j.kind === 'slide' && onOneLine(j, own[0])) && !geared) this.mounts.set(root, [...mounts][0]);
+      else if (own.length > 0 && own.every((j) => j.kind === 'slide' && onOneLine(j, own[0])) && !geared) {
+        this.mounts.set(root, [...mounts][0]);
+        others.set(root, [...mounts].slice(1));
+      }
+    }
+    // Two that slide on each other hang each on the other, round in a circle, and which model they are in could not be
+    // told (see modelOfRoot): one of them hangs on something else it slides on, if there is any, or else on nothing. The
+    // 855's pulley p503 and its axle, once the pulley is asked to slide along it, are held by nothing but their string.
+    const roundFrom = (root: number): number[] => {
+      const way: number[] = [];
+      let at = root;
+      for (; this.mounts.has(at) && !way.includes(at); at = this.rootOf(this.mounts.get(at)!)) way.push(at);
+      return this.mounts.has(at) ? way.slice(way.indexOf(at)) : [];
+    };
+    for (const root of [...this.mounts.keys()]) {
+      for (let round = roundFrom(root); round.length; round = roundFrom(root)) {
+        const out = round.flatMap((b) => (others.get(b) ?? []).filter((on) => !round.includes(this.rootOf(on))).map((on) => [b, on] as const))[0];
+        if (!out) this.mounts.delete(round[0]);
+        else {
+          this.mounts.set(out[0], out[1]);
+          others.set(out[0], others.get(out[0])!.filter((on) => on !== out[1]));
+        }
+      }
     }
   }
 
@@ -3799,35 +3831,27 @@ export class Kinematics {
     // The hanging tyres (see bearHangingTyres) count only in a drag where they bear (see bearsNow).
     if (this.hangingBears.length && !this.dragRolls()) {
       if (!this.keptSteeringHung) {
-        const all = this.contactTreads;
-        this.contactTreads = all.filter((i) => !this.hangingBears.includes(i));
-        try {
-          this.keptSteeringHung = this.steeringAsBuilt();
-        } finally {
-          this.contactTreads = all;
-        }
+        const built = this.asBuilt();
+        built.contactTreads = built.contactTreads.filter((i) => !built.hangingBears.includes(i));
+        this.keptSteeringHung = built.findSteeringBodies();
       }
       return this.keptSteeringHung;
     }
-    if (!this.keptSteering) this.keptSteering = this.steeringAsBuilt();
-    return this.keptSteering;
+    return (this.keptSteering ??= this.asBuilt().findSteeringBodies());
   }
   private keptSteeringHung: Set<number> | null = null;
-  private steeringAsBuilt(): Set<number> {
-    return this.asBuilt(() => this.findSteeringBodies());
-  }
-  // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
-  // cars on its rails, closing the loops, which asks for these again).
-  private asBuilt<T>(find: () => T): T {
-    const now = this.snapshot();
-    this.jointAngles = this.mech.joints.map(() => 0);
-    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
-    this.updatePoses();
-    try {
-      return find();
-    } finally {
-      this.restore(now);
-    }
+  // The model as built, in a solver of its own that no drag has touched: every joint at 0, nothing held
+  // but the loose pins, no working set. What is found once and kept for good is found in it, as it is the
+  // mechanism's, whatever first asks. Found in this solver, in the middle of the drag that asked first, it
+  // was that drag's: the 8859 Tractor's steering wheel sits on a loose mounting, its drag asked from within
+  // a working set of a few bodies, no steering was found, and none was held in any later drag.
+  // The loose pins (see loosePins.ts) are held as every drag holds them: free, their spin hides the
+  // steering of what hangs on them (the 8110 Unimog's and the 42082 crane's steering knuckles).
+  private asBuilt(): Kinematics {
+    const built = new Kinematics(this.mech, this.options, this);
+    if (this.options.loosePins) built.drag.loosePins = this.mech.loosePins ?? [];
+    built.syncHeldColumns();
+    return built;
   }
 
   // The bodies that steer and turn on no joint of the tree: a fork hung on ball joints alone (the
@@ -3841,7 +3865,7 @@ export class Kinematics {
       const tyred = new Set(this.mech.treads.map((t) => t.body));
       const balls = new Set(this.mech.joints.flatMap((j) => (j.kind === 'ball' ? [j.bodyA, j.bodyB] : [])));
       const roots = [...this.rootPoses.keys()].filter((b) => balls.has(b) && this.parentJoint[b] < 0 && !this.frames.includes(b) && !this.mounts.has(b) && !tyred.has(b));
-      this.keptSteeringRoots = roots.length ? this.asBuilt(() => this.findSteeringRoots(roots)) : [];
+      this.keptSteeringRoots = roots.length ? this.asBuilt().findSteeringRoots(roots) : [];
     }
     return this.keptSteeringRoots;
   }
@@ -3875,7 +3899,8 @@ export class Kinematics {
         // The shaft it is on turns in the frame, on the same line.
         return link.parent !== this.frameOf[b] && this.housing(b) === this.frameOf[b];
       });
-      this.keptSteeringOnShafts = forks.length ? this.asBuilt(() => this.wheeledAtLine(this.findSteeringRoots(forks))) : [];
+      const built = forks.length ? this.asBuilt() : null;
+      this.keptSteeringOnShafts = built ? built.wheeledAtLine(built.findSteeringRoots(forks)) : [];
     }
     return this.keptSteeringOnShafts;
   }
@@ -5912,7 +5937,7 @@ export class Kinematics {
     const s = this.mech.strings[string];
     const { circles, layout } = this.stringNow(s);
     const through = circles.findIndex((c) => !c.inside);
-    if (through <= 0) return layout.points;
+    if (through <= 0) return [...(s.before ?? []).map((p) => p.clone().applyMatrix4(this.poses[s.start!.body])), ...layout.points];
     // The stretch from the drum to the hole the layout begins at, in the drum's own plane.
     const axis = s.path.points[s.drum!.point].axis.clone().transformDirection(this.poses[s.drum!.mount]);
     const before = circles.slice(0, through + 1).map((c) => ({ ...c, inside: false, near: undefined }));
@@ -6197,7 +6222,10 @@ export class Kinematics {
       // In a motor's frame (see triesLeft), loops that three rounds have not brought to half of what the step left
       // are no step to take: it will be tried smaller.
       nearest = Math.min(nearest, biggest);
-      if (round >= 3 && this.triesLeft !== null && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) return last;
+      if (round >= 3 && this.hurried() && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) {
+        this.gaveUp = true;
+        return last;
+      }
       // One problem: a step that opened the loops more than a stud is no step to take, and is left
       // for turnJoint to refuse. The tiers' mix can close
       // what plain closing can't, and a wild step, closed so, kept what's free to go anywhere
@@ -8079,6 +8107,21 @@ export class Kinematics {
   // several that go, and the finer search for an end is the check's. Only once the motor has moved that way: a
   // turn that starts against something may need every way there is to go on.
   triesLeft: number | null = null;
+  // Whether such a turn asks for its way on nearly as any other turn does, but for the count of its refused steps: its
+  // loops closed however slowly they come (see closeLoopsRounds), the whole mechanism asked in steps of the usual size
+  // where the working set ends short, a refused step tried at half its size and not a quarter, and its steps growing
+  // again as it goes on. Set for the one frame that asks whether a place where nothing was met is an end at all.
+  // In four places a motor's turn still does less, in such a frame too, as they ask triesLeft alone: loops more than
+  // PLAY open are not closed on their firm rows (closeFirmRows); loops that stand open are not closed again with the
+  // model rolled least; after a smaller step the strayed joints are not held; and a hold that leaves the motion as it
+  // was is not tried. Look there first where a motor still turns back with nothing met.
+  inFull = false;
+  // Whether a hurried turn has given up closing its loops, as they came too slowly (see closeLoopsRounds), since this
+  // was cleared: wherever the same turn in full was seen to go on, it had.
+  gaveUp = false;
+  private hurried(): boolean {
+    return this.triesLeft !== null && !this.inFull;
+  }
   // The size of the step that was refused as they ran out (radians): how far on, at most, a finer search looks.
   triesEndedAt = 0;
   // The size of the last step refused, or taken again at half its size (radians): 0 if none was since it was cleared.
@@ -8624,8 +8667,8 @@ export class Kinematics {
       // the next frame looks on from there, on the set, whose steps cost a fraction of the whole mechanism's.
       // Only where the set goes no further in the least steps is the whole mechanism asked, from there, whether
       // it does. If so, the next frame goes on.
-      if (why === 'short' && this.triesLeft !== null && !ws!.lone && ws!.plays === undefined) {
-        if (this.triesLeft < 0) return turned;
+      if (why === 'short' && this.hurried() && !ws!.lone && ws!.plays === undefined) {
+        if (this.triesLeft! < 0) return turned;
         if (Math.abs(turned) <= 1e-12) this.restoreStepState(saved);
         this.ws = null;
         this.triesLeft = 0;
@@ -9234,11 +9277,13 @@ export class Kinematics {
   // `kept`: the motion the last turn found for this one's first step (see turnJoint); `keep` hears
   // the motion found for the step after this turn's last, if it ends with one.
   private turnJointNearOrigin(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number, kept: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean } | null = null, keep: (ahead: number[]) => void = () => {}): number {
-    // Stopped at a dead point already, and nothing has moved since: no further that way.
+    // Stopped at a dead point already, and nothing has moved since: no further that way. Not by a hurried turn's word
+    // where this one is not hurried: the 42113's motor, asked again in full from where a hurried turn had stopped, got
+    // that answer both ways, and stopped as jammed where either way was free.
     const dead = this.deadPoint;
-    if (dead && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
+    if (dead && (!dead.hurried || this.hurried()) && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
     const stop = (turned: number) => {
-      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
+      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), hurried: this.hurried() };
       return turned;
     };
     this.drag.springsFrom ??= this.springsAt();
@@ -9534,7 +9579,7 @@ export class Kinematics {
           for (const b of strayHeld) this.drag.held.delete(b);
           strayHeld = [];
           // In a motor's frame a quarter: each refused step costs as much as several that go.
-          most = this.triesLeft === null ? Math.min(most, Math.abs(step)) / 2 : Math.max(Math.min(most, Math.abs(step)) / 4, LEAST_TURN_STEP);
+          most = !this.hurried() ? Math.min(most, Math.abs(step)) / 2 : Math.max(Math.min(most, Math.abs(step)) / 4, LEAST_TURN_STEP);
           smaller = afterRefusal = true;
           if (this.piece) this.piece.most = most;
           continue;
@@ -9641,7 +9686,7 @@ export class Kinematics {
         }
         if (TRACE) trace({ event: 'stopped', joint, turned, why: notAllowed ? 'not allowed' : 'past a buffer' });
         this.restore(before);
-        if (!notAllowed) this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
+        if (!notAllowed) this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), hurried: false };
         break;
       }
       if (TRACE && played) trace({ event: 'played', joint });
@@ -9703,7 +9748,7 @@ export class Kinematics {
         }
         most /= 2;
         if (this.piece) this.piece.most = most;
-      } else if (smaller && this.triesLeft !== null) {
+      } else if (smaller && this.hurried()) {
         // A motor's frame goes a few steps on after a refused one, no bigger; the next frame looks on.
         if (++onAfter >= 4 && Math.abs(angle - turned) > 1e-12) {
           [this.triesLeft, this.triesEndedAt] = [-1, 8 * most];

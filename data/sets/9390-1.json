@@ -51,7 +51,19 @@
         "stays": [
           "p79 32140"
         ],
-        "note": "The hook hangs straight down from the boom's tip, as book 2 page 23 step 37 draws it (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=23)."
+        "note": "The hook hangs straight down from the boom's tip, as book 2 page 23 step 37 draws it (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=23).",
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "+x",
+          "part": "p97 30395",
+          "to": "above",
+          "source": "book 2 page 9 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=9), step 27: over the reel's top towards the boom; the page draws the string, not an arrow on the control: the way follows from the side of the reel it leaves",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws the string leaving the reel on this side and no arrow on the control; the way follows from that side; the file's reel agrees with the page; looked at by me: the page, and the file's reel beside it."
+          }
+        }
       },
       {
         "does": "A small gear on a friction axle pin on the boom's right meshes with the gear on the winch axle, so the winch turns stiffly and holds the hook where it's left.",
@@ -90,9 +102,9 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-25",
+    "date": "2026-12-29",
     "seconds": 2,
     "counts": {
       "works": 4,
@@ -194,7 +206,8 @@
             0.35
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.2,
+        "peak": 471
       },
       {
         "result": "works",
@@ -208,7 +221,7 @@
           {
             "p92 61510": [
               1,
-              1.68e-36
+              3.51e-31
             ],
             "p97 30395": [
               0,
@@ -224,6 +237,9 @@
           {
             "p97 30395": 11.5
           }
+        ],
+        "goes": [
+          11.5
         ],
         "back": [
           [
@@ -249,15 +265,16 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.3,
+        "peak": 471
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
-        "seconds": 0.2
+        "seconds": 0.1,
+        "peak": 471
       },
       {
         "result": "works",
@@ -323,16 +340,16 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.5,
+        "peak": 471
       }
     ],
-    "peak": 321,
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "c2b7c68d60a4b679c4e2f8fbeedfebdc3c2b52a424d83fa182834ef4ffb2f7be"
+      "plan": "functions",
+      "readings": "f5fc59365ea02f1a1f9223ae3dcde5cb249e56949ffbfd7f5045cb276d07923e"
     }
   }
 }

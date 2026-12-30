@@ -24,7 +24,7 @@
 // the axle are within the rope's diameter of each other. No reach of its own: the shapes say it.
 
 import { Box3, Matrix4, Vector3 } from 'three';
-import type { PlacedPart, PlacedPath, PathPoint } from '../ldr.ts';
+import { backwards, type PlacedPart, type PlacedPath, type PathPoint } from '../ldr.ts';
 import type { Joint } from '../mechanism.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
@@ -105,7 +105,7 @@ export function ropesOf(paths: PlacedPath[], roleList: Record<string, string>): 
     const points: PathPoint[] = [];
     const joins: number[] = [];
     chain.forEach(({ piece, forward }, n) => {
-      const own = forward ? pieces[piece].path.points : [...pieces[piece].path.points].reverse();
+      const own = forward ? pieces[piece].path.points : backwards(pieces[piece].path.points);
       // Where two pieces meet, one point: the meeting.
       if (n) joins.push(points.length - 1);
       points.push(...(n ? own.slice(1) : own).map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })));
@@ -213,7 +213,11 @@ export function leavesDrum(points: PathPoint[], { circle, rim }: Drum): { turns:
   const center = circle.center.clone().addScaledVector(axis, leave.clone().sub(circle.center).dot(axis));
   const radial = leave.clone().sub(center);
   const leaving = points[turns].center.clone().sub(leave);
-  const turn = Math.sign(axis.dot(radial.clone().cross(leaving))) || 1;
+  // Which way it is wound: the file's own curve says it at the last turn, where the file gives one. The
+  // 8285's string goes half a turn more round the back of its drum before it leaves: a straight line from
+  // its last point says the other way.
+  const way = points[turns - 1].along ?? leaving;
+  const turn = Math.sign(axis.dot(radial.clone().cross(way))) || 1;
   return { turns, circle: { circle: true, center, axis: axis.clone(), radius: radial.length(), turn } };
 }
 

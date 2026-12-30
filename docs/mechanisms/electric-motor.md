@@ -4,7 +4,7 @@ An electric motor drives the function. (Power.)
 
 First appears in 1989, in [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set): The motor at the back drives the four rear wheels through two rubber-band stages: a band from a half bush on the motor's shaft runs to the big wedge-belt wheel on the left, whose axle carries two half bushes, and two more bands run from those to the two wedge-belt wheels on the rear axle.
 
-Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 77 works, 4 partly, 1 no, 1 skipped, 5 not checked.
+Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 79 works, 3 partly, 1 skipped, 5 not checked.
 
 ## By decade
 
@@ -20,8 +20,8 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | 9V | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
-| PF XL | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 3 |
-| PF M | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 5 |
+| PF XL | 2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer) | 3 |
+| PF M | 2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer) | 5 |
 | PF | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 5 |
 | PF servo | 2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) | 1 |
 | PF L | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 4 |
@@ -50,7 +50,7 @@ Each detail by the set it first appears in.
 
 - *9V:* The 9V motor, switched at the battery box on the cab roof, runs the compressor: a rubber band from the motor turns a pulley on a crank, and the crank works a small pump on its pivot, feeding air to the four valves. (works)
 
-**2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1)**
+**2007, [8275 Motorized Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8275-1%20Motorized%20Bulldozer)**
 
 - *PF XL:* The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket. (works)
 - *PF XL:* The right XL motor drives the right track the same way, from the back: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the right rear sprocket. (works)
@@ -133,12 +133,12 @@ Each detail by the set it first appears in.
 - *M:* With the right lever set, the motor raises and lowers the landing gear: a worm on the right output turns a 24 tooth gear whose arms push links that fold the two main legs up into the wings, and a long rod forward folds the nose leg up into the nose. (works)
 - *M:* With the left lever set, the motor opens and closes the canopy, lowers the air brake under the fuselage and swivels the exhaust at the tail, all together: a worm on the left output turns a 24 tooth gear whose arms push links and long rods to all three. (partly)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *XL:* The XL motor drives all six wheels: through a 16 tooth gear it turns a centre differential, which drives a shaft forward to the front differential and a shaft back to the two rear differentials, and each wheel is driven through an 8 and 24 tooth gear pair in its portal hub. It's worked from the remote's left lever, with the drive/crane lever set to drive. (works)
 - *M:* The M motor steers the front wheels: through a 16 and 20 tooth gear, a 16 tooth clutch gear, an 8 tooth gear and a 24 tooth clutch gear it turns a shaft forward to a 12 tooth bevel gear on the steering rack, which turns both front portal hubs. It's worked from the remote's right lever, with the drive/crane lever set to drive. (works)
 - *XL:* In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
-- *XL:* In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (partly)
+- *XL:* In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (works)
 - *M:* In crane mode, the M motor winds the winch: its crane shaft drives up through the turntable's centre, over bevel gears in the boom's foot, to the winch reel's 24 tooth clutch gear, raising or lowering the hook. (works)
 - *M:* In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (works)
 
@@ -196,9 +196,9 @@ Each detail by the set it first appears in.
 - *XL:* With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (works)
 - *large angular:* The large angular motor at the front steers by bending the truck at its articulation: its two cranks push and pull two links on the rear half's hitch, swinging the front and rear halves about the upright hinge behind the cab. (partly)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
-- The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs. (no)
+- The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs. (works)
 - The rear motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns both rear half-axles, letting them turn at different speeds in a corner. (works)
 
 **2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1)**

@@ -8,8 +8,10 @@
 // A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
 // (measured first), the new row's control does (within WAIT_MS of the end of its first
-// steps, shift or pin search; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
-// click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
+// steps, shift or pin search; for a motor, the part it keeps turning; for a control on the frame, against the
+// part it moves against, see measuredAgainst), and the card marks the new row as the one playing from the
+// click on. Not covered: an earlier row whose control is itself on the frame. It is measured against the
+// frame, where it cannot move, so if such a row goes on after the switch, this test does not see it. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. A switch that fails is played once more, after the model's
 // others, and counts where it fails twice. Prints a line a switch and a sum; with --pairs it also writes
 // each set's record, which the green rule reads (see below).
@@ -19,7 +21,8 @@
 // new row lists, must stand where the earlier row left them (as its control must), each against the part
 // the list measures it against; and each control
 // the earlier row's first steps set, which the new row does not set or list, must be back at its
-// place as loaded. The page must show the model asked for, and its card the rows expected: else the
+// place as loaded: on the frame, or on the part that carries it, where the earlier row moved that (see carrierOf
+// and offPlace in places.ts). The page must show the model asked for, and its card the rows expected: else the
 // model fails.
 //
 //   npx tsx scripts/drags/switch.ts <viewer> [<set>... | <file>...] [--settings | --pairs] [--jobs <n>]
@@ -49,6 +52,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
+import { carrierOf, moved, offPlace, placesOf, type Seen } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -98,15 +102,7 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
 console.log(`${models.length} models with two rows or more`);
 for (const f of files) if (!models.some((m) => m.name === f)) console.log(`${f}: no set's record names this file, or its card lists fewer than two rows`);
 
-// Where parts are as the frame sees them, and how far one moved between two readings (as menu.ts counts it).
-// Where the part is, not its body's pose: where gears come into mesh the viewer reads the mechanism afresh
-// from where it stands (readWhereItIs in main.ts), and every body's pose then starts again from there. By
-// the pose, the 952's steering seemed to go back as its harrow was lowered onto its power take-off.
-// Each part with the part it is measured against (-1: the frame), as a row's list has them.
-type Seen = [number, number];
-const placesOf = (parts: Seen[]) => `(() => { const k = window.kinebrick; const at = k.matrices(); return ${JSON.stringify(parts)}.map(([p, against]) => (against < 0 ? k.kin.poses[0] : at[against]).clone().invert().multiply(at[p]).elements.slice()); })()`;
 const poseOf = async (page: Page, part: number, against = -1) => ((await page.evaluate(placesOf([[part, against]]))) as number[][])[0];
-const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
 const marked = (page: Page, i: number) => page.evaluate(([sel, k]) => (document.querySelectorAll(sel as string)[k as number] as HTMLElement).classList.contains('on'), [buttons, i] as const);
 const click = (page: Page, i: number) => page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
 // A part a row works or lists to move; each control of a row that works several in turn (the 42113's row 1
@@ -147,6 +143,18 @@ async function playFar(page: Page, control: number) {
     if (now < most - 0.02) return;
     most = Math.max(most, now);
   }
+}
+
+// The part a row's control is measured against: the frame (-1), or, where the control is itself on the frame and so
+// cannot move against it, what the Play test measures it against (see panel.ts): the part the list measures it
+// against, or else the first part, not on the frame, that a listed part moves against (the 8419's p212: its
+// switch failed at gate 762 on "the new row's control did not move").
+async function measuredAgainst(page: Page, row: PanelRow): Promise<number> {
+  const own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+  if (own) return own[1];
+  const onFrame = (part: number) => page.evaluate(`window.kinebrick.mech.bodyOf[${part}] === 0`) as Promise<boolean>;
+  if (await onFrame(row.control)) for (const [, a] of row.moves) if (a >= 0 && !(await onFrame(a))) return a;
+  return -1;
 }
 
 // One switch: from `from` (playing, or paused) to `to`. Null where it passes, else why.
@@ -192,8 +200,13 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const leftCoupled = left.map((x) => alones.get(to)!.get(String(x))!);
   await page.click('#reset', { timeout: LOAD_MS });
   await page.waitForTimeout(300);
-  const setAt = new Map<number, number[]>();
-  for (const p of selectors) setAt.set(p, await poseOf(page, p));
+  const carriers = new Map<number, number>();
+  const setAt = new Map<number, number[][]>(); // each against the frame, and against what carries it
+  const placed = async (p: number) => (await page.evaluate(placesOf([[p, -1], [p, carriers.get(p)!]]))) as number[][];
+  for (const p of selectors) {
+    carriers.set(p, (await page.evaluate(carrierOf(rows[from], p))) as number);
+    setAt.set(p, await placed(p));
+  }
   await click(page, from);
   await ready(page, from);
   if (far) await playFar(page, rows[from].control);
@@ -202,11 +215,12 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await click(page, from);
     await page.waitForTimeout(300);
   }
+  const toAgainst = await measuredAgainst(page, rows[to]);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const [fromAt, toAt, ...leftAt] = (await page.evaluate(`(() => {
     document.querySelectorAll('${buttons}')[${to}].click();
-    return ${placesOf([[rows[from].control, -1], [rows[to].control, -1], ...left])};
+    return ${placesOf([[rows[from].control, -1], [rows[to].control, toAgainst], ...left])};
   })()`)) as number[][];
   const leftMoved = left.map(() => 0);
   const asked = Date.now();
@@ -230,7 +244,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
       if (output >= 0) [toPart, toFrom] = [output, await poseOf(page, output)];
     }
-    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart)));
+    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart, toPart === rows[to].control ? toAgainst : -1)));
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
@@ -248,7 +262,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const notBack: string[] = [];
   for (const p of selectors) {
     if (slidOwn && p === rows[from].control) {
-      const was = setAt.get(p)!;
+      const [was] = setAt.get(p)!;
       const by = moved(was, [...was.slice(0, 12), ...(await poseOf(page, p)).slice(12)]);
       if (by >= MOVED) notBack.push(`p${p}'s place by ${by.toFixed(1)}`);
       continue;
@@ -259,7 +273,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     // gears into mesh and the mechanism was read afresh from there, and then never puts it back (the 952's
     // hitch lever p235, found on 22 December 2026).
     else if (!((await page.evaluate(`!!window.kinebrick.setup.slideOf(${p})`)) as boolean)) {
-      const by = moved(setAt.get(p)!, await poseOf(page, p));
+      const by = offPlace(setAt.get(p)!, await placed(p));
       if (by >= MOVED) notBack.push(`p${p} by ${by.toFixed(1)}, counted as back`);
     }
   }

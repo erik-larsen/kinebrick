@@ -106,10 +106,15 @@
         "first": [
           {
             "control": "p813 18944",
-            "by": 0.05
+            "by": -0.35
           }
         ],
-        "note": "The first step tips the nose flap p813, which hangs on the bonnet's front edge, a little out of the way: as built, the bonnet's p780 meets the flap's p790 after 0.15 rad. With it the bonnet opens 0.7 rad, where it meets the flap again (p789 with p813). The booklet does not show the flap tipped first: its photo has the bonnet up with the flap folded out at the front edge. The step is ours."
+        "note": "The first step tips the nose flap p813, which hangs on the bonnet's front edge, away from the bonnet: as built, the bonnet's p780 meets the flap's p790 after 0.15 rad. Tipped by -0.35 the bonnet opens 0.50 rad, where the same two parts meet. That is far less than the photo on page 180 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6261603.pdf#page=180) shows: there the bonnet stands steeply up at the windscreen, by the orchestrator's eye well over 1 rad, with the flap folded out at its front edge. The first step is not the cause: on the real model the flap hangs loose and gives way as the bonnet rises, and ours stops the bonnet on it. The booklet does not show the flap tipped first; the step is ours.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "the nose flap is tipped away from the bonnet, by -0.35, where the list tipped it towards it; page 180 shows the bonnet up with the flap folded out at its front edge"
+        }
       },
       {
         "does": "The two doors swing open.",
@@ -145,10 +150,10 @@
     ]
   },
   "generated": {
-    "commit": "d42e4216e",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-28",
-    "seconds": 28,
+    "date": "2026-12-29",
+    "seconds": 34,
     "counts": {
       "works": 5,
       "partly": 2
@@ -269,7 +274,8 @@
             1.48
           ]
         ],
-        "seconds": 4.6
+        "seconds": 3.8,
+        "peak": 1270
       },
       {
         "result": "works",
@@ -337,7 +343,8 @@
             ]
           ]
         ],
-        "seconds": 7.4
+        "seconds": 6.3,
+        "peak": 1270
       },
       {
         "result": "works",
@@ -413,7 +420,8 @@
           [],
           []
         ],
-        "seconds": 1.5
+        "seconds": 1.2,
+        "peak": 1270
       },
       {
         "result": "works",
@@ -735,7 +743,8 @@
             0.2
           ]
         ],
-        "seconds": 2.2
+        "seconds": 2,
+        "peak": 1270
       },
       {
         "result": "partly",
@@ -747,7 +756,7 @@
           "result": "works",
           "turned": [
             [
-              0.7,
+              0.5,
               0
             ]
           ],
@@ -794,10 +803,10 @@
             [
               0,
               1,
-              789,
-              813,
-              0.7,
-              0.7
+              780,
+              790,
+              0.5,
+              0.5
             ],
             [
               0,
@@ -818,7 +827,8 @@
               "for": "p796 32525"
             }
           ],
-          "seconds": 2.8
+          "seconds": 2.5,
+          "peak": 1270
         }
       },
       {
@@ -968,7 +978,8 @@
               "for": "p904 64394"
             }
           ],
-          "seconds": 4.5
+          "seconds": 5.7,
+          "peak": 1270
         }
       },
       {
@@ -1074,16 +1085,16 @@
             "for": "p912 64782"
           }
         ],
-        "seconds": 2.5
+        "seconds": 3.4,
+        "peak": 1270
       }
     ],
-    "peak": 948,
     "replay": {
-      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "5cb453f81d0fa8ff3ee529afb2501b0bfe73965b25e6cbd9f790a0c4a3c06b70",
-      "plan": "one",
-      "readings": "708336129d02e4a3edfad432a1365745f5b606dd1a1244b6f48370304998e47a"
+      "plan": "functions",
+      "readings": "617c795c50865f1b42bd84db84294d557666686ee28263802274e2cea6286eb9"
     }
   }
 }

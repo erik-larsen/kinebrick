@@ -7,7 +7,7 @@ import { pinsForDrag } from '../src/pinSearch.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { pinsKey } from '../src/pinsKey.ts';
 import { keptModels } from '../scripts/collision-pairs.ts';
-import { PINS_DIR } from '../scripts/kept-pins.ts';
+import { askedControls, controlsOf, PINS_DIR } from '../scripts/kept-pins.ts';
 import { loadModel, readParts } from '../scripts/load-model.ts';
 
 // The pins a press frees, kept (npm run pins; decision 643): filed under a key made from what they
@@ -32,6 +32,13 @@ describe('the kept pins of a press', () => {
       expect(named.filter((p) => !(p < parts.length))).toEqual([]);
     });
   }
+  // The key is made from the model and not from the lists. On 28 December 2026 the 41999's shell got another control:
+  // its file went on answering for the old one, and a press on the new one searched for its pins each time.
+  it('were made for the controls that the lists name (else: npm run pins)', () => {
+    const asked = askedControls();
+    const kept = files.map((file) => file.replace(/\.json$/, '')).filter((name) => byName.has(name));
+    expect(kept.filter((name) => JSON.stringify(asked[name]) !== JSON.stringify(controlsOf(byName.get(name)!)))).toEqual([]);
+  });
   // The answers that were wrong (decision 666): the 42106's p2085, whose middle lies on its axis, was
   // kept with no pins where a press on its teeth frees p2093; the 42056's p2456, a part of a
   // control's body, was kept with the control's pins, which don't let it move.

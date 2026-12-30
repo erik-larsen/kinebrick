@@ -17,8 +17,8 @@
 // No threshold for slow: the ms per step is reported beside it.
 // A collision stop is then judged (decision 252, see judge()): where the real part turns without
 // end (a wheel that rolls, a track, an engine, a rotor), a stop makes the function not shown, however
-// far its parts moved first; where it has an end and a travel of 0.2 rad or less each way, the
-// booklet's picture decides, by hand, in data/viewer/judged.json, and until then it is "not decided".
+// far its parts moved first; where it has an end and a travel of 0.2 rad or less each way (or slides
+// 20 LDU or less by hand), the booklet's picture decides, by hand, in data/viewer/judged.json, and until then it is "not decided".
 // A model the viewer can't open is recorded "does not open", and the sweep goes on.
 //
 // One record per set in data/viewer/<set>.json, with the commit and the date; a set already swept
@@ -79,10 +79,12 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
+import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
-import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
+import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
+import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
@@ -106,7 +108,7 @@ const MOVE_SETTLE_MS = 10_000;
 // has an end (a door against its frame, steering at its lock), and wrong where it turns without
 // end. The kinds that turn without end are a first sieve (a function with one of them and no kind
 // with an end); the words of the function's text that say so are recorded beside them.
-const SHORT = 0.2; // radians each way: a travel this short is compared with the booklet's picture
+// (A travel of SHORT or less each way is compared with the booklet's picture; by hand see handTravel, both in by-hand.ts.)
 // Judgements made by hand where the sweep can't tell (a short travel against the booklet's
 // picture): data/viewer/judged.json, {"<set> <function>": {stop, why, page}}, stop "shown",
 // "not shown" or "not decided".
@@ -114,12 +116,6 @@ const judged: Record<string, { stop: string; why: string; page?: string }> = exi
 // The check's collision stops by function, as read (see checkStopsOf).
 const checkStopsRead = new Map<string, number[][]>();
 
-type Ref = { ref: string; part: number; against: number };
-const refOf = (ref: string): Ref => {
-  const m = /^p(\d+) .*?(?: against p(\d+) .*)?$/.exec(ref);
-  if (!m) throw new Error(`can't read the reference "${ref}"`);
-  return { ref, part: Number(m[1]), against: m[2] === undefined ? -1 : Number(m[2]) };
-};
 // A rigid row and the length of its hand's strokes, in pixels (see sweepRigid).
 const RIGID_STROKE = 120;
 // A spring row's judge (see sweepSpring): the slack on the check's share, the most a part may be left
@@ -150,9 +146,6 @@ const strokeBack = args.includes('--back');
 // MOVE_SETTLE_MS), so that how far a stroke takes the model doesn't turn on the machine's load (the
 // 8245's function 2: p28 went 261, 287 and 320 degrees on the same code). --no-settle sends the moves
 // one after another, as before; it is part of the mode.
-// How long part B waits at most for a valve lever's drive to stop after a drag (see AirPlay: 20 LDU a
-// second, a whole stroke in under four seconds).
-const AIR_WAIT_MS = 15_000;
 const settleMoves = !args.includes('--no-settle');
 const part = (aOnly ? 'A' : 'A and B') + (shiftFirst ? ', Shift where the check freed pins' : '') + (listed ? ', the list\'s lifted and held, each turn ended as a drag' : '');
 // The sweep's mode (decision 474): its options, stored in each record. A run whose mode differs from
@@ -1222,11 +1215,25 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // the control less than MOVED. With no turn of A's to go by, one stroke, as before. The
       // 42100's boom (function 5): one stroke turned its motor's axle 1.3 to 2.4 rad, where the
       // check turns it 6.1 rad for 1 LDU of the boom, and the boom moved 0.39 LDU.
-      const jointNow = () => v.page.evaluate((control) => {
-        const k = (window as any).kinebrick;
-        const link = k.kin.parentLink(k.mech.bodyOf[control]);
-        return link ? (k.kin.jointAngles[link.joint] as number) : null;
+      // Read by the joint that tells the control's motion (whichTells): its own, or where that one hardly turned,
+      // as a loose pin's that turns with the part (the 42065's body), one further up. By a joint that stands
+      // still the second of those stops never came.
+      const jointsNow = () => v.page.evaluate((control) => {
+        const { kin, mech } = (window as any).kinebrick;
+        const up: [number, number][] = [];
+        for (let link = kin.parentLink(mech.bodyOf[control]); link; link = kin.parentLink(link.parent)) up.push([link.joint, kin.jointAngles[link.joint]]);
+        // Hinges only, and where its own joint is a slide that one alone: a slide's angle is always 0, and a
+        // hinge further up says nothing of how far the control slid (as in src/heldBack.ts).
+        const isHinge = ([joint]: [number, number]) => mech.joints[joint].kind === 'revolute';
+        return up.length && isHinge(up[0]) ? up.filter(isHinge) : up.slice(0, 1);
       }, control);
+      // How far the control has turned by that joint since `start` was read; null where it turns on none.
+      const turnedSince = async (start: [number, number][]) => {
+        const now = new Map(await jointsNow());
+        const by = new Map(start.map(([joint, angle]) => [joint, (now.get(joint) ?? NaN) - angle]));
+        const tells = whichTells([...by.keys()], (joint) => Math.abs(by.get(joint)!));
+        return tells < 0 ? null : by.get(tells)!;
+      };
       const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
       // Every way begins from where B began (decision 493), as part A restores before each
@@ -1256,7 +1263,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
-        const start = await jointNow();
+        const start = await jointsNow();
         let strokes = 0;
         // The way of an "along" stroke, taken afresh at each stroke where the hand grabs (decision
         // 509); wayOff is the first stroke's angle from the way handWays took at the part's fastest point.
@@ -1276,9 +1283,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           strokes++;
           await measure(before);
           const [stroke] = await v.moved([control], strokeFrom);
-          const now = await jointNow();
-          const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
-          const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
+          const went = await turnedSince(start);
+          const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
+          const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(went!) < limit;
           if (!keepTurning) break;
           if (!(await v.aim(control))) break;
         }
@@ -1297,7 +1304,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
-        if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
+        if (strokes > 1) note(ref, 0, (Math.abs((await turnedSince(start)) ?? 0) * 180) / Math.PI);
       }
     }
     const moved = moves.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);
@@ -1343,9 +1350,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
-// The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned
-// back the other way if the screen's sense is the opposite), then a drag end, which shifts the ring
-// it moves. A slid part or a driving ring slid by hand is not done here: said, for the record.
 // The parts the list says are held, frozen, as Alt-click freezes their bodies.
 async function hold(v: Viewer, refs: string[]) {
   if (!refs.length) return;
@@ -1388,70 +1392,6 @@ async function turnsPlain(v: Viewer, control: number): Promise<boolean> {
     k.kin.restore(snap);
     return Math.abs(went) > 1e-4 && !played;
   }, control);
-}
-
-async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<{ notDone: string[]; failed: boolean }> {
-  const notDone: string[] = [];
-  let failed = false;
-  for (const step of first) {
-    const part = refOf(step.control).part;
-    const by = step.by ?? 0;
-    // A selector set by place (decision 623): the ring's target, the part it stands against.
-    const target = step.place !== undefined ? refOf(step.place).part : null;
-    if (step.slide) {
-      // A slide on the part's axle, as a user does it (decision 279, item 4): Shift pressed on the
-      // part asks for the slide (setup.slideOnAxle), then a drag along it, which pushes its slide
-      // joint, `by` LDU along the part's own axis that runs along the slide (as the check's
-      // slidePart), a step at a time with the viewer's collision stop; the drag's end reads the
-      // model where it now is (afterSlide).
-      // (src/first-steps.ts: slideFirst, the same for the Mechanisms card's Play.)
-      // A part slid on the body of the function's control is read where it now is and no longer
-      // asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
-      const onControl = controls.map((c) => refOf(c).part);
-      const went = await v.page.evaluate(({ part, by, onControl }) => {
-        const k = (window as any).kinebrick;
-        return k.firstSteps.slideFirst(k, part, by, onControl);
-      }, { part, by, onControl });
-      if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
-      else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
-      if (went === null || went < 0.9 * Math.abs(by)) failed = true;
-      // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
-      // collision test ready for it, where a fixed 2 s stood.)
-      await frames(v.page);
-      await collisionsReady(v);
-      continue;
-    }
-    // A control friction pins hold, with no joint of its own as read (the 42000's catch p246, held
-    // by its lever's pins): a user presses Shift on it, which frees them (decision 565), as
-    // shiftOthers does for a part the check freed pins for.
-    const held = await v.page.evaluate((part) => {
-      const k = (window as any).kinebrick;
-      return k.firstSteps.heldByPins(k, part);
-    }, part);
-    if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
-    // (src/first-steps.ts: workFirst, the same for the Mechanisms card's Play.)
-    // Measured as the check measures it: how far its joint went, the pair that stopped it if it went less than
-    // 0.9 of `by` (the 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam
-    // p604), and the ring its catch shifted, which makes a lever that stopped short right (see stoppedShort).
-    const { done, went, asked, short, met, shifted } = await v.page.evaluate(({ part, by, target }) => {
-      const k = (window as any).kinebrick;
-      const step = k.firstSteps.workFirst(k, part, by, target);
-      const name = (p: number) => `p${p} ${k.parts[p].name}`;
-      return { ...step, short: k.firstSteps.stoppedShort(step), met: step.met ? (step.met[0] === step.met[1] ? `${name(step.met[0])} against the ground` : `${name(step.met[0])} against ${name(step.met[1])}`) : null, shifted: step.shifted.map(name) };
-    }, { part, by, target });
-    if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
-    else if (went < 0.9 * asked) notDone.push(`first step short: ${step.control} turned ${Math.round(Math.sign(by) * went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}${shifted.length ? `; its catch shifted ${shifted.join(', ')}` : ''}`);
-    if (short) failed = true;
-    // A step that turns a valve's lever: its air waited for, as the check runs it to its stop. Not waited
-    // for, the cylinder it drives still ran as the row was measured: the 8862's boom (function 8) and the
-    // 42043's (function 7), raised first, went on rising, and took the parts listed to stay with them (gate 760).
-    await waitAirDrive(v.page, AIR_WAIT_MS);
-    // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
-    // collision test ready for it, where a fixed 2 s stood.)
-    await frames(v.page);
-    await collisionsReady(v);
-  }
-  return { notDone, failed };
 }
 
 // A motor run by the viewer's own motor until its output has turned `asked` radians or a minute has
@@ -1500,14 +1440,6 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
     return out;
   }, parts.map((m) => [m.part, m.against]))) as [number, number][];
   return { went, ms, moved };
-}
-
-// The collision stop is ready once the parts that touch as built are known.
-// Before that the viewer tests nothing, and a turn goes through parts. Also gives the page the
-// helper that tsx names functions with, so the functions passed to evaluate run there.
-async function collisionsReady(v: Viewer) {
-  await v.page.evaluate('window.__name = window.__name || ((f) => f)');
-  await v.page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: 600_000 });
 }
 
 // The rows of `before` (from where(parts)) for the parts `want`, then the frame's, as moved() takes them.
@@ -1629,8 +1561,8 @@ async function opens(file: string): Promise<string | null> {
 
 // The collision stops judged (decision 252): for each control a collision stopped, whether the real
 // part turns without end (then the function is not shown, however far its parts moved first), or
-// has an end with a travel of SHORT or less both ways (then the booklet decides, by hand, in
-// judged.json), or neither (the stop stands).
+// has an end with a travel of SHORT or less both ways, or by hand a slide of a stud or less (then the
+// booklet decides, by hand, in judged.json), or neither (the stop stands).
 // The check's collision stops for a function (its record's collisionStops: control by place, way,
 // the two parts, how far), read from the set's file; [] where it has none.
 function checkStopsOf(key: string): number[][] {
@@ -1651,7 +1583,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   // orchestrator's order of 2026-12-10, decision 723 (6b)), as the step past the check's stop does
   // for a control A turns. Its travel is the most the hand turned it (controlWent, degrees). The
   // 8002's functions 1 and 6 and the 8285's function 5, judged not shown by hand, were recorded as
-  // shown, since A, turning nothing, met no stop.
+  // shown, since A, turning nothing, met no stop. A control that slides is judged by its slide (see handTravel).
   const controls: string[] = [fn.control ?? []].flat();
   const checkStops = checkStopsOf(key);
   const byHandStops = ((line.B ?? []) as any[]).filter((b) => typeof b.control === 'string' && b.seen && b.stops?.length && !stoppedA.includes(b.control) && A.some((a) => a.control === b.control) && A.filter((a) => a.control === b.control).every((a) => Math.abs(a.went) < 0.01) && checkStops.some((c) => controls[c[0]] === b.control));
@@ -1662,15 +1594,16 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   const words = [...new Set(((fn.does as string).match(ENDLESS_WORDS) ?? []).map((w) => w.toLowerCase()))];
   const stopsJudged = stopped.map((control) => {
     const hand = byHandStops.find((b) => b.control === control);
+    const travel = hand ? handTravel(hand.controlWent) : null;
     const ways = hand ? [] : A.filter((a) => a.control === control);
-    const at = hand ? `${hand.controlWent[1]} degrees by hand (${hand.stops.join(', ')})` : ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
-    const short = hand ? hand.controlWent[1] <= (SHORT * 180) / Math.PI : ways.every((a) => Math.abs(a.went) <= SHORT);
+    const at = travel ? `${travel.went} by hand (${hand.stops.join(', ')})` : ways.filter((a) => a.stops.length).map((a) => `${a.way > 0 ? '+' : '-'}${Math.abs(a.went)} rad (${a.stops.join(', ')})`).join('; ');
+    const short = travel ? travel.short : ways.every((a) => Math.abs(a.went) <= SHORT);
     // Judged so only where the stopped control is itself a part that turns without end
     // (endlessPart, decision 282): a lever at the end of its travel stands.
     // A ground stop (a part would go below the ground) is named as one, not as two parts that met.
     const ground = hand ? hand.stops.some((x: string) => x.startsWith('ground')) : ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
     if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ') || kinds.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
-    if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
+    if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${travel ? travel.limit : `${SHORT} rad`} or less each way, stopped at ${at}` };
     return { control, judged: 'stands', ...(hand ? { byHand: true } : {}), why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
   });
   const byHand = judged[key];

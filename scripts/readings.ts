@@ -19,6 +19,7 @@ export interface Reading {
   built?: true; // of the parts as loaded, as they are (read then uses the kept pivots)
   freed?: number[]; // the pins freed, in the order the check freed them
   slid?: number[]; // the parts asked to slide on their axles
+  lasting?: string[]; // the meshes that last (see findMeshes)
   moved?: number[][]; // each part placed elsewhere than as loaded: its number, then its matrix
   odd?: true; // a part changed in more than its place: such a reading can't be made again
   got: string; // the digest of the mechanism that came back
@@ -27,7 +28,7 @@ export interface Reading {
 interface Loaded {
   parts: PlacedPart[];
   mech: Mechanism;
-  read: (placed: PlacedPart[], freed?: Set<number>, slid?: Set<number>) => { parts: PlacedPart[]; mech: Mechanism; kin: unknown };
+  read: (placed: PlacedPart[], freed?: Set<number>, slid?: Set<number>, built?: Set<string> | null) => { parts: PlacedPart[]; mech: Mechanism; kin: unknown };
   allFree: (placed: PlacedPart[]) => Mechanism;
 }
 
@@ -70,9 +71,9 @@ export function keepReadings(loaded: Loaded): Reading[] {
   const log: Reading[] = [{ kind: 'read', built: true, got: digestOf(loaded.mech) }];
   const read = loaded.read;
   const allFree = loaded.allFree;
-  loaded.read = (placed, freed = new Set(), slid = new Set()) => {
-    const now = read(placed, freed, slid);
-    log.push({ kind: 'read', ...asked(loaded, placed), ...(freed.size ? { freed: [...freed] } : {}), ...(slid.size ? { slid: [...slid] } : {}), got: digestOf(now.mech) });
+  loaded.read = (placed, freed = new Set(), slid = new Set(), lasting = null) => {
+    const now = read(placed, freed, slid, lasting);
+    log.push({ kind: 'read', ...asked(loaded, placed), ...(freed.size ? { freed: [...freed] } : {}), ...(slid.size ? { slid: [...slid] } : {}), ...(lasting?.size ? { lasting: [...lasting] } : {}), got: digestOf(now.mech) });
     return now;
   };
   loaded.allFree = (placed) => {
@@ -84,9 +85,9 @@ export function keepReadings(loaded: Loaded): Reading[] {
 }
 
 // Makes each kept reading again on `loaded` (today's reading of the model) and says whether every
-// one comes out the same; if not, which first differs and how. The same request is made once.
-export function sameReadings(loaded: Loaded, log: Reading[]): { same: true } | { same: false; at: number; why: string } {
-  const answers = new Map<string, string>();
+// one comes out the same; if not, which first differs and how. The same request is made once, also for
+// several logs of one model, given the same `answers`.
+export function sameReadings(loaded: Loaded, log: Reading[], answers = new Map<string, string>()): { same: true } | { same: false; at: number; why: string } {
   for (let at = 0; at < log.length; at++) {
     const r = log[at];
     if (r.odd) return { same: false, at, why: 'a part changed in more than its place' };
@@ -100,7 +101,7 @@ export function sameReadings(loaded: Loaded, log: Reading[]): { same: true } | {
           const moved = new Map((r.moved ?? []).map(([i, ...e]) => [i, e]));
           placed = loaded.parts.map((p, i) => ({ ...p, matrix: moved.has(i) ? new Matrix4().fromArray(moved.get(i)!) : p.matrix.clone() }));
         }
-        got = r.kind === 'free' ? digestOf(loaded.allFree(placed)) : digestOf(loaded.read(placed, new Set(r.freed ?? []), new Set(r.slid ?? [])).mech);
+        got = r.kind === 'free' ? digestOf(loaded.allFree(placed)) : digestOf(loaded.read(placed, new Set(r.freed ?? []), new Set(r.slid ?? []), r.lasting ? new Set(r.lasting) : null).mech);
       }
       answers.set(key, got);
     }

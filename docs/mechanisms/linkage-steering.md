@@ -4,7 +4,7 @@ An arm, crank or gear at the foot of the steering column pushes the tie rods or 
 
 First appears in 2006, in [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 20 works, 7 partly, 2 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 22 works, 6 partly, 1 no.
 
 ## By decade
 
@@ -29,9 +29,9 @@ Each detail by the set it first appears in.
 
 - The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
-- The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (partly)
+- The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (works)
 
 **2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
@@ -134,9 +134,9 @@ Each detail by the set it first appears in.
 
 - The 12 tooth gear on top at the back, between the roll bars, steers the front wheels: a long shaft with two universal joints runs down and forward through the front axle's turntable, and a crank on its front end swings the steering bar across the axle, which turns both front hubs. (partly)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
-- The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs. (no)
+- The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs. (works)
 
 ---
 

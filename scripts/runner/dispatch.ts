@@ -2,7 +2,7 @@
 // them and this machine, collects what comes back, and does here what a runner did not finish.
 //
 //   npx tsx scripts/runner/dispatch.ts status
-//       Asks every runner on the list who it is and whether it can take a job.
+//       Asks every runner on the list who it is, how long it has been up, and whether it can take a job.
 //   npx tsx scripts/runner/dispatch.ts functions 8022-1 855-1 …    the function check of these sets
 //   npx tsx scripts/runner/dispatch.ts functions --all             of every set with functions
 //       --skip         leave out the sets whose check can't have changed (the check's own --skip)
@@ -10,12 +10,15 @@
 //   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
 //       --shard 1/3    only this share of them, on one machine
 //   npx tsx scripts/runner/dispatch.ts tests <branch or commit>    all the tests there, on one runner, nothing here
+//       --without-models   in a checkout with no ldraw/ and no omr/, as GitHub's test of the preview branches has it,
+//                      compared with the last run with the models at that commit
 //   npx tsx scripts/runner/dispatch.ts check <branch or commit>    the proof of a branch: see compare.ts
 //       All sets at that commit (or only the sets named after it) on one runner, compared with what the
 //       commit stores and with the runner's own records of an earlier commit. Nothing is stored in the
 //       checkout, and nothing runs here.
 //       --base <commit> compare with the runner's records of this commit (default: the nearest earlier one)
 //       --with KINEBRICK_A=1   with these settings; the report names them
+//       --limit <n>     stop a process of the check after so many minutes (the check's own --limit)
 //       --replace       with settings: may take the place of records that are kept of this commit already
 //   npx tsx scripts/runner/dispatch.ts compare <branch or commit>  the same report again, from the records kept
 //   npx tsx scripts/runner/dispatch.ts times <branch or commit> 42115-1:2 …    times single functions, one by one
@@ -95,6 +98,7 @@ export interface Share {
   seconds: number;
   problem?: string;
   took?: Took;
+  alone: string[]; // what the check said of functions compared with themselves alone (see aloneReport)
 }
 
 type Time = Extract<Message, { type: 'time' }>;
@@ -195,6 +199,13 @@ export function hereMachine(checkout: string, processes: number, testsMb: number
   };
 }
 
+// How long a machine has been up, from its minutes: "5 min", "3 h 5 min", "7 days 4 h".
+export function upFor(minutes: number): string {
+  const [days, hours] = [Math.floor(minutes / 1440), Math.floor((minutes % 1440) / 60)];
+  if (days) return `${days} ${days === 1 ? 'day' : 'days'} ${hours} h`;
+  return `${hours ? `${hours} h ` : ''}${minutes % 60} min`;
+}
+
 export async function askStatus(r: Runner, wait = STATUS_WAIT): Promise<Status> {
   const child = transportOf(r).start('status');
   let out = '';
@@ -281,16 +292,29 @@ export interface FunctionsOutcome {
 
 type Say = (line: string) => void;
 
+// The lines in which the function check says how the functions that shared a process came out in one of their own
+// (alsoAlone in check-functions.ts): one for each that differs, and one at the end that counts them.
+const ALONE = /^\d+ functions that shared a process checked in one of their own too: |: NOT THE SAME in a process of its own /;
+const differAlone = (lines: string[]) => lines.some((line) => line.includes('NOT THE SAME'));
+
+// What a report says of them. No line at all is not the same as "all the same": then nothing was compared.
+function aloneReport(lines: string[]): string {
+  if (!lines.length) return 'No function was compared with itself alone in a process: the check said nothing of it. Either none was picked, or the branch has no such comparison.';
+  if (!differAlone(lines)) return lines.map((line) => `${line}.`).join('\n\n');
+  return `**A function comes out otherwise in a process of its own than after its set's other functions:**\n\n${lines.map((line) => `- ${line}`).join('\n')}`;
+}
+
 // Runs one share, and keeps what it brings under `out`/<machine>.
 async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
   const folder = join(out, machine.name);
   mkdirSync(folder, { recursive: true });
-  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0 };
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0, alone: [] };
   const log: string[] = [];
   const result = await machine.run(job, (message) => {
     if (message.type === 'log') {
       log.push(message.text);
       writeFileSync(join(folder, 'log.txt'), message.text + '\n', { flag: 'a' });
+      if (job.kind === 'functions' && ALONE.test(message.text)) share.alone.push(message.text);
     }
     if (message.type === 'time') {
       share.times.push(message);
@@ -315,8 +339,10 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
   });
   share.seconds = result.seconds;
   share.took = result.took;
+  // A check that ends with an error code only because a function differs alone has done all its sets.
+  const whole = differAlone(share.alone) && share.sets.every((set) => share.records.has(set) || share.skipped.includes(set));
   if (result.problem) share.problem = result.problem;
-  else if (result.code !== 0 && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
+  else if (result.code !== 0 && !whole && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
   say(`${machine.name}: done in ${result.seconds} s${share.problem ? `; ${share.problem}` : ''}`);
   return share;
 }
@@ -385,6 +411,8 @@ export async function runFunctions(o: { checkout: string; commit: string; sets: 
 
 const minutesOf = (seconds: number) => (seconds < 120 ? `${seconds} s` : `${Math.round(seconds / 60)} min`);
 
+const aloneOf = (o: FunctionsOutcome) => [...o.shares, ...(o.again ? [o.again] : [])].flatMap((s) => s.alone);
+
 export function functionsReport(o: FunctionsOutcome, here: Machine): string {
   const lines = ['| Machine | Chip | Sets | Records back | Left out by --skip | Time |', '| --- | --- | --- | --- | --- | --- |'];
   for (const s of [...o.shares, ...(o.again ? [o.again] : [])]) lines.push(`| ${s.machine.name} | ${s.machine.chip}${s.machine.chip === here.chip ? '' : ' (verdicts only)'} | ${s.sets.length} | ${s.records.size} | ${s.skipped.length} | ${minutesOf(s.seconds)} |`);
@@ -395,11 +423,15 @@ export function functionsReport(o: FunctionsOutcome, here: Machine): string {
     for (const d of o.differences) lines.push(`| ${d.set} | ${d.number} | ${d.stored} | ${d.there} (${d.machine}) | ${d.here ?? 'no record'} | ${d.here === undefined ? '' : d.here === d.stored ? "only the other chip's digits" : 'this machine differs from the stored one too'} |`);
   }
   if (o.missing.length) lines.push('', `**No record at the end for ${o.missing.join(', ')}.**`);
+  lines.push('', aloneReport(aloneOf(o)));
   return lines.join('\n');
 }
 
 // ---------------------------------------------------------------------------
 // The tests
+
+// A test file named from the checkout, whatever folder that is there.
+const fileName = (path: string) => path.replaceAll('\\', '/').replace(/^.*\/(?=tests\/)/, '');
 
 // The summary that vitest's json reporter writes.
 export function summaryOf(text: string): TestSummary {
@@ -413,8 +445,7 @@ export function summaryOf(text: string): TestSummary {
       else summary.skipped++;
     }
     summary.failed += failed.length;
-    // Named from the checkout, whatever folder that is there.
-    const name = file.name.replaceAll('\\', '/').replace(/^.*\/(?=tests\/)/, '');
+    const name = fileName(file.name);
     // A file may fail without a test of it failing: where it can't be read at all.
     if (failed.length || file.status === 'failed') summary.failures.push({ file: name, tests: failed });
   }
@@ -526,10 +557,14 @@ export function proofOf(o: { checkout: string; commit: string; sets: string[]; r
   text += comparisonReport({ stored: againstStored, base: againstBase, runner: o.runner, sameChip: o.chip === process.arch });
   if (base) text += `\n\nEvery figure that moved: ${join(o.out, 'figures.txt')}`;
   if (missing.length) text += `\n\n**No whole record of ${missing.length} sets: ${missing.join(', ')}.**`;
-  return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
+  // What the check said beside its records, as checkBranch wrote it with them.
+  const said = join(folder, commit, 'alone.txt');
+  const alone = existsSync(said) ? readFileSync(said, 'utf-8').trimEnd().split('\n') : [];
+  text += `\n\n${aloneReport(alone)}`;
+  return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || differAlone(alone) || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
 }
 
-export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; base?: string; settings?: Record<string, string>; replace?: boolean; say: Say }): Promise<Proof> {
+export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; limit?: number; base?: string; settings?: Record<string, string>; replace?: boolean; say: Say }): Promise<Proof> {
   const { checkout, commit, machine, out } = o;
   const folder = join(o.kept, machine.name, commit);
   // Other branches are compared with these records, and a setting can change results.
@@ -539,23 +574,59 @@ export async function checkBranch(o: { checkout: string; commit: string; sets: s
   // The slowest set first, so that none is left alone at the end.
   const sets = [...stored].sort((a, b) => seconds(b[1]) - seconds(a[1])).map(([set]) => set);
   o.say(`${machine.name}: ${sets.length} sets at ${commit.slice(0, 9)}`);
-  const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes, ...(o.settings ? { ways: [o.settings] } : {}) }, out, o.say);
+  const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}), ...(o.settings ? { ways: [o.settings] } : {}) }, out, o.say);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, 'libraries.txt'), `parts library ${o.libraries.ldraw}, model files ${o.libraries.omr}${o.settings ? `, settings ${Object.entries(o.settings).map((s) => s.join('=')).join(',')}` : ''}\n`);
   for (const [set, text] of share.records) writeFileSync(join(folder, `${set}.json`), text);
+  rmSync(join(folder, 'alone.txt'), { force: true });
+  if (share.alone.length) writeFileSync(join(folder, 'alone.txt'), share.alone.map((line) => `${line}\n`).join(''));
   const proof = proofOf({ ...o, runner: machine.name, chip: machine.chip });
   const head = `${share.records.size} of ${sets.length} sets in ${minutesOf(share.seconds)}${share.took ? `, ${share.took.peakMb} MB at the most` : ''}.${share.problem ? `\n\n**${machine.name} did not finish: ${share.problem}.**` : ''}`;
   return { text: `${head}\n\n${proof.text}`, toLookAt: proof.toLookAt || !!share.problem };
 }
 
-// All the tests at a commit on one runner. A file that fails is not run again here.
-export async function testBranch(o: { commit: string; machine: Machine; shard: string | null; out: string; minutes: number; say: Say }): Promise<Proof> {
-  const share = await runShare(o.machine, { commit: o.commit, kind: 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
+// How each test came out, by its file and name, from the summary that vitest writes.
+function testsBy(text: string): Map<string, string> {
+  const all: { testResults: { name: string; assertionResults: { fullName: string; status: string }[] }[] } = JSON.parse(text);
+  return new Map(all.testResults.flatMap((file) => file.assertionResults.map((test) => [`${fileName(file.name)}: ${test.fullName}`, test.status === 'passed' || test.status === 'failed' ? test.status : 'skipped'] as const)));
+}
+
+// The tests without the models against those with them, at the same commit. `names` is a list of every test that ran
+// with the models only.
+export function againstModels(bare: string, whole: string): { text: string; names: string } {
+  const [without, withThem] = [testsBy(bare), testsBy(whole)];
+  const those = (of: Map<string, string>, is: string) => [...of].filter(([, how]) => how === is).map(([name]) => name);
+  const ran = [...withThem].filter(([name, how]) => how !== 'skipped' && (without.get(name) ?? 'skipped') === 'skipped').map(([name]) => name);
+  const files = new Set(ran.map((name) => name.slice(0, name.indexOf(': '))));
+  const count = (of: Map<string, string>) => `${those(of, 'passed').length} passed, ${those(of, 'failed').length} failed, ${those(of, 'skipped').length} skipped`;
+  const both = those(withThem, 'skipped');
+  const failing = those(without, 'failed').filter((name) => withThem.get(name) === 'failed');
+  const lines = [`With the models, at the same commit: ${count(withThem)}. ${ran.length} of those that ran there, in ${files.size} ${files.size === 1 ? 'file' : 'files'}, did not run without the models; each is named in skipped.txt.`];
+  if (both.length) lines.push('', 'Skipped with the models too:', '', ...both.map((name) => `- ${name}`));
+  if (failing.length) lines.push('', 'Failing with the models too:', '', ...failing.map((name) => `- ${name}`));
+  return { text: lines.join('\n'), names: ran.map((name) => `${name}\n`).join('') };
+}
+
+// All the tests at a commit on one runner. A file that fails is not run again here. A whole run with the models is
+// kept (`kept`/<runner>/<commit>.json), for one without them to be compared with.
+export async function testBranch(o: { commit: string; machine: Machine; shard: string | null; bare?: boolean; kept: string; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const share = await runShare(o.machine, { commit: o.commit, kind: o.bare ? 'bare-tests' : 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
   const t = share.tests;
   if (!t) return { text: `**No summary of the tests came back: ${share.problem ?? 'the runner did not say why'}.**`, toLookAt: true };
-  const lines = [`${t.passed} tests passed, ${t.failed} failed, ${t.skipped} skipped, in ${minutesOf(share.seconds)}.`];
+  const lines = [`${o.bare ? 'Without the parts library and the models: ' : ''}${t.passed} tests passed, ${t.failed} failed, ${t.skipped} skipped, in ${minutesOf(share.seconds)}.`];
   if (share.problem) lines.push('', `**${share.problem}**`);
   if (t.failures.length) lines.push('', ...t.failures.map((f) => `- ${f.file}: ${f.tests.join('; ') || 'the file as a whole'}`), '', "Not run again here. On another chip than this machine's a test can fail for its digits alone.");
+  const whole = join(o.kept, o.machine.name, `${o.commit}.json`);
+  const found = join(o.out, o.machine.name, 'tests.json');
+  if (!o.bare && !o.shard && !share.problem) {
+    mkdirSync(dirname(whole), { recursive: true });
+    writeFileSync(whole, readFileSync(found));
+  }
+  if (o.bare && existsSync(whole)) {
+    const { text, names } = againstModels(readFileSync(found, 'utf-8'), readFileSync(whole, 'utf-8'));
+    writeFileSync(join(o.out, 'skipped.txt'), names);
+    lines.push('', text);
+  } else if (o.bare) lines.push('', `Not compared with the tests with the models: ${o.machine.name} has no whole run of them at this commit. Run them first (the same command without --without-models), then this again.`);
   return { text: lines.join('\n'), toLookAt: t.failures.length > 0 || !!share.problem };
 }
 
@@ -803,12 +874,14 @@ async function main() {
   const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-  const known = [...valued, '--all', '--skip', '--replace'];
+  const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
   if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
+  const bare = args.includes('--without-models');
+  if (bare && (what !== 'tests' || !named.length || value('--shard'))) throw new Error('--without-models goes with all the tests of a named branch or commit: tests <branch or commit> --without-models');
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
   const checkout = process.cwd();
   const list = readList(value('--list') ?? LIST);
@@ -860,7 +933,7 @@ async function main() {
       }
     }),
   );
-  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
+  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}${status.up === undefined ? '' : `, up for ${upFor(status.up)}`}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
   if (what === 'status') return;
   const minutes = Number(value('--minutes') ?? 180);
   const ready = asked.flatMap((a) => (a.status && !a.why ? [runnerMachine(a.r, processesOf(a.r, a.status), checkout)] : []));
@@ -879,7 +952,7 @@ async function main() {
     if (what === 'times') {
       return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
     }
-    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
+    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null, bare, kept: join(dirname(kept), 'tests') }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(value('--limit') ? { limit: Number(value('--limit')) } : {}), ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
   }
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
@@ -920,7 +993,7 @@ async function main() {
     const limit = value('--limit');
     const outcome = await runFunctions({ checkout, commit, sets: setsOf(checkout, args.includes('--all') ? [] : named), here, machines, out, readings: join(homedir(), '.cache', 'kinebrick', 'readings'), minutes, skip: args.includes('--skip'), ...(limit ? { limit: Number(limit) } : {}), say });
     report = functionsReport(outcome, here);
-    failed = outcome.missing.length > 0;
+    failed = outcome.missing.length > 0 || differAlone(aloneOf(outcome));
   } else {
     const outcome = await runTests({ commit, shard: value('--shard') ?? null, here, machines, out, minutes, say });
     report = testsReport(outcome, here);

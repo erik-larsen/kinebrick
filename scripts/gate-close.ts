@@ -285,6 +285,47 @@ function cardOf(r: Records, set: string, kinds: Kind[]): { plays: Map<number, st
   return { plays, cannot };
 }
 
+// The rows that work by the check but did not play in the Play test, so that the card has no Play button for
+// them: why, and whether the card said anything as it stopped. The 8270's function 1 did not move in six
+// gates running, without a word, and stood in no list. They count against green (NO_PLAY).
+function notPlaying(r: Records, set: string): string[] {
+  return (r.panel.get(set)?.functions ?? []).flatMap((f: any) => {
+    if (f.verdict?.startsWith('plays') || resultsOf(r, set)[f.function - 1]?.result !== 'works') return [];
+    const said = (f.runs ?? []).flatMap((run: { notes?: string[] }) => run.notes ?? []).find((note: string) => note.startsWith('Stopped'));
+    return [`fn ${f.function} does not play: ${short(f.reason ?? '')}; ${said ? `the card said "${said}"` : 'the card gave no reason'}`];
+  });
+}
+
+// Rows that work by the check, where a part listed to stay turns along with a control: how far that takes it
+// as far as Play turns the control, by the rate the check records. The check itself turns a control 1.5
+// radians at most and sees such a part hardly move: the 855's shaft p483 goes 0.4 degrees there, and 7.7
+// where Play turns the crank 26 radians. A report only; no verdict reads it. A Play record made before the
+// test kept that turn (`turned`) has the most it can be: what the check came to where the control stopped
+// both ways, else PLAY_MOST, so that figure may be too high, or too low for a row that plays faster.
+const PLAY_MOST = 31; // radians: 5 s at 60 turns a minute
+const TURNS_ALONG = 0.5; // degrees
+export function turnAlong(r: Records, set: string): string[] {
+  return resultsOf(r, set).flatMap((f, i) => {
+    const fn = listOf(r, set)[i];
+    if (f.result !== 'works' || !fn?.stays?.length) return [];
+    const played = r.panel.get(set)?.functions?.find((x: any) => x.function === i + 1);
+    const runs = played?.runs ?? [];
+    return [fn.control].flat().flatMap((control: string, k: number) => {
+      const part = Number(/^p(\d+)/.exec(control)?.[1]);
+      const kept = runs.flatMap((run: any) => run.turned ?? []).filter(([p]: [number, number]) => p === part).map(([, most]: [number, number]) => most);
+      const ended = f.stop?.[k]?.length === 2 && f.stop[k].every((halt: string | null) => halt);
+      const turned = kept.length ? Math.max(...kept) : ended ? Math.max(...(f.turned?.[k] ?? [0]).map(Math.abs)) : PLAY_MOST;
+      return fn.stays.flatMap((ref: string) => {
+        const rate = f.rates?.[k]?.[ref]?.[0] ?? 0;
+        const degrees = (rate * turned * 180) / Math.PI;
+        if (!(degrees > TURNS_ALONG)) return [];
+        const seen = runs.flatMap((run: any) => run.stays ?? []).filter(([p]: [number, number]) => p === Number(/^p(\d+)/.exec(ref)?.[1])).map(([, most]: [number, number]) => most);
+        return [`fn ${i + 1}: ${ref} would turn ${degrees.toFixed(1)} degrees, ${rate} a radian of ${control}, which turns ${kept.length ? '' : 'at most '}${turned} radians; ${seen.length ? `it went ${Math.max(...seen)} in Play, and the row ${played.verdict}` : 'no Play record'}`];
+      });
+    });
+  });
+}
+
 // 5. The Play rows: those the cards show with a Play button, by all their records together. A row that
 // plays under load plays; one that fails at a load over MOST_LOAD is played again.
 export function playSection(now: Records, then: Records, kinds: Kind[]): string[] {
@@ -327,6 +368,8 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     `Rows that play in the test's own records: ${tested(now)} now, ${tested(then)} at the ref.`,
     ...listed('Rows lost', lost),
     ...listed('Rows gained', gained),
+    ...listed('Rows that work by the check and do not play (no Play button on the card; they count against green)', [...now.sets.keys()].flatMap((set) => notPlaying(now, set).map((row) => `${set} ${row}`))),
+    ...listed(`Rows that work by the check, where a part listed to stay turns along, over ${TURNS_ALONG} degrees by its rate over the whole of Play (a report only; a part that starts to move only later in the turn is not seen)`, [...now.sets.keys()].flatMap((set) => turnAlong(now, set).map((row) => `${set} ${row}`))),
     ...listed(`Rows that failed at a load over ${MOST_LOAD}, which is no proof`, failed),
     ...listed(`Rows under ${BAR} after another row, to be played twice more after it (KB_PANEL_REPLAY=1)`, third),
     ...listed(`Rows under ${BAR} after another row, not replayed: the set is not green for other reasons`, left),
@@ -360,7 +403,7 @@ const NO_PLAY = 'its row does not play: ';
 // BAR that are no proof, to be measured again on a quiet machine. By every rule: each checked function
 // works and is shown, its row on the card plays, nothing of it is under BAR, its tracks are read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
 // don't count (Erik, 21 December 2026: not until the springs stage is finished); its frames do, as in
-// green.ts. Null where the set has no checked function that counts.
+// green.ts. Its rows that do not play stand in the report with what the card said (see notPlaying). Null where the set has no checked function that counts.
 export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; again: string[] } | null {
   const record = r.sets.get(set);
   const functions = new Map<number, string[]>();

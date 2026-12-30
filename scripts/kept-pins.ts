@@ -7,11 +7,14 @@
 // pin free are the same, where that is how the answer was found and those pins let them move; and for each answer, the pins the rule for stuck actuators frees besides (see
 // actuatorPivots). The viewer then frees a press's pins at once, and reads the model again without
 // working the rule out (see keptPins.ts). tests/kept-pins.test.ts fails when a kept file's key no
-// longer matches its model, and works a few answers out again.
+// longer matches its model, or the lists name other controls than it was made for, and works a few answers
+// out again. (The key is made from the model alone, and a control that moves as built has no answer in the
+// file, so the controls asked about are kept beside the files, in data/pins-asked.json.)
 //
 //   npm run pins                   every model the sets use whose kept file is missing, or whose
 //                                  key no longer matches (the model, its errata, the roles or
-//                                  connections of its parts, PIVOTS_RULE or PINS_RULE changed)
+//                                  connections of its parts, PIVOTS_RULE or PINS_RULE changed),
+//                                  or whose lists name other controls than it was made for
 //   npm run pins -- 42110 8880     only models whose file name has one of these in it (a set's
 //                                  number names its model)
 //   npm run pins -- --force        worked out again even where the key matches
@@ -34,6 +37,15 @@ import { keptModels } from './collision-pairs.ts';
 import { loadModel, readParts } from './load-model.ts';
 
 export const PINS_DIR = 'data/pins';
+
+// The controls each kept file was made for (controlsOf then), by the file's name without .json.
+export const ASKED_FILE = 'data/pins-asked.json';
+export const askedControls = (): Record<string, number[]> => (existsSync(ASKED_FILE) ? JSON.parse(readFileSync(ASKED_FILE, 'utf-8')) : {});
+// One model to a line, in the order of their names, so that two branches that each make one again merge.
+export function keepAsked(asked: Record<string, number[]>) {
+  const lines = Object.keys(asked).sort().map((name) => `${JSON.stringify(name)}: ${JSON.stringify(asked[name])}`);
+  writeFileSync(ASKED_FILE, `{\n${lines.join(',\n')}\n}\n`);
+}
 
 // The curated controls of the functions that use `model`, by part number.
 export function controlsOf(model: string): number[] {
@@ -107,7 +119,9 @@ if (process.argv[1]?.endsWith('kept-pins.ts')) {
     const { parts, table } = readParts(model, model.startsWith('omr/'));
     const file = `${PINS_DIR}/${keptFileName(model)}.json`;
     const kept: KeptPress | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
-    if (!force && !check && kept?.key === pinsKey(parts, table, roles)) continue;
+    const controls = controlsOf(model);
+    const madeFor = askedControls()[keptFileName(model)];
+    if (!force && !check && kept?.key === pinsKey(parts, table, roles) && JSON.stringify(madeFor) === JSON.stringify(controls)) continue;
     const found = await pressPins(model);
     const seconds = ((Date.now() - start) / 1000).toFixed(1);
     const asked = Object.keys(found.parts).length;
@@ -119,6 +133,7 @@ if (process.argv[1]?.endsWith('kept-pins.ts')) {
       continue;
     }
     writeFileSync(file, JSON.stringify(found) + '\n');
+    keepAsked({ ...askedControls(), [keptFileName(model)]: controls });
     console.log(`${keptFileName(model)}: ${asked} parts a press asks for, ${freeing} of them freeing pins (${seconds} s)`);
   }
   console.log(`${((Date.now() - begun) / 1000).toFixed(0)} s in all`);

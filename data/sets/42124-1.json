@@ -18,18 +18,18 @@
           "electric-motor",
           "linkage-steering"
         ],
-        "source": "book: step 17 (page 12, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=12) sets the arm, with the beam pinned to it, on the motor's axle; step 19 (page 14, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=14) adds the second fixed beam; 18-38 (front suspension and steering links). Inferred: that the beam slides, since it lies between the two",
+        "source": "book: step 17 (page 12, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=12) sets the arm, with the beam pinned to it, on the motor's axle; step 19 (page 14, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=14) adds the second fixed beam; 18-38 (front suspension and steering links); page 79 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=79), the functions page, shows the front wheels steered to two places in two photographs. Inferred: that the beam slides, since it lies between the two",
         "control": "p0 22169",
         "moves": [
           "p318 32524",
           "p343 15460",
           "p345 15460"
         ],
-        "note": "The motor is one part. The sliding beam is p318 32524 with p315 32316; the fixed beams beside it are p265 and p327; the arm is p313 on the axle p264.",
+        "note": "The motor is one part. The sliding beam is p318 32524 with p315 32316; the fixed beams beside it are p265 and p327; the arm is p313 on the axle p264. The steering ends at 0.38 rad of the motor one way, where the end of the sliding beam meets the fixed beam over it (p265), and at 0.28 the other, where the steering link p321 meets the small beam p303. The arm's pin lifts the sliding beam as it swings, by 1.4 LDU at 0.38 rad, so the whole way runs on play, within the 2 LDU drawn between the beams; the booklet shows the wheels at two places about 21 degrees apart and no stop, so the end is not proven.",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-26",
-          "words": "the list's wording was wrong: a beam that slides, pushed by a short arm on the motor's axle; control, parts and mechanisms unchanged; the row stays 'no' until the solver can start the slide"
+          "date": "2026-12-28",
+          "words": "Replaces my signature of 26 December on this row, which held it at 'no' until the solver could start the slide: Page 79, the functions page, shows the front wheels steered to two places in two photographs; looked at by me."
         }
       },
       {
@@ -84,6 +84,7 @@
         "note": "lifted: the text has the wheel or arm moved (\"each front wheel moves up and down on its own pair of suspension arms\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Spring: front suspension",
         "does": "The front shock absorbers' springs hold the front of the buggy up.",
         "mechanisms": [
           "spring: suspension"
@@ -98,7 +99,12 @@
           "p359 4254 against p983 4255",
           "p361 4254 against p985 4255"
         ],
-        "springBack": true
+        "springBack": true,
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Two rows of one card must not read alike; named by the axle each springs."
+        }
       },
       {
         "does": "The rear unit (motor, gears, differential and rear wheels) swings up and down on a pivot at its front, sprung by two soft shock absorbers from the roll cage.",
@@ -115,6 +121,7 @@
         "note": "lifted: the text has the wheel or arm moved (\"swings up and down on a pivot at its front\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Spring: rear suspension",
         "does": "The rear shock absorbers' springs hold the back of the buggy up.",
         "mechanisms": [
           "spring: suspension"
@@ -126,7 +133,12 @@
           "p423 4254 against p987 4255",
           "p440 4254 against p989 4255"
         ],
-        "springBack": true
+        "springBack": true,
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "Two rows of one card must not read alike; named by the axle each springs."
+        }
       },
       {
         "does": "The front wheels roll freely.",
@@ -147,16 +159,12 @@
     ]
   },
   "generated": {
-    "commit": "8f9a56a01",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 8,
+    "date": "2026-12-29",
+    "seconds": 11,
     "counts": {
-      "no": 1,
-      "works": 6,
-      "partly": 1,
-      "not back": 1,
-      "torn": 1
+      "works": 8
     },
     "loose": [
       "p1 23816c01",
@@ -178,31 +186,26 @@
     ],
     "functions": [
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.28,
+            -0.38
           ]
-        ],
-        "still": [
-          "p318 32524",
-          "p343 15460",
-          "p345 15460"
         ],
         "rates": [
           {
             "p318 32524": [
-              0,
-              0
+              0.0459,
+              20
             ],
             "p343 15460": [
-              0,
-              0
+              0.902,
+              0.577
             ],
             "p345 15460": [
-              0,
-              0
+              1,
+              0.697
             ]
           }
         ],
@@ -215,6 +218,18 @@
             [
               0,
               0
+            ]
+          ]
+        ],
+        "ownBack": [
+          [
+            [
+              0.07,
+              0.1
+            ],
+            [
+              0.06,
+              0.09
             ]
           ]
         ],
@@ -236,30 +251,38 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p343 15460",
+        "freed": 2,
         "collisionStops": [
           [
             0,
             1,
-            265,
-            318,
-            0,
-            0
+            303,
+            321,
+            0.28,
+            0.28
           ],
           [
             0,
             -1,
             265,
             318,
-            0,
-            0
+            0.38,
+            0.38
           ]
         ],
-        "seconds": 0.3
+        "freedFor": [
+          {
+            "pin": "p358 2780",
+            "for": "p0 22169"
+          },
+          {
+            "pin": "p360 2780",
+            "for": "p0 22169"
+          }
+        ],
+        "onPlay": 1.32,
+        "seconds": 1.7,
+        "peak": 740
       },
       {
         "result": "works",
@@ -313,7 +336,8 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.1,
+        "peak": 740
       },
       {
         "result": "works",
@@ -355,47 +379,48 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.5,
+        "peak": 740
       },
       {
         "result": "works",
         "turned": [
           [
-            0.67,
+            0.65,
             -0.03
           ],
           [
             0.03,
-            -0.67
+            -0.65
           ]
         ],
         "rates": [
           {
             "p343 15460": [
-              0.00884,
-              0.0000742
+              0,
+              2.34e-9
             ],
             "p345 15460": [
-              0.123,
+              0.127,
               80
             ]
           },
           {
             "p343 15460": [
-              0.123,
+              0.127,
               80
             ],
             "p345 15460": [
-              0.00884,
-              0.0000742
+              2.58e-7,
+              1.82e-9
             ]
           }
         ],
         "back": [
           [
             [
-              0.07,
-              0.06
+              0,
+              0.01
             ],
             [
               0,
@@ -408,8 +433,8 @@
               0.01
             ],
             [
-              0.07,
-              0.06
+              0,
+              0.01
             ]
           ]
         ],
@@ -426,8 +451,8 @@
         "torn": [
           [
             [
-              0.07,
-              0.06
+              0,
+              0.01
             ],
             [
               0,
@@ -440,8 +465,8 @@
               0.01
             ],
             [
-              0.07,
-              0.06
+              0,
+              0.01
             ]
           ]
         ],
@@ -463,10 +488,29 @@
             "p343 15460"
           ]
         ],
-        "seconds": 1.4
+        "collisionStops": [
+          [
+            0,
+            1,
+            303,
+            321,
+            0.65,
+            0.65
+          ],
+          [
+            1,
+            -1,
+            304,
+            322,
+            0.65,
+            0.65
+          ]
+        ],
+        "seconds": 1.1,
+        "peak": 740
       },
       {
-        "result": "partly",
+        "result": "works",
         "pushed": [
           true,
           true
@@ -485,32 +529,25 @@
           "p359 4254 against p983 4255": 0.53,
           "p361 4254 against p985 4255": 0.53
         },
-        "settled": 13,
+        "settled": 14,
         "back": [
           [
             [
-              0.81,
-              1.05
+              0.02,
+              0.08
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.81,
-              1.05
+              0.02,
+              0.08
             ]
           ]
         ],
-        "strayed": [
-          "p319 6628"
-        ],
-        "why": [
-          "p319 6628 was left 0.81 LDU, 1.05 degrees from where it was"
-        ],
-        "cause": "not-back-sprung",
-        "detail": "p319 6628",
-        "seconds": 0.4
+        "seconds": 0.3,
+        "peak": 740
       },
       {
         "result": "works",
@@ -568,7 +605,8 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.3,
+        "peak": 740
       },
       {
         "result": "works",
@@ -602,7 +640,8 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3,
+        "peak": 740
       },
       {
         "result": "works",
@@ -668,16 +707,16 @@
           [],
           []
         ],
-        "seconds": 2.3
+        "seconds": 1.8,
+        "peak": 740
       }
     ],
-    "peak": 695,
     "replay": {
-      "code": "2e8babd2a6663bbf38087b77cdc4e2f5c7950803cb268b8b3014e87dc31fa4b3",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "c270421767d2252f2c5312adf87ec71673daad33f787b94c7baeb5a53a6282c3"
+      "plan": "functions",
+      "readings": "da62a624b6f36dc7b0d8bac8d398aa78b376afa02174c7219fb4b220dba6bb8e"
     }
   }
 }

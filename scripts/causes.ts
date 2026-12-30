@@ -60,6 +60,9 @@ export const CAUSES = {
   'no-end': { owner: 'function lists', says: 'A slip row whose control meets no end either way' },
   'no-slip': { owner: 'solver', says: 'At the end, the drive stops with the driven side: no clutch slips' },
   'slip-short': { owner: 'solver', says: 'A clutch slips one way only, or slips and does not drive again' },
+  // A row that states which way its part goes for which way its control turns (see ways.ts): the way it
+  // should go is in the detail.
+  'wrong-way': { owner: 'inference', says: 'Everything moves, but a part goes the wrong way for the way its control turns' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

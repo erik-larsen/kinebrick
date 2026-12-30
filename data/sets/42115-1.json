@@ -138,7 +138,7 @@
         "mechanisms": [
           "crank-and-link: spoiler"
         ],
-        "source": "book 1: pages 299-304 (steps 462-471: a lever with a curved yellow arrow, fitted in the chassis), page 315 (step 491, a second lever); book 2: pages 37-39 (steps 555-563: the spoiler lift, the yellow arrow pushing its axle), the 'Rear spoiler' page 54 and the photo on page 55",
+        "source": "book 1: pages 299-304 (steps 462-471: a lever with a curved yellow arrow, fitted in the chassis), page 315 (step 491, a second lever); book 2: pages 37-39 (steps 555-563: the spoiler lift, the yellow arrow pushing its axle), the 'Rear spoiler' page 56 and the photo on page 57",
         "control": "p1468 3705",
         "moves": [
           "p1996 32556",
@@ -147,7 +147,12 @@
           "p2673 11946",
           "p2678 11947"
         ],
-        "note": "The lever is the shaft p1468 with its two L beams p1469 and p1470. Its crank p1471 pushes the links back to the shaft p1927, whose cranks lift the pin p1996 of the lift. The two upright axles p1999 and p2000 slide in the frame."
+        "note": "The lever is the shaft p1468 with its two L beams p1469 and p1470. Its crank p1471 pushes the links back to the shaft p1927, whose cranks lift the pin p1996 of the lift. The two upright axles p1999 and p2000 slide in the frame.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "'Rear spoiler' is the heading on page 56 of book 2 and the photograph of the car from behind is on page 57; the list said 54 and 55. Looked at by me."
+        }
       },
       {
         "does": "The two scissor doors swing up and forward on hinges at their front edges.",
@@ -208,10 +213,10 @@
     ]
   },
   "generated": {
-    "commit": "d42e4216e",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-28",
-    "seconds": 208,
+    "date": "2026-12-29",
+    "seconds": 269,
     "counts": {
       "works": 8,
       "not back": 1,
@@ -285,15 +290,15 @@
           {
             "p38 62821": [
               1,
-              6.11e-14
+              4.3e-14
             ],
             "p797 62821": [
               1,
-              5.46e-13
+              4.64e-13
             ],
             "p681 2854": [
               3.89,
-              2.3e-13
+              1.23e-13
             ],
             "p702 2851": [
               0,
@@ -338,7 +343,8 @@
             ]
           ]
         ],
-        "seconds": 35.2
+        "seconds": 38.8,
+        "peak": 1535
       },
       {
         "result": "works",
@@ -398,7 +404,7 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p572 3673",
+          "p574 3673",
           "p569 32073"
         ],
         "stop": [
@@ -431,7 +437,8 @@
             0.06
           ]
         ],
-        "seconds": 18.5
+        "seconds": 23.1,
+        "peak": 1521
       },
       {
         "result": "works",
@@ -501,7 +508,8 @@
             0.51
           ]
         ],
-        "seconds": 4
+        "seconds": 4.4,
+        "peak": 1432
       },
       {
         "result": "works",
@@ -583,7 +591,8 @@
             0.62
           ]
         ],
-        "seconds": 17.9
+        "seconds": 16.7,
+        "peak": 1507
       },
       {
         "result": "works",
@@ -1120,11 +1129,11 @@
             "for": "p60 57515"
           }
         ],
-        "seconds": 80.1
+        "seconds": 84.6,
+        "peak": 2819
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
@@ -1198,7 +1207,8 @@
           ]
         ],
         "onPlay": 0.2,
-        "seconds": 12.2
+        "seconds": 14.2,
+        "peak": 1704
       },
       {
         "result": "works",
@@ -1330,7 +1340,8 @@
             0
           ]
         ],
-        "seconds": 25.4
+        "seconds": 33.1,
+        "peak": 1934
       },
       {
         "result": "works",
@@ -1399,24 +1410,22 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 9.8
+        "seconds": 17.8,
+        "peak": 2324
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       }
     ],
-    "peak": 4017,
     "replay": {
-      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "1775c4b8823b3eee1bbe80cf447537c35baf8935f9d1039730341bbe860fcd41"
+      "plan": "functions",
+      "readings": "af7181e632fa1009dc669362ad32227d92088919005d4be25d87086bf30cf525"
     }
   }
 }

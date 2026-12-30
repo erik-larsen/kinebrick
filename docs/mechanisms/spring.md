@@ -4,7 +4,7 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 19 works, 10 partly, 1 no, 31 skipped.
+Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 20 works, 9 partly, 1 no, 31 skipped.
 
 ## By decade
 
@@ -128,7 +128,7 @@ Each detail by the set it first appears in.
 
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - *suspension:* The front shock absorbers' springs hold the front up and spring back. (skipped)
 
@@ -188,11 +188,11 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (partly)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - *suspension:* Shock absorbers on each axle let the track units rise and fall. (skipped)
 
-**2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1)**
+**2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder)**
 
 - *suspension:* The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall. (works)
 
@@ -246,9 +246,9 @@ Each detail by the set it first appears in.
 
 - *suspension:* The two shock absorbers' springs push the rear axle back level. (skipped)
 
-**2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
+**2021, [42124 Off-Road Buggy](https://erik-larsen.github.io/kinebrick/?model=42124-1%20Off-Road%20Buggy)**
 
-- *suspension:* The front shock absorbers' springs hold the front of the buggy up. (partly)
+- *suspension:* The front shock absorbers' springs hold the front of the buggy up. (works)
 - *suspension:* The rear shock absorbers' springs hold the back of the buggy up. (works)
 
 **2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**

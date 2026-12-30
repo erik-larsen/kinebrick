@@ -835,6 +835,26 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42069-1](#42069-1-right-door-spring-cylinder-and-spring) | right-door-spring-cylinder-and-spring | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-25 |
 | [42069-1](#42069-1-left-door-spring-leans-on-to-its-pin) | left-door-spring-leans-on-to-its-pin | moves `41838.dat` to 40.00022 -269.99961 60, turned | Signed off by orchestrator (decision 424), 2026-12-25 |
 | [42069-1](#42069-1-left-door-spring-cylinder-and-spring) | left-door-spring-cylinder-and-spring | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-25 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-01) | winch-string-wound-as-page-56-01 | moves `0 1] [prevCPDist=12] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 -14 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-02) | winch-string-wound-as-page-56-02 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -16 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-03) | winch-string-wound-as-page-56-03 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 -11 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-04) | winch-string-wound-as-page-56-04 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -13 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-05) | winch-string-wound-as-page-56-05 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 -8 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-06) | winch-string-wound-as-page-56-06 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -10 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-07) | winch-string-wound-as-page-56-07 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 -5 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-08) | winch-string-wound-as-page-56-08 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -7 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-09) | winch-string-wound-as-page-56-09 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 -2 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-10) | winch-string-wound-as-page-56-10 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -4 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-11) | winch-string-wound-as-page-56-11 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 1 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-12) | winch-string-wound-as-page-56-12 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 -1 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-13) | winch-string-wound-as-page-56-13 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 4 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-14) | winch-string-wound-as-page-56-14 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 2 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-15) | winch-string-wound-as-page-56-15 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 7 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-16) | winch-string-wound-as-page-56-16 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 5 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-17) | winch-string-wound-as-page-56-17 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 10 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-18) | winch-string-wound-as-page-56-18 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 8 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-19) | winch-string-wound-as-page-56-19 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to 6.314464 11.313708 13 | Signed off by orchestrator (decision 424), 2026-12-28 |
+| [42069-1](#42069-1-winch-string-wound-as-page-56-20) | winch-string-wound-as-page-56-20 | moves `0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `42069 - ropeLQ-1.ldr`) to -16.312953 -11.313708 11 | Signed off by orchestrator (decision 424), 2026-12-28 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-xl-motor-on-its-axle) | xl-motor-on-its-axle | moves `42070 - powerFuncMotorXL-LQ-1.ldr` to 0 -256 -390 | Signed off by Erik, 2026-11-21 |
@@ -854,7 +874,6 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42082-1](#42082-1-outrigger-2-right-gear-by-the-beam) | outrigger-2-right-gear-by-the-beam | moves `6589.dat` (in `42082 - outrigger.ldr` as placed in `the main model` only) to 40 23 20, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42082-1](#42082-1-tail-light-1-one-hole-in) | tail-light-1-one-hole-in | moves `42082 - taillight1.ldr` to -180 -219 520, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42082-1](#42082-1-tail-light-2-one-hole-in) | tail-light-2-one-hole-in | moves `42082 - taillight2.ldr` to 180 -219 520, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
-| [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
 | [42083-1](#42083-1-clutch-gear-level-with-its-partner) | clutch-gear-level-with-its-partner | moves `18946.dat` (in `42083 - gearbox.ldr`) to 110 -70 90 | Signed off by orchestrator (decision 424), 2026-12-18 |
@@ -5937,6 +5956,286 @@ Added to the main model:
 1 494 26.0916 -316.36152 60 0.95783 0.2508 0 -0.28735 0.83599 0 0 0 1 41837.dat
 ```
 
+### 42069-1: winch-string-wound-as-page-56-01
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+The winch's string is wound on its reel the wrong way round in the file, so the hook went out where the booklet winds it in. Page 56 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=56), step 84, sub-step 2: red dots show the way the string is wound, seen from the car's right side: over the reel's top towards the back, down, and out from under the reel to the front, where the hook hangs. Page 388 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=388), bottom left: the knob on the car's right side turned anticlockwise, seen from that side, with an arrow that pulls the hook in. The pawl on the winch's 16 tooth gear, which is there to hold the hook, blocks the turning that lets out a string wound as on page 56. In the file (42069 - ropeLQ-1.ldr) the string's 20 points on the reel lie in turn under it and over it, each with the way the string runs through it, and they go round the other way: it comes off the reel's top. The booklet's winding is the file's own, mirrored top to bottom: each of the 20 points keeps its place along the reel and the way the string runs through it, and changes sides, from under the reel to over it or back. The knot on the reel and the string from the reel to the hook stay as they are. This is the first of the 20: from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 -14 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=12] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 -14.
+
+### 42069-1: winch-string-wound-as-page-56-02
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 2 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -16 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -16.
+
+### 42069-1: winch-string-wound-as-page-56-03
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 3 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 -11 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 -11.
+
+### 42069-1: winch-string-wound-as-page-56-04
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 4 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -13 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -13.
+
+### 42069-1: winch-string-wound-as-page-56-05
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 5 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 -8 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 -8.
+
+### 42069-1: winch-string-wound-as-page-56-06
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 6 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -10 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -10.
+
+### 42069-1: winch-string-wound-as-page-56-07
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 7 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 -5 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 -5.
+
+### 42069-1: winch-string-wound-as-page-56-08
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 8 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -7 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -7.
+
+### 42069-1: winch-string-wound-as-page-56-09
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 9 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 -2 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 -2.
+
+### 42069-1: winch-string-wound-as-page-56-10
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 10 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -4 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -4.
+
+### 42069-1: winch-string-wound-as-page-56-11
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 11 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 1 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 1.
+
+### 42069-1: winch-string-wound-as-page-56-12
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 12 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 -1 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 -1.
+
+### 42069-1: winch-string-wound-as-page-56-13
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 13 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 4 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 4.
+
+### 42069-1: winch-string-wound-as-page-56-14
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 14 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 2 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 2.
+
+### 42069-1: winch-string-wound-as-page-56-15
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 15 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 7 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 7.
+
+### 42069-1: winch-string-wound-as-page-56-16
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 16 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 5 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 5.
+
+### 42069-1: winch-string-wound-as-page-56-17
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 17 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 10 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 10.
+
+### 42069-1: winch-string-wound-as-page-56-18
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 18 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 8 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 8.
+
+### 42069-1: winch-string-wound-as-page-56-19
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 19 of the 20 on the reel, from under the reel to over it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-16.312953 -11.313708 13 -0.707107 0.707107 0 -0.707107 -0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at 6.314464 11.313708 13.
+
+### 42069-1: winch-string-wound-as-page-56-20
+
+Signed off by orchestrator (decision 424), 2026-12-28.
+
+Follows from winch-string-wound-as-page-56-01, which gives the pages: point 20 of the 20 on the reel, from over the reel to under it.
+
+In `42069 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=6.314464 11.313708 11 0.707107 -0.707107 0 0.707107 0.707107 0 0 0 1] [prevCPDist=23] [nextCPDist=23] [cirR=25] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -16.312953 -11.313708 11.
+
 ### 42070-1: rear-differential-ring-faces-back
 
 Signed off by Erik, 2026-11-16.
@@ -6223,20 +6522,6 @@ In the main model, the line
 ```
 
 is read with its part at 180 -219 520, turned to -1 0 0 0 1 0 0 0 -1.
-
-### 42083-1: speed-key-in-its-hole
-
-Signed off by orchestrator (decision 424), 2026-12-04.
-
-The speed key (startkey.ldr, its 11L axle p3540 23948) lies on the ground in the file. The second booklet (omr/instructions/42083-1-2.pdf) draws it in place on page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310): behind the left rear wheel, with a two-way turning arrow on it and one at the wing, its inset showing the axle going into the structure there. Steps 504 to 512 (pages 28 to 31: https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=28, #page=29, #page=30, #page=31) show the hole: step 504 puts a yellow 7L axle through the wing's cranks, step 506 fits a yellow 2L axle connector on its end, and step 512's picture has that yellow end standing out beside the left rear wheel. In the file these are p1934 4519, p1938 59443 and p1906 59443, all yellow, on the line y -143, z 420 along x. Placed with the key's axle on that line, its tip at x 130 (one stud into p1938) and its outer end at x 350; the key's turn about the axle is as built. On its way the axle passes through the round cross hole of the blue p1768 (15100, in 42083 - chiron.ldr), which runs along the same line from x 150 to 170, its pin down in the frame p1765: a guide for the key, not in its way (by the LDraw shapes; the reading joins them by a revolute).
-
-In the main model, the line
-
-```
-1 272 426 -10 365 0.866 0 -0.5 0 1 0 0.5 0 0.866 42083 - startkey.ldr
-```
-
-is read with its part at 240 -123 400, turned to 0 0 -1 0 1 0 1 0 0.
 
 ### 42083-1: ring-p398-in-its-catch
 

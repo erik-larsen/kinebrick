@@ -88,7 +88,8 @@
         "stays": [
           "p398 3031",
           "p595 3740"
-        ]
+        ],
+        "note": "A blue brick (p606) hangs from a pin on the cab's post on to the lever shaft's 24-tooth gear (p488), a pawl that holds the hitch up; it is lifted to let the hitch down: step 19 (scan page 12) builds it; what it does is inferred from the parts"
       },
       {
         "does": "The front wheels turn freely on short axles in the steering arms.",
@@ -150,10 +151,10 @@
     ]
   },
   "generated": {
-    "commit": "0d37905c3",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 8,
+    "date": "2026-12-29",
+    "seconds": 10,
     "counts": {
       "partly": 1,
       "works": 6,
@@ -272,7 +273,8 @@
         ],
         "cause": "loose-part",
         "detail": "p467 3736",
-        "seconds": 0.5
+        "seconds": 0.5,
+        "peak": 664
       },
       {
         "result": "works",
@@ -340,7 +342,8 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.4,
+        "peak": 664
       },
       {
         "result": "works",
@@ -386,14 +389,15 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.4,
+        "peak": 664
       },
       {
         "result": "works",
         "turned": [
           [
             0.58,
-            -0.73
+            -0.6
           ]
         ],
         "rates": [
@@ -404,35 +408,35 @@
             ],
             "p109 3647": [
               3,
-              1.36e-13
+              1.21e-13
             ],
             "p283 3743": [
-              0.045,
+              0.0407,
               29.9
             ],
             "p284 3743": [
-              0.045,
+              0.0407,
               29.9
             ],
             "p340 3706": [
-              0.506,
-              35.4
+              0.503,
+              35.2
             ],
             "p337 3706": [
-              0.506,
-              35.4
+              0.503,
+              35.2
             ],
             "p117 3700": [
-              0.0323,
-              68.4
+              0.0257,
+              68.5
             ],
             "p398 3031": [
               0,
-              1.4e-13
+              0
             ],
             "p595 3740": [
               0,
-              2.1e-33
+              0
             ]
           }
         ],
@@ -483,13 +487,14 @@
           [
             0,
             -1,
-            200,
-            200,
-            0.73,
-            0.73
+            116,
+            149,
+            0.6,
+            0.6
           ]
         ],
-        "seconds": 1.6
+        "seconds": 0.9,
+        "peak": 664
       },
       {
         "result": "works",
@@ -555,15 +560,16 @@
           [],
           []
         ],
-        "seconds": 2.5
+        "seconds": 2.7,
+        "peak": 664
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
-        "seconds": 1.1
+        "seconds": 1.1,
+        "peak": 664
       },
       {
         "result": "works",
@@ -625,16 +631,16 @@
             0
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3,
+        "peak": 664
       }
     ],
-    "peak": 455,
     "replay": {
-      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "77cb880f4197a1958f1f740150da49b734f4bdbf3f70ca153202bc689bf1abbf"
+      "plan": "functions",
+      "readings": "3da4bba6e046ca482bd1f91a7a9cc0e55568e22693a37225424a5d7a29b4b97e"
     }
   }
 }

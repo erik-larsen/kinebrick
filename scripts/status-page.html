@@ -98,7 +98,7 @@ h1 { font-family: var(--display); font-size: 30px; font-weight: 700; line-height
   <div id="map" aria-label="One box for each set. A box's area is the set's number of pieces. Its colour is the share of its checked functions that work."></div>
   <section id="detail" aria-live="polite"><p class="sub">Pick a box to see that set's functions. A box's area is the set's number of pieces.</p></section>
   <section id="times" hidden>
-    <h2>Time for One Small Turn in the Viewer</h2>
+    <h2>Set Function Benchmarks</h2>
     <p class="sub" id="times-sub"></p>
     <div class="scroll"><table id="times-table"></table></div>
   </section>
@@ -161,6 +161,16 @@ function treemap(items, W, H) {
 const pct = (s) => (s.share === null ? 'nothing checked' : Math.round(s.share * 100) + '%');
 // A train set's frames a second in the viewer with its train running (see train-fps.ts): average and lowest.
 const fps = (s) => `${s.fps[0]} fps average, ${s.fps[1]} min`;
+// A share as these pages write it (Erik, 28 December 2026): "83% (1,023 of 1,232)". It says 100% or 0%
+// only where that is exactly so; next to them it gives one decimal (99.9%, 0.1%).
+const share = (n, m) => {
+  const said = `${n.toLocaleString('en')} of ${m.toLocaleString('en')}`;
+  if (!m) return said;
+  let p = Math.round((100 * n) / m);
+  if (p === 100 && n < m) p = Math.floor((1000 * n) / m) / 10;
+  if (p === 0 && n > 0) p = Math.ceil((1000 * n) / m) / 10;
+  return `${p}% (${said})`;
+};
 // A time in the viewer, in ms, as the page writes it.
 const ms = (n) => (n === null || n === undefined ? 'not timed' : Math.round(n).toLocaleString('en') + ' ms');
 // Where a set opens in Kinebrick: on the preview site where it has the set, else in the viewer on this computer.
@@ -181,7 +191,7 @@ function show(s) {
   if (s.wip) title.append(' · WIP');
   const sub = el('p', 'sub', s.year ? `${s.year} · ` : '');
   const pieces = `${s.pieces.toLocaleString('en')} pieces`;
-  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ${s.works} of ${s.checked} checked functions work (${pct(s)})` + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.offLine !== undefined ? ` · its wheelsets set at most ${s.offLine} LDU off the track's centre line` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
+  sub.append(s.omr ? link(pieces, s.omr) : pieces, ` · ` + (s.checked ? `${share(s.works, s.checked)} of its checked functions work` : 'nothing checked') + (s.loose ? ` · ${s.loose.toLocaleString('en')} loose parts` : '') + (s.fps ? ` · ${fps(s)} with its train running` : '') + (s.offLine !== undefined ? ` · its wheelsets set at most ${s.offLine} LDU off the track's centre line` : '') + (s.link || s.viewer ? '' : ' · opens in the viewer on this computer (port 5174)'));
   d.replaceChildren(title, sub);
   if (s.note) d.append(el('p', 'sub', s.note));
   const said = (xs) => xs.map(([what, worst, press]) => `${what} ${worst} in its worst second` + (press !== null && press !== undefined ? `, ${press.toLocaleString('en')} ms at the press` : '')).join('; ');
@@ -222,7 +232,7 @@ function draw() {
     b.type = 'button';
     b.dataset.set = s.set;
     b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${Math.max(1, r.w - 1)}px;height:${Math.max(1, r.h - 1)}px`;
-    b.title = `${s.number} ${s.name}${s.wip ? ' (WIP)' : ''}: ${s.works} of ${s.checked} work (${pct(s)}), ${s.pieces} pieces${s.fps ? `, ${fps(s)}` : ''}`;
+    b.title = `${s.number} ${s.name}${s.wip ? ' (WIP)' : ''}: ${s.checked ? `${share(s.works, s.checked)} work` : 'nothing checked'}, ${s.pieces} pieces${s.fps ? `, ${fps(s)}` : ''}`;
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(picked === s.set));
     if (r.w > 44 && r.h > 20) b.append(s.number);
@@ -235,16 +245,25 @@ function draw() {
 
 // The table of times: every function the viewer sweep has timed, the slowest first, or in the
 // order of the column picked.
-let timesBy = 2, timesDown = true;
+let timesBy = 4, timesDown = false;
 function times() {
   const rows = [];
   for (const s of sets) s.functions.forEach((f, i) => { if (f[4]) rows.push({ s, n: i + 1, does: f[0], one: f[4][0], step: f[4][1], verdict: f[4][2], worst: f[4][3] ? f[4][3][0] : null, loaded: f[4][3] ? f[4][3][3] : false }); });
   if (!rows.length) return;
   document.getElementById('times').hidden = false;
-  const working = sets.reduce((t, s) => t + s.works, 0);
   const timedSets = new Set(rows.map((r) => r.s.set)).size;
   const noOne = rows.filter((r) => r.one === null).length;
-  document.getElementById('times-sub').textContent = `${rows.length.toLocaleString('en')} of the ${working.toLocaleString('en')} working functions timed so far, in ${timedSets} sets` + (rows.length < working ? '; the sweep is still running' : '') + `. One small turn is the first move of a drag: the viewer chooses what to hold still and turns the control by one solver step (0.035 radian). A step in a long turn is about what each further frame of the same drag costs. All of these were measured while checks ran on the same computer, so they are higher than on a quiet one, by a factor not known; the slowest are timed again on a quiet computer when the run is through (decision 261).` + (noOne ? ` ${noOne} were timed before the sweep measured one small turn.` : '') + ' The last column is not final: where it says no, the sweep either found a fault or could not yet do what the check does (it does not free pins that friction holds, and some controls it cannot turn); those are being sorted (decision 267). A set opens in the viewer from its number.';
+  const under = rows.filter((r) => r.worst !== null && r.worst < 10).length;
+  const busy = rows.filter((r) => r.loaded).length;
+  // What the table holds: every function the viewer sweep has worked by hand, with its times and
+  // frames from the stored records. The count is the sweep's own and is not a share of the check's
+  // working functions.
+  document.getElementById('times-sub').textContent = `${rows.length.toLocaleString('en')} functions in ${timedSets} sets: every function that the last viewer sweep worked by hand, from its stored records. `
+    + `One small turn is the first move of a drag: the viewer chooses what to hold still and turns the control by one solver step (0.035 radian). A step in a long turn is about what each further frame of the same drag costs. `
+    + `Frames a second is the function's worst second, the lower of the sweep's own drag and Play on its card row; ${share(under, rows.length)} are under the bar of 10 frames a second, and the table starts with the slowest.`
+    + (busy ? ` ${busy.toLocaleString('en')} were measured on a busy computer and prove nothing either way; they are marked.` : '')
+    + (noOne ? ` ${noOne} were timed before the sweep measured one small turn.` : '')
+    + ' The last column says whether the turn moved what the function list says it moves. A set opens in the viewer from its number.';
   const cols = [
     ['Set', (r) => r.s.set.replace(/-1$/, '').padStart(6, '0') + String(r.n).padStart(3, '0')],
     ['Function', (r) => r.does],
@@ -353,7 +372,7 @@ if (DATA) {
   if (DATA.title) document.getElementById('heading').textContent = document.title = DATA.title;
   document.getElementById('when').textContent = `${sets.length} sets. Results as stored at commit ${DATA.commit}, page made ${DATA.date}. Share working = functions that work ÷ functions checked.`;
   const totals = document.getElementById('totals');
-  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working'], ...(sum('kept') ? [[sum('kept'), 'come back only along the way they went (the solver alone ends elsewhere)']] : [])]) {
+  for (const [n, text] of [[share(sum('works'), checked).split(' ')[0], `${share(sum('works'), checked).split(' ').slice(1).join(' ')} of the checked functions work`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working'], ...(sum('kept') ? [[sum('kept'), 'come back only along the way they went (the solver alone ends elsewhere)']] : [])]) {
     const span = el('span');
     span.append(el('b', '', n.toLocaleString('en')), ' ' + text);
     totals.append(span);
@@ -383,7 +402,7 @@ if (DATA) {
     const box = document.getElementById('causes');
     box.hidden = false;
     const explained = rows.reduce((t, r) => t + r[1], 0);
-    box.append(el('h2', '', 'Why functions fail'), el('p', 'sub', `${explained.toLocaleString('en')} of the ${(sum('partly') + sum('no')).toLocaleString('en')} functions that don't work in full have a cause, told from the motions the mechanism allows where the control starts.`));
+    box.append(el('h2', '', 'Why functions fail'), el('p', 'sub', `${share(explained, sum('partly') + sum('no'))} of the functions that don't work in full have a cause, told from the motions the mechanism allows where the control starts.`));
     for (const [cause, n] of rows) {
       const c = DATA.causes[cause] || { says: cause, owner: '' };
       const row = el('div', 'cause');

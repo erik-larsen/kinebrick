@@ -9,7 +9,7 @@ const placed = [new Matrix4().setPosition(5, 0, 0), new Matrix4().makeRotationX(
 const turned = (degrees: number) => new Matrix4().makeRotationZ((degrees * Math.PI) / 180);
 
 function page() {
-  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()) }, built });
+  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()), jointAngles: [0, 0], parentLink: (body: number) => (body > 0 ? { joint: body === bodyOf[1] ? 0 : 1, parent: 0 } : null), housing: () => 0 }, built });
   let now = read([0, 1, 2], placed);
   const w: any = {
     kbFrames: { onFrame: null },
@@ -26,6 +26,7 @@ function page() {
     pose: (body: number, m: Matrix4) => (now.kin.poses[body] = m),
     // The mechanism read afresh where the parts now stand, with its bodies numbered otherwise.
     readAgain: (bodyOf: number[]) => (now = read(bodyOf, w.kinebrick.matrices())),
+    turn: (angle: number) => (now.kin.jointAngles[0] = angle),
     frame: () => w.kbFrames.onFrame?.(),
   };
 }
@@ -67,6 +68,60 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect(together[0]).toBeCloseTo(0, 6);
     expect(alone[0]).toBeCloseTo(9, 6);
     expect(alone[1]).toBe(3); // the two frames, and the look as it stops
+  });
+
+  it('keeps how far a control turned, whole turns too, and on through a new reading', () => {
+    const { w, turn, readAgain, frame } = page();
+    turn(1); // before the motor starts
+    w.kbEach.watch([], [1, 2]);
+    w.kinebrick.interaction.startMotor(1);
+    for (const angle of [4, 9, 8]) {
+      turn(angle);
+      frame();
+    }
+    readAgain([0, 2, 1]); // its angles count from here
+    frame();
+    for (const angle of [1, 3, -20]) {
+      turn(angle);
+      frame();
+    }
+    w.kbEach.stop();
+    // Up 8, back 1, on to 10, then back to 13 the other way.
+    expect(w.kbEach.turned()).toEqual([[1, 13], [2, 0]]);
+  });
+
+  it('keeps where a pushed control turns back, by its pose, on through a new reading and after the stop', () => {
+    const { w, pose, readAgain, frame } = page();
+    // Its joint reads 0 throughout, as a loose pin's does.
+    const to = (radians: number) => (pose(1, new Matrix4().makeRotationZ(radians)), frame());
+    w.kbEach.watch([], [], [[1, 0.05], [2, 0.05]]);
+    w.kinebrick.interaction.startMotor(1);
+    for (const a of [0.2, 0.7, 0.68, 0.71, 0.6, 0, -1, -2.5, -4, -3.9]) to(a); // a hair back is no end; past half a turn
+    expect(w.kbEach.ends()).toEqual([[1, [expect.closeTo(0.71, 6), expect.closeTo(-4, 6)], expect.closeTo(-3.9, 6)], [2, [], 0]]);
+    w.kbEach.stop();
+    readAgain([0, 1, 2]); // read where it stands: its poses begin again
+    w.kinebrick.interaction.startMotor(1); // its next round, counted from where the first began
+    for (const a of [2, 3.9 + 0.5]) to(a);
+    to(3.9);
+    expect(w.kbEach.ends()[0][1].map((x: number) => +x.toFixed(6))).toEqual([0.71, -4, 0.5]);
+    w.kbEach.done();
+    expect(w.kbFrames.onFrame).toBe(null);
+  });
+
+  it('keeps the ends of a control in its own turns alone, and home as the other end of one that goes one way', () => {
+    const { w, pose, frame } = page();
+    const to = (one: number, other: number) => (pose(1, new Matrix4().makeRotationZ(one)), pose(2, new Matrix4().makeRotationZ(other)), frame());
+    w.kbEach.watch([], [], [[1, 0.02], [2, 0.02]]);
+    for (let round = 0; round < 3; round++) {
+      w.kinebrick.interaction.startMotor(1); // both ways, and moves the other
+      for (const a of [0.15, 0.3, 0.1, -0.2, 0]) to(a, a / 2);
+      w.kinebrick.interaction.startMotor(2); // one way, and moves the first
+      for (const a of [0.2, 0.4, 0.2, 0]) to(-a, a);
+    }
+    w.kinebrick.interaction.startMotor(1);
+    const [[, one], [, other]] = w.kbEach.ends();
+    expect(one.map((x: number) => +x.toFixed(6))).toEqual([0.3, -0.2, 0.3, -0.2, 0.3, -0.2]);
+    expect(other.map((x: number) => +x.toFixed(6))).toEqual([0.4, 0, 0.4, 0, 0.4, 0]);
   });
 
   it('gives nothing where no motor started', () => {

@@ -24,7 +24,7 @@ npx tsx scripts/runner/dispatch.ts functions --all --limit 240
 npx tsx scripts/runner/dispatch.ts tests
 ```
 
-- `status` asks every runner who it is, and says why one can't be used now.
+- `status` asks every runner who it is and how long it has been up since its start, and says why one can't be used now.
 - `functions` takes whole set names, or `--all`. `--skip` and `--limit` are the function check's own options.
 - `tests` gives each machine an equal share of the test files. `--shard 1/3` runs only that share, on one machine.
 - `--on imac,here` uses only these machines; `here` is the main machine. Without it, every runner on the list that may do the job takes a share, and so does the main machine.
@@ -53,9 +53,11 @@ It takes a branch as it stands on GitHub, or a commit's id. Set names after it c
 - **Against the stored records:** a verdict or count near a limit can still differ for a digit alone. It can also differ because the branch changed its code after it stored its records.
 - **Against the runner's own records:** both were made on the same chip, so what differs comes from the code or the data. This is the sharper of the two comparisons. It takes the nearest earlier commit of the branch whose records the runner has for all these sets. `--base <commit>` names another one. So check a gate's join first, and its branches after it have something to be compared with.
 - **A setting for the check:** `--with KINEBRICK_SOMETHING=1` runs the check with it, for example to write a count along. What the check writes to its error output is in the runner's `log.txt`. The report names the setting, as a difference can come from it. If the runner's records of that commit are kept already, the command refuses, as other branches may be compared with them; `--replace` lets the new ones take their place. Never do that with a setting that changes results.
+- **A slow setting:** the check stops a process after 60 minutes. `--limit 240` gives it more, for a setting that makes the functions slower, such as a quarter of the usual step; `--minutes 420` then gives the whole job more than its 180.
+- **Functions alone:** where functions share a process, the check also runs some of them in a process of their own (one in twenty; all with `--with KINEBRICK_ALONE=1`), and both must come out the same. The report says whether they did, and names each that differs. If the check said nothing of it, the report says that no function was compared. That setting changes no result, so `--replace` is safe with it.
 - **The records** are kept in `~/.cache/kinebrick/records/<runner>/<commit>/` on the main machine. `compare claude/some-branch --on imac` writes the report again from them, without the runner.
 - **The parts library and the model files** must be the same on both machines, file by file and by what is in them; otherwise the check does not start. The report names a digest of each beside the commit, and says so if the earlier records were made with other files.
-- **The command fails** (exit code 1) if a verdict or count differs, if something is worse, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
+- **The command fails** (exit code 1) if a verdict or count differs, if something is worse, if a function comes out otherwise alone in a process, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
 
 All the tests at a branch's commit, on one runner:
 
@@ -64,6 +66,20 @@ npx tsx scripts/runner/dispatch.ts tests claude/some-branch --on imac
 ```
 
 A test that fails there is named and not run again on the main machine. On the Intel iMac one is known to fail for its chip's digits alone: the 8826's handlebars, below.
+
+### The tests without the models
+
+GitHub's "Test the preview branches" runs the tests on what the repository holds and no more: there is no `ldraw/` and no `omr/` in it. A test that reads a model there without asking first whether it is there passes on the main machine and on a runner, and fails on GitHub. This finds it before a push:
+
+```bash
+npx tsx scripts/runner/dispatch.ts tests claude/some-branch --without-models --on imac
+```
+
+- **When:** at each step of a gate's join and at the gate's close, right after the tests with the models at the same commit.
+- **How:** the runner makes a second checkout of the commit beside its clone and removes it afterwards. The clone keeps its models.
+- **The report** names each test that fails. It compares the run with the runner's last whole run with the models at that commit: how many tests ran only there (each named in `skipped.txt`), which were skipped there too, and which failed there too. If there is no such run, it says so.
+- **Measured** on 28 December 2026 on the iMac, on the `preview` that GitHub had failed (0329e82ea): it names the same 15 tests as GitHub, with as many passed (1,629) and skipped (1,273), in 100 seconds. On the next `preview`, with those tests mended, none fails.
+- **What it does not find:** a difference that comes from GitHub's own machine, which has another Node and another system.
 
 ## Time single functions
 
@@ -101,7 +117,11 @@ An Intel chip gives the same verdicts as an Apple chip, but not the same last di
 - **The same chip as the main machine:** its records go into `data/sets/`, as if they were made on the main machine.
 - **Another chip:** its results count for verdicts and tests only. Its records stay in the run's folder. They are never put into `data/sets/` and never compared digit for digit. Where a function's verdict is not the stored one, the main machine checks that set again, and the report shows all three: stored, there, and here. A test file that fails there is run again on the main machine too, and counts as a failure only if it fails there as well.
 
-Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 920 of 921 pass there. The other one, on the 8826's handlebars (steps of 0.035 radian), fails there and passes on an ARM machine: both chips agree for 29 of its 46 steps and part in the next one, where one rear wheel stops rolling and another goes on.
+Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 99.8% (920 of 921) pass there. The other one, on the 8826's handlebars (steps of 0.035 radian), fails there and passes on an ARM machine: both chips agree for 29 of its 46 steps and part in the next one, where one rear wheel stops rolling and another goes on.
+
+Most of those plain differences are not the chip's. A commit may store records from before its own last change to the code, so compare two machines only where `generated.replay.code` is the same in both records. On 28 December 2026 the functions that differed plainly were run again on the main machine with the same code: 8 of 31 hang on the chip.
+
+Two x64 machines give the same digits. On the same day an Intel iMac and a Linux machine with an AMD chip checked all 186 sets at one commit: all 1,232 functions came out alike in every verdict, count and figure, and only times and memory differ. So the records of either can stand beside the other's.
 
 ## Set up a runner
 
@@ -202,6 +222,8 @@ npx tsx scripts/runner/dispatch.ts knee --on imac
 It checks the same middling sets at a rising number of processes, prints the time and the memory of each, and proposes the figure as a line to paste. It stores no record. Times within 2% count as the same. `--at 8,10,14` tries other numbers. Nothing else may run on that machine meanwhile. With `--on here` it measures the main machine: it refuses if anything is in the memory pool, books the whole pool until it is done, so that no other session's job starts, and then puts the records back.
 
 The Intel iMac (10 cores, 20 threads) was measured on 26 December 2026 with nothing else running: the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB. So its figure is 10. The numbers of cores and threads do not give it.
+
+A Linux machine with an AMD chip (8 cores, 16 threads) was measured on 28 December 2026: 37 sets took 119 s with 4 processes, 95 s with 6, 88 s with 8, 83 s with 10 and with 12, 81 s with 14 and 83 s with 16. Its figure is 10 too. Linux needed no change to the scripts.
 
 ## Limit the key to the runner's script
 

@@ -81,11 +81,15 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
     const v = kin.pointVelocity(m, body, g);
     if (v.length() > dir.length()) dir.copy(v);
   }
-  // In a drag of its own, that has the point's body for its grabbed one, as the push will have.
+  // In a drag of its own, that has the point's body for its grabbed one, as the push will have, and holds what
+  // the push holds by now: asked again once those are chosen (see holdForPush), a way that goes only without
+  // them, or tears the loops under them, is none.
   const drag = kin.drag;
   const joint = kin.parentLink(body)?.joint;
   kin.drag = new Drag(drag.together);
   [kin.drag.cut, kin.drag.pushCut, kin.drag.springs] = [drag.cut, true, drag.springs];
+  const { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo } = drag.copy();
+  Object.assign(kin.drag, { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo });
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
   try {
@@ -159,7 +163,14 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparin
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const directions = sparing ? sparingDirections(kin, body, now()) : pushDirections(kin, body, now());
-  if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  if (directions === 0) return 0;
+  kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  // The holds chosen can still leave the point no way to go, where a rank lies at the cut: a hold that only
+  // repeats what is still already, or the model asked about where it stands rather than near the origin, tips
+  // it. The 7745's car p188, dragged round a curve, stopped so after 219 LDU, its last way to go cut off by a
+  // row 1 to 2 times RANK_TOLERANCE. Asked again, the push goes by a coarser cut there, as one that starts
+  // locked does.
+  pushDirections(kin, body, now());
   return directions;
 }
 
@@ -237,21 +248,47 @@ export const PUSH_GRAB = 10;
 // turn, or where it moves none of the points. `middle` and the grab are in the model's
 // coordinates, where the part now is.
 export function grabOffAxle(kin: Kinematics, body: number, middle: Vector3, axes: Vector3[]): { grab: Vector3; dir: Vector3 } | null {
+  const best = fastestPoint(kin, body, pointsRound(middle, axes));
+  if (!best || kin.pointVelocity(best.motion, body, middle).length() >= 0.1 * best.speed) return null;
+  return { grab: best.grab, dir: best.dir };
+}
+
+// The same row's grab where no push from the part's middle moves it: just as the check has it, of the
+// part's own origin and the six points round it. The 42111's axle (p0 92910, function 6) has a ball on
+// its end: its box's middle lies 49 LDU from the ball's centre, where every push was stuck, and
+// pushed 10 LDU from that centre the axle swings.
+export function grabRoundOrigin(kin: Kinematics, body: number, origin: Vector3, axes: Vector3[]): { grab: Vector3; dir: Vector3 } | null {
+  return fastestPoint(kin, body, [origin, ...pointsRound(origin, axes)]);
+}
+
+// The six points PUSH_GRAB from `point` along the axes, each way.
+function pointsRound(point: Vector3, axes: Vector3[]): Vector3[] {
+  return axes.flatMap((axis) => [1, -1].map((way) => point.clone().addScaledVector(axis, way * PUSH_GRAB)));
+}
+
+// The point that goes fastest as the body's own joint turns, how fast and which way, and that motion.
+// Null where the joint can't turn, or moves none of the points.
+function fastestPoint(kin: Kinematics, body: number, points: Vector3[]) {
   const joint = kin.parentLink(body)?.joint;
-  if (joint === undefined) return null;
-  const motion = kin.jointMotion(joint, false);
+  const motion = joint === undefined ? null : kin.jointMotion(joint, false);
   if (!motion) return null;
   let grab: Vector3 | null = null;
   let fastest = new Vector3();
-  for (const axis of axes) {
-    for (const way of [1, -1]) {
-      const point = middle.clone().addScaledVector(axis, way * PUSH_GRAB);
-      const v = kin.pointVelocity(motion, body, point);
-      if (v.length() > Math.max(fastest.length(), 1e-6) + 1e-9) [grab, fastest] = [point, v];
-    }
+  for (const point of points) {
+    const v = kin.pointVelocity(motion, body, point);
+    if (v.length() > Math.max(fastest.length(), 1e-6) + 1e-9) [grab, fastest] = [point, v];
   }
-  if (!grab || kin.pointVelocity(motion, body, middle).length() >= 0.1 * fastest.length()) return null;
-  return { grab, dir: fastest.normalize() };
+  return grab && { grab, speed: fastest.length(), dir: fastest.normalize(), motion };
+}
+
+// The slide a part on no joint of its own goes along: its body's one slide, where hinges are its only
+// other joints. -1 if it has none. The check pushes such a control along its slide (slideOf in
+// scripts/check-functions.ts), and so does the sweep (handWays in scripts/drags/sweep.ts).
+export function ownSlide(kin: Kinematics, body: number): number {
+  if (kin.frames.includes(body) || kin.parentLink(body)) return -1;
+  const own = kin.mech.joints.flatMap((j, k) => (j.bodyA === body || j.bodyB === body ? [k] : []));
+  const slides = own.filter((k) => kin.mech.joints[k].kind === 'slide');
+  return slides.length === 1 && own.every((k) => k === slides[0] || kin.mech.joints[k].kind === 'revolute') ? slides[0] : -1;
 }
 
 // The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the

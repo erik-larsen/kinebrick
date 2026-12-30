@@ -1,0 +1,47 @@
+{
+  "set": "42124-1",
+  "commit": "f8d9507bb",
+  "date": "2026-12-30T05:12:11.951Z",
+  "models": [
+    {
+      "model": "42124-1 Off-Road Buggy",
+      "rows": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "pairs": 42,
+      "fails": [
+        {
+          "from": 1,
+          "to": 5,
+          "why": "the new row's control did not move (the row: \"⏸ Spring: front suspension\")",
+          "load": 6.1
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "why": "the earlier row's control moved 3.3; a part the earlier row moved did not stay where it was left (p359 by 4.6)",
+          "load": 5.8
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "why": "the earlier row's control moved 5.3; a part the earlier row moved did not stay where it was left (p464 by 6.6, p501 by 7.3)",
+          "load": 5.5
+        },
+        {
+          "from": 7,
+          "to": 5,
+          "why": "the earlier row's control moved 6.5; a part the earlier row moved did not stay where it was left (p423 by 7.6, p440 by 7.6)",
+          "load": 5.8
+        }
+      ]
+    }
+  ]
+}

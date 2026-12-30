@@ -1,8 +1,8 @@
 {
   "set": "8094-1",
-  "commit": "f48457447",
-  "date": "2026-12-28T09:19:09.881Z",
-  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "f8d9507bb",
+  "date": "2026-12-30T04:59:03.280Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till 3 rounds, at most 120 s; 120 s for the page to answer a click",
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
@@ -10,38 +10,38 @@
       "model": "omr/8094-1 Control Center.mpd",
       "verdict": "does not play",
       "reason": "after row 2, the control did not move",
-      "freezeMs": 137,
-      "load": 3.9,
+      "freezeMs": 133,
+      "load": 5.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
+        "pressMs": 13,
         "stallMs": 17,
-        "stallAt": 13,
+        "stallAt": 8,
         "gaps200": 0,
-        "steps": 609,
-        "frames": 313,
+        "steps": 613,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 4,
+        "calib": 0.99,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:18:16.096Z",
-          "to": "2026-12-28T09:18:21.339Z",
+          "from": "2026-12-30T04:58:02.215Z",
+          "to": "2026-12-30T04:58:07.476Z",
           "load": [
-            3.9,
-            4
+            5.5,
+            5.3
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.0175",
-            "pieces measure by the rule, 172 sets one after another",
-            "42114-1 fn 3, today new quiet 1 step 0.00875"
+            "count of Plays, w-2896",
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 16.7,
-          "othersCores": 3.2
+          "othersSeconds": 14.8,
+          "othersCores": 2.8
         }
       },
       "afterAnother": {
@@ -49,56 +49,58 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 6,
+        "pressMs": 16,
         "stallMs": 17,
-        "stallAt": 4,
+        "stallAt": 13,
         "gaps200": 0,
         "steps": 4,
-        "frames": 312,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 3.9,
+        "calib": 0.99,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:18:25.141Z",
-          "to": "2026-12-28T09:18:30.368Z",
+          "from": "2026-12-30T04:58:18.522Z",
+          "to": "2026-12-30T04:58:23.763Z",
           "load": [
-            3.9,
-            3.9
+            5.3,
+            5.4
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "count of Plays, w-2896",
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 14.7,
-          "othersCores": 2.8
+          "othersSeconds": 16.4,
+          "othersCores": 3.1
         }
       },
       "stall": {
-        "stallMs": 33,
-        "stallAt": 3541,
+        "stallMs": 17,
+        "stallAt": 8,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:18:08.854Z",
-          "to": "2026-12-28T09:18:14.105Z",
+          "from": "2026-12-30T04:58:02.215Z",
+          "to": "2026-12-30T04:58:07.476Z",
           "load": [
-            4,
-            3.9
+            5.5,
+            5.3
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.0175",
-            "pieces measure by the rule, 172 sets one after another"
+            "count of Plays, w-2896",
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 16.5,
-          "othersCores": 3.1
+          "othersSeconds": 14.8,
+          "othersCores": 2.8
         }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 177.3,
+          "controlMoved": 174.3,
           "moves": [
             [
               161,
@@ -106,11 +108,11 @@
             ],
             [
               259,
-              12.4
+              12.3
             ],
             [
               281,
-              61.2
+              61
             ]
           ],
           "stays": [],
@@ -118,43 +120,50 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 137,
-          "load": 3.9,
+          "turned": [
+            [
+              380,
+              68.82
+            ]
+          ],
+          "freezeMs": 133,
+          "load": 5.2,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 11,
-            "stallMs": 33,
-            "stallAt": 3541,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 8,
             "gaps200": 0,
             "steps": 613,
-            "frames": 312,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3.9,
+            "calib": 0.99,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:18:08.854Z",
-              "to": "2026-12-28T09:18:14.105Z",
+              "from": "2026-12-30T04:58:02.215Z",
+              "to": "2026-12-30T04:58:07.476Z",
               "load": [
-                4,
-                3.9
+                5.5,
+                5.3
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.0175",
-                "pieces measure by the rule, 172 sets one after another"
+                "count of Plays, w-2896",
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 16.5,
-              "othersCores": 3.1
+              "othersSeconds": 14.8,
+              "othersCores": 2.8
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 178.2,
+          "controlMoved": 176.1,
           "moves": [
             [
               161,
@@ -166,7 +175,7 @@
             ],
             [
               281,
-              60.8
+              60.9
             ]
           ],
           "stays": [],
@@ -174,38 +183,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 47,
-          "load": 4,
+          "turned": [
+            [
+              380,
+              68.82
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 5.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
+            "pressMs": 3,
             "stallMs": 17,
-            "stallAt": 13,
+            "stallAt": 1,
             "gaps200": 0,
-            "steps": 609,
+            "steps": 612,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4,
+            "calib": 0.99,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:18:16.096Z",
-              "to": "2026-12-28T09:18:21.339Z",
+              "from": "2026-12-30T04:58:09.473Z",
+              "to": "2026-12-30T04:58:14.712Z",
               "load": [
-                3.9,
-                4
+                5.2,
+                5.2
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.0175",
-                "pieces measure by the rule, 172 sets one after another",
-                "42114-1 fn 3, today new quiet 1 step 0.00875"
+                "count of Plays, w-2896",
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 16.7,
-              "othersCores": 3.2
+              "othersSeconds": 14.7,
+              "othersCores": 2.8
             }
           },
           "reason": null
@@ -233,37 +248,44 @@
           "notes": [
             "Stopped: it ran into something, both ways"
           ],
-          "freezeMs": 45,
-          "load": 3.9,
+          "turned": [
+            [
+              380,
+              0
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 5.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
+            "pressMs": 16,
             "stallMs": 17,
-            "stallAt": 4,
+            "stallAt": 13,
             "gaps200": 0,
             "steps": 4,
-            "frames": 312,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3.9,
+            "calib": 0.99,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:18:25.141Z",
-              "to": "2026-12-28T09:18:30.368Z",
+              "from": "2026-12-30T04:58:18.522Z",
+              "to": "2026-12-30T04:58:23.763Z",
               "load": [
-                3.9,
-                3.9
+                5.3,
+                5.4
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
+                "count of Plays, w-2896",
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 14.7,
-              "othersCores": 2.8
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
             }
           },
           "reason": "after row 2, the control did not move",
@@ -276,118 +298,62 @@
       "model": "omr/8094-1 Control Center.mpd",
       "verdict": "does not play",
       "reason": "unsteady: one of two runs failed (it stopped at an end without turning back)",
-      "freezeMs": 46,
-      "load": 3.9,
+      "freezeMs": 44,
+      "load": 5.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 3,
+        "pressMs": 9,
         "stallMs": 17,
-        "stallAt": 1,
+        "stallAt": 7,
         "gaps200": 0,
-        "steps": 993,
+        "steps": 96,
         "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 3.9,
+        "calib": 0.99,
+        "load": 5.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:18:32.360Z",
-          "to": "2026-12-28T09:18:37.608Z",
+          "from": "2026-12-30T04:58:25.750Z",
+          "to": "2026-12-30T04:58:30.991Z",
           "load": [
-            3.9,
-            3.9
+            5.4,
+            5.1
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 14.5,
-          "othersCores": 2.8
+          "othersSeconds": 9.8,
+          "othersCores": 1.9
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 1,
+        "stallAt": 7,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:18:32.360Z",
-          "to": "2026-12-28T09:18:37.608Z",
+          "from": "2026-12-30T04:58:25.750Z",
+          "to": "2026-12-30T04:58:30.991Z",
           "load": [
-            3.9,
-            3.9
+            5.4,
+            5.1
           ],
           "jobs": [
-            "42114-1 fn 3, today new quiet 1 step 0.00875",
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 14.5,
-          "othersCores": 2.8
+          "othersSeconds": 9.8,
+          "othersCores": 1.9
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 177.8,
-          "moves": [
-            [
-              297,
-              22.8
-            ],
-            [
-              305,
-              22.8
-            ],
-            [
-              316,
-              22.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 46,
-          "load": 3.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 3,
-            "stallMs": 17,
-            "stallAt": 1,
-            "gaps200": 0,
-            "steps": 993,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 3.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T09:18:32.360Z",
-              "to": "2026-12-28T09:18:37.608Z",
-              "load": [
-                3.9,
-                3.9
-              ],
-              "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 14.5,
-              "othersCores": 2.8
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 162.4,
+          "controlMoved": 178.6,
           "moves": [
             [
               297,
@@ -409,40 +375,108 @@
           "notes": [
             "Stopped: it ran into something, both ways"
           ],
+          "turned": [
+            [
+              227,
+              27.04
+            ]
+          ],
           "freezeMs": 44,
-          "load": 3.6,
+          "load": 5.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
+            "pressMs": 9,
             "stallMs": 17,
-            "stallAt": 15,
+            "stallAt": 7,
             "gaps200": 0,
             "steps": 96,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3.6,
+            "calib": 0.99,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:18:39.594Z",
-              "to": "2026-12-28T09:18:44.826Z",
+              "from": "2026-12-30T04:58:25.750Z",
+              "to": "2026-12-30T04:58:30.991Z",
               "load": [
-                3.9,
-                3.6
+                5.4,
+                5.1
               ],
               "jobs": [
-                "42114-1 fn 3, today new quiet 1 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 15,
-              "othersCores": 2.9
+              "othersSeconds": 9.8,
+              "othersCores": 1.9
             }
           },
           "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 158.8,
+          "moves": [
+            [
+              297,
+              23
+            ],
+            [
+              305,
+              23
+            ],
+            [
+              316,
+              23.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              227,
+              48.49
+            ]
+          ],
+          "freezeMs": 32,
+          "load": 5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 996,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:58:32.965Z",
+              "to": "2026-12-30T04:58:38.219Z",
+              "load": [
+                5.1,
+                5
+              ],
+              "jobs": [
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+              ],
+              "othersSeconds": 15,
+              "othersCores": 2.8
+            }
+          },
+          "reason": null
         }
       ]
     },
@@ -451,35 +485,36 @@
       "model": "omr/8094-1 Control Center.mpd",
       "verdict": "plays",
       "freezeMs": 42,
-      "load": 3.2,
+      "load": 5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
+        "pressMs": 9,
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 7,
         "gaps200": 0,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 3.4,
+        "calib": 0.99,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:18:46.802Z",
-          "to": "2026-12-28T09:18:52.040Z",
+          "from": "2026-12-30T04:58:40.199Z",
+          "to": "2026-12-30T04:58:45.424Z",
           "load": [
-            3.6,
-            3.4
+            5,
+            5
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 10.5,
-          "othersCores": 2
+          "othersSeconds": 10,
+          "othersCores": 1.9
         }
       },
       "afterAnother": {
@@ -487,54 +522,173 @@
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
+        "pressMs": 13,
         "stallMs": 17,
-        "stallAt": 14,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 311,
+        "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 3.2,
+        "calib": 0.99,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-28T09:19:03.028Z",
-          "to": "2026-12-28T09:19:08.243Z",
+          "from": "2026-12-30T04:58:56.410Z",
+          "to": "2026-12-30T04:59:01.646Z",
           "load": [
-            3.2,
-            3.2
+            4.6,
+            4.3
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 8.6,
-          "othersCores": 1.7
+          "othersSeconds": 10,
+          "othersCores": 1.9
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 7,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-28T09:18:46.802Z",
-          "to": "2026-12-28T09:18:52.040Z",
+          "from": "2026-12-30T04:58:40.199Z",
+          "to": "2026-12-30T04:58:45.424Z",
           "load": [
-            3.6,
-            3.4
+            5,
+            5
           ],
           "jobs": [
-            "pieces measure by the rule, 172 sets one after another"
+            "third worker: type check and the motor's tests of the spring mend",
+            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
           ],
-          "othersSeconds": 10.5,
-          "othersCores": 2
+          "othersSeconds": 10,
+          "othersCores": 1.9
         }
       },
       "seconds": 23,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 166.9,
+          "moves": [
+            [
+              259,
+              7.2
+            ],
+            [
+              281,
+              76.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              227,
+              30.75
+            ]
+          ],
+          "freezeMs": 42,
+          "load": 5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:58:40.199Z",
+              "to": "2026-12-30T04:58:45.424Z",
+              "load": [
+                5,
+                5
+              ],
+              "jobs": [
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+              ],
+              "othersSeconds": 10,
+              "othersCores": 1.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.8,
+          "moves": [
+            [
+              259,
+              7.2
+            ],
+            [
+              281,
+              76.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              227,
+              30.76
+            ]
+          ],
+          "freezeMs": 31,
+          "load": 4.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-30T04:58:47.396Z",
+              "to": "2026-12-30T04:58:52.622Z",
+              "load": [
+                5,
+                4.7
+              ],
+              "jobs": [
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds",
+                "second worker: type check and the pairs measure's tests"
+              ],
+              "othersSeconds": 13.6,
+              "othersCores": 2.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.2,
           "moves": [
             [
               259,
@@ -550,139 +704,43 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "turned": [
+            [
+              227,
+              30.74
+            ]
+          ],
           "freezeMs": 37,
-          "load": 3.3,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 13,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 12,
             "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3.4,
+            "calib": 0.99,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-28T09:18:46.802Z",
-              "to": "2026-12-28T09:18:52.040Z",
+              "from": "2026-12-30T04:58:56.410Z",
+              "to": "2026-12-30T04:59:01.646Z",
               "load": [
-                3.6,
-                3.4
+                4.6,
+                4.3
               ],
               "jobs": [
-                "pieces measure by the rule, 172 sets one after another"
+                "third worker: type check and the motor's tests of the spring mend",
+                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
               ],
-              "othersSeconds": 10.5,
-              "othersCores": 2
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 173.7,
-          "moves": [
-            [
-              259,
-              7.2
-            ],
-            [
-              281,
-              76.5
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 42,
-          "load": 3.2,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 17,
-            "stallMs": 17,
-            "stallAt": 15,
-            "gaps200": 0,
-            "steps": 311,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 3.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T09:18:54.027Z",
-              "to": "2026-12-28T09:18:59.248Z",
-              "load": [
-                3.3,
-                3.2
-              ],
-              "jobs": [
-                "42122-1 fn 0, rule new quiet 1 step 0.00875",
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 14,
-              "othersCores": 2.7
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 173.6,
-          "moves": [
-            [
-              259,
-              7.2
-            ],
-            [
-              281,
-              76.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 34,
-          "load": 3.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 16,
-            "stallMs": 17,
-            "stallAt": 14,
-            "gaps200": 0,
-            "steps": 311,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 3.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-28T09:19:03.028Z",
-              "to": "2026-12-28T09:19:08.243Z",
-              "load": [
-                3.2,
-                3.2
-              ],
-              "jobs": [
-                "pieces measure by the rule, 172 sets one after another"
-              ],
-              "othersSeconds": 8.6,
-              "othersCores": 1.7
+              "othersSeconds": 10,
+              "othersCores": 1.9
             }
           },
           "reason": null,

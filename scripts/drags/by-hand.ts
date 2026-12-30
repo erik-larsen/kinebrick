@@ -18,6 +18,17 @@ export const OTHER_WAY = 'other way: a part listed to stay that the same hand mo
 export const RATE_RULE = 'rate: under 1 degree predicted by the check\'s rate, half of it counts as moved';
 export const TENTH_RULE = 'tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part';
 
+// A travel so short that the booklet's picture is asked (decision 252): each way by the viewer's turn, in radians, or
+// at most by the hand. A control that the hand turned by under MOVED slid, and is judged by its slide, in LDU: 20 is
+// one stud (the orchestrator's ruling of 29 December 2026, decision 424). Judged by its degrees, the 42069's tray,
+// drawn 144 LDU out of the car, had gone 0.
+export const SHORT = 0.2;
+export const SHORT_SLIDE = 20;
+export function handTravel([ldu, degrees]: [number, number]): { short: boolean; went: string; limit: string } {
+  if (degrees < MOVED) return { short: ldu <= SHORT_SLIDE, went: `${ldu} LDU`, limit: `${SHORT_SLIDE} LDU` };
+  return { short: degrees <= (SHORT * 180) / Math.PI, went: `${degrees} degrees`, limit: `${SHORT} rad` };
+}
+
 const BY_HAND = "judged by hand: the viewer's turn does not turn this control";
 const NONE_BY_HAND = 'B: no listed part moved by hand';
 

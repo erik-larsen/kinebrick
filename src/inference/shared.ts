@@ -65,7 +65,7 @@ export function worldCylinders(parts: PlacedPart[], table: ConnectionTable): Wor
   const result: WorldCylinder[] = [];
   parts.forEach((part, index) => {
     // Its tubes too (see tubes.ts).
-    for (const cyl of withTubes(part.name, table.parts[part.name] ?? [])) {
+    for (const cyl of withTubes(table.parts[part.name] ?? [])) {
       const start = new Vector3(...cyl.start).applyMatrix4(part.matrix);
       const dir = new Vector3(...cyl.dir).transformDirection(part.matrix);
       const rack = cyl.secs[0].rack;

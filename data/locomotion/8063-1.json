@@ -1,11 +1,11 @@
 {
   "set": "8063-1",
-  "commit": "f48457447",
-  "date": "2026-12-27T23:50:53.238Z",
-  "load": 9.3,
+  "commit": "6845be051",
+  "date": "2026-12-29T15:45:27.934Z",
+  "load": 8.3,
   "model": "8063-1 Tractor with Trailer",
   "opened": "model",
-  "loadSeconds": 1.1,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       703,
@@ -48,14 +48,14 @@
       "strokeLdu": 1487.4,
       "straight": {
         "asked": 1063.8,
-        "went": 1062.7,
+        "went": 1065,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 1062.7,
+      "travel": 1065,
       "least": 743.7,
       "standingBody": 0,
       "behind": [],
@@ -66,9 +66,9 @@
   },
   "wheel": {
     "part": 703,
-    "wheelTurned": 23.6,
+    "wheelTurned": 26.6,
     "caughtUp": true,
-    "travel": 2796.7,
+    "travel": 3153.2,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
@@ -79,13 +79,13 @@
   "motor": {
     "part": 703,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 4.7,
     "verdict": "passes",
     "tread": 707,
-    "rolled": 833.3,
+    "rolled": 815,
     "turn": 743.7,
-    "travel": 833.3,
-    "least": 625,
+    "travel": 815,
+    "least": 611.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -106,12 +106,65 @@
     {
       "name": "Differential",
       "lifted": true,
-      "playedAt": "f48457447"
+      "playedAt": "6845be051"
     },
     {
       "name": "Free wheels: front",
       "drives": true,
-      "seconds": 2.2,
+      "seconds": 2.3,
+      "verdict": "passes",
+      "tread": 703,
+      "rolled": 388.9,
+      "halfTurn": 371.9,
+      "travel": 388.9,
+      "least": 291.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true,
+      "playedAt": "6845be051"
+    },
+    {
+      "name": "Power take-off: lever",
+      "drives": false,
+      "playedAt": "6845be051"
+    },
+    {
+      "name": "Power take-off: driven by the wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 707,
+      "rolled": 385.3,
+      "halfTurn": 371.9,
+      "travel": 385.3,
+      "least": 289,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true,
+      "playedAt": "6845be051"
+    },
+    {
+      "name": "Worm drive: rear hitch",
+      "drives": false,
+      "playedAt": "6845be051"
+    },
+    {
+      "name": "Linear actuator: bed",
+      "drives": false,
+      "playedAt": "6845be051"
+    },
+    {
+      "name": "Free wheels: trailer",
+      "drives": true,
+      "seconds": 3,
       "verdict": "passes",
       "tread": 703,
       "rolled": 372,
@@ -125,63 +178,10 @@
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "f48457447"
-    },
-    {
-      "name": "Power take-off: lever",
-      "drives": false,
-      "playedAt": "f48457447"
-    },
-    {
-      "name": "Power take-off: driven by the wheels",
-      "drives": true,
-      "seconds": 2,
-      "verdict": "passes",
-      "tread": 707,
-      "rolled": 395.4,
-      "halfTurn": 371.9,
-      "travel": 395.4,
-      "least": 296.5,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true,
-      "playedAt": "f48457447"
-    },
-    {
-      "name": "Worm drive: rear hitch",
-      "drives": false,
-      "playedAt": "f48457447"
-    },
-    {
-      "name": "Linear actuator: bed",
-      "drives": false,
-      "playedAt": "f48457447"
-    },
-    {
-      "name": "Free wheels: trailer",
-      "drives": true,
-      "seconds": 3,
-      "verdict": "passes",
-      "tread": 703,
-      "rolled": 391.5,
-      "halfTurn": 371.9,
-      "travel": 391.5,
-      "least": 293.6,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true,
-      "playedAt": "f48457447"
+      "playedAt": "6845be051"
     }
   ],
-  "seconds": 64.6,
+  "seconds": 61.1,
   "passes": true,
   "fails": []
 }
