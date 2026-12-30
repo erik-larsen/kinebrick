@@ -269,7 +269,7 @@ export async function pullHome(v: Viewer, control: number, start: Began, stroke:
     const turned = out && turnOf(angles, await anglesOf(v, control, true), out[0]);
     const asked = (await freedPins(v)).filter((p) => !freed.includes(p));
     home.pulls.push({ by, home: Math.round(shareHome(home.out, [pulled.ldu, pulled.degrees, turned && turned[1]], [left.ldu, left.degrees]) * 100) / 100, ...(holds !== null ? { holds } : {}), ...(asked.length ? { pinsAsked: asked } : {}) });
-    if (home.pulls.at(-1)!.holds === undefined && home.pulls.at(-1)!.home! >= HOME) break;
+    // TRIAL: every pull is made
   }
   stands = stands && (await putBack(v));
   await v.letGoDone();
