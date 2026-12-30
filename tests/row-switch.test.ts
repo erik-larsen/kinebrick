@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { shiftOrTurnFirst, stepOffset } from '../src/first-steps.ts';
-import { toPutBack } from '../src/row-settings.ts';
+import { RowWait, toPutBack } from '../src/row-settings.ts';
 
 // Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's report
 // of 18 December 2026 on the 8258: the turntable played, then the boom, and the turntable went back
@@ -43,6 +43,92 @@ describe('what Play on another row puts back', () => {
   it("leaves the row's own control, which its motor turned on from where a step had set it (the 42068's knob p309)", () => {
     const set = { row: 8, lifted: false, frozen: [], steps: [{ control: 327, slide: false, own: false }, { control: 309, slide: false, own: true }] };
     expect(toPutBack(set, { n: 1 }).undo.map((s) => s.control)).toEqual([327]);
+  });
+});
+
+// Play pressed again on a row still at its first steps: the 41999's function 7 threw "reading 'clone'" then,
+// and functions 2 and 6, played after it, ended there (gate 763's Play test).
+describe('Play pressed again while a row still does what comes before its motor', () => {
+  // The card's Play cut down to its order: the steps marked done at their start, the pins freed and the
+  // motor begun once this press's wait is over, if no other press came after it.
+  const card = () => {
+    const wait = new RowWait();
+    const said: string[] = [];
+    let row = -1;
+    let undone = 0;
+    let asks = 0;
+    let end: (went: boolean | string) => void = () => {};
+    const prepared = new Set<number>();
+    const prepare = (n: number): Promise<boolean | string> | null => {
+      const going = row === n ? wait.of(n, undone) : null;
+      if (going) return going;
+      if (row !== n) {
+        undone++;
+        prepared.clear();
+      }
+      row = n;
+      if (prepared.has(n)) return null;
+      prepared.add(n);
+      said.push(`steps ${n}`);
+      return wait.keep(n, undone, new Promise((resolve) => (end = resolve)));
+    };
+    const press = (n: number) => {
+      const steps = prepare(n);
+      const ask = ++asks;
+      const begin = () => said.push(`motor ${n}`);
+      if (!steps) return void begin();
+      void steps.then((went) => (went === true && ask === asks ? begin() : 0), () => said.push('threw'));
+    };
+    const reset = () => {
+      undone++;
+      asks++;
+      row = -1;
+      prepared.clear();
+    };
+    return { press, reset, said, wait, end: async (went: boolean | string) => { end(went); await new Promise((r) => setTimeout(r)); } };
+  };
+  it('waits for the steps under way, does them once and starts its motor once', async () => {
+    const c = card();
+    c.press(7);
+    c.press(7);
+    c.press(7);
+    expect(c.said).toEqual(['steps 7']);
+    await c.end(true);
+    expect(c.said).toEqual(['steps 7', 'motor 7']);
+  });
+  it('starts at once where the steps are done', async () => {
+    const c = card();
+    c.press(7);
+    await c.end(true);
+    c.press(7);
+    expect(c.said).toEqual(['steps 7', 'motor 7', 'motor 7']);
+  });
+  it('starts nothing where the steps under way stop short', async () => {
+    const c = card();
+    c.press(7);
+    c.press(7);
+    await c.end('p1190, which this row turns first, went 3 of 77 degrees');
+    expect(c.said).toEqual(['steps 7']);
+    expect(c.wait.of(7, 1)).toBeNull();
+  });
+  it('does not wait for steps that Reset or another row has stopped', () => {
+    const c = card();
+    c.press(7);
+    c.reset();
+    c.press(7);
+    expect(c.said).toEqual(['steps 7', 'steps 7']);
+    c.press(5);
+    expect(c.said).toEqual(['steps 7', 'steps 7', 'steps 5']);
+  });
+  it('keeps a later wait where an earlier one ends after it', async () => {
+    const wait = new RowWait();
+    let first: (went: boolean) => void = () => {};
+    void wait.keep(7, 1, new Promise((resolve) => (first = resolve)));
+    const second = wait.keep(5, 2, new Promise(() => {}));
+    first(false);
+    await new Promise((r) => setTimeout(r));
+    expect(wait.of(7, 1)).toBeNull();
+    expect(wait.of(5, 2)).toBe(second);
   });
 });
 

@@ -70,7 +70,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { furthest, screwWay } from './glide.ts';
-import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
+import { driveOf, RowWait, toPutBack, type StepDone } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
@@ -2263,6 +2263,7 @@ async function start() {
   const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0, asked: -1 };
   // `asked`: the start the row's Play asked for (see askMotor), so its motor and not one a hand started.
   rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
+  const rowWait = new RowWait(); // what the row last played still does before its motor
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
   // left it (see prepareRow), it is set down so.
   let stoodAt: Stood | null = null;
@@ -2292,6 +2293,9 @@ async function start() {
   const placedNow = () => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
   // `tell` shows the row's note while the row waits for the air after its first steps (see airDone).
   const prepareRow = (row: PanelRow, tell: (text: string) => void): Promise<boolean | string> | null => {
+    // Play pressed again on the row while it does its first steps: this press waits for the same steps.
+    const going = cardSet.row === row.n ? rowWait.of(row.n, cardSet.undone) : null;
+    if (going) return going;
     let fellBack: Matrix4[] | null = null; // where the parts stood before the model was set down as it was lifted
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
@@ -2524,7 +2528,7 @@ async function start() {
       nextSlide.wants(-1);
       return step(i + 1);
     };
-    return (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
+    const work = (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
       let done = await step(0);
@@ -2538,6 +2542,7 @@ async function start() {
       if (done !== true && cardSet.undone === undone) nextSlide.takeBack();
       return done;
     });
+    return rowWait.keep(row.n, undone, work);
   };
   // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
   // whose angle a small turn of the control's joint changes most, and by how much for each radian
