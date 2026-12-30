@@ -40,7 +40,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   const viewer = (now: { mech: typeof mech; kin: typeof kin }, asBuilt = true) => {
     const matrices = () => parts.map((p, i) => now.kin.poses[now.mech.bodyOf[i]].clone().multiply(p.matrix));
     return {
-      ...now, matrices, ...(asBuilt ? { wayAsBuilt } : {}),
+      ...now, matrices, turnedHome: new Set<number>(), ...(asBuilt ? { wayAsBuilt } : {}),
       setup: { camera: { position: new Vector3() }, blockedBy: () => null, onDragEnded: () => {} },
       interaction: {
         *turnPartSteps(part: number, turn: number, _from: unknown, slice: number) {
@@ -119,7 +119,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   runSteps(v.interaction.turnPartSteps(GEAR, 0.5, null, Infinity));
   expect([flapAt(), gearAt()].map((x) => Math.round(x * 100))).toEqual([30, 50]);
   expect(runSteps(goesHomeSteps(barred, FLAP, [GEAR], [], Infinity))).toBe(null);
-  expect([...(barred as any).turnedHome]).toEqual([GEAR]); // told to who asks what the page itself turned home
+  expect([...barred.turnedHome]).toEqual([GEAR]); // told to who asks what the page itself turned home
   expect(flapAt()).toBeLessThan(0.02);
   expect(gearAt()).toBeLessThan(0.02);
   // (Asked out the wrong way, it is barred, and the knob's second try takes it twice as far as it had stood.)
@@ -157,6 +157,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   expect(off(flapStands(), stood)).toBeLessThan(0.05);
   at = 0;
   const afresh = {
+    turnedHome: new Set<number>(),
     get mech() { return readings[at].mech; }, get kin() { return readings[at].kin; }, matrices: place, wayAsBuilt,
     setup: {
       camera: { position: new Vector3() }, blockedBy: meets,
@@ -198,6 +199,7 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
   };
   let tries = 0;
   const control = {
+    turnedHome: new Set<number>(),
     get mech() { return again[reading].mech; }, get kin() { return again[reading].kin; }, matrices: stands, parts, wayAsBuilt,
     setup: {
       camera: { position: new Vector3() }, blockedBy: stop,
