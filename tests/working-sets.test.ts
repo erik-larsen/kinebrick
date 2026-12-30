@@ -195,7 +195,7 @@ describe('the Working sets menu', () => {
     // What the earlier row left in the way is told, and holds nothing back.
     const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, controls: [{ control: 'p5 3700', went: 1.3, alone: 40, stops: [{ met: ['p3 3001', 'p5 3700'], left: true }, { met: ['p6 3002'], left: false }] }] }] }] };
     expect(says(inWay)).toEqual([4, null]);
-    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 3700 goes 1.3 of 40.0 LDU: p3 3001 meets p5 3700, and the other way p6 3002 meets the ground as loaded']);
+    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 3700 goes 1.3 of 40.0 LDU: p3 3001 meets p5 3700, and the other way p6 3002 meets the ground (its own stop)']);
     expect(blockedPairs(tested([1, 2]))).toEqual([]);
     expect(blockedPairs(null)).toEqual([]);
     // A row whose hold was lifted after the test: its pairs were never played.

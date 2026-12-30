@@ -61,10 +61,11 @@ export type Misjudged = { set: string; function: number; why: string; mend: stri
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
 // A control that what the earlier row left stops, the parts as the lists name them ("p38 3004"): how far it `went` of how
 // far it goes when its row is played `alone`, in LDU; and for each way the two parts that `met` (one alone: it meets the
-// ground), and whether the earlier row `left` them so or they stop it as loaded too.
+// ground), and whether the earlier row `left` them so, or they are a stop of the
+// control's own: it goes no further that way as loaded.
 export type Blocked = { control: string; went: number; alone: number; stops: { met: string[]; left: boolean }[] };
 export const blockedWords = ({ control, went, alone, stops }: Blocked): string =>
-  `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], left }) => `${a} meets ${b}${left ? '' : ' as loaded'}`).join(', and the other way ')}`;
+  `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], left }) => `${a} meets ${b}${left ? '' : ' (its own stop)'}`).join(', and the other way ')}`;
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
 // `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
