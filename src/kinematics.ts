@@ -808,6 +808,10 @@ export interface Grazes {
   forgetClear(): void; // those let by that no longer overlap are held again
   stands(): boolean; // whether the parts may stand where they are now, asked by the look past a contact alone: a refusal then is no stop the turn made
 }
+// A joint that turns less than this for each radian of the control doesn't rock along with it (see guidesPast): rounding.
+const ROCKS = 1e-3;
+// How far a control may have turned (radians) for the way so far to be taken again with such a joint held: ten steps.
+const ROCKED_REACH = 0.35;
 // The motion halfway through a step is foretold from the last one (see motionForetold) where the joints' rates go on changing by the
 // same measure as over the step before, but for this share of the fastest's: by more, a spring has come to its end or a part to a
 // stop. How large the change is says nothing by itself: the 42069 Extreme Adventure's suspension (function 7) changes by 0.1 to 0.2 a step,
@@ -859,6 +863,9 @@ export class Drag {
   candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
   wormJoints = new Set<number>(); // the joints on which worms are held against what carries their gears, in place of held (see Kinematics.wormJoint)
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
+  rockers = new Map<number, number>(); // the joints on which loose parts rocked into something, held (in heldJoints) while the control turns that way (see guidesPast)
+  wayFrom: { way: number; state: ReturnType<Kinematics['stepState']> } | null = null; // where the control began to turn the way it turns now (see guidesPast)
+  unguided = new Map<string, number>(); // the contacts past which no such joint was found, and where the control stood (see guidesPast)
   firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
   // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
   // state before its first step, or a place further on (see beginLater), and whether any of heldJoints has been let go since the drag was last
@@ -7814,6 +7821,8 @@ export class Kinematics {
   // A turn whose sums meet a value that is not finite (see NotFinite) is refused: undone, with
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    this.letRockersGo(Math.sign(angle));
+    if (this.drag.turning?.joint === joint && angle !== 0 && this.drag.wayFrom?.way !== Math.sign(angle)) this.drag.wayFrom = { way: Math.sign(angle), state: this.stepState() };
     const back = this.turnBackOnTrail(joint, angle, allowed);
     // What rounding leaves of a turn back to the trail's start isn't worked out as a turn.
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
@@ -7989,10 +7998,11 @@ export class Kinematics {
     // whose big step was refused with tries left: the 8275 Motorized Bulldozer's blade, its motor at 60 turns a
     // minute, was stopped at 158.54 rad by p2542 on p2786, the end of its travel, and looked from 158.43.
     const near = () => this.triesLeft === null || (Math.abs(stopAt - this.jointAngles[joint]) <= GRAZE_STEP + 1e-9 && (this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP));
-    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop, stopAt)) {
+    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9) {
+      if (this.brushesPast(this.grazes, joint, Math.sign(angle), stop, stopAt)) this.grazesPast++;
+      else if (!this.guidesPast(joint, Math.sign(angle), stop, allowed)) break;
       stop = null;
       this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
-      this.grazesPast++;
       turned += goOn(angle - turned);
     }
     this.grazes?.forgetClear();
@@ -8098,6 +8108,95 @@ export class Kinematics {
     if (!wasLet) grazes.hold(a, b);
     this.contactsHeld.set(key, at);
     return false;
+  }
+
+  // Whether the contact that stopped a turn only keeps a loose part where it is. A loose part rocks along with a turn where that
+  // costs less than moving what the control is there for, until it meets something; in a real set the control goes on from there,
+  // the part kept where it stands. So a joint is looked for that the control doesn't need: with it held still there is a motion
+  // still, no use of play, and a step of it that the contacts allow. That joint is held for as long as the control turns that way
+  // (see letRockersGo), or until it blocks in its turn: then it gives way as any held joint does (see turnJointGivingWay), as the
+  // 42021 Snowmobile's beam p5 must, which rocks one way and later back. The 9392 Quad Bike's handlebars, on the floor, rocked the
+  // beam p111 on its pin eleven times as fast as they turned and stopped at 0.005 radian, and the wheels had not turned. The parts
+  // that meet need not hang on that joint (there, two links do), so each joint that turns is tried, the fastest first: only an
+  // order, as what rocks for nothing mostly goes fastest. The first that will do is held, one for a contact. A joint without which
+  // the two met as before is no use, and is told without a step. None found, the contact stops the control, and is not asked about
+  // again near there.
+  private guidesPast(joint: number, way: number, [a, b]: [number, number], allowed: () => boolean): boolean {
+    const [drag, last] = [this.drag, this.refusedMotion];
+    if (a === b || drag.turning?.joint !== joint || this.mech.joints[joint].kind !== 'revolute' || last?.joint !== joint || last.way !== way) return false;
+    const at = this.jointAngles[joint];
+    const key = [way, a, b].join();
+    const asked = drag.unguided.get(key);
+    if (asked !== undefined && Math.abs(asked - at) < GRAZE_REACH) return false;
+    // How the two move against each other, for each radian of the control.
+    const between = (m: number[]) => [0, 1, 2, 3, 4, 5].map((c) => m[6 * this.mech.bodyOf[a] + c] - m[6 * this.mech.bodyOf[b] + c]);
+    const met = between(last.motion);
+    const rocking = this.mech.joints
+      .flatMap((j, k) => (j.kind === 'revolute' && k !== joint && !drag.heldJoints.has(k) ? [{ k, rate: Math.abs(this.jointRate(last.motion, k)) }] : []))
+      .filter(({ rate }) => rate > ROCKS)
+      .sort((x, y) => y.rate - x.rate || x.k - y.k);
+    const [before, ws, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
+    const contact = this.met;
+    const would: number[] = []; // the first that will do; to count them, all
+    this.triesLeft = null;
+    this.stepping++;
+    try {
+      for (const { k } of rocking) {
+        drag.heldJoints.add(k);
+        drag.rockers.set(k, way);
+        this.forgetMotion();
+        const m = this.jointMotion(joint);
+        const goes = m !== null && !this.played && between(m).some((x, c) => Math.abs(x - met[c]) > ROCKS) && Math.abs(this.turnJointGuarded(joint, way * GRAZE_STEP, allowed)) >= GRAZE_STEP - 1e-9 && !this.played;
+        this.restoreStepState(before);
+        drag.heldJoints.delete(k);
+        drag.rockers.delete(k);
+        if (!goes) continue;
+        would.push(k);
+        if (!setting('KINEBRICK_GUIDED_DEBUG')) break;
+      }
+    } finally {
+      this.stepping--;
+      [this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt, this.met] = [given, noWay, tries, refusedAt, contact];
+      if (would.length) {
+        drag.heldJoints.add(would[0]);
+        drag.rockers.set(would[0], way);
+      }
+      this.forgetMotion();
+      if (!would.length) this.ws = ws;
+    }
+    const found = would.length ? would[0] : null;
+    if (setting('KINEBRICK_GUIDED_DEBUG')) console.error(`guided contact: joint ${joint} at ${at.toFixed(4)} way ${way}, parts ${a} and ${b}: ${found === null ? 'none' : `holds ${found}`} of ${rocking.length}, ${would.length} would do ${would.join()}`);
+    if (TRACE) trace({ event: found === null ? 'not guided' : 'guided', joint, at, a, b, rocking: rocking.length, held: found });
+    if (found === null) drag.unguided.set(key, at);
+    else {
+      this.guided.push({ joint, way, at, a, b, held: found });
+      // It rocked for nothing on the way here too: the drag so far is taken again with it held from where it began, if it comes as
+      // far so. Kept as it had tilted, the 42021 Snowmobile's beam p5 met the frame again at 0.12 radian, level at 0.22.
+      const far = drag.wayFrom ? at - drag.wayFrom.state.state.jointAngles[joint] : 0;
+      if (way * far > 1e-9 && way * far <= ROCKED_REACH) this.takeAgainOnce(joint, allowed, MAX_TURN_STEP, drag.wayFrom!.state);
+    }
+    return found !== null;
+  }
+
+  // The contacts that kept a loose part where it was and let the control go on (see guidesPast), for who counts them.
+  readonly guided: { joint: number; way: number; at: number; a: number; b: number; held: number }[] = [];
+
+  // A control turned back lets go of the joints held for it on its way out (see guidesPast): the loose parts rock back first.
+  private letRockersGo(way: number) {
+    if (!this.drag.rockers.size || way === 0) return;
+    const gone = [...this.drag.rockers].filter(([, w]) => w !== way);
+    if (!gone.length) return;
+    for (const [k] of gone) {
+      this.drag.rockers.delete(k);
+      this.drag.heldJoints.delete(k);
+    }
+    this.forgetMotion();
+  }
+
+  // What is held has changed: the motion is another one from here, and nothing found for the last says anything of it.
+  private forgetMotion() {
+    this.syncHeldColumns();
+    [this.ws, this.lastSearch, this.aheadKept, this.deadPoint, this.lastStep] = [null, null, null, null, null];
   }
 
   private turnJointAsked(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
@@ -8557,8 +8656,7 @@ export class Kinematics {
 
   // The drag so far taken again from where it began, with the holds as they now are; true if it got as
   // far, else the state is left as it was.
-  private takeAgainOnce(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
-    const begun = this.drag.begun;
+  private takeAgainOnce(joint: number, allowed: (() => boolean) | undefined, maxStep: number, begun = this.drag.begun): boolean {
     if (!begun) return false;
     this.drag.loosened = false;
     const now = this.stepState();
