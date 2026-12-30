@@ -191,6 +191,10 @@ describe('geared linkage', () => {
       const now = near(turnedAboutZ(output), at);
       steps.push(((now - at) / TURN) * 72);
       at = now;
+      // 2 degrees leaves room for a known drift: the output gains about 0.44 degrees on the exact
+      // ratio for each turn of the crank in 72 steps (0.07 in 1,440), the error of straight steps
+      // along a curved way. Once that is mended, tighten this to 0.1 degrees, and hold it over ten
+      // turns, not one: that is what keeps the teeth in step.
       expect(Math.abs(at - expected(crankAt))).toBeLessThan((2 * Math.PI) / 180);
     }
     expect(Math.abs(crankAt)).toBeCloseTo(TURN, 6);
@@ -199,6 +203,41 @@ describe('geared linkage', () => {
     const speeds = steps.map((s) => s * Math.sign(crankAt));
     expect(Math.min(...speeds)).toBeCloseTo(-0.1, 1);
     expect(Math.max(...speeds)).toBeCloseTo(1.16, 1);
+  });
+
+  // The output has two dead points in each turn of the crank, where it stands still and turns back:
+  // by the geometry above, with the crank 48.5 degrees before where it is built and 28.6 after. It is
+  // built between them, so there the output can only turn 0.06 radians one way and 0.03 the other, as
+  // the real mechanism would. That is why its line in tests/joints/gear-linkage-wall.json is short.
+  it('the output hardly turns by hand as built, between its two dead points, but drives the crank from half a turn on', () => {
+    const outputJoint = kin.parentLink(output)!.joint;
+    for (const way of [1, -1]) {
+      kin.reset();
+      expect(Math.abs(kin.turnJoint(outputJoint, way * 1.5))).toBeLessThan(0.12);
+    }
+    for (const way of [1, -1]) {
+      kin.reset();
+      const expected = byGeometry();
+      expected(0);
+      let crankAt = 0;
+      let at = 0;
+      const follow = () => {
+        crankAt = near(turnedAboutZ(crank), crankAt);
+        at = near(turnedAboutZ(output), at);
+        return expected(crankAt);
+      };
+      for (let i = 0; i < 36; i++) {
+        kin.turnJoint(crankJoint, TURN / 72);
+        follow();
+      }
+      const from = crankAt;
+      for (let i = 0; i < 20; i++) {
+        expect(kin.turnJoint(outputJoint, way * 0.05)).toBeCloseTo(way * 0.05, 6);
+        const wanted = follow();
+        expect(Math.abs(at - wanted)).toBeLessThan((2 * Math.PI) / 180);
+      }
+      expect(Math.abs(crankAt - from)).toBeGreaterThan(0.8);
+    }
   });
 
   it('stays together: after 10 turns no joint has drifted apart', () => {
