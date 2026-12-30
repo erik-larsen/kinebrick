@@ -639,12 +639,12 @@ async function start() {
   const copyPoint = (p: PathPoint) => ({ ...p, center: p.center.clone(), axis: p.axis.clone() });
   const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length)))).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
 
-  // Loading, with how far the download has got.
+  // Loading, with how much has come. Not of how much: a file sent compressed gives its compressed length.
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
   buildEachPartOnce(loader);
   firstPieceOnly(loader, drawnShapes.filter((shape) => shape.path && stringPaths.includes(shape.path.points[0].center.toArray().join())).map((shape) => shapeName(shape.submodel)));
   summary.textContent = 'Loading…';
-  const model = await load((e) => (summary.textContent = `Loading… ${megabytes(e.loaded)}${e.lengthComputable ? ` of ${megabytes(e.total)}` : ''} MB`));
+  const model = await load((e) => (summary.textContent = `Loading… ${megabytes(e.loaded)} MB`));
   // Hidden until the camera is pointed at it (frameCamera, below): the page shows how loading is
   // going in between, and would show the model from wherever the camera happened to be.
   model.visible = false;
