@@ -403,6 +403,8 @@ describe('a paddle on the card', () => {
 
   // The same paddle with no round, as the card plays a row of one control (the 42115's function 2), and as this
   // row goes on once its first control has shown all there is (dropRound).
+  // Its round ends just where it meets its stop: named a paddle, as the page names it from its record, it clicks there whether or
+  // not the last bit of its angle lies past the stop.
   for (const dropped of [false, true]) {
     it.skipIf(missing(BUGATTI))(`clicks on and back for as long as it plays, ${dropped ? 'its round dropped' : 'with no round'}`, async () => {
       const v = await viewer(BUGATTI, false);
@@ -412,7 +414,7 @@ describe('a paddle on the card', () => {
       v.s.onClicked = () => clicks++;
       v.s.blockedBy = () => (angle() > 0.06 ? [1351, 1375] : angle() < -0.06 ? [clicks % 2 ? 1351 : 1353, 1380] : null);
       const wheel = v.pose(1345);
-      expect(v.interaction.startMotor(1366, v.seenFrom, false, undefined, false, 1, [], false, false, dropped ? { reach: [-0.06, 0.06], done: () => {} } : undefined)).toBeNull();
+      expect(v.interaction.startMotor(1366, v.seenFrom, false, undefined, false, 1, [], false, false, dropped ? { reach: [-0.06, 0.06], done: () => {}, paddle: true } : undefined)).toBeNull();
       const turned: number[] = [];
       await v.run(300, () => {
         if (dropped && clicks === 1) v.interaction.dropRound();

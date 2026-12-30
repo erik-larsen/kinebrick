@@ -792,6 +792,7 @@ interface StepStart {
   motion: number[];
   rates: number[];
   bend: number[] | null;
+  movedBy: Vector3 | null; // how far the model was moved to near the origin then (see nearOrigin), where the motion is told
 }
 export interface Grazes {
   let(a: number, b: number): void; // two parts are let by, as long as they are no deeper into each other than GRAZE_DEEP
@@ -9340,7 +9341,22 @@ export class Kinematics {
     const most = Math.max(1, ...rates.map(Math.abs));
     if (!bend || (last.start.bend && bend.some((x, j) => Math.abs(x - last.start.bend![j]) * last.size > FORETOLD_BEND * most))) return null;
     const share = Math.abs(step) / 2 / last.size;
-    return this.motionWith(motion, rates.map((x, j) => share * (x - last.start.rates[j])), motion.map((x, c) => share * (x - last.start.motion[c])));
+    const was = this.motionFrom(last.start);
+    return this.motionWith(motion, rates.map((x, j) => share * (x - last.start.rates[j])), motion.map((x, c) => share * (x - was[c])));
+  }
+
+  // The motion found where an earlier step began, told where the model is moved to now: a motion is written with the velocity at
+  // the origin, and each call moves the model there afresh (see nearOrigin). Told where it was, the motion of a model that drives
+  // in a curve seemed to change with each call, and the 8257 Cyber Strikers ended half an LDU from where it began.
+  private motionFrom({ motion, movedBy }: StepStart): number[] {
+    const by = new Vector3().sub(this.movedBy ?? new Vector3()).add(movedBy ?? new Vector3());
+    if (by.lengthSq() === 0) return motion;
+    const out = motion.slice();
+    for (let b = 0; b < this.bodyCount; b++) {
+      const v = new Vector3(motion[6 * b], motion[6 * b + 1], motion[6 * b + 2]).cross(by);
+      [v.x, v.y, v.z].forEach((x, c) => (out[6 * b + 3 + c] += x));
+    }
+    return out;
   }
 
   // By how much each joint's rate has changed since the last step began, for each unit of that step's way; null where one has
@@ -9845,7 +9861,7 @@ export class Kinematics {
       const lastStep = this.lastStep;
       const ranOn = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep : null;
       const ran = ranOn ? ranOn.exact + 1 : 1;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)), size: Math.abs(step), start: { motion: asFound, rates: startRates, bend: ranOn && this.bendSince(ranOn, startRates) } };
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)), size: Math.abs(step), start: { motion: asFound, rates: startRates, bend: ranOn && this.bendSince(ranOn, startRates), movedBy: this.movedBy } };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never

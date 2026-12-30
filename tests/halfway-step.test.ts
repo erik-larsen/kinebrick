@@ -71,3 +71,23 @@ it.skipIf(!existsSync('ldraw/parts') || !existsSync('omr')).each([0.01, 0.0267, 
     expect(Math.abs(turned)).toBeGreaterThan(0.17);
   }
 }, 120_000);
+
+// A model that drives in a curve comes back to where it began. Each call moves the model near the origin and tells its motion
+// there: compared as they were told, the motions of two calls differed, and the 8257 Cyber Strikers ended 0.51 LDU off, the 8275 Motorized
+// Bulldozer 0.11.
+it.skipIf(!existsSync('ldraw/parts') || !existsSync('omr')).each([['8257-1', 1, 381], ['8275-1', 1, 569]])('the %s driven in a curve (function %i, p%i) comes back to where it began', async (set, fn, part) => {
+  const { model, functions } = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8')).curated;
+  const { mech, kin: built } = await loadModel(functions[fn - 1].model ?? model, true);
+  const kin = new Kinematics(mech, { lifted: !!functions[fn - 1].lifted });
+  kin.scrub = built.scrub;
+  const body = mech.bodyOf[part];
+  const { joint } = kin.parentLink(body)!;
+  kin.drag.turning = { joint, grabbed: body };
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const points = mech.joints.map((j) => j.from.clone().applyMatrix4(kin.poses[j.bodyA]));
+  const off = () => Math.max(...mech.joints.map((j, k) => j.from.clone().applyMatrix4(kin.poses[j.bodyA]).distanceTo(points[k])));
+  for (let i = 0; i < 50; i++) kin.turnJoint(joint, 0.03);
+  expect(off()).toBeGreaterThan(5);
+  for (let i = 0; i < 50; i++) kin.turnJoint(joint, -0.03);
+  expect(off()).toBeLessThan(0.02);
+}, 120_000);
