@@ -72,8 +72,10 @@
 //   What the page does as the pointer lets go is measured apart (letGoFigures in drag.ts): `letGo`, of
 //   each control and of the function (its control with the longest gap then), printed beside the row's
 //   worst second and longest gap. For one gate it counts for nothing (the orchestrator, 2026-12-26).
-// How far a hand moved the parts is read just before the pointer lets go. Records of code before 457c234bf (2026-12-29)
-//   were read after it, when the springs had begun to settle: their distances of sprung parts read shorter for the same
+// How far a hand moved the parts is read just before the pointer lets go and as the let-go's own event ends, the larger
+//   kept: what the hand did, and what the viewer does at the let-go to finish it (a ring slid, a stepper put on its step),
+//   not what springs, the ground or gravity do afterwards (keepAtRelease in drag.ts). Records of code before 457c234bf
+//   (2026-12-29) were read after the let-go only, when the springs had begun to settle: their distances of sprung parts read shorter for the same
 //   motion, so where a newer record's reads further, that by itself is no change of the model.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
@@ -82,7 +84,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
@@ -1146,7 +1148,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number; wayOff?: number | null }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
-    const measure = async (before: number[][], at: false | 'release' = false) => {
+    const measure = async (before: number[][], at: false | HandReading = false) => {
       const [c] = standingPart >= 0 ? await v.moved([control, standingPart], await pick(v, before, watch, [control, standingPart]), standingPart, at) : await v.moved([control], [before[0], before[before.length - 1]], -1, at);
       note(ref, c.ldu, c.degrees);
       for (const m of [...moves, ...stays]) {
@@ -1277,7 +1279,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (w.kind === 'round') await v.turn(control, w.amount);
           else await v.push(dx, dy);
           strokes++;
-          await measure(before, 'release');
+          await measureStroke((at) => measure(before, at));
           const [stroke] = await v.moved([control], strokeFrom, -1, 'release');
           const went = await turnedSince(start);
           const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
