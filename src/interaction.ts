@@ -425,6 +425,10 @@ const PUSH_STILL = typeof location === 'undefined' || new URLSearchParams(locati
 // The push-ends rule (decisions 517 and 518; see Kinematics.pushStepHoldingEnds): each end of a
 // slide's travel is one-sided for a push step. On unless the address says pushends=off, for comparing.
 const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(location.search).get('pushends') !== 'off';
+// The speed of a card row's push (see pushSpeed): that of a turn, unless the address says pushturn=off, for comparing.
+// A script may change it between two Plays (window.kbPushTurn).
+const PUSH_TURN = { on: typeof location === 'undefined' || new URLSearchParams(location.search).get('pushturn') !== 'off', used: 0 };
+if (typeof window !== 'undefined') (window as unknown as { kbPushTurn: typeof PUSH_TURN }).kbPushTurn = PUSH_TURN;
 
 // The joints the push-still rule keeps still in a push of `body` (see PUSH_STILL): the pivots on its
 // path to the root, past the joint it hangs on, that the exact motion of that joint (jointMotion)
@@ -2623,7 +2627,9 @@ export function setUpInteraction(s: InteractionSetup) {
     const jointAt = () => (joint < 0 ? 0 : slides ? s.kin.slideOffset(joint) * (s.mech.joints[joint].bodyB === body ? 1 : -1) : s.kin.jointAngles[joint]);
     const facing = () => new Quaternion().setFromRotationMatrix(s.kin.poses[0].clone().invert().multiply(s.kin.poses[body]));
     const from = jointAt();
-    const distance = (motorOnCard && joint >= 0 && !slides ? pushSpeed(push.speed, motorSpeed, push.turnEach) : push.speed) * seconds;
+    const byTurn = PUSH_TURN.on && motorOnCard && joint >= 0 && !slides;
+    if (byTurn) PUSH_TURN.used++;
+    const distance = (byTurn ? pushSpeed(push.speed, motorSpeed, push.turnEach) : push.speed) * seconds;
     let moved = 0;
     // A round's push ends where its leg does, however long the frame was: after a slow frame the next asks
     // for up to MOTOR_MOST_SECONDS, and the 42069's track unit (p1799) went 8 LDU past home (gate 760).
