@@ -9723,10 +9723,7 @@ export class Kinematics {
         // The step's own motion takes the smaller step: put back where that motion was found, with
         // nothing else changed, the search would find it again (the 8110's steering met its stop in
         // 9 tries of about 1.3 s each).
-        // (In a motor's frame that has only so many tries, a first step too, at the cost of one: on its way back from an
-        // end a whole step may go past another slide's end where a smaller one goes. Asked no smaller, the 42037's rear
-        // arm, turned back at its contact, found no way at all and its Play stopped for good.)
-        const moved = Math.abs(turned) > 1e-12 || underWay || this.triesLeft !== null;
+        const moved = Math.abs(turned) > 1e-12 || underWay;
         // (Not in a motor's frame, which goes on from an end where the control has an exact way on, with the slide held:
         // the 42037's rear arm, past 2 degrees down, to the contact at 8.5. See below for the way on it has not.)
         const passed = this.triesLeft !== null ? null : this.endPassed();
