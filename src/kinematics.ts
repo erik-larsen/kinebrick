@@ -786,12 +786,17 @@ interface SearchInputs {
 }
 
 // What tells a contact a turn only brushes from one that stops it (see Kinematics.brushesPast, Collisions.grazes).
+// How the joints' rates changed over a step (see Kinematics.bendSince).
+interface Bend {
+  by: number[];
+  even: boolean;
+}
 // What was found where a step of a turn began (see Kinematics.motionForetold): the motion, how fast each joint went in it, a slide
 // too, and by how much those rates had changed over the step before, for each unit of its way (null where that says nothing).
 interface StepStart {
   motion: number[];
   rates: number[];
-  bend: number[] | null;
+  bend: Bend | null;
   movedBy: Vector3 | null; // how far the model was moved to near the origin then (see nearOrigin), where the motion is told
 }
 export interface Grazes {
@@ -807,14 +812,15 @@ export interface Grazes {
 const ROCKS = 1e-3;
 // How far a control may have turned (radians) for the way so far to be taken again with such a joint held: ten steps.
 const ROCKED_REACH = 0.35;
-// The motion halfway through a step is foretold from the last one (see motionForetold) where no joint's rate has changed since by
-// more than this share of the fastest's: by more, it is another motion, and not the same one a step on.
-const FORETOLD_CHANGE = 0.1;
-// Nor where the rates now change by another measure than over the step before, by more than this share: a spring has come to its
-// end, or a part to a stop.
+// The motion halfway through a step is foretold from the last one (see motionForetold) where the joints' rates go on changing by the
+// same measure as over the step before, but for this share of the fastest's: by more, a spring has come to its end or a part to a
+// stop. How large the change is says nothing by itself: the 42069 Extreme Adventure's suspension (function 7) changes by 0.1 to 0.2 a step,
+// and foretold it misses by 0.001. Held to FORETOLD_CHANGE there too, it was searched for instead, and a frame in three took over 33 ms.
 const FORETOLD_BEND = 0.03;
-// Nor is one looked for halfway taken where a joint's rate differs from the start's by more than this share of the fastest's. In
-// 23 rows of as many kinds none differed by more than 0.06; the 42122 Jeep Wrangler's steering, whose linkage fits exactly only as
+// Where the step before was uneven, or there was none, no rate may have changed by more than this share of the fastest's.
+const FORETOLD_CHANGE = 0.1;
+// Not foretold, and one looked for halfway not taken either, where a joint's rate differs from the start's by more than this share of the
+// fastest's: another motion. In 23 rows of as many kinds none differed by more than 0.06; the 42122 Jeep Wrangler's steering, whose linkage fits exactly only as
 // built, had one halfway through its first step that differed by 3 to 8 times, swung a part 4 LDU off and stopped it a step on.
 const HALFWAY_CHANGE = 0.5;
 // Nor over a step more than this many times as long as the last: what a short step tells reaches no further.
@@ -9429,9 +9435,7 @@ export class Kinematics {
   private motionForetold(joint: number, motion: number[], step: number, rates: number[]): number[] | null {
     const last = this.lastStep;
     if (!last || last.played || last.joint !== joint || last.way !== Math.sign(step) || Math.abs(step) > FORETOLD_REACH * last.size || !this.jointAngles.every((a, k) => a === last.angles[k])) return null;
-    const bend = this.bendSince(last, rates);
-    const most = Math.max(1, ...rates.map(Math.abs));
-    if (!bend || (last.start.bend && bend.some((x, j) => Math.abs(x - last.start.bend![j]) * last.size > FORETOLD_BEND * most))) return null;
+    if (!this.bendSince(last, rates)?.even) return null;
     const share = Math.abs(step) / 2 / last.size;
     const was = this.motionFrom(last.start);
     return this.motionWith(motion, rates.map((x, j) => share * (x - last.start.rates[j])), motion.map((x, c) => share * (x - was[c])));
@@ -9451,12 +9455,16 @@ export class Kinematics {
     return out;
   }
 
-  // By how much each joint's rate has changed since the last step began, for each unit of that step's way; null where one has
-  // changed by so much that it is another motion (FORETOLD_CHANGE).
-  private bendSince(last: { size: number; start: StepStart }, rates: number[]): number[] | null {
+  // By how much each joint's rate has changed since the last step began, for each unit of that step's way, and whether it goes on
+  // so: by the measure of the step before (FORETOLD_BEND), or, where that one was uneven or there was none, by only a little
+  // (FORETOLD_CHANGE). Null where one has changed by so much that it is another motion (HALFWAY_CHANGE).
+  private bendSince(last: { size: number; start: StepStart }, rates: number[]): Bend | null {
     const most = Math.max(1, ...rates.map(Math.abs));
-    if (rates.some((x, j) => Math.abs(x - last.start.rates[j]) > FORETOLD_CHANGE * most)) return null;
-    return rates.map((x, j) => (x - last.start.rates[j]) / last.size);
+    const changed = rates.map((x, j) => x - last.start.rates[j]);
+    if (changed.some((x) => Math.abs(x) > HALFWAY_CHANGE * most)) return null;
+    const { bend } = last.start;
+    const asBefore = bend !== null && changed.every((x, j) => Math.abs(x - bend.by[j] * last.size) <= FORETOLD_BEND * most);
+    return { by: changed.map((x) => x / last.size), even: asBefore || (!bend?.even && changed.every((x) => Math.abs(x) <= FORETOLD_CHANGE * most)) };
   }
 
   // Each joint's rate in a motion (see anyJointRate).
