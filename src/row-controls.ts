@@ -169,7 +169,7 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
     // robot's arm.)
     note(): string {
       const held = [...blocked.keys()].map((k) => k + 1).sort((a, b) => a - b);
-      return `${played[now] + 1} of ${controls.length}${held.length ? `. ${held.join(', ')} of ${controls.length}: it ran into something, both ways` : ''}`;
+      return `${played[now] + 1} of ${controls.length}${held.length ? ` playing. ${held.join(', ')} of ${controls.length} ran into something, both ways` : ''}`;
     },
     place: () => played[now] + 1,
   };

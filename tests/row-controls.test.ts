@@ -116,11 +116,11 @@ describe('the account of a row played in turn', () => {
     const [own, buggy]: [number, number][] = [[244, 249], [38, 244]];
     inTurn.ended(0, [{ at: -0.009, met: own }, { at: 0.029, met: buggy }]);
     inTurn.next();
-    expect([inTurn.note(), inTurn.account().blocked]).toEqual(['2 of 2. 1 of 2: it ran into something, both ways', [{ part: 242, met: [own, buggy] }]]);
+    expect([inTurn.note(), inTurn.account().blocked]).toEqual(['2 of 2 playing. 1 of 2 ran into something, both ways', [{ part: 242, met: [own, buggy] }]]);
     // An arm that swings as far as it should, contacts at both its ends.
     inTurn.ended(0, [{ at: -1.4, met: own }, { at: 1.5, met: buggy }]);
     inTurn.next();
-    expect(inTurn.note()).toBe('1 of 2. 1 of 2: it ran into something, both ways');
+    expect(inTurn.note()).toBe('1 of 2 playing. 1 of 2 ran into something, both ways');
     // At an end where nothing says what it met, what was known stays.
     inTurn.ended(0, [{ at: -0.009, met: null }, { at: 0.029, met: buggy }]);
     expect(inTurn.account().blocked).toHaveLength(1);
@@ -145,7 +145,7 @@ describe('the account of a row played in turn', () => {
       inTurn.ended(0, [{ at: 0, met: [part, 1] }, { at: 0, met: [part, 2] }]);
       inTurn.next();
     }
-    expect([inTurn.allStill(), inTurn.note()]).toEqual([true, '1 of 2. 1, 2 of 2: it ran into something, both ways']);
+    expect([inTurn.allStill(), inTurn.note()]).toEqual([true, '1 of 2 playing. 1, 2 of 2 ran into something, both ways']);
   });
 });
 

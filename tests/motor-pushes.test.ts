@@ -989,7 +989,7 @@ describe('a control that the parts an earlier row moved stand in the way of', ()
 
   it.skipIf(missing(ROBOT))('is named on the row, with what it ran into, and the row goes on with the next (the 8245)', async () => {
     const { notes, swings, account } = await play(true);
-    const said = '. 1 of 2: it ran into something, both ways';
+    const said = ' playing. 1 of 2 ran into something, both ways';
     expect(notes).toEqual([`2 of 2${said}`, `1 of 2${said}`, `2 of 2${said}`]);
     expect(swings[0]).toBeLessThan(0.1);
     expect(swings[1]).toBeGreaterThan(1);
