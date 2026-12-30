@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
-import { pushMayStand } from '../src/givesWay.ts';
+import { mayStand, pushMayStand } from '../src/givesWay.ts';
 import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
 import { parseLdr } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
@@ -220,6 +220,17 @@ describe('a part that only hangs gives way where it is met', () => {
     const turned = turn(1.4);
     expect(turned).toBeGreaterThan(0.02);
     expect(turned).toBeLessThan(0.5);
+  });
+
+  it('is tried once where it meets the ground, which names it twice', () => {
+    const asks = (pair: [number, number]) => {
+      const kin = new Kinematics(onPin);
+      kin.met = () => pair;
+      let asked = 0;
+      expect(mayStand(kin, () => (asked++, false), kin.parentLink(onPin.bodyOf[ARM])!.joint, 0)).toBe(false);
+      return asked;
+    };
+    expect(asks([HANGS, HANGS])).toBe(asks([HANGS, 0]));
   });
 
   it('does not give way where it is itself what is dragged', () => {

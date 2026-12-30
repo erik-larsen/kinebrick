@@ -192,7 +192,9 @@ function giveWay(kin: Kinematics, allowed: () => boolean, own: number, gave: num
   // A pawl on a pin wheel's lobe is what steps the wheel (see pawlStrike in steps.ts): the pull ends there.
   if (met.some((part) => (kin.mech.pinWheels ?? []).some((w) => w.lobeBodies.includes(kin.mech.bodyOf[part])))) return false;
   const was = kin.aside.turns;
-  for (const part of met) {
+  // (A part that meets the ground is given twice, and searched for once: the 8859's cultivator, three tines deep, asked 532
+  // times where 114 tell the same, twice as its lever met its stop, and the page stood for a quarter of a second.)
+  for (const part of new Set(met)) {
     const body = kin.mech.bodyOf[part];
     const joint = kin.hangingParts().get(body);
     if (joint === undefined || joint === own || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
