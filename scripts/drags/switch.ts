@@ -29,8 +29,8 @@
 // new row works a spring (see springsOut), what a part that its first steps slid out goes through (see lockedBy), and its
 // own control, with what that carries, where the page says that it turned it home (see wentHome).
 // A verdict of its own, neither passed nor failed: "blocked by what the earlier row left", where each control that
-// comes short is stopped both ways by a contact, and one of the two does not stop it in the model as loaded, where it
-// goes further that way (see leftInWay in places.ts). What a motor moved stays where it is, so that is the model's own
+// comes short met something at both ends of its way as the row played, and at one of them something that it does not meet
+// when the row is played alone, where it goes further that way (see noteMet and leftInWay in places.ts). What a motor moved stays where it is, so that is the model's own
 // way: the 8245's row 2 rolls the buggy 106 LDU, to where its p38 stands in the way of row 8's arm p242, and the 8063,
 // steered hard over, runs into its trailer (30 December 2026). A fault may look the same (a part put back inside
 // another), so scripts/gate-close.ts lists every such pair, to be read at each gate.
@@ -64,7 +64,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
-import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut, type Stop, stopsOf, turnedHome, wentHome } from './places.ts';
+import { carrierOf, leastWays, leftInWay, lockedBy, moved, MOVED, offPlace, noteMet, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -128,9 +128,21 @@ const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll(
 const beforeControls = (i: number) => `(${waitingRow(i)} && !window.kinebrick.cardTurn())`;
 const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
 
+// Whether a row still waits, and as long as none of its controls has started, where they stand (`at`), from where they are
+// then measured, and what they meet noted from there on. In one task of the page: with the question and the places asked
+// one after the other, a short push had begun between the two, and the 42096's control, which goes 2 LDU, counted for 0.2.
+const startOf = async (page: Page, i: number, controls: Seen[]) =>
+  (await page.evaluate(`(() => {
+    const waits = ${waitingRow(i)};
+    if (!${beforeControls(i)}) return { waits, at: null };
+    ${noteMet(controls.map(([p]) => p))};
+    return { waits, at: ${placesOf(controls)} };
+  })()`)) as { waits: boolean; at: number[][] | null };
+
 // How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
-// each control it works (`controls`, measured as `seen`, see controlsOf), from when its first steps are done.
-type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[] };
+// each control it works (`controls`, measured as `seen`, see controlsOf), from when its first steps are done; and what
+// those met on their way (`met`, see noteMet).
+type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[]; met: Played };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
   const poses = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
@@ -140,6 +152,7 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
   let went = controls.map(() => 0);
   const before = await poses();
   const most = parts.map(() => 0);
+  await page.evaluate(noteMet(controls.map(([p]) => p)));
   await click(page, to);
   const asked = Date.now();
   let t0 = asked;
@@ -147,12 +160,13 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
     (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
     (await controlPoses()).forEach((q, k) => (went[k] = Math.max(went[k], moved(from[k], q))));
     await page.waitForTimeout(200);
-    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
+    const start = await startOf(page, to, controls);
+    if (Date.now() - asked < STEPS_MS && start.waits) {
       t0 = Date.now();
-      if ((await page.evaluate(beforeControls(to))) as boolean) [from, went] = [await controlPoses(), controls.map(() => 0)];
+      if (start.at) [from, went] = [start.at, controls.map(() => 0)];
     } else if (Date.now() - t0 >= WATCH_MS) break;
   }
-  return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went, seen: controls };
+  return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went, seen: controls, met: (await page.evaluate('window.metAsPlayed')) as Played };
 }
 
 // The row playing left as far over as it goes: until its control, having turned, turns back.
@@ -260,12 +274,13 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await page.waitForTimeout(300);
   }
   // The same parts as alone: asked again, a motor's may be another, further from its axis, as the model was read afresh.
-  const { controls: alone, seen: controls } = alones.get(to)!;
+  const { controls: alone, seen: controls, met: metAlone } = alones.get(to)!;
   const least = leastWays(alone);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const { at: [fromAt, ...rest], out } = (await page.evaluate(`(() => {
     ${turnedHome};
+    ${noteMet(controls.map(([p]) => p))};
     document.querySelectorAll('${buttons}')[${to}].click();
     return { at: ${placesOf([[rows[from].control, -1], ...controls, ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
@@ -286,10 +301,11 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
-    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
+    const start = await startOf(page, to, controls);
+    if (Date.now() - asked < STEPS_MS && start.waits) {
       // What its first steps move is not its motor's doing.
       t0 = Date.now();
-      if ((await page.evaluate(beforeControls(to))) as boolean) [toAt, toMoved] = [(await page.evaluate(placesOf(controls))) as number[][], controls.map(() => 0)];
+      if (start.at) [toAt, toMoved] = [start.at, controls.map(() => 0)];
     } else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;
   }
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
@@ -333,26 +349,17 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
   const short = controls.flatMap(([p], k) => (toMoved[k] < least[k] ? [`p${p} by ${toMoved[k].toFixed(1)}, alone by ${alone[k].toFixed(1)}`] : []));
   const note = short.length || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
-  // What stops the controls that come short: by the card's own word where it has one, else asked with the row paused; and
-  // what stops them in the model as loaded.
+  // What stopped the controls that come short.
   const inWay: Blocked[] = [];
   if (short.length) {
-    const told = (await page.evaluate(cardStops)) as { part: number; stops: Stop[] }[];
-    const named = controlParts(rows[to]);
-    if ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].textContent.includes('⏸')`)) as boolean) await click(page, to);
-    await page.waitForTimeout(300);
-    const held = [];
-    for (const [k, [p]] of controls.entries()) if (toMoved[k] < least[k]) held.push({ k, p, stops: told.find((x) => x.part === named[k])?.stops ?? ((await page.evaluate(stopsOf(p, least[k]))) as (Stop | null)[]) });
-    await page.click('#reset', { timeout: LOAD_MS });
-    await page.waitForTimeout(300);
-    for (const { k, p, stops } of held) {
-      const asLoaded = (await page.evaluate(stopsOf(p, Infinity))) as (Stop | null)[];
-      const left = leftInWay(stops, asLoaded);
-      if (process.env.KB_SWITCH_STOPS) console.log(`  p${p} (asked for ${least[k].toFixed(1)}): stopped at ${JSON.stringify(stops)}, as loaded at ${JSON.stringify(asLoaded)}`);
-      if (!left) continue;
-      const names = (await page.evaluate(`${JSON.stringify([[p], ...stops.map((s) => s!.met)])}.map((all) => [...new Set(all)].map((i) => 'p' + i + ' ' + window.kinebrick.parts[i].name.replace(/\\.dat$/i, '')))`)) as string[][];
+    const met = (await page.evaluate('window.metAsPlayed')) as Played;
+    if (process.env.KB_SWITCH_STOPS) console.log(`  after: ${JSON.stringify(met)}\n  alone: ${JSON.stringify(metAlone)}`);
+    for (const [k, [p]] of controls.entries()) {
+      const stops = toMoved[k] < least[k] ? leftInWay(met, metAlone, k) : null;
+      if (!stops) continue;
+      const names = (await page.evaluate(`${JSON.stringify([[p], ...stops.map((s) => s.met)])}.map((all) => [...new Set(all)].map((i) => 'p' + i + ' ' + window.kinebrick.parts[i].name.replace(/\\.dat$/i, '')))`)) as string[][];
       const tenth = (x: number) => Math.round(x * 10) / 10;
-      inWay.push({ control: names[0][0], went: tenth(toMoved[k]), alone: tenth(alone[k]), stops: left.map((l, way) => ({ met: names[way + 1], left: l })) });
+      inWay.push({ control: names[0][0], went: tenth(toMoved[k]), alone: tenth(alone[k]), stops: stops.map(({ left }, way) => ({ met: names[way + 1], left })) });
     }
   }
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)

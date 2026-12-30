@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { cardStops, carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, type Stop, stopsOf, turnedHome, wentHome } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, leftInWay, lockedBy, moved, offPlace, noteMet, placesOf, type Played, SPRING_PRESSED, springsOut, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -161,107 +161,90 @@ describe("an earlier row's control", () => {
 });
 
 describe('what the earlier row left in the way', () => {
-  // A set's page, as far as the search for stops asks it, with a control of its earlier row to turn.
-  const pageOf = async (set: string, control: number) => {
-    const k: any = await firstStepsViewer({ file: `omr/${fileOf(set)}`, steps: [], controls: [control] });
+  // A set's page, as far as the note of what a motor meets asks it. `play`: a control turned one way and the other to where
+  // something stops it, or `far` radians, as a row's motor does; what it met.
+  const pageOf = async (set: string) => {
+    const k: any = await firstStepsViewer({ file: `omr/${fileOf(set)}`, steps: [], controls: [] });
     k.firstSteps = firstSteps;
     k.kin.findGround(k.parts);
-    const body = k.kin.whole(k.mech.bodyOf[control]);
-    const { joint } = k.kin.parentLink(body);
-    // One step of the control; 0 where it goes no further.
-    const turn = (by: number): number => {
+    const inPage = (text: string) => new Function('window', `return ${text}`)(w);
+    const w: any = { kinebrick: k };
+    const turnFar = (part: number, by: number, far: number) => {
+      const body = k.kin.whole(k.mech.bodyOf[part]);
+      const { joint } = k.kin.parentLink(body);
       k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
-      const went = k.kin.turnJoint(joint, by, () => k.setup.blockedBy() === null);
+      for (let went = 0; went < far; went += Math.abs(by)) if (Math.abs(k.kin.turnJoint(joint, by, () => k.setup.blockedBy() === null)) < 1e-9) break;
       k.kin.letGoAfterDrag();
-      return went;
     };
-    return { k, turn, stops: (part: number, far: number) => new Function('window', `return ${stopsOf(part, far)}`)({ kinebrick: k }) as (Stop | null)[] };
+    const play = (part: number, far: number): Played => {
+      const was = k.kin.snapshot();
+      inPage(noteMet([part]));
+      for (const way of [1, -1]) {
+        turnFar(part, way * 0.025, far);
+        k.kin.restore(was);
+      }
+      return w.metAsPlayed;
+    };
+    return { k, turnFar, play };
   };
-
-  const leftOf = (stops: (Stop | null)[], asLoaded: (Stop | null)[]) => (leftInWay(stops, asLoaded) ?? []).flatMap((left, way) => (left ? [stops[way]!.met!] : []));
+  const sorted = (pairs: { met: [number, number]; left: boolean }[] | null) => (pairs ?? []).filter((s) => s.left).map((s) => s.met);
 
   // The 8245's row 2 rolls the buggy to where its p38 meets the arm p244, which row 8 turns at p242; the other way the
-  // arm stands at its own stop, p249, as loaded. Short of there the arm has a little way to go, and its last step is cut
-  // off to where nothing meets any more.
-  it.skipIf(!fileOf('8245-1'))('is a contact that does not stop the control in the model as loaded', async () => {
-    const { k, turn, stops } = await pageOf('8245-1', 28);
-    const asLoaded = stops(242, Infinity);
-    expect(asLoaded.map((s) => s?.met)).toEqual([[234, 242], [244, 249]]);
-    expect(leftInWay(stops(242, Infinity), asLoaded)).toBeNull();
-    // Told the same way round where the joint, read afresh, counts the other way.
-    k.firstSteps = { ...firstSteps, fromAsBuilt: (_k: unknown, _part: number, angle: number) => -angle };
-    expect(stops(242, Infinity).map((s) => [s!.met, (-s!.at!).toFixed(6)])).toEqual([...asLoaded].reverse().map((s) => [s!.met, s!.at!.toFixed(6)]));
-    k.firstSteps = firstSteps;
-    let short = 0;
-    for (let rolled = 0, by = 1; by !== 0; rolled += Math.abs(by)) {
-      by = Math.abs(turn(-0.025)) > 1e-9 ? 0.025 : 0;
-      if (rolled < 2.6) continue;
-      const before = k.matrices()[244].elements.slice();
-      const now = stops(242, 85); // of the 213 LDU that it goes alone
-      expect(leftOf(now, asLoaded)).toEqual([[38, 244]]);
-      expect(moved(before, k.matrices()[244].elements)).toBeLessThan(1e-6); // asked, and left as it was
-      short++;
-    }
-    expect(short).toBeGreaterThan(5);
+  // arm stands at its own stop, p249, as loaded.
+  it.skipIf(!fileOf('8245-1'))('is a contact that does not stop the control when its row is played alone', async () => {
+    const { turnFar, play } = await pageOf('8245-1');
+    const alone = play(242, 3);
+    expect(leftInWay(alone, alone, 0)).toBeNull();
+    turnFar(28, -0.025, 7);
+    expect(sorted(leftInWay(play(242, 3), alone, 0))).toEqual([[38, 244]]);
   }, 60_000);
 
-  // The 8063's row 1 steers the tractor hard over, and row 4 then rolls it at its front wheels, into its trailer: no part
-  // of row 1 moved the two that meet there against each other.
+  // The 8063's row 1 steers the tractor hard over, and row 4 then rolls it at its front wheels, into its trailer at both
+  // ends: no part of row 1 moved the two that meet there against each other.
   it.skipIf(!fileOf('8063-1'))('is one between parts that the control itself brings together, too', async () => {
-    const { turn, stops } = await pageOf('8063-1', 499);
-    const asLoaded = stops(700, Infinity);
-    expect(asLoaded).toEqual([null, null]);
-    while (Math.abs(turn(0.025)) > 1e-9);
-    expect([[555, 837], [557, 791]]).toContainEqual(leftOf(stops(700, 16), asLoaded)[0]);
+    const { turnFar, play } = await pageOf('8063-1');
+    const alone = play(700, 1.5);
+    expect(alone.met).toEqual([]);
+    turnFar(499, 0.025, 7);
+    expect(sorted(leftInWay(play(700, 1.5), alone, 0))).toEqual([[555, 837], [557, 791]]);
   }, 60_000);
 
-  // The 42125's row 1 steers the front wheels to full lock, where row 4 cannot press them up, as each meets a part of the
-  // car; the other way a wheel hangs at the end of its spring's travel, as loaded, whichever two parts are named there.
-  // (At one lock two contacts meet at the same place, and either may be named.)
-  it.skipIf(!fileOf('42125-1'))('is what steering brought to a wheel, beside the stop that it stands at as loaded', async () => {
-    for (const [way, left] of [[1, [[339, 431], [343, 435]]], [-1, [[339, 432]]]] as const) {
-      const { turn, stops } = await pageOf('42125-1', 675);
-      const asLoaded = [318, 326].map((part) => stops(part, Infinity));
-      while (Math.abs(turn(way * 0.025)) > 1e-9);
-      for (const [k, part] of [318, 326].entries()) expect(left).toContainEqual(leftOf(stops(part, 2.4), asLoaded[k])[0]);
-    }
-  }, 60_000);
+  const played = (ends: [number, number], ...met: [[number, number], number][]): Played => ({ ends: [ends], met: met.map(([pair, at]) => ({ pair, at: [[at, at]] })) });
 
-  it('is none that stops the control at the same place as loaded, nor any where it may go one way', () => {
+  it('is none that stops the control alone too, nor any where it may go one way', () => {
     const [a, b, c]: [number, number][] = [[1, 2], [3, 4], [5, 6]];
-    const at = (met: [number, number] | null, where: number | null): Stop => ({ met, at: where });
-    expect(leftInWay([at(c, 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toEqual([true, false]);
-    expect(leftInWay([at(c, 1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull(); // the next tooth of its own stop
+    const alone = played([0, 1], [a, 1.01], [b, -0.01]);
+    expect(leftInWay(played([0, 0.1], [c, 0.11], [b, -0.01]), alone, 0)).toEqual([{ met: c, left: true }, { met: b, left: false }]);
+    expect(leftInWay(played([0, 1], [c, 1.01], [b, -0.01]), alone, 0)).toBeNull(); // the next tooth of its own stop
+    expect(leftInWay(played([0, 0.1], [[2, 1], 0.11], [b, -0.01]), alone, 0)).toBeNull();
+    // Nothing met at the other end, or only on the way there (a hint, or a step taken again shorter).
+    expect(leftInWay(played([-0.4, 0.1], [c, 0.11]), alone, 0)).toBeNull();
+    expect(leftInWay(played([-0.4, 0.1], [c, 0.11], [b, -0.1]), alone, 0)).toBeNull();
+    // Both, where neither stops it alone.
+    expect(leftInWay(played([-0.5, 0.5], [a, 0.51], [b, -0.52]), played([-1.5, 1.5]), 0)).toEqual([{ met: a, left: true }, { met: b, left: true }]);
     // A stop that it reaches only now, as the one before it is out of the way, is its own: the 42068's upper boom, once
     // row 3 has raised the boom (p985 on p1061 at -0.16 radians, where p427 stops it at -0.08 as loaded).
-    expect(leftInWay([at(b, 0), at(c, -0.16)], [null, at(a, -0.08)])).toEqual([true, false]);
-    expect(leftInWay([at(c, 1.5), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull();
-    expect(leftInWay([at([2, 1], 0.1), at(b, 0)], [at(a, 1), at(b, 0)])).toBeNull();
-    expect(leftInWay([at(c, 0.1), null], [at(a, 1), at(b, 0)])).toBeNull();
-    // By the card's word, which says no place.
-    expect(leftInWay([at(b, null), at(c, null)], [at(a, 1), at(b, 0)])).toEqual([false, true]);
-    // Both, where neither stops it as loaded.
-    expect(leftInWay([at(b, 0.1), at(c, 0.2)], [null, null])).toEqual([true, true]);
-    expect(leftInWay([at(b, null), at(a, null)], [at(a, 1), at(b, 0)])).toBeNull();
+    expect(leftInWay(played([-0.16, 0], [b, 0.02], [c, -0.17]), played([-0.08, 2], [a, -0.09]), 0)).toEqual([{ met: b, left: true }, { met: c, left: false }]);
   });
 
-  it('is nothing for a part that goes round and round, however far it is asked', () => {
-    let round = 0;
-    const kin = {
-      poses: [new Matrix4(), new Matrix4()], parentLink: () => ({ joint: 0, parent: 0 }), jointMotion: () => null,
-      snapshot: () => null, restore: () => {}, holdWhatTheDragDoesntNeed: () => {}, letGoAfterDrag: () => {},
-      turnJoint: (_: number, by: number) => {
-        kin.poses[1].makeRotationX((round += by));
-        return by;
-      },
+  it('is noted of the control that was on its way, counted as built, and afresh each time', () => {
+    const at = [0, 0.1];
+    let bar: [number, number] | null = null;
+    const w: any = { kinebrick: { mech: {}, firstSteps: { stepOffset: (_: unknown, p: number) => at[p], fromAsBuilt: (_: unknown, p: number, x: number) => (p ? -x : x) }, setup: { blockedBy: () => bar } } };
+    const note = () => new Function('window', `return ${noteMet([0, 1])}`)(w);
+    const step = (p: number, to: number, met: typeof bar = null) => {
+      const was = at[p];
+      [at[p], bar] = [to, met];
+      expect(w.kinebrick.setup.blockedBy()).toBe(met);
+      if (met) at[p] = was;
     };
-    expect(seenBy({ kin, mech: { joints: [{ kind: 'revolute' }] }, firstSteps: { stepBody: () => 1 }, setup: { blockedBy: () => null }, matrices: () => Array(6).fill(kin.poses[1]) }, stopsOf(5, 100))).toEqual([null, null]);
-  });
-
-  it("is told by the card, where it has a row of several controls", () => {
-    const blocked = [{ part: 242, met: [[244, 249], [38, 244]] }];
-    expect(seenBy({ cardTurn: () => ({ blocked }) }, cardStops)).toEqual([{ part: 242, stops: [{ met: [244, 249], at: null }, { met: [38, 244], at: null }] }]);
-    expect(seenBy({ cardTurn: () => null }, cardStops)).toEqual([]);
-    expect(seenBy({}, cardStops)).toEqual([]);
+    note();
+    step(0, 0.1);
+    step(0, 0.2, [7, 8]);
+    step(1, 0.3);
+    step(1, 0.4, [7, 9]);
+    expect(w.metAsPlayed).toEqual({ ends: [[0, 0.1], [-0.3, -0.1]], met: [{ pair: [7, 8], at: [[0.2, 0.2], null] }, { pair: [7, 9], at: [null, [-0.4, -0.4]] }] });
+    note();
+    expect(w.metAsPlayed).toEqual({ ends: [[0.1, 0.1], [-0.3, -0.3]], met: [] });
   });
 });
