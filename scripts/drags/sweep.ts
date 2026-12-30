@@ -1341,13 +1341,15 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             if ((how === 'now' && w.kind === 'along' && !at) || (how === 'path' && !points)) { pulls[how] = 'no such way'; continue; }
             const t = Date.now();
             await v.press();
+            // The part that the press took hold of: another may lie under the pointer by then (the 8845's p6, by the runners' frames).
+            const holds = await v.page.evaluate(() => (window as any).kinebrick.interaction.dragState()?.part ?? null);
             if (points) await v.follow(points);
             else if (at) await v.push(-Math.sign(w.amount) * HAND_PUSH * at[0], -Math.sign(w.amount) * HAND_PUSH * at[1]);
             else if (w.kind === 'round') await v.turn(control, -w.amount);
             else await v.push(-dx, -dy);
             const [h] = await v.moved([control], from, -1, 'release');
             const [left] = await v.moved([control], [before[0], before[before.length - 1]], -1, 'release');
-            pulls[how] = { home: [h.ldu, h.degrees, await signed(fromJoints, true)], left: [left.ldu, left.degrees, await signed(startJoints, true)], ms: Date.now() - t };
+            pulls[how] = { holds, home: [h.ldu, h.degrees, await signed(fromJoints, true)], left: [left.ldu, left.degrees, await signed(startJoints, true)], ms: Date.now() - t };
           }
         }
         drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), pulls, ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
