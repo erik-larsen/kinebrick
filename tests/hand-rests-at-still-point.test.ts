@@ -3,6 +3,7 @@ import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 't
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { nearestShare, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { LEAST_SLIDE_STEP } from '../src/kinematics.ts';
 
 // A hand that pulls a part on past the place nearest the pointer leaves it resting there (nearestShare in
 // src/interaction.ts). A step of 1 LDU of the grabbed point is a wide swing where the point hardly moves, at a linkage's
@@ -90,9 +91,17 @@ async function wingOnThePage(least: number) {
   const send = (type: string, x: number, y: number) => {
     for (const f of listeners.get(type) ?? []) f({ clientX: x, clientY: y, pointerId: 1, button: 0, stopImmediatePropagation: nothing, preventDefault: nothing });
   };
+  // How far the wing turns (radians) in the last half of a closing, where it now stands: it hangs on a linkage, which
+  // decides how far the point grabbed goes as it turns.
+  const grabbed = new Vector3(...GRABBED).applyMatrix4(kin.poses[mech.bodyOf[WING]].clone().invert());
+  const half = () => {
+    const body = mech.bodyOf[WING];
+    const motion = kin.jointMotion(JOINT, false)!;
+    return LEAST_SLIDE_STEP / kin.pointVelocity(motion, body, grabbed.clone().applyMatrix4(kin.poses[body])).length();
+  };
   const at = new Vector3(...GRABBED).applyMatrix4(ldrawSpace.matrixWorld).project(camera);
   send('pointerdown', ((at.x + 1) / 2) * WIDTH, ((1 - at.y) / 2) * HEIGHT);
-  return { send, blockedBy, frame: () => frames.splice(0).forEach((f) => f()), angle: () => kin.jointAngles[JOINT] };
+  return { send, blockedBy, frame: () => frames.splice(0).forEach((f) => f()), angle: () => kin.jointAngles[JOINT], waits: () => frames.length > 0, half };
 }
 
 const there = existsSync(PORSCHE) && existsSync('ldraw/parts');
@@ -121,8 +130,8 @@ it.skipIf(!there)("the 42056's wing rests at its still point while the hand pull
 describe.skipIf(!there)("the 42056's wing pushed onto a stop half a radian on", () => {
   const STOP = -0.5;
   // The wing pulled as recorded, every test of a step taking so long (ms): where it stands after each frame, and how many steps the frame tried.
-  const pulled = async (takes: number) => {
-    const { send, frame, angle, blockedBy } = await wingOnThePage(STOP);
+  const pulled = async (takes: number, stop: number) => {
+    const { send, frame, angle, blockedBy, half } = await wingOnThePage(stop);
     let now = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now + takes * blockedBy.mock.calls.length);
     const at: { angle: number; tried: number }[] = [];
@@ -135,7 +144,7 @@ describe.skipIf(!there)("the 42056's wing pushed onto a stop half a radian on", 
         at.push({ angle: angle(), tried: blockedBy.mock.calls.length - before });
       }
     }
-    return at;
+    return { at, half: half() };
   };
 
   it('is closed on to the end where the hand lets go in the midst of it', async () => {
@@ -154,16 +163,49 @@ describe.skipIf(!there)("the 42056's wing pushed onto a stop half a radian on", 
     expect(angle()).toBeCloseTo(STOP, 2);
   }, 60_000);
 
-  it('closes on it over frames where a step takes long, one step in each, and ends as near', async () => {
-    const [quick, slow] = [await pulled(0), await pulled(30)];
+  // The closing's last half is 1/64 LDU of the point grabbed, a thousandth of a radian here: it is taken where it still
+  // goes, so that a push ends within it of its stop, and where within it hangs on where the step it closes on began. Over
+  // frames the pointer goes on meanwhile and that is another place: two ends can lie as far apart as that half, and no less
+  // may be asked of them. Three stops, a tenth of the half apart: at -0.5 the one-frame pull's last half ends within a
+  // millionth of the stop, on one side of it or on the other as the machine rounds.
+  it.each([-0.5, -0.5001, -0.4999])('closes on it over frames where a step takes long, one step in each, and ends as near (%f)', async (stop) => {
+    const [quick, slow] = [await pulled(0, stop), await pulled(30, stop)];
     // Where a step takes no time, a frame does all there is to do.
-    expect(Math.max(...quick.map((a) => a.tried))).toBeGreaterThan(6);
-    expect(quick.at(-1)!.angle).toBeCloseTo(STOP, 2);
-    expect(Math.max(...slow.map((a) => a.tried))).toBe(1);
-    // It creeps to its stop: nowhere past it, never back, and as near as in one go.
-    const near = slow.map((a) => a.angle).filter((a) => a < STOP + 0.02);
+    expect(Math.max(...quick.at.map((a) => a.tried))).toBeGreaterThan(6);
+    expect(Math.max(...slow.at.map((a) => a.tried))).toBe(1);
+    // It creeps to its stop: nowhere past it and never back.
+    const near = slow.at.map((a) => a.angle).filter((a) => a < stop + 0.05);
     expect(new Set(near).size).toBeGreaterThan(2);
-    expect(near.every((a, k) => a >= STOP && (k === 0 || a <= near[k - 1] + 1e-9))).toBe(true);
-    expect(slow.at(-1)!.angle).toBeCloseTo(quick.at(-1)!.angle, 3);
+    expect(near.every((a, k) => a >= stop && (k === 0 || a <= near[k - 1] + 1e-9))).toBe(true);
+    // Each ends within the last half of the stop.
+    for (const { at, half } of [quick, slow]) {
+      expect(at.at(-1)!.angle).toBeGreaterThanOrEqual(stop);
+      expect(at.at(-1)!.angle - stop).toBeLessThan(1.05 * half);
+    }
+  }, 60_000);
+
+  it('ends at the very same place over frames as in one, from one place with the pointer at rest', async () => {
+    const ends: { angle: number; frames: number }[] = [];
+    for (const takes of [0, 30]) {
+      const { send, frame, angle, blockedBy, waits } = await wingOnThePage(STOP);
+      let [each, now] = [0, 0];
+      vi.spyOn(performance, 'now').mockImplementation(() => now + each * blockedBy.mock.calls.length);
+      let k = 0;
+      while (angle() > STOP + 0.2) {
+        send('pointermove', POINTER[++k][0], POINTER[k][1]);
+        for (let q = 0; q < 4; q++) frame();
+      }
+      each = takes;
+      send('pointermove', POINTER.at(-1)![0], POINTER.at(-1)![1]);
+      let frames = 0;
+      for (; waits() && frames < 200; frames++) {
+        frame();
+        now += 17;
+      }
+      ends.push({ angle: angle(), frames });
+    }
+    expect(ends[0].frames).toBeLessThan(ends[1].frames - 6);
+    expect(ends[0].angle).toBeCloseTo(STOP, 2);
+    expect(ends[1].angle).toBeCloseTo(ends[0].angle, 9); // each half worked out afresh from where the last one ended, it is 5e-7 off
   }, 60_000);
 });
