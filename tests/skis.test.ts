@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
 
 // A snowmobile stands on its one track and its two skis, where it is drawn on both (see src/inference/skis.ts).
 const FILES = { 8272: 'omr/8272-1 Snowmobile.mpd', 42021: 'omr/42021-1 Snowmobile.mpd' };
@@ -29,5 +30,12 @@ describe('the skis of a model on one track', () => {
     const { mech, kin } = await loadModel(FILES[42021], true);
     expect(mech.skis ?? []).toEqual([]);
     expect(kin.contactTreads).toEqual([]);
+  }, 60_000);
+
+  it.skipIf(!ready(FILES[8272]))('with its skis 10 LDU off the floor it is kept still', async () => {
+    const { mech } = await loadModel(FILES[8272], true);
+    const kin = new Kinematics({ ...mech, skis: mech.skis!.map((s) => ({ ...s, radius: s.radius - 10 })) });
+    expect(kin.contactTreads).toEqual([]);
+    expect(kin.slidersDown).toEqual([]);
   }, 60_000);
 });

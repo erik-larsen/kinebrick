@@ -1703,7 +1703,7 @@ export class Kinematics {
     // one track's line, nothing held a snowmobile's roll: the 42021, drawn with its track in the air, rolled
     // further across it with each step until it lay on its side. (That roll growing is a fault of its own, not
     // traced: a motorbike on its two wheels, its whole footing, rolls balanced without it.)
-    const skis = this.mech.skis ?? [];
+    const skis = (this.mech.skis ?? []).filter((s) => Math.abs(s.center.y + s.radius - (lowest.get(this.frameOf[s.body]) ?? Infinity)) < GROUND_TOLERANCE);
     for (const f of this.frames) {
       const own = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
       const track = own.length ? this.mech.treads[own[0]].track : undefined;
