@@ -70,7 +70,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { furthest, goAlone, screwWay } from './glide.ts';
-import { driveOf, RowWait, toPutBack, type StepDone } from './row-settings.ts';
+import { driveOf, leaveSteps, ownStep, RowWait, toPutBack, type StepDone } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { hungOn, waysAsBuilt } from './way-as-built.ts';
@@ -2361,7 +2361,7 @@ async function start() {
     return box;
   }));
   // `tell` shows the row's note while the row waits for the air after its first steps (see airDone).
-  const prepareRow = (row: PanelRow, tell: (text: string) => void): Promise<boolean | string> | null => {
+  const prepareRow = (row: PanelRow, tell: (text: string, progress?: boolean) => void): Promise<boolean | string> | null => {
     // Play pressed again on the row while it does its first steps: this press waits for the same steps.
     const going = cardSet.row === row.n ? rowWait.of(row.n, cardSet.undone) : null;
     if (going) return going;
@@ -2371,6 +2371,7 @@ async function start() {
       // The earlier row's first steps, if they still run, stop here.
       endSteps();
       firstSteps.forgetTurnedHome(viewerApi);
+      leaveSteps(cardSet.steps, (part) => firstSteps.standsAsBuilt(viewerApi, part));
       cardSet.undone++;
       nextSlide.takeBack();
       for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
@@ -2571,11 +2572,18 @@ async function start() {
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, `cannot go back to its place first${keptBy}`);
       }
-      // The row's own control, which its motor turned on since: what the step did still stands (see toPutBack).
+      // The row's own control, which its motor turned on since (see leaveSteps): passed over where what the step did still
+      // stands, and done again where another row has worked the control in between.
       const own = !f.slide && !setup.slideOf(f.control) && controls.includes(f.control);
-      if (own && before?.own) return step(i + 1);
+      const standsAt = () => firstSteps.standsAsBuilt(viewerApi, f.control);
+      const by = own ? ownStep(f.by ?? 0, before, standsAt(), firstSteps.BACK_TURN) : (f.by ?? 0);
+      if (by === null) {
+        before!.stood = standsAt();
+        return step(i + 1);
+      }
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
       done.own = own;
+      done.tell = tell;
       if (!before) cardSet.steps.push(done);
       [done.worked, done.held] = [[...controls, ...(row.controls ?? []).map((c) => c.part)], row.held ?? []];
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
@@ -2608,7 +2616,7 @@ async function start() {
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins, row.n);
         }
-        const worked = firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE);
+        const worked = firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, by, f.place ?? null, FIRST_STEP_SLICE);
         let gone: firstSteps.StepWent | null = null;
         const all = (function* () { gone = yield* worked; })();
         if (!(await runInFrames(all))) return false;
@@ -2618,6 +2626,7 @@ async function start() {
           const ring = !!setup.slideOf(f.control);
           return cannotStep(f.control, ring ? 'sets' : 'turns', ring ? 'did not go to its place' : `went ${degrees(turn.went)} of ${degrees(turn.asked)} degrees${stoppedWhere(turn)}`);
         }
+        if (own) done.stood = standsAt();
       }
       nextSlide.wants(-1);
       return step(i + 1);
