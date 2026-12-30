@@ -17,9 +17,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
+import { shownBy } from '../src/shown-by.ts';
 import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, rowsNotPlaying, statusOf } from './green.ts';
-import type { Hold } from './holds.ts';
+import { foundOf, type Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -85,6 +86,8 @@ const holdOf = (r: Records, set: string, n: number) => r.holds.find((h) => h.set
 // What the sweep says of a function: its verdict, and why where it isn't shown.
 const sweptOf = (r: Records, set: string, n: number) => (r.viewer.get(set)?.functions ?? []).find((f: any) => f.function === n);
 const verdictOf = (r: Records, set: string, n: number): string => sweptOf(r, set, n)?.verdict ?? 'not swept';
+// Whether it is shown the way a person works it: by hand, or a motor's by Play (see src/shown-by.ts).
+const isShown = (r: Records, set: string, n: number) => shownBy(listOf(r, set)[n - 1], verdictOf(r, set, n), playedOf(r, set)?.functions.find((f) => f.function === n)?.verdict) !== null;
 
 // 1. The function check.
 export function checkSection(now: Records, then: Records): string[] {
@@ -131,7 +134,19 @@ export function sweepSection(now: Records, then: Records): string[] {
   for (const set of now.sets.keys()) {
     resultsOf(now, set).forEach((f, i) => {
       const verdict = verdictOf(now, set, i + 1);
-      if (f.result === 'works' && verdict !== 'shown' && !holdOf(now, set, i + 1)) unheld.push(`${set} fn ${i + 1}: ${verdict}${isSpring(now, set, i + 1) ? ' (a spring function)' : ''}${why(set, i + 1)}`);
+      if (f.result === 'works' && !isShown(now, set, i + 1) && !holdOf(now, set, i + 1)) unheld.push(`${set} fn ${i + 1}: ${verdict}${isSpring(now, set, i + 1) ? ' (a spring function)' : ''}${why(set, i + 1)}`);
+    });
+  }
+  // The functions marked as worked by their motor: shown by Play alone (whose hand is a fault with an owner), or marked wrongly.
+  const byPlay: string[] = [];
+  const wrongMarks: string[] = [];
+  for (const set of now.sets.keys()) {
+    listOf(now, set).forEach((fn, i) => {
+      if (!fn.byMotor) return;
+      const wrong = foundOf(resultsOf(now, set)[i])?.wrongMark;
+      if (wrong) wrongMarks.push(`${set} fn ${i + 1}: ${wrong}`);
+      if (verdictOf(now, set, i + 1) === 'shown') wrongMarks.push(`${set} fn ${i + 1}: the hand shows it too, so the mark is not needed`);
+      else if (isShown(now, set, i + 1)) byPlay.push(`${set} fn ${i + 1}: ${verdictOf(now, set, i + 1)} by hand${why(set, i + 1)}`);
     });
   }
   // Whether a hand brings each control back (see pull-home.ts).
@@ -145,9 +160,9 @@ export function sweepSection(now: Records, then: Records): string[] {
     const f = resultsOf(now, h.set)[h.function - 1];
     return `the check finds ${f?.found?.result ?? f?.result ?? 'nothing'}`;
   };
-  const lift = now.holds.filter((h) => verdictOf(now, h.set, h.function) === 'shown').map((h) => `${h.set} fn ${h.function}: held at ${h.result}, ${found(h)}`);
+  const lift = now.holds.filter((h) => isShown(now, h.set, h.function)).map((h) => `${h.set} fn ${h.function}: held at ${h.result}, ${found(h)}`);
   const removed = then.holds
-    .filter((h) => !holdOf(now, h.set, h.function) && verdictOf(now, h.set, h.function) !== 'shown')
+    .filter((h) => !holdOf(now, h.set, h.function) && !isShown(now, h.set, h.function))
     .map((h) => `${h.set} fn ${h.function}: ${verdictOf(now, h.set, h.function)}, ${found(h)}${why(h.set, h.function)}`);
   return [
     `Now: ${count(now)}.`,
@@ -156,6 +171,8 @@ export function sweepSection(now: Records, then: Records): string[] {
     ...listed('Works by the check, not shown, no hold (each needs a hold or a mend)', unheld),
     ...listed(`Holds whose function is now shown (to lift; ${some(now.holds.length, 'hold')} in all)`, lift),
     ...listed('Holds of the ref that are gone here, their function still not shown', removed),
+    ...listed('Shown by Play, not by hand (worked by their motor)', byPlay),
+    ...listed('Marks "worked by its motor" that are wrong or not needed', wrongMarks),
     ...(Object.keys(PULL_TITLES) as (keyof PullLines)[]).flatMap((kind) => listed(PULL_TITLES[kind], pulls[kind])),
   ];
 }
@@ -423,7 +440,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
     counted++;
     if (f.hold) add(i + 1, `held at ${f.result} (the sweep now: ${verdictOf(r, set, i + 1)})`);
     else if (f.result !== 'works') add(i + 1, `${f.result} by the check${f.cause ? ` (${f.cause})` : ''}`);
-    else if (verdictOf(r, set, i + 1) !== 'shown') add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
+    else if (!isShown(r, set, i + 1)) add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
   });
   if (!counted) return null;
   for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short(NO_PLAY + f.reason));

@@ -14,6 +14,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
+import { shownBy } from '../src/shown-by.ts';
 import { CAUSES } from './causes.ts';
 import { bucketOf, framesOf, type Locomotion, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
@@ -81,7 +82,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     const play = playRows.get(f.function);
     const frames = framesOf(f.fps, play?.fps);
     const taken = !frames ? null : f.fps?.worst === frames[0] ? takenAt(sweep!, f) : takenAt(panel!, play!);
-    return [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', frames, taken]];
+    return [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, shownBy(curated[f.function - 1], f.verdict, play?.verdict) === 'by Play' ? 'by Play, not by hand' : (f.verdict ?? ''), frames, taken]];
   }));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).

@@ -13,6 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { shownBy } from '../src/shown-by.ts';
 import type { Beside } from './beside.ts';
 
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
@@ -48,7 +49,7 @@ export type Frames = { median: number; worst: number; pressMs: number | null; lo
 // Where a row's figures were taken, if not with the whole of its record: a gate that shares its runs with the test runners
 // plays only some rows on this Mac, and leaves the others as they are stored (takeRows in scripts/runner/viewer.ts).
 export type From = { commit: string; date: string; machine: string };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: unknown }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is the better of two plays from Reset; in records from gate 762 on.
@@ -155,7 +156,8 @@ export function figuresFrom(sweep: Swept | null, panel: Played | null): [string,
 }
 
 // The functions that count and work in the check, but that the viewer's records don't prove (the orchestrator,
-// 24 December 2026), one line for each: `never shown` where the sweep has no "shown" of it (a function
+// 24 December 2026), one line for each: `never shown` where neither the sweep nor, for a function worked by its
+// motor, its Play shows it (see src/shown-by.ts) (a function
 // that began to work after the last sweep: the 956's gear lever), `no frame figure` where it was shown
 // but neither the sweep nor a card's row that plays measured its frames, so nothing says that it meets
 // Erik's bar. A function with no control (parts that stay rigid) has nothing to turn, and is not asked.
@@ -165,8 +167,8 @@ export function notProven(record: SetRecord, sweep: Swept | null, panel: Played 
     if (record.generated?.functions?.[i]?.result !== 'works' || f.control === undefined || (f.springBack && !springsCount)) return;
     const swept = sweep?.functions.find((x) => x.function === i + 1);
     const played = panel?.functions.find((x) => x.function === i + 1 && x.verdict?.startsWith('plays'));
-    if (swept?.verdict !== 'shown') out.push(`never shown: function ${i + 1}`);
-    else if (!swept.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
+    if (!shownBy(f, swept?.verdict, played?.verdict)) out.push(`never shown: function ${i + 1}`);
+    else if (!swept?.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
   });
   return out;
 }

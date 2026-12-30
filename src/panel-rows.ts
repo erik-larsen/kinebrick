@@ -18,7 +18,10 @@
 // named for all of them (the 8285's two functions on one valve lever), as one Play does them all;
 // for now only among the air rows (the orchestrator rules on the stage 1 and 2 rows it would join).
 // The functions Kinebrick can't work (for their result, a hold or the sweep's
-// verdict) are kept apart, for the panel to list greyed with Warnings on.
+// verdict) are kept apart, for the panel to list greyed with Warnings on. A function worked by its motor
+// is shown by its Play, where the hand does not show it (see shown-by.ts).
+
+import { shownBy } from './shown-by.ts';
 
 // How far the check turns a control each way where nothing stops it, in radians (its REACH).
 const REACH = 1.5;
@@ -143,6 +146,8 @@ export type PanelRow = {
   // A hangs row (the list's `hangs`; decision 755, stage 2): its control is played as any other's, with
   // the hanging parts weighing. Play turns the Weight option on for it.
   hangs?: boolean;
+  // Worked by its motor, and shown by Play but not by hand (see shown-by.ts): the card says so.
+  byPlay?: true;
 };
 // `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
 // 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
@@ -171,10 +176,13 @@ type Fn = {
   together?: boolean;
   springBack?: boolean;
   hangs?: string[];
+  byMotor?: unknown; // see shown-by.ts
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; stepAsked?: [number, number][]; movedBy?: string[][]; rates?: Record<string, [number, number]>[]; collisionStops?: number[][] }[] } };
+type Checked = { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; stepAsked?: [number, number][]; movedBy?: string[][]; rates?: Record<string, [number, number]>[]; collisionStops?: number[][] };
+// `found`: what the check found of a held function (see scripts/holds.ts).
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: (Checked & { found?: Checked })[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -224,7 +232,9 @@ function heldFor(fn: Fn, k = 0): number[] {
 // in this stage, as the test itself does, to make the record.
 export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, holds: Hold[], kinds: Kind[], played: PanelRecord | null | 'all'): Map<string, Panel> {
   const panels = new Map<string, Panel>();
-  const results = record.generated?.functions ?? [];
+  const stored = record.generated?.functions ?? [];
+  // A function worked by its motor is played by the Play test held or not, by what the check found of it.
+  const results: Checked[] = stored.map((r, i) => (record.curated.functions[i]?.byMotor && r?.found) || r);
   const verdicts = new Map((viewer?.functions ?? []).map((f) => [f.function, f.verdict]));
   // The rows of each model by their control and play, for the groups that share a play state.
   const groups = new Map<string, PanelRow[]>();
@@ -244,15 +254,14 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // functions on the trailer's pump were both "Pneumatic pump").
     const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
     const name = functionName(pumpless.length ? { ...fn, mechanisms: pumpless } : fn, kinds);
-    const result = results[i]?.result;
+    const result = stored[i]?.result;
     if (fn.skip) return; // not checked (an electrical function, a part left out): neither listed nor greyed
     const held = holds.some((h) => h.set === set && h.function === n);
     const verdict = verdicts.get(n);
-    const why = result !== 'works' ? `the check finds it ${result === 'partly' ? 'works only partly' : result === 'no' ? "doesn't work" : 'not checked'}` : held ? 'held: the viewer does not show it yet' : verdict !== 'shown' ? 'the viewer does not show it yet' : null;
-    if (why) {
-      panel.cannot.push({ n, name, does: fn.does, why });
-      return;
-    }
+    const why = result !== 'works' ? `the check finds it ${result === 'partly' ? 'works only partly' : result === 'no' ? "doesn't work" : 'not checked'}` : held ? 'held: the viewer does not show it yet' : !fn.byMotor && !shownBy(fn, verdict, undefined) ? 'the viewer does not show it yet' : null;
+    if (why) panel.cannot.push({ n, name, does: fn.does, why });
+    // The Play test plays a motor's row though the card greys it: its Play is what shows it (see shown-by.ts).
+    if (why && !(fn.byMotor && results[i]?.result === 'works')) return;
     const controls = (Array.isArray(fn.control) ? fn.control : fn.control ? [fn.control] : []).map(partOf);
     // A function with no control has nothing for Play to work: no row, and it is not greyed either.
     // So a rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it
@@ -334,10 +343,13 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring, row.controls?.map((c) => c.part), ...(row.hangs ? ['hangs'] : [])]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
+    if (why) return void panel.trial.push(row);
     const tried = played?.functions.find((f) => f.function === n);
+    if (shownBy(fn, verdict, tried?.verdict) === 'by Play') row.byPlay = true;
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
-    panel.cannot.push({ n, name, does: fn.does, why: tried ? `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet', hand: true });
+    const byHand = shownBy(fn, verdict, undefined) !== null;
+    panel.cannot.push({ n, name, does: fn.does, why: `${byHand ? '' : 'it does not go by hand, and '}${tried ? `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet'}`, ...(byHand ? { hand: true } : {}) });
   });
   for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;

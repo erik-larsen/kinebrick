@@ -22,9 +22,14 @@ describe('the Mechanisms panel rows', () => {
         for (const row of panel.rows) {
           rows++;
           const fn = record.curated.functions[row.n - 1];
-          expect(record.generated?.functions?.[row.n - 1]?.result).toBe('works');
-          expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
-          expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
+          // One worked by its motor is played by the test though the card greys it: its Play is what shows it (see shown-by.test.ts).
+          const stored = record.generated?.functions?.[row.n - 1];
+          const checked = fn.byMotor && stored?.found ? stored.found : stored;
+          expect(checked?.result).toBe('works');
+          if (!fn.byMotor) {
+            expect(holds.some((h) => h.set === set && h.function === row.n)).toBe(false);
+            expect(viewer.functions.find((f: { function: number }) => f.function === row.n)?.verdict).toBe('shown');
+          }
           expect(row.air ?? false).toBe(!!fn.air);
           expect(fn.together && row.others.length > 0).toBeFalsy();
           // What Play does first, as the list has it (stage 2).
@@ -34,7 +39,6 @@ describe('the Mechanisms panel rows', () => {
           expect(row.together?.length ?? 0).toBe(fn.together ? [fn.control].flat().length : 0);
           // Shift pressed on the control first where the check pressed it (its `shiftPressed`); else
           // the pins the check freed for the function's drags (its `freedFor`), by part number.
-          const checked = record.generated?.functions?.[row.n - 1];
           const freedFor = [...new Set((checked?.freedFor ?? []).map((f: { pin: string }) => Number(f.pin.split(' ')[0].slice(1))))];
           expect(row.shift ?? []).toEqual(checked?.shiftPressed?.length ? checked.shiftPressed : freedFor);
           // Pushed on Play where the check pushed it, but for a paddle.
