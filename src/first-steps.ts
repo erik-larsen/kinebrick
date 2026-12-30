@@ -308,8 +308,11 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
   // the part goes out again to where it stood, and the control comes home past it. Each way is tried unseen first, so
   // that nothing is turned back for nothing: the 42055's motor (function 2) once its gear lever is home drives other
   // parts than it did, and five turns back left the knob p2253 barred as it was.
+  // The second way helps only where a control was barred in the first, and a ring does not go out.
   for (const out of inWay.length ? [false, true] : []) {
-    if (!(yield* unseen(k, clearsTheWay(k, part, out ? from : null, inWay, held, slice)))) continue;
+    const way = yield* unseen(k, clearsTheWay(k, part, out ? from : null, inWay, held, slice));
+    if (!way.part && (way.controls || k.setup.slideOf?.(part))) break;
+    if (!way.part) continue;
     if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
     for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
     yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
@@ -339,9 +342,9 @@ function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
   }
 }
 
-// Whether a part, turned out to `out` first where that is given, comes home once the controls have: their joints
-// alone turned, with nothing read afresh.
-function* clearsTheWay(k: any, part: number, out: number | null, controls: number[], held: number[], slice: number): Generator<void, boolean> {
+// Whether a part, turned out to `out` first where that is given, comes home once the controls have, and whether they
+// all came home: their joints alone turned, with nothing read afresh.
+function* clearsTheWay(k: any, part: number, out: number | null, controls: number[], held: number[], slice: number): Generator<void, { part: boolean; controls: boolean }> {
   const turnTo = function* (control: number, target: number): Generator<void, boolean> {
     const body = stepBody(k, control);
     const link = k.kin.parentLink(body);
@@ -355,17 +358,18 @@ function* clearsTheWay(k: any, part: number, out: number | null, controls: numbe
     return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
   };
   const turned = turnedBy(k, part);
-  if (turned === null) return false;
-  if (out !== null) yield* turnTo(turned, k.setup.slideOf?.(part) ? turnsOf(k, k.kin.parentLink(stepBody(k, turned)).joint) : out);
+  if (turned === null) return { part: false, controls: false };
+  if (out !== null) yield* turnTo(turned, out);
+  let all = true;
   for (const control of controls) {
     const letGo = holdThese(k, held);
     try {
-      yield* turnTo(control, 0);
+      if (!(yield* turnTo(control, 0))) all = false;
     } finally {
       letGo();
     }
   }
-  return yield* turnTo(turned, 0);
+  return { part: yield* turnTo(turned, 0), controls: all };
 }
 
 // The part whose turning puts a step's control back: itself, or for a ring the catch that shifts it (null: no catch).

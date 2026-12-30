@@ -2262,6 +2262,9 @@ async function start() {
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
   const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0, asked: -1 };
+  // Ends the first steps, or the putting back, under way: at once, so that a way home tried unseen (see goesHomeSteps in
+  // first-steps.ts) does not put the model back to where it stood over what Reset or another row has done since.
+  let endSteps = () => {};
   // `asked`: the start the row's Play asked for (see askMotor), so its motor and not one a hand started.
   rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
@@ -2297,6 +2300,7 @@ async function start() {
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
+      endSteps();
       cardSet.undone++;
       nextSlide.takeBack();
       for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
@@ -2404,6 +2408,7 @@ async function start() {
     // by since the last frame; stopped, its holds let go, where Reset or Play on another row has
     // put the model back since the steps began (decision 716). Whether it ran to its end.
     const runInFrames = async (steps: Generator<void, unknown>): Promise<boolean> => {
+      endSteps = () => void steps.return(undefined);
       let since = performance.now();
       let seen = placedNow();
       for (;;) {
@@ -2582,6 +2587,7 @@ async function start() {
     return { angle: () => angleOf(found!.i), places: lever.places, ratio: found.ratio };
   };
   undoCardSettings = () => {
+    endSteps();
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
     if (cardSet.weight && settings.weight) {
       rowWeighs = true;

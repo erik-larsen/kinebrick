@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
-import { workFirst } from '../src/first-steps.ts';
+import { goesHomeSteps, workFirst } from '../src/first-steps.ts';
 import { runSteps } from '../src/pieces.ts';
 
 // Play on another row puts back what a row's first steps slid. Where the row's motor has turned one of the parts
@@ -145,5 +145,20 @@ describe('what a row slid first, put back for the next row', () => {
     const stands = inFrame(k, 3153);
     expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
     expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
+  }, 120_000);
+
+  // Reset, or Play on another row, ends the steps between two pauses: the trial leaves nothing behind.
+  it.skipIf(!ready('42055-1', 2))("the 42055's trial, ended half way, leaves the model as it stood and nothing held", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 2));
+    runSteps(k.run(true));
+    workFirst(k, 3153, 32, null);
+    const held = k.kin.frozenBodies().slice();
+    const steps = goesHomeSteps(k, 2253, [3153], [], 0.05);
+    for (let n = 0; n < 60; n++) expect(steps.next().done).toBe(false);
+    const stood = k.matrices().map((m: any) => m.elements.slice());
+    expect(k.setup.longStep).toBe(false);
+    steps.return(null);
+    k.matrices().forEach((m: any, i: number) => expect(moved(stood[i], m.elements)).toBeLessThan(1e-9));
+    expect(k.kin.frozenBodies()).toEqual(held);
   }, 120_000);
 });
