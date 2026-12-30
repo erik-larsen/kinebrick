@@ -80,6 +80,7 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
 import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
+import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
@@ -745,7 +746,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
       }
       time.B += (Date.now() - tB) / 1000;
     }
-    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), strokes });
+    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), ...(!seen && v.closeRanOut ? { closeRanOut: v.closeRanOut } : {}), strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
     // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
@@ -1112,10 +1113,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
     const turns = await timed('reach', v.reach(control, true));
-    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? `not seen${v.closeRanOut ? ` (time for the close views ran out at ${v.closeRanOut} LDU)` : ''}` : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
     const tB = Date.now();
     if (turns < 0) {
-      B.push({ control: ref, seen: false });
+      // (Where the time for the close views ran out, at which distance: see closeRanOut in drag.ts.)
+      B.push({ control: ref, seen: false, ...(v.closeRanOut ? { closeRanOut: v.closeRanOut } : {}) });
       time.B += (Date.now() - tB) / 1000;
       await v.close();
       continue;
@@ -1210,11 +1212,25 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // the control less than MOVED. With no turn of A's to go by, one stroke, as before. The
       // 42100's boom (function 5): one stroke turned its motor's axle 1.3 to 2.4 rad, where the
       // check turns it 6.1 rad for 1 LDU of the boom, and the boom moved 0.39 LDU.
-      const jointNow = () => v.page.evaluate((control) => {
-        const k = (window as any).kinebrick;
-        const link = k.kin.parentLink(k.mech.bodyOf[control]);
-        return link ? (k.kin.jointAngles[link.joint] as number) : null;
+      // Read by the joint that tells the control's motion (whichTells): its own, or where that one hardly turned,
+      // as a loose pin's that turns with the part (the 42065's body), one further up. By a joint that stands
+      // still the second of those stops never came.
+      const jointsNow = () => v.page.evaluate((control) => {
+        const { kin, mech } = (window as any).kinebrick;
+        const up: [number, number][] = [];
+        for (let link = kin.parentLink(mech.bodyOf[control]); link; link = kin.parentLink(link.parent)) up.push([link.joint, kin.jointAngles[link.joint]]);
+        // Hinges only, and where its own joint is a slide that one alone: a slide's angle is always 0, and a
+        // hinge further up says nothing of how far the control slid (as in src/heldBack.ts).
+        const isHinge = ([joint]: [number, number]) => mech.joints[joint].kind === 'revolute';
+        return up.length && isHinge(up[0]) ? up.filter(isHinge) : up.slice(0, 1);
       }, control);
+      // How far the control has turned by that joint since `start` was read; null where it turns on none.
+      const turnedSince = async (start: [number, number][]) => {
+        const now = new Map(await jointsNow());
+        const by = new Map(start.map(([joint, angle]) => [joint, (now.get(joint) ?? NaN) - angle]));
+        const tells = whichTells([...by.keys()], (joint) => Math.abs(by.get(joint)!));
+        return tells < 0 ? null : by.get(tells)!;
+      };
       const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
       // Every way begins from where B began (decision 493), as part A restores before each
@@ -1244,7 +1260,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         firstWay = false;
         if (!(await v.aim(control))) continue;
         const before = await v.where(watch);
-        const start = await jointNow();
+        const start = await jointsNow();
         let strokes = 0;
         // The way of an "along" stroke, taken afresh at each stroke where the hand grabs (decision
         // 509); wayOff is the first stroke's angle from the way handWays took at the part's fastest point.
@@ -1264,9 +1280,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           strokes++;
           await measure(before);
           const [stroke] = await v.moved([control], strokeFrom);
-          const now = await jointNow();
-          const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
-          const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
+          const went = await turnedSince(start);
+          const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
+          const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(went!) < limit;
           if (!keepTurning) break;
           if (!(await v.aim(control))) break;
         }
@@ -1285,7 +1301,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
-        if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
+        if (strokes > 1) note(ref, 0, (Math.abs((await turnedSince(start)) ?? 0) * 180) / Math.PI);
       }
     }
     const moved = moves.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);

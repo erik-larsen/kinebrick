@@ -12,8 +12,8 @@ const sets = readdirSync('data/sets')
   .map((f) => ({ file: f, data: JSON.parse(readFileSync(`data/sets/${f}`, 'utf-8')) }))
   .filter((s) => s.data.curated?.functions?.length);
 
-// The functions' fields that name parts; the rest (what it does, its source, a note) are prose.
-const PROSE = new Set(['does', 'source', 'note', 'mechanisms', 'model', 'skip']);
+// The functions' fields that name parts; the rest (what it does, its source, a note, a signature's words) are prose.
+const PROSE = new Set(['does', 'source', 'note', 'mechanisms', 'model', 'skip', 'signedOff']);
 
 // Every "pNNNN name" in a function's fields that name parts, keys included.
 function references(value: unknown, out: string[] = []): string[] {

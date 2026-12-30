@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | rear pair | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
-| rear axles | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
+| rear axles | 2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck) | 1 |
 | front | 2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1) | 1 |
 | rear | 2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1) | 1 |
 
@@ -42,11 +42,11 @@ Each detail by the set it first appears in.
 
 - *rear pair:* All four axles have suspension: each axle swings on its shock absorbers, hard springs on the two front axles and soft ones on the two rear axles, and the rear axle pair twists on a turntable between them. (skipped)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *rear axles:* The two rear axles each rock side to side on a turntable, so all six wheels stay on rough ground. (works)
 
-**2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
+**2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader)**
 
 - Four red shock absorbers, two on each axle, spring the axles against the chassis. (skipped)
 

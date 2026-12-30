@@ -34,7 +34,7 @@ import {
   MeshBasicMaterial,
   Object3D,
   Ray,
-  Raycaster,
+  Quaternion, Raycaster,
   Sphere,
   TorusGeometry,
   Vector2,
@@ -44,9 +44,9 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
-import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
+import { Kinematics, type KinematicsState, LEAST_SLIDE_STEP, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
@@ -79,6 +79,10 @@ const PUSH_STEP_MOST = 8;
 const LONG_STEP_OFF = 0.01;
 // Most push steps towards one pointer position.
 const MAX_STEPS = 60;
+
+// How much nearer the pointer (pixels) a hand's step must promise to bring the point, for it to be tried again shorter
+// after it went past the nearest place (see nearestShare). Less, and the part rests.
+const NEARER_LEAST = 0.02;
 // Largest turn a drag makes in one go, in radians (as Kinematics.turnJoint's steps).
 const TURN_STEP = 0.035;
 // Most time spent moving the mechanism in one frame of a drag, in milliseconds. Pointer
@@ -155,6 +159,13 @@ const HOOK_PIECE = (2 * Math.PI) / 180; // the least a piece turns where a winch
 export function motorPiece(all: number, speed: number, whole: boolean): number {
   return whole ? all : Math.min(all, MOTOR_PIECE / speed);
 }
+// How fast a card row's push goes, in LDU a second, so that its part turns `turn` radians a second: `each`, how far it
+// turned for each LDU of the step before (none, or not known yet: at `usual`, the speed of a push by hand, which is
+// that of DEFAULT_RPM).
+export function pushSpeed(usual: number, turn: number, each: number | undefined): number {
+  const pace = turn / ((DEFAULT_RPM / 60) * 2 * Math.PI);
+  return each ? Math.min(Math.max(turn / each, pace * usual * PUSH_SLOWEST), pace * usual * PUSH_FASTEST) : pace * usual;
+}
 // Steps are full solves, and a frame's turn may need more than one. On a big model (the 6990
 // monorail, 36 ms a step) that makes the frame longer, so the next frame's turn bigger, so more
 // steps: down to 10 frames a second, the part jumping (Erik saw it above 70 rpm). So a frame turns
@@ -188,9 +199,15 @@ const MOTOR_FRAME_DEADLINE = 100; // ms
 // count and not a time, so that where a row ends does not depend on the machine.
 const MOTOR_TRIES = 1;
 const SEARCH_STEPS = 4;
+const MOTOR_CLOSED = 0.01; // LDU: how far open the loops may stand, at most, where the motor goes on past a place with nothing met
 const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
 const MOTOR_MOST_SECONDS = 0.1;
+
+// How much further than its pull went (radians) a paddle played on the card is asked what stops it, and how
+// long it rests at its stop, and again after its click: the 42083's pull is 3.4 degrees, two frames long.
+const PADDLE_REACH = 0.02;
+const PADDLE_REST = 400; // ms
 
 // The air on the Mechanisms card (stage 3, ruled 2026-12-09): Play on an air row works its valve
 // as a hand does. It turns the row's control till the valve's lever stands at `down`, waits for the
@@ -258,6 +275,16 @@ export function motorSteps(angle: number, cost: MotorCost | null, big = MOTOR_BI
 // How fast a part kept moving (Ctrl-click on a part that's pushed) moves: this much of the
 // model's size along the way it moves, per second.
 const MOVE_SPEED = 0.1;
+// A Mechanisms card row's push of a part on a joint that turns goes at the speed of a turn instead (see pushSpeed): at
+// a tenth of the model's size a second the 42111's front (function 9) took 9.8 seconds there and back, 3.3 at 15 rpm,
+// and the 42106's legs (function 4) a seventh of a second, a flutter. It is the turn of the part's own joint or of the
+// part, whichever is more. In six rows of 57 the joint stands (the 42066's p994, function 7, swings on one above it);
+// and by the joint alone the 42111's rear axle (function 6), which turns twice as far as its joint, turned round short
+// of its ends in some rounds and jammed. But within these bounds, times MOVE_SPEED's: where the point that is pushed
+// stands nearly still as the part turns, it would creep, and where the part hardly turns, race. (The 42021's suspension
+// arms, function 2, need 15 times.)
+const PUSH_SLOWEST = 0.1;
+const PUSH_FASTEST = 20;
 // How long a frame goes on with weight steps, once it has done one (ms; see weighFrame).
 const WEIGH_FRAME_MS = 4;
 // A spring row's push (see startSpring): its step (LDU, one a frame), and the most it pushes a control.
@@ -294,6 +321,8 @@ export interface InteractionSetup {
   onHandMotor?: () => void; // called before a part is set turning by hand (Ctrl-click)
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
   onDragEnded: (firstStep?: boolean, stays?: number) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts); `stays`, a part a first step slid that no longer slides from there (else -1)
+  // A paddle has clicked a pin wheel a step on (see endStrike in steps.ts).
+  onClicked?: () => void;
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
@@ -365,7 +394,6 @@ interface Drag {
   heldBack: HeldPair[]; // the parts that swung into the push and are held back (push only; see heldBack.ts)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
-  most: number; // the largest step a turn of the drag tries now: TURN_STEP, or less while the nudge closes on a contact (see turnOwed)
   endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when a turn of the drag last met something (a stop, a limit), until anything moves (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
@@ -449,7 +477,7 @@ const turnOf = (motions: number[][], amounts: number[]) => {
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
 // the still mixes gave it; or null if none moves the point. `sized`: whether the step is taken whole where
 // its motion moves the point little for its size, which `whole` = false forbids (see takePushStep).
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean; nears: number } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -493,7 +521,9 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const scale = Math.min(1, most / chosen.move.length());
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
-  return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
+  // How much nearer the target it comes, by the speeds here.
+  const nears = Math.hypot(...target) - Math.hypot(...target.map((x, k) => x - chosen!.shown[k] * scale));
+  return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized, nears };
 }
 
 // The test of one step of a hand's push on `body`, made before the step is taken: whether it may stand, a
@@ -515,6 +545,17 @@ export function towedBy(tow: Vector2, pointer: Vector2): Vector2 {
   const line = pointer.clone().sub(tow);
   if (line.length() > TOW_LENGTH) tow.copy(pointer).addScaledVector(line, -TOW_LENGTH / line.length());
   return pointer.clone().sub(tow);
+}
+
+// A hand's step that ends farther from the pointer than it began has gone past the nearest place on the point's way: the
+// share of it that ends there, or null where that is no nearer to speak of, and the part rests. `aimed` is how much
+// nearer the step was to come by the speeds it started with, `came` how much nearer it came (below 0), and the way
+// between is taken for a parabola. At a linkage's still point a step of 1 LDU of the point is a wide swing: pulled on
+// past there, the 42056's wing jumped to and fro by up to half a radian at every move of the pointer.
+export function nearestShare(aimed: number, came: number): number | null {
+  if (!(aimed > 0)) return null;
+  const share = aimed / (2 * (aimed - came));
+  return (aimed * share) / 2 < NEARER_LEAST ? null : share;
 }
 
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
@@ -641,14 +682,19 @@ export function setUpInteraction(s: InteractionSetup) {
   const motorEnds = new MotorEnds();
   // The end it is looking for: how big its steps are now (radians), which way, and in which kinematics (see
   // MOTOR_TRIES).
-  let motorSearch: { kin: Kinematics; way: number; size: number } | null = null;
+  // `from`: where the frame that began to look for it stood, `asked` how far that frame was to turn, and `gone` how far it
+  // has turned since. `met`: whether it has met something on the way. `end`: where it came to with nothing met, which the
+  // next frame asks about (see Kinematics.inFull).
+  let motorSearch: { kin: Kinematics; way: number; size: number; from: KinematicsState; asked: number; gone: number; met: boolean; end?: KinematicsState } | null = null;
   let motorGoodStart: { state: KinematicsState; kin: Kinematics; at: number } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
   // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second; in a
-  // round, how far its joint went for each LDU of its last step.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
+  // round, how far its joint went for each LDU of its last step. `row`: a card row whose check pushed its
+  // control, which may be grabbed elsewhere once (see grabAgain). `alongSlide`: it goes along its own
+  // slide, a spring's or not, so no spring is held still for it (see ownSlide).
+  let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -671,8 +717,17 @@ export function setUpInteraction(s: InteractionSetup) {
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
   type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
   // A control turned there and back, once (see Round in row-controls.ts), and what is called when it is back.
-  type MotorRound = { round: Round; done: () => void };
+  // `ranInto`: whether something stood in its way, for what is said where it never moved. `paddle`: its check found
+  // that it steps a wheel (see letGoPaddle).
+  type MotorRound = { round: Round; done: () => void; ranInto?: boolean; paddle?: boolean };
   let motorRound: MotorRound | null = null;
+  let motorOnCard = false; // the part kept moving is a Mechanisms card row's, not one set going by hand
+  // How far a card row's part turned on its joint has gone from where it began, where it has no round; and the
+  // click a paddle rests at its stop for, in the kinematics it was pulled in (see letGoPaddle).
+  let motorAt = 0;
+  let motorMetLobe = false; // whether it has met a lobe of a pin wheel since it was set going (see letGoPaddle)
+  let motorCarriesPawl: boolean | null = null; // whether it carries a stepper's pawl, as last asked (see holdStepper)
+  let motorClick: { kin: Kinematics; click: () => void } | null = null;
   let motorAir: AirRun | null = null;
   // A spring row being played (see startSpring), and the last one's account, for the panel test.
   let motorSpring: SpringRun | null = null;
@@ -1088,8 +1143,9 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
+        let size = most;
         const stepOf = (whole: boolean) => {
-          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, whole, heading);
+          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, size, whole, heading);
           if (step && d.rolls) step.motion = carriedAlong(s.kin, d.body, step.motion, motions);
           if (!step || !back.length) return step;
           const motion = heldBack(s.kin, d.body, step.motion, motions, back);
@@ -1110,7 +1166,18 @@ export function setUpInteraction(s: InteractionSetup) {
             want = g.clone().add(s.kin.pointVelocity(step.motion, d.body, g));
             s.kin.advance(step.motion, 1);
           }
-        } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
+        } else {
+          for (;;) {
+            step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
+            const came = gap.length() - target.distanceTo(toScreen(grabPoint(d)));
+            if (!step || came > -1e-6) break;
+            // Past the place nearest the pointer: undone, and taken as far as that place.
+            s.kin.restore(before);
+            const share = nearestShare(step.nears, came);
+            if (share === null) return 'none';
+            size *= share;
+          }
+        }
         if (!step) return 'none';
         stills.push(step.still);
         // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
@@ -1137,7 +1204,8 @@ export function setUpInteraction(s: InteractionSetup) {
       const allowed = () => {
         const pair = s.blockedBy();
         const here = s.kin.met?.() ?? null;
-        met ??= here;
+        // (The ground is met by one part, given twice: nothing there is held back.)
+        if (here && here[0] !== here[1]) met ??= here;
         toEnd = pair && !here ? shareToEnd(s.kin, start) ?? 0 : 0;
         pairs.push(pair);
         return pair === null;
@@ -1180,7 +1248,7 @@ export function setUpInteraction(s: InteractionSetup) {
       }, () => met, search);
       let how = step(MAX_STEP, !askedHere);
       // Refused by the end of a slide's travel alone (no spring's, and no push of the whole model): as far as that end,
-      // and the next step goes on from there. The function check's own push (pushStep in push.ts) doesn't do this: it stops up to a step short of the end.
+      // and the next step goes on from there, as the function check's push does (pushAsFarAs in push.ts).
       let short = false;
       if (PUSH_ENDS && how === 'blocked' && toEnd > 0 && !askedHere) {
         short = stepToEnd(toEnd, (share) => {
@@ -1192,6 +1260,13 @@ export function setUpInteraction(s: InteractionSetup) {
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       if (how === 'moved' && !short) d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
+      // Refused otherwise: closed on by halves, as pushAsFarAs does, so that the part ends at what it meets and not
+      // up to a step short of it. Not again while the hand rests there (askedHere).
+      if (how === 'blocked' && !askedHere) {
+        const first = pairs[0];
+        for (let share = 0.5; share * MAX_STEP >= LEAST_SLIDE_STEP; share /= 2) step(share * MAX_STEP, false);
+        pairs[0] = first;
+      }
       if (how === 'blocked') noteNoWay(s.kin, d.body, way);
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
@@ -1264,20 +1339,16 @@ export function setUpInteraction(s: InteractionSetup) {
   // pins are asked for.
   function turnOwed(d: Drag, deadline: number, quiet = false): boolean {
     let stopped = false;
-    let atEnd = false;
     let cut = false;
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair && !quiet) s.appearance.flashBlocked(pair);
       if (pair) stopped = true;
       if (pair) d.struck = pair;
-      // Whether the step refused went past an end of travel (see the nudge below), read as the
-      // turn reads it, before the step is undone.
-      if (pair) atEnd = s.kin.atLimit() !== null;
       return !pair;
     };
     while (d.owed !== 0 && performance.now() < deadline) {
-      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), d.most);
+      const step = Math.sign(d.owed) * Math.min(Math.abs(d.owed), TURN_STEP);
       // An end met in this drag stays an end (decision 420): while nothing has moved since a step
       // this way was cut there, a further turn that way is owed nothing and tries no step, where a
       // step would be refused again after halving four times (see Kinematics.turnJoint).
@@ -1288,32 +1359,10 @@ export function setUpInteraction(s: InteractionSetup) {
         break;
       }
       stopped = false;
-      atEnd = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
       const short = Math.abs(turned - step) > 1e-12;
-      // The nudge: a step refused at a collision with nothing turned is tried again at half the
-      // size, down to LEAST_TURN_STEP, so that a hand brings a part with a free travel shorter than
-      // a step to what it meets. The turn itself halves a refused step only once the drag is under
-      // way (the orchestrator's ruling (A) of 2026-12-09, for the check's turns); a drag's first
-      // step, refused whole, then ended it, and the end was kept (decision 420): the 42031's boom,
-      // free for 1.9 degrees, did not move at all by hand, where before the kept end the drag
-      // reached its contact only on a pointer move that happened to ask less than its travel. A
-      // later step refused is closed by halves by the turn, which then is under way, or by this nudge
-      // where the turn gave nothing (a turn on the working set that falls back to the full one is
-      // not under way there: the 42031's under-way steps of 0.0175 closed to 0.0153 on the set and
-      // gave 0). Not at an end of travel, which the turn doesn't halve either. The size is kept on the
-      // drag, from frame to frame, until a step is cut: a refused turn can take longer than a frame,
-      // and started afresh each frame at TURN_STEP the nudge never ended (the 42000's fn1, each
-      // pointer move of the sweep's hand busy for its whole 10 s).
-      if (short && stopped && !atEnd && Math.abs(turned) < 1e-12 && Math.abs(step) / 2 >= LEAST_TURN_STEP) {
-        d.most = Math.abs(step) / 2;
-        continue;
-      }
-      if (short) {
-        cut = true;
-        d.most = TURN_STEP;
-      }
-      if (!short) d.struck = null;
+      if (short) cut = true;
+      else d.struck = null;
       // A step cut by a limit or a stop is an end of the drag's travel that way (decision 420).
       if (short && stopped) [d.endedWay, d.endState] = [Math.sign(step), s.kin.snapshot()];
       // Stopped short on play, not by a collision: a jam that play only put off is a jam, and the
@@ -1569,7 +1618,13 @@ export function setUpInteraction(s: InteractionSetup) {
     motorOwed = 0;
     motorAir = null;
     motorSpring = null;
+    if (motorOnCard && s.mech.steppers?.length) s.kin.stepHeld = new Set();
     motorRound = null;
+    motorOnCard = false;
+    motorAt = 0;
+    motorMetLobe = false;
+    motorCarriesPawl = null;
+    motorClick = null;
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
@@ -1644,7 +1699,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   // `once`: it goes there and back, once, as far as `reach` each way (see Round), and then `done` is called.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void; paddle?: boolean }): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1726,8 +1781,9 @@ export function setUpInteraction(s: InteractionSetup) {
     motorHooks = null;
     motorPush = null;
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
-    motorSlips = SLIP_BY_HAND && endless === undefined;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done, paddle: once.paddle } : null;
+    motorOnCard = endless !== undefined;
+    motorSlips = SLIP_BY_HAND && !motorOnCard;
     motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
@@ -1812,12 +1868,12 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     const push = run.push;
     const mine = push.mine.map((i) => run.shocks[i]);
-    const how = mine.every(far) || run.pushed >= SPRING_PUSH_MOST ? 'done' : pushStep(kin, body, push.grab, push.dir, SPRING_PUSH_STEP, allowed);
-    if (how === 'moved') {
-      run.pushed += SPRING_PUSH_STEP;
+    const { how, went } = mine.every(far) || run.pushed >= SPRING_PUSH_MOST ? { how: 'done', went: 0 } : pushAsFarAs(kin, body, push.grab, push.dir, SPRING_PUSH_STEP, allowed);
+    if (went > 0) {
+      run.pushed += went;
       for (const sh of mine) sh.most = Math.max(sh.most, Math.abs(offset(sh)) / sh.length);
       s.onMoved();
-      if (!mine.every(far)) return;
+      if (how === 'moved' && !mine.every(far)) return;
     }
     kin.letGoAfterDrag();
     motorHeldIn = null;
@@ -1898,27 +1954,29 @@ export function setUpInteraction(s: InteractionSetup) {
   // axle, rolled the whole machine and stood still itself (function 1, gate 760).
   // `onFrame`: any Mechanisms card row: of the ways the part goes against what the model stands on, where it
   // has one (see waysOnFrame), so that the 855's outrigger slides and the crane stands. By hand a push may
-  // take the model along, as the pointer's does.
+  // take the model along, as the pointer's does. One that slides is pushed along its slide, as the check
+  // pushes it (see ownSlide): the 8838's p225, half a front shock absorber, pushed away from the camera with
+  // the shocks held still, steered the fork 68 degrees and never slid (function 2, gate 761).
   function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }, onFrame = false): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
     const link = s.kin.parentLink(body);
     if (row || (link && s.mech.joints[link.joint].motor)) {
-      const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
-      const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
+      const off = grabOffAxle(s.kin, body, g, partAxes(part));
       if (off) {
         g.copy(off.grab);
         rowWay = off.dir;
       }
     }
+    const slide = onFrame ? ownSlide(s.kin, body) : -1;
     const at = onScreen(part);
     let directions = 0;
     let wormLocked = false;
     let speeds: Vector3[] = [];
     let ways: Vector3[] = [];
     const goes = () => {
-      directions = sparingDirections(s.kin, body, g);
+      directions = slide >= 0 ? pushDirections(s.kin, body, g) : sparingDirections(s.kin, body, g);
       wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
       speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
       ways = onFrame ? waysOnFrame(s.kin, body, g) : [];
@@ -1946,6 +2004,10 @@ export function setUpInteraction(s: InteractionSetup) {
     if (amounts) amounts.forEach((a, i) => dir.addScaledVector(ways[i], a));
     if (dir.length() < 1e-6) dir.copy(ways.reduce((a, b) => (b.length() > a.length() ? b : a)));
     if (rowWay) dir.copy(rowWay);
+    if (slide >= 0) {
+      const along = s.kin.jointAxisNow(slide).dir;
+      dir.copy(along.dot(dir) >= 0 ? along : along.clone().negate());
+    }
     dir.normalize();
     // The model's size along that way.
     const size = new Box3().setFromObject(s.model).getSize(new Vector3());
@@ -1954,11 +2016,35 @@ export function setUpInteraction(s: InteractionSetup) {
     if (back) dir.negate();
     motorReversed = false;
     motorMoved = false;
-    motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent };
+    motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent, row, alongSlide: slide >= 0 };
     setMotor(part);
+    motorOnCard = onFrame;
     motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     s.onMotionStarted();
     return null;
+  }
+
+  // A part's own axes as it now stands, in the model's coordinates.
+  function partAxes(part: number): Vector3[] {
+    const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
+    return [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize());
+  }
+
+  // A card row's push that moved nothing, either way, is tried once more from where the check grabs its
+  // control (see grabRoundOrigin). Whether there is such a place.
+  function grabAgain(push: NonNullable<typeof motorPush>): boolean {
+    if (!push.row) return false;
+    push.row = false;
+    const body = bodyAt(motorPart);
+    s.kin.letGoAfterDrag();
+    motorHeldIn = null;
+    const origin = s.ldrawSpace.worldToLocal(new Vector3().setFromMatrixPosition(s.model.children[motorPart].matrixWorld));
+    const found = grabRoundOrigin(s.kin, body, origin, partAxes(motorPart));
+    if (!found) return false;
+    push.grabStart = found.grab.applyMatrix4(s.kin.poses[body].clone().invert());
+    push.dir = found.dir;
+    push.motion = undefined; // the way its joint went from the old grab doesn't say which way this one goes
+    return true;
   }
 
   // The motor direction that turns a part counter-clockwise as seen from `seenFrom` (world
@@ -2021,8 +2107,10 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
-    else if (strike) endStrike(s.kin, strike, body, from);
-    else settleKicks(s.kin);
+    else if (strike) {
+      endStrike(s.kin, strike, body, from);
+      s.onClicked?.();
+    } else settleKicks(s.kin);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
@@ -2031,7 +2119,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function reverseMotor() {
     endSlip();
     motorDirection = -motorDirection;
-    motorPush?.dir.negate();
+    if (motorPush) turnRound(motorPush);
     motorReversed = !motorReversed;
     s.onMotorChanged();
   }
@@ -2129,6 +2217,13 @@ export function setUpInteraction(s: InteractionSetup) {
       }
       seconds *= motorPace;
     }
+    if (motorClick) {
+      const { kin, click } = motorClick;
+      motorClick = null;
+      if (kin === s.kin) click();
+      s.onMoved();
+      return false;
+    }
     if (motorPush) {
       runPush(motorPush, seconds);
       return false;
@@ -2161,9 +2256,16 @@ export function setUpInteraction(s: InteractionSetup) {
     if (motorSearch && (motorSearch.kin !== s.kin || motorSearch.way !== Math.sign(asked) || !(motorMoved || turnsBack))) motorSearch = null;
     const search = motorSearch;
     // Looking for an end, a few steps of the size it has come to.
-    const some = search ? Math.sign(asked) * Math.min(Math.abs(asked), SEARCH_STEPS * search.size) : asked;
-    const angle = known !== null && Math.abs(known) <= Math.abs(some) ? known : some;
-    const largest = search ? search.size * (1 + 1e-9) : steps.maxStep;
+    // Or, from where that began, all of it again (see below).
+    const again = search?.end ? search : null;
+    if (again) {
+      s.kin.restore(again.from);
+      if (motorRound) motorRound.round.at -= again.gone;
+      else motorAt -= again.gone;
+    }
+    const some = again ? again.asked : search ? Math.sign(asked) * Math.min(Math.abs(asked), SEARCH_STEPS * search.size) : asked;
+    const angle = !again && known !== null && Math.abs(known) <= Math.abs(some) ? known : some;
+    const largest = search && !again ? search.size * (1 + 1e-9) : steps.maxStep;
     let turned = 0;
     let blocked = false;
     // Whether it met the ground (a part against itself: see Collisions.belowGround), where the model may roll:
@@ -2172,6 +2274,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const allowed = () => {
       const pair = s.blockedBy();
       if (pair) s.appearance.flashBlocked(pair);
+      if (pair) noteLobe(pair);
       if (pair && pair[0] === pair[1]) grounded = true;
       // Ran into something: fresh holds won't help. Kept once set, for the rest of the frame: a
       // turn that closes on what it met by halves (see Kinematics.turnJoint) ends on a step that
@@ -2185,6 +2288,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // runMotor), against how far it went (see costWith: the 42000's creep up to an end took 200 to
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
+    s.kin.gaveUp = false;
     const start = s.kin.snapshot();
     const brushed = s.kin.grazesPast;
     // (Read again wherever the frame chooses its holds afresh, below.)
@@ -2197,15 +2301,18 @@ export function setUpInteraction(s: InteractionSetup) {
     const timedTurn = (by: number, maxStep?: number) => {
       const t0 = performance.now();
       s.kin.triesLeft = tries;
+      s.kin.inFull = again !== null;
       try {
         return s.kin.turnJoint(link.joint, by, allowed, maxStep);
       } finally {
         tries = s.kin.triesLeft;
         s.kin.triesLeft = null;
+        s.kin.inFull = false;
         turning += performance.now() - t0;
       }
     };
     const freshHolds = () => {
+      holdStepper();
       if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
       s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
       handSlip.hold(s.kin, s.mech, body);
@@ -2233,23 +2340,60 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     // One that was moving may have closed on it by halves already (not at a slide's end): a few of the least steps, then.
+    // So too where it looks for an end and met something in its smaller steps: refused in one of the usual size, the
+    // search would begin again at the size it had, until a frame happened to be short (a door of the 8466 stood at its
+    // end for nine frames, 6.6 s).
     if (blocked && !spent()) {
       const rest = angle - turned;
-      if (tries === null || s.kin.refusedAt === 0) turned += timedTurn(rest);
+      if (tries === null || (s.kin.refusedAt === 0 && !search)) turned += timedTurn(rest);
       else if (Math.abs(rest) > 1e-9) turned += timedTurn(Math.sign(rest) * Math.min(Math.abs(rest), SEARCH_STEPS * LEAST_TURN_STEP), LEAST_TURN_STEP);
     }
     // Nothing turned, and no end or dead point to say why: the motor would stop here. Never by the limit alone: it
     // asks once more, with fresh holds and as many tries as it takes (the 8081's steering, on its way back from its
     // lock, stopped, saying that its tyres would scrub).
-    if (tries !== null && !blocked && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
+    if (tries !== null && !blocked && !s.kin.endReached && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
       tries = null;
       freshHolds();
       turned += timedTurn(angle, largest);
     }
+    // Refused as often as a frame may be, and not yet in the least steps there are: it looks on in the next one. Not where
+    // it has just looked in those and has not moved: it would look there for good.
+    const least = LEAST_TURN_STEP * (1 + 1e-6);
+    const lookedAll = search !== null && !again && search.size <= least && Math.abs(turned) <= 1e-9;
+    const unfinished = spent() && s.kin.triesEndedAt > least && !lookedAll;
+    // It fell short with nothing met, and has looked for the end down to the least steps: not yet an end by that, where
+    // its loops are closed. Its hurried steps (see Kinematics.inFull) stop at places that a turn's usual ones go past: a crank
+    // and its rod in line (the 858's camshaft turned back a twelfth of a turn on, both ways, and rocked there for good;
+    // the 8270's knob and the 42113's gearbox stopped so too, on their way back from an end). So the next frame turns on
+    // once more from where the search began, in full. Not where the search met something on its way (the 851's hitch,
+    // whose dead point lies beside a contact: asked again, it went past both and could not come back). Nor where its
+    // loops stand open: it came there on play, and would go on past its end on more of it (the 8081's steering, 0.25
+    // LDU open there and 0.57 a step on, where it could not turn back).
+    // Nor where no hurried step of this frame gave up closing the loops: every turn seen to go on in full had one that
+    // did, and the others gave the same answer at the cost of another long frame (the 42115's scissor doors, at both
+    // their ends).
+    // Nor at an end of travel by the solver's own word (see Kinematics.endReached).
+    if (!again && s.kin.gaveUp && !s.kin.endReached && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
+      motorSearch = { kin: s.kin, way: Math.sign(asked), size: LEAST_TURN_STEP, from: search?.from ?? start, asked: search?.asked ?? asked, gone: (search?.gone ?? 0) + turned, met: false, end: s.kin.snapshot() };
+      if (motorRound) motorRound.round.at += turned;
+      else motorAt += turned;
+      if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack, motorTurnedBack] = [true, false, false];
+      motorHeldIn = null;
+      if (!motorInPieces) s.onMoved();
+      return false;
+    }
+    // No further so either: it is an end, where the search came to it.
+    const ended = again && !blocked && Math.abs(turned - angle) > 1e-9;
+    if (ended) {
+      s.kin.restore(again.end!);
+      turned = again.gone;
+    }
+    const looksOn = !ended && unfinished;
+    // (An end of travel is one too, by the solver's word: it names neither a contact nor a dead point there, and would
+    // else be taken for the tyres' scrub, or for a place the part is stuck at.)
+    const atDeadPoint = () => ended || s.kin.endReached || s.kin.atDeadPoint(link.joint);
     // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
     if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
-    // Refused as often as a frame may be, and not yet in the least steps there are: it looks on in the next one.
-    const looksOn = spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6);
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
@@ -2288,28 +2432,32 @@ export function setUpInteraction(s: InteractionSetup) {
     // rest of this change). Not where the tyres' scrub is what stops it: that is raised, below.
     const goodStart = motorGoodStart?.kin === s.kin ? motorGoodStart : null;
     // (Nor a frame that looks for an end: it begins right beside it.)
-    if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? 0 };
-    if (goodStart && !atKnown && !looksOn && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
+    if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? motorAt };
+    if (goodStart && !atKnown && !looksOn && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || atDeadPoint())) {
       s.kin.restore(goodStart.state);
       if (motorRound) motorRound.round.at = goodStart.at;
+      else motorAt = goodStart.at;
       motorGoodStart = null;
       motorHeldIn = null;
       if (!motorInPieces) s.onMoved();
       return false;
     }
-    if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP) };
+    if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP), from: search && !again ? search.from : start, asked: search && !again ? search.asked : asked, gone: (search && !again ? search.gone : 0) + turned, met: blocked || (search?.met ?? false) };
     // All it was asked while it looked: nothing there, and it goes on in bigger steps.
-    else if (search) motorSearch = Math.abs(turned - angle) <= 1e-9 && !atKnown && 2 * search.size < MOTOR_PIECE ? { ...search, size: 2 * search.size } : null;
-    const short = atKnown || Math.abs(turned - angle) > 1e-9;
+    else if (search) motorSearch = !again && Math.abs(turned - angle) <= 1e-9 && !atKnown && 2 * search.size < MOTOR_PIECE ? { ...search, size: 2 * search.size, gone: search.gone + turned } : null;
+    const short = atKnown || ended || Math.abs(turned - angle) > 1e-9;
     const way = Math.sign(asked);
-    // An end found now, on the way there: remembered.
+    // An end found now, on the way there: remembered, but only where something says that it is one (it met something, or
+    // came to a dead point).
     const remember = () => {
-      if (!atKnown && motorMoved && !grounded) motorEnds.note(s.kin, link.joint, way);
+      if (!atKnown && motorMoved && !grounded && (blocked || atDeadPoint())) motorEnds.note(s.kin, link.joint, way);
     };
     let done: (() => void) | null = null;
-    if (motorRound && legOver(motorRound.round, turned, short && !looksOn && (atKnown || blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null))) {
+    if (motorRound && blocked) motorRound.ranInto = true;
+    if (!motorRound) motorAt += turned;
+    if (motorRound && legOver(motorRound.round, turned, short && !looksOn && (atKnown || blocked || atDeadPoint() || s.kin.scrubNeeded === null))) {
       if (short) remember();
-      done = roundTurns(motorRound);
+      done = roundTurns(motorRound, short);
     } else if (short && !looksOn) {
       // At the end of its travel (it ran into something, a slide or rack ran out, or a linkage
       // came to a dead point), it turns back, as long as it got somewhere since it last did:
@@ -2320,7 +2468,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // what they met (decision 738).
       // By hand, a slip clutch on the path slips at the end, and the part turns on (see motorSlips). Not
       // where only the tyres' scrub holds it: that is raised, below.
-      const atEnd = atKnown || blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null;
+      const atEnd = atKnown || blocked || atDeadPoint() || s.kin.scrubNeeded === null;
       if (atEnd && motorSlips && s.freeClutches && handSlip.meets(s.kin, s.mech, s.partNames.map(clutchName), body, s.freeClutches, s.readingAhead?.())) {
         motorHeldIn = null;
         motorWhole = false;
@@ -2333,6 +2481,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (atEnd && (motorMoved || !motorTriedBack)) {
         endSlip();
         remember();
+        if (letGoPaddle(motorAt, true)) motorAt = 0;
         // What it held on its way into that end is no hold for the way back: chosen afresh.
         if (!motorMoved) motorHeldIn = null;
         motorDirection = -motorDirection;
@@ -2367,13 +2516,77 @@ export function setUpInteraction(s: InteractionSetup) {
       done();
       return false;
     }
-    return !shifted && motorPart >= 0 && Math.abs(turned - angle) <= 1e-9;
+    return !shifted && motorPart >= 0 && !motorClick && Math.abs(turned - angle) <= 1e-9;
+  }
+
+  // A card row's control that carries a stepper's pawl pushes the wheel round with it, as a drag does.
+  function holdStepper() {
+    if (!motorOnCard || !s.mech.steppers?.length) return;
+    const worked = stepsWorked(s.kin, bodyAt(motorPart));
+    motorCarriesPawl = worked.length > 0;
+    holdPawls(s.kin, worked);
+  }
+
+  // Remembers that the part kept moving met a lobe of a pin wheel (see letGoPaddle).
+  function noteLobe(pair: [number, number]) {
+    if (s.mech.pinWheels?.some((w) => pair.some((part) => w.lobeBodies.includes(s.mech.bodyOf[part])))) motorMetLobe = true;
+  }
+
+  // Where a card row's paddle has been pulled as far as it goes, `at` radians from where it began, it is let go,
+  // as at the end of a drag (see src/steps.ts): its wheel clicks a step on and the paddle springs home, from
+  // where the row goes on. Turned back at its stop instead, the paddles of the 42056, the 42083 and the 42115
+  // shifted no gear when played. It rests at its stop first, so that the pull is seen. What stops it is asked
+  // afresh, a little further on: the pull may have ended a hair before it. False where it is no paddle.
+  // `stopped`: it could go no further. A paddle carries a pawl, or its stop is a lobe of its wheel (see pawlStrike), so
+  // one stopped that carries none and has met no lobe since it was set going is none, and is not asked: that costs a
+  // step and the choice of the holds once more (at each end of the 42115's steering, 13 motions asked for where 9 do).
+  // One that has gone just as far as its round's leg goes has met nothing yet, a paddle neither: it is asked only where
+  // the record of its check says that it is one (the 42083's front suspension was, for a quarter of its time).
+  function letGoPaddle(at: number, stopped: boolean): boolean {
+    const { steppers, pinWheels } = s.mech;
+    if (!motorOnCard || (!steppers?.length && !pinWheels?.length) || Math.abs(at) <= 1e-6) return false;
+    if (!motorMetLobe && (!steppers?.length || motorCarriesPawl === false) && (stopped || !motorRound?.paddle)) return false;
+    const body = bodyAt(motorPart);
+    const joint = s.kin.parentLink(body)?.joint;
+    if (joint === undefined) return false;
+    const home = s.kin.jointAngles[joint] - at;
+    const way = Math.sign(at);
+    s.kin.letGoAfterDrag();
+    motorHeldIn = null;
+    const worked = stepsWorked(s.kin, body);
+    let strike: ReturnType<typeof pawlStrike> = null;
+    if (!worked.length) {
+      let pair: [number, number] | null = null;
+      const here = s.kin.snapshot();
+      s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(joint) !== null, joint);
+      s.kin.turnJoint(joint, way * PADDLE_REACH, () => !(pair = s.blockedBy()));
+      s.kin.letGoAfterDrag();
+      s.kin.restore(here);
+      strike = pawlStrike(s.kin, body, pair, way);
+      if (!strike) return false;
+    }
+    const click = () => {
+      if (strike) {
+        endStrike(s.kin, strike, body, home);
+        s.onClicked?.();
+      } else endSteps(s.kin, worked, body, home);
+      motorRestUntil = performance.now() + PADDLE_REST;
+      // The catches the wheel turned shift their rings before the row goes on.
+      if (s.shiftDue?.()) motorShiftWaits = true;
+    };
+    motorClick = { kin: s.kin, click };
+    motorRestUntil = performance.now() + PADDLE_REST;
+    // The pose before the pull ended is no pose to go back to: the wheel stood a step behind.
+    motorGoodStart = null;
+    return true;
   }
 
   // A leg of a control's round is over (see Round): it turns back for the next one, or, back where it
   // began, what is to be called then. One that could not move at all stops, and says why.
-  function roundTurns({ round, done }: MotorRound): (() => void) | null {
+  // `stopped`: it could go no further, and had not just gone as far as its leg goes.
+  function roundTurns({ round, done, ranInto }: MotorRound, stopped: boolean): (() => void) | null {
     if (round.leg < 3) {
+      if (letGoPaddle(round.at, stopped)) round.at = 0;
       reverseMotor();
       motorReversed = false;
       motorMoved = false;
@@ -2381,7 +2594,7 @@ export function setUpInteraction(s: InteractionSetup) {
       return null;
     }
     if (round.way !== 0 && round.furthest > 1e-6) return done;
-    endMotor(`Stopped: ${whyStuck()}`);
+    endMotor(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`);
     return null;
   }
 
@@ -2398,7 +2611,8 @@ export function setUpInteraction(s: InteractionSetup) {
     // follows that round, as the check does (see aimJoint): the 42069's track units (p1799, p1834) turn on
     // a joint above them, and measured on their own, which never turned, were said to be jammed.
     if (motorRound && motorHeldIn !== s.kin) {
-      holdForPush(s.kin, body, push.grabStart, true);
+      holdStepper();
+      holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
       motorHeldIn = s.kin;
       const own = s.kin.parentLink(body);
       push.aim = own && s.kin.jointMotion(own.joint, false) === null ? aimJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) : -1;
@@ -2407,8 +2621,9 @@ export function setUpInteraction(s: InteractionSetup) {
     const joint = aim ?? s.kin.parentLink(body)?.joint ?? s.mech.joints.findIndex((j) => j.kind === 'slide' && (j.bodyA === body || j.bodyB === body));
     const slides = s.mech.joints[joint]?.kind === 'slide';
     const jointAt = () => (joint < 0 ? 0 : slides ? s.kin.slideOffset(joint) * (s.mech.joints[joint].bodyB === body ? 1 : -1) : s.kin.jointAngles[joint]);
+    const facing = () => new Quaternion().setFromRotationMatrix(s.kin.poses[0].clone().invert().multiply(s.kin.poses[body]));
     const from = jointAt();
-    const distance = push.speed * seconds;
+    const distance = (motorOnCard && joint >= 0 && !slides ? pushSpeed(push.speed, motorSpeed, push.turnEach) : push.speed) * seconds;
     let moved = 0;
     // A round's push ends where its leg does, however long the frame was: after a slow frame the next asks
     // for up to MOTOR_MOST_SECONDS, and the 42069's track unit (p1799) went 8 LDU past home (gate 760).
@@ -2422,44 +2637,49 @@ export function setUpInteraction(s: InteractionSetup) {
     for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
-        holdForPush(s.kin, body, push.grabStart, true);
+        holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
         motorHeldIn = s.kin;
       }
       stuck = false;
       while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET)) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
-        // the push would keep it to by moving other parts (see wayOnJoint).
-        const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), aim);
-        if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
+        // the push would keep it to by moving other parts (see goOnJoint and pushOn).
         // As far as its leg goes, by how far its joint went for each LDU of the step before.
-        const jointWas = jointAt();
+        const [jointWas, facedWas] = [jointAt(), facing()];
         const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
         const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
-        const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {
+        const { how, went } = pushOn(s.kin, body, push.grabStart, push, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
+          if (pair) noteLobe(pair);
           return !pair;
-        });
-        if (went !== 'moved') {
+        }, aim);
+        moved += went;
+        if (how !== 'moved') {
           stuck = true;
-          if (went === 'blocked') {
+          if (how === 'blocked') {
             ranInto = true;
             attempt = 2; // ran into something: fresh holds won't help
           }
           break;
         }
-        moved += step;
         motorMoved = true;
         push.triedBack = false;
-        push.jointEach = Math.abs(jointAt() - jointWas) / step;
+        push.jointEach = Math.abs(jointAt() - jointWas) / went;
+        push.turnEach = Math.max(push.jointEach, facing().angleTo(facedWas) / went);
         legDone = !!motorRound && toEnd(motorRound.round, jointAt() - from) <= 1e-9;
         if (legDone) break;
       }
     }
+    // With no round to say so: one that has moved, or met something, is not grabbed elsewhere (see grabAgain).
+    if (!motorRound && (moved > 0 || ranInto)) push.row = false;
     let done: (() => void) | null = null;
+    if (motorRound && ranInto) motorRound.ranInto = true;
     if (motorRound && legOver(motorRound.round, jointAt() - from, stuck && (ranInto || s.kin.scrubNeeded === null))) {
-      done = roundTurns(motorRound);
+      const { round } = motorRound;
+      if (round.leg === 3 && round.furthest <= 1e-6 && !motorRound.ranInto && grabAgain(push)) motorRound.round = newRound(round.reach, round.home);
+      else done = roundTurns(motorRound, stuck);
     } else if (stuck) {
       if (motorMoved) {
         reverseMotor();
@@ -2479,6 +2699,10 @@ export function setUpInteraction(s: InteractionSetup) {
             motorReversed = false;
             push.triedBack = true;
             s.onMoved();
+            return;
+          }
+          if (grabAgain(push)) {
+            push.triedBack = false;
             return;
           }
           const why = `Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`;
@@ -2520,8 +2744,10 @@ export function setUpInteraction(s: InteractionSetup) {
     const link = s.kin.parentLink(drag.body);
     const strike = drag.steps.steppers.length || !link ? null : pawlStrike(s.kin, drag.body, drag.struck, Math.sign(s.kin.jointAngles[link.joint] - drag.steps.from));
     if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
-    else if (strike) endStrike(s.kin, strike, drag.body, drag.steps.from);
-    else settleKicks(s.kin);
+    else if (strike) {
+      endStrike(s.kin, strike, drag.body, drag.steps.from);
+      s.onClicked?.();
+    } else settleKicks(s.kin);
     // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
     if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
@@ -2720,7 +2946,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
@@ -3036,7 +3262,10 @@ export function setUpInteraction(s: InteractionSetup) {
     startAir, // (part, valve): see startAir
     // Whether the part kept turning goes there and back once (see Round), and to have it go on without end.
     turningOnce: () => motorRound !== null,
-    dropRound: () => void (motorRound = null),
+    dropRound: () => {
+      if (motorRound) motorAt = motorRound.round.at;
+      motorRound = null;
+    },
     // Whether the row playing is an air row; and the last air row's account: the places its lever
     // reached, each wait for the air (ms), and whether a wait ran past AIR_WAIT_MS.
     airRow: () => motorAir !== null,

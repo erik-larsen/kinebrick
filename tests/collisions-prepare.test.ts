@@ -14,7 +14,7 @@ function cube(): PartMesh[] {
 }
 const at = (x: number, y = 0) => new Matrix4().makeTranslation(x, y, 0);
 
-// Six cubes on three bodies, apart: three groups of bodies to watch.
+// Six cubes on three bodies, apart: three bodies to build.
 const build = () => new Collisions([cube(), cube(), cube(), cube(), cube(), cube()], [0, 0, 1, 1, 2, 2], new Set(), [at(0), at(0, 50), at(50), at(50, 50), at(100), at(100, 50)]);
 const poses = [
   [at(0), at(0, 50), at(50), at(50, 50), at(100), at(100, 50)], // as built
@@ -44,10 +44,10 @@ describe('Collisions.prepare', () => {
     for (const p of poses) expect(ahead.check(p)).toEqual(plain.check(p));
   });
 
-  it("builds a given body's groups first, and still answers as without it", () => {
+  it("builds a given body first, and still answers as without it", () => {
     const plain = build();
     const ahead = build();
-    expect(ahead.prepare(0, 2)).toBe(false); // one group built: one of body 2's
+    expect(ahead.prepare(0, 2)).toBe(false); // one body built: body 2
     expect(ahead.check(poses[2])).toEqual(plain.check(poses[2]));
     while (!ahead.prepare(0, 2));
     for (const p of poses) expect(ahead.check(p)).toEqual(plain.check(p));

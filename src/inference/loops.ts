@@ -236,8 +236,15 @@ export function movePaths(paths: PlacedPath[], parts: PlacedPart[], bodyOf: numb
     path.points.map((point) => {
       const near = parts.reduce((best, part, i) => (!part.path && (best < 0 || at[i].distanceTo(point.center) < at[best].distanceTo(point.center)) ? i : best), -1);
       const pose = near < 0 ? new Matrix4() : poses[bodyOf[near]];
-      return { center: point.center.clone().applyMatrix4(pose), axis: point.axis.clone().transformDirection(pose) };
+      const way = point.along ? { along: point.along.clone().transformDirection(pose) } : {};
+      return { center: point.center.clone().applyMatrix4(pose), axis: point.axis.clone().transformDirection(pose), ...way };
     }),
   );
   paths.forEach((path, i) => path.points.forEach((point, k) => Object.assign(point, moved[i][k])));
+}
+
+// Each path's points back where they were as loaded (`start`), in place, as movePaths moves them: a mechanism read
+// before is used again after a Reset (see readings.ts), and whatever of it holds the points has them back too.
+export function pathsBack(paths: PlacedPath[], start: PathPoint[][]) {
+  paths.forEach((path, i) => path.points.forEach((point, k) => Object.assign(point, { ...start[i][k], center: start[i][k].center.clone(), axis: start[i][k].axis.clone() })));
 }

@@ -121,16 +121,16 @@
           "crank-and-link: rear wing"
         ],
         "source": "book: book 2 steps 965-968 (the key) and page 310 (key in place, arrows on the key and the wing); 480-554 (wing and its shaft); inferred: which way of turning raises it, and whether the wing also tilts",
-        "control": "p3540 23948",
+        "control": "p1938 59443",
         "moves": [
           "p1939 15458",
           "p1910 32073"
         ],
-        "note": "the key's axle p3540 23948 is the control, as page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310) draws the turning arrow on the key; with the erratum speed-key-in-its-hole it lies in the yellow connector p1938 59443 at the end of the wing's shaft, which was the control before, and turns the same body",
+        "note": "The control is the yellow connector p1938 59443 at the end of the wing's shaft, which the key turns: page 310 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310) shows the key's axle in it, behind the left rear wheel's hub. The key itself (startkey.ldr, its axle p3540 23948) lies beside the car, as the file has it, because the wheels are off when it is used: page 310 shows the hub bare, and page 312 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=312) puts the wheels on after.",
         "signedOff": {
           "by": "orchestrator (decision 424)",
-          "date": "2026-12-04",
-          "words": "decision 541: the speed key is the control, as page 310 draws it"
+          "date": "2026-12-28",
+          "words": "erratum withdrawn: pages 310 and 312 of book 2 show the key in its hole only with the rear wheel off; placed so in the finished car it stands in the left wheel, its tyre and the frame"
         }
       },
       {
@@ -230,11 +230,10 @@
     ]
   },
   "generated": {
-    "commit": "0d37905c3",
-    "uncommitted": true,
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 186,
+    "date": "2026-12-29",
+    "seconds": 204,
     "counts": {
       "works": 8,
       "not back": 1,
@@ -265,6 +264,27 @@
       "p2579 48729b",
       "p2595 48729b",
       "p3423 48729b",
+      "p3528 32525",
+      "p3529 2780",
+      "p3530 2780",
+      "p3531 4274",
+      "p3532 4274",
+      "p3533 4274",
+      "p3534 40490",
+      "p3535 4274",
+      "p3536 4274",
+      "p3537 4274",
+      "p3538 2780",
+      "p3539 41678",
+      "p3540 23948",
+      "p3541 3460",
+      "p3542 11477",
+      "p3543 11477",
+      "p3544 6636",
+      "p3545 3460",
+      "p3546 11477",
+      "p3547 11477",
+      "p3548 6636",
       "p3549 3710",
       "p3550 3710",
       "p3551 52107",
@@ -303,7 +323,6 @@
     ],
     "errata": {
       "applied": [
-        "speed-key-in-its-hole",
         "ring-p398-in-its-catch",
         "twelve-tooth-gear-beside-the-blue-gear",
         "clutch-gear-level-with-its-partner"
@@ -323,14 +342,14 @@
           {
             "p1039 42083 - 23801": [
               0.229,
-              6.81e-7
+              0.0000179
             ],
             "p1046 42083 - 23801": [
               0.23,
-              5.25e-7
+              0.00000765
             ],
             "p1119 64781": [
-              1.13e-7,
+              2.81e-8,
               9
             ]
           }
@@ -338,8 +357,8 @@
         "back": [
           [
             [
-              0,
-              0
+              0.07,
+              0.02
             ],
             [
               0,
@@ -350,8 +369,8 @@
         "torn": [
           [
             [
-              0,
-              0
+              0.04,
+              0.01
             ],
             [
               0,
@@ -361,19 +380,11 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
         "collisionStops": [
-          [
-            0,
-            1,
-            1105,
-            1121,
-            1.5,
-            1.5
-          ],
           [
             0,
             -1,
@@ -383,7 +394,8 @@
             1.5
           ]
         ],
-        "seconds": 34.1
+        "seconds": 26.3,
+        "peak": 1552
       },
       {
         "result": "works",
@@ -481,7 +493,8 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p1290 99008"
+          "p341 87083",
+          "p1343 15462"
         ],
         "stop": [
           [
@@ -549,11 +562,11 @@
             0.06
           ]
         ],
-        "seconds": 28.5
+        "seconds": 28.7,
+        "peak": 1568
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
@@ -567,7 +580,7 @@
           {
             "p597 2854": [
               4.67,
-              6.1e-13
+              6.73e-13
             ],
             "p609 2851": [
               0,
@@ -575,7 +588,7 @@
             ],
             "p671 2854": [
               4.67,
-              2.44e-13
+              8.17e-14
             ],
             "p682 2851": [
               0,
@@ -583,7 +596,7 @@
             ],
             "p705 2854": [
               4.67,
-              2.73e-13
+              1.78e-13
             ],
             "p716 2851": [
               0,
@@ -591,11 +604,11 @@
             ],
             "p218 62821": [
               1,
-              2.27e-13
+              2.84e-13
             ],
             "p1012 62821": [
               1,
-              3.72e-13
+              3.59e-13
             ]
           }
         ],
@@ -631,7 +644,8 @@
             ]
           ]
         ],
-        "seconds": 30.4
+        "seconds": 26.1,
+        "peak": 1360
       },
       {
         "result": "works",
@@ -735,20 +749,21 @@
             "p3516 42083 - 37383p01"
           ]
         ],
-        "seconds": 12.1
+        "seconds": 7.3,
+        "peak": 1574
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The booklet shows the key turned both ways to lift the wing (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310), but in the viewer a collision stops p1938 at once one way (parts 1928/2024) and at 0.14 rad the other (parts 1929/1944). Viewer sweep on today's code, decision 298.",
-          "date": "2026-11-21"
+          "reason": "In the viewer a collision stops the wing's shaft at once one way (parts 1928 and 2024) and at 0.17 rad the other (parts 1927 and 1944): four friction pins read as held weld the wing's four-bar to its shaft (decision 535).",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
           "turned": [
             [
               0,
-              -0.05
+              -0.17
             ]
           ],
           "rates": [
@@ -805,13 +820,14 @@
             [
               0,
               -1,
-              1956,
-              3528,
-              0.05,
-              0.05
+              1927,
+              1944,
+              0.17,
+              0.17
             ]
           ],
-          "seconds": 1.2
+          "seconds": 1.8,
+          "peak": 1220
         }
       },
       {
@@ -928,7 +944,8 @@
             0.08
           ]
         ],
-        "seconds": 3.8
+        "seconds": 3,
+        "peak": 1442
       },
       {
         "result": "works",
@@ -1097,14 +1114,15 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 23
+        "seconds": 17,
+        "peak": 2897
       },
       {
         "result": "works",
         "turned": [
           [
             0.08,
-            -0.1
+            -0.32
           ],
           [
             0.08,
@@ -1220,14 +1238,6 @@
             0.08
           ],
           [
-            0,
-            -1,
-            3526,
-            3532,
-            0.1,
-            0.1
-          ],
-          [
             1,
             1,
             2110,
@@ -1263,17 +1273,17 @@
           }
         ],
         "plungedPast": {
+          "p149 32494": 5.02,
           "p199 32494": 5.02
         },
-        "seconds": 48
+        "seconds": 59.6,
+        "peak": 2674
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       },
       {
         "result": "works",
@@ -1339,16 +1349,16 @@
             0.51
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.8,
+        "peak": 1401
       }
     ],
-    "peak": 3687,
     "replay": {
-      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
-      "plan": "one",
-      "readings": "c4438f1c8fa5e63d9c3e12109b833fa8a1d53306a4201a7af99e4e0cb92bfead"
+      "holds": "79d55508783973b0a3b3606c592e8c3164bac4d9b77d54c5bdfc53222c6e0b48",
+      "plan": "functions",
+      "readings": "293cf0d11f6498699768f572dd68b6a60106a65adc45b33f0860c6e5fd9fc566"
     }
   }
 }

@@ -6,16 +6,17 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { Collisions, connectedPairs, pairNumber } from '../src/collisions.ts';
+import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
-import { inferMechanism, jointLeftOpen, likeParts, meshesChanged, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { NextSlide } from '../src/next-slide.ts';
 import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
 import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { catchesOff, catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { whereSlid } from '../src/slide.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
@@ -41,6 +42,14 @@ export function rowOf(set: string, number: number): { file: string; steps: First
   return { file: fn.model ?? curated.model, steps: fn.first.map((f: any) => ({ ...f, part: partOf(f.control) })), controls: [fn.control].flat().map(partOf) };
 }
 
+// The pairs of a model's parts that touch, or nearly, as built, from its kept file. With no such file it stops: taken for
+// no pairs, those parts would count as run into, and a row could stop where it need not.
+export function keptNear(model: string): [number, number][] {
+  const file = `data/collisions/${keptFileName(model)}.json`;
+  if (!existsSync(file)) throw new Error(`no kept collision pairs for ${model}: ${file} is missing`);
+  return JSON.parse(readFileSync(file, 'utf-8')).near;
+}
+
 // `within`: only the parts whose middles are so near, in LDU, to a part of `steps` or `controls` are read
 // (a test's time: the 42082 has 4,000), and those given are then numbered afresh.
 export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; controls: number[] }, within = Infinity) {
@@ -60,12 +69,15 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   }
   const start = whole ? all : kept.map((i) => ({ ...all[i] }));
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
-  const readModel = (placed: PlacedPart[], slid: Set<number>) => {
-    if (whole) return (model as any).read(placed, new Set(), new Set(slid));
-    const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid));
+  const readModel = (placed: PlacedPart[], slid: Set<number>, built: Set<string> | null = null) => {
+    if (whole) return (model as any).read(placed, new Set(), new Set(slid), built);
+    const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid), null, built);
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
   let { mech, kin, parts } = whole ? (model as any) : readModel(start, new Set());
+  const builtMeshes = meshNames(mech.gears, mech.meshes); // these three as main.ts's
+  let lasting = builtMeshes;
+  const lastingNow = () => new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
   // A few parts' shapes are read from a text of their own, under a name no packed file has: partShapes
   // reads the packed file of a set that has one, and that holds the whole model.
   const line = ({ color, name, matrix: { elements: e } }: PlacedPart) => ['1', color, e[12], e[13], e[14], e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10], name].join(' ');
@@ -103,15 +115,14 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   for (const key of collisions.faceToFace(mech, built).keys()) connected0.add(key);
   collisions.ignored = neverStops(mech);
   collisions.turning = turnsWithAWheel(mech, start.map((p) => p.matrix));
-  const pairs = `data/collisions/${file.replace(/^.*\//, '').replace(/\.mpd$/, '')}.json`;
-  const near: [number, number][] = existsSync(pairs) ? JSON.parse(readFileSync(pairs, 'utf-8')).near : [];
+  const near = keptNear(file);
   const place = new Map(kept.map((i, k) => [i, k]));
   const nearNow = near.flatMap(([a, b]) => (place.has(a) && place.has(b) ? [pairNumber(place.get(a)!, place.get(b)!, start.length)] : []));
   collisions.setNear(collisions.candidates(mech.bodyOf, connected0, built), new Set(nearNow), built, matrices());
   collisions.prepare(1e9);
 
-  const read = (placed: PlacedPart[]) => {
-    timed('read', () => ({ mech, kin, parts } = readModel(placed, slid)));
+  const read = (placed: PlacedPart[], shifted = new Set<number>(), geared: [number, Set<number>][] = []) => {
+    timed('read', () => ({ mech, kin, parts } = readModel(placed, slid, lasting)));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     timed('watch', () => {
@@ -119,7 +130,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       collisions.ignored = neverStops(mech);
       collisions.turning = turnsWithAWheel(mech, parts.map((p: PlacedPart) => p.matrix));
       for (const key of collisions.faceToFace(mech, matrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)));
+      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)), null, shifted, geared);
     });
   };
   const partsNow = (): PlacedPart[] => {
@@ -134,49 +145,28 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       if (!moves.has(i)) return p;
       const body = back.clone().multiply(wasKin.poses[was.bodyOf[i]]);
       return { ...p, matrix: body.clone().invert().multiply(moves.get(i)!).multiply(body).multiply(p.matrix) };
-    }));
+    }), new Set(moves.keys()));
     before = turnedBefore(mech, was, was.joints.map((_: unknown, j: number) => wasBefore[j] ?? 0));
     kin.poseAsRead(was, wasKin.poses, wasKin.jointAngles, posedAs);
   };
-  const readWhereItIs = () => {
+  const readWhereItIs = (shifted = new Set<number>(), geared: [number, Set<number>][] = []) => {
     const [was, turns, places] = [mech, kin.jointAngles.map((a: number, j: number) => a + (before[j] ?? 0)), kin.poses.map((pose: Matrix4) => kin.poses[0].clone().invert().multiply(pose))];
     collisions.keepNearAsLoaded = true;
-    read(partsNow());
+    lasting = lastingNow();
+    read(partsNow(), shifted, geared);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
   };
   // As main.ts's afterSlide.
   const afterSlide = (stays: number) => {
-    const moves = new Map<number, Matrix4>();
-    const posedAs = new Map<number, number>();
-    const back = kin.poses[0].clone().invert();
-    const sliding = new Set<number>((mech.slid ?? []).map((p: number) => mech.bodyOf[p]));
-    for (const j of mech.joints) {
-      if (j.asked) continue;
-      for (const [body, next] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (sliding.has(body) && mech.joints.some((k: any) => k.asked && (k.bodyA === next || k.bodyB === next))) sliding.add(next);
-      }
-    }
-    for (const j of mech.joints) {
-      if (j.kind !== 'slide' || !j.asked) continue;
-      for (const [body, other] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (!sliding.has(body) || sliding.has(other)) continue;
-        const against = kin.poses[other].clone().invert().multiply(kin.poses[body]);
-        if (new Vector3().setFromMatrixPosition(against).length() < 0.5) continue;
-        const onFrame = back.clone().multiply(kin.poses[body]);
-        for (const i of mech.bodies[body].parts) {
-          moves.set(i, onFrame.clone().multiply(against).multiply(onFrame.clone().invert()));
-          posedAs.set(i, other);
-        }
-      }
-    }
+    const { moves, posedAs } = whereSlid(mech, kin);
     if (stays >= 0) slid.delete(stays);
     if (stays >= 0 || moves.size) readAsBuilt(moves, posedAs);
   };
   const meshAfresh = (firstStep: boolean) => {
     const now = partsNow();
     const shifts = catchShifts(now, table, catches);
+    const moves = new Map<number, Matrix4>();
     if (shifts.size) {
-      const moves = new Map<number, Matrix4>();
       for (const [ring, to] of shifts) {
         const s = sliderOf(ring)!;
         const by = sliderMovedTo(now, table, s, to).multiply(now[ring].matrix.clone().invert());
@@ -184,7 +174,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs();
+    const geared = meshedOtherwise(mech, kin.poses, lastingNow());
+    if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(new Set(moves.keys()), geared);
   };
   const sliderOf = (part: number) => sliders.find((s) => s.part === part || s.riders?.includes(part));
   const nextSlide = new NextSlide(slid, () => mech, (part) => turnToUpright(k, part) === null, () => readAsBuilt(new Map()), () => {});

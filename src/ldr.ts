@@ -54,7 +54,11 @@ export interface PathPoint {
   // LDraw's y pointing down, goes round anticlockwise about its +z, as the links it places
   // show.)
   turn: number;
+  along?: Vector3; // which way the path runs through a point it bends at, where the file says (unit, model coordinates)
 }
+
+// A path's points the other way round, from its end to its start.
+export const backwards = (points: PathPoint[]): PathPoint[] => [...points].reverse().map((q) => ({ ...q, turn: q.circle ? -q.turn : q.turn, ...(q.along ? { along: q.along.clone().negate() } : {}) }));
 
 // A path's points from its submodel's lines, placed by `placement` (submodel coordinates ->
 // model coordinates), or null if the submodel isn't a path.
@@ -66,13 +70,15 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
   const points = lines
     .filter((line) => /^\s*0\s+!LDCAD\s+PATH_POINT\b/.test(line))
     .map((line): PathPoint => {
-      const [x, y, z, , , c, , , f, , , i] = (param(line, 'posOri') ?? '').split(/\s+/).map(Number);
+      const [x, y, z, , b, c, , e, f, , h, i] = (param(line, 'posOri') ?? '').split(/\s+/).map(Number);
       return {
         circle: param(line, 'type') === 'circle',
         center: new Vector3(x, y, z).applyMatrix4(placement),
         axis: new Vector3(c, f, i).transformDirection(placement),
         radius: Number(param(line, 'cirR') ?? 0),
         turn: param(line, 'cirDir') === 'xyCCW' ? -1 : 1,
+        // LDCad's curve leaves a point towards y less than nought (see pathCurve).
+        ...(param(line, 'type') === 'bezier' ? { along: new Vector3(-b, -e, -h).transformDirection(placement) } : {}),
       };
     });
   // A rope LDCad draws with round segments (its fallback lines, 4-4cyli.dat scaled across by the

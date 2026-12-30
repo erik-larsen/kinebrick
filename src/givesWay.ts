@@ -58,7 +58,7 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
   return stands;
 }
 
-// mayStand for a step that pushes `body`; made before the step, asked after it. How far a push has gone is told
+// How far a push on a body has gone is told
 // by a joint's angle: the body's own joint, or where the step hardly turned that one, the joint further up
 // towards the frame that it turned most. A body that moves on its joints always turns one of them, but not always
 // its own: the 42065 Tracked Racer's body hangs on an axle that turns with it, so by its own joint it stood where it
@@ -68,18 +68,29 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
 // begins anew, at a place where parts stand aside already, and on the way home they are taken to hang there.
 const HARDLY = 0.1; // of the most any of those joints turned, for a way that begins
 const AT_ALL = 0.001; // the same, for the joint that the way kept is told by
-export function pushMayStand(kin: Kinematics, body: number, allowed: () => boolean): (gives: boolean) => boolean {
-  const before = kin.jointAngles.slice();
+// `up`: the joints from the body up to the frame (jointsUp), its own first; `turned`: how far the step turned
+// each; `kept`: the joint that a way kept is told by, if any. -1 where there is none.
+export function whichTells(up: number[], turned: (joint: number) => number, kept = -1): number {
+  const own = up[0] ?? -1;
+  const most = Math.max(0, ...up.map(turned));
+  if (up.includes(kept) && turned(kept) >= AT_ALL * most) return kept;
+  return own < 0 || turned(own) >= HARDLY * most ? own : up.find((j) => turned(j) === most)!;
+}
+
+export function jointsUp(kin: Kinematics, body: number): number[] {
   const up: number[] = [];
   for (let link = kin.parentLink(body); link; link = kin.parentLink(link.parent)) up.push(link.joint);
-  const own = up[0] ?? -1;
+  return up;
+}
+
+// mayStand for a step that pushes `body`; made before the step, asked after it.
+export function pushMayStand(kin: Kinematics, body: number, allowed: () => boolean): (gives: boolean) => boolean {
+  const before = kin.jointAngles.slice();
+  const up = jointsUp(kin, body);
   return (gives) => {
-    const turned = (joint: number) => Math.abs(kin.jointAngles[joint] - before[joint]);
-    const most = Math.max(0, ...up.map(turned));
     const { way, dragged } = kin.aside;
-    const kept = way.length > 0 && up.includes(dragged) && turned(dragged) >= AT_ALL * most;
-    const joint = kept ? dragged : own < 0 || turned(own) >= HARDLY * most ? own : up.find((j) => turned(j) === most)!;
-    return mayStand(kin, allowed, joint, before[joint] ?? 0, gives, own);
+    const joint = whichTells(up, (j) => Math.abs(kin.jointAngles[j] - before[j]), way.length ? dragged : -1);
+    return mayStand(kin, allowed, joint, before[joint] ?? 0, gives, up[0] ?? -1);
   };
 }
 

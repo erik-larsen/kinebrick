@@ -81,7 +81,19 @@
         "moves": [
           "p324 61510",
           "p331 30395"
-        ]
+        ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "+x",
+          "part": "p331 30395",
+          "to": "below",
+          "source": "book 2 page 74 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6279792.pdf#page=74), step 104: over the reel's top to the front; the page draws the string, not an arrow on the control: the way follows from the side of the reel it leaves",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws the string leaving the reel on this side and no arrow on the control; the way follows from that side; the file's reel agrees with the page; looked at by me: the page, and the file's reel beside it."
+          }
+        }
       },
       {
         "does": "The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall.",
@@ -149,14 +161,13 @@
     ]
   },
   "generated": {
-    "commit": "0d37905c3",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 8,
+    "date": "2026-12-29",
+    "seconds": 13,
     "counts": {
-      "works": 7,
-      "pivoted": 1,
-      "partly": 1
+      "works": 8,
+      "pivoted": 1
     },
     "loose": [],
     "standing": [
@@ -255,7 +266,8 @@
           "rise": 1.67,
           "tyre": "p509 15413"
         },
-        "seconds": 0.6
+        "seconds": 0.8,
+        "peak": 954
       },
       {
         "result": "works",
@@ -322,7 +334,8 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 2.8,
+        "peak": 954
       },
       {
         "result": "works",
@@ -398,7 +411,8 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.6,
+        "peak": 954
       },
       {
         "result": "works",
@@ -424,6 +438,9 @@
           {
             "p331 30395": -16.6
           }
+        ],
+        "goes": [
+          16.6
         ],
         "back": [
           [
@@ -465,7 +482,8 @@
             0.54
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.8,
+        "peak": 954
       },
       {
         "result": "works",
@@ -530,72 +548,67 @@
         "pushed": [
           true
         ],
-        "seconds": 0.4
+        "seconds": 0.5,
+        "peak": 954
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p186 at 0.136 rad each way (parts 175/187); the mast should swing upright. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              0
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p190 2654": [
+              1,
+              241
             ]
-          ],
-          "rates": [
-            {
-              "p190 2654": [
-                1,
-                241
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              null,
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              -1,
-              175,
-              189,
+              0
+            ],
+            [
               0,
               0
             ]
-          ],
-          "seconds": 0.2
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            175,
+            189,
+            0,
+            0
+          ]
+        ],
+        "seconds": 0.4,
+        "peak": 954
       },
       {
         "result": "works",
@@ -672,7 +685,8 @@
             1.2
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.9,
+        "peak": 954
       },
       {
         "result": "works",
@@ -804,16 +818,16 @@
             1.48
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.5,
+        "peak": 954
       }
     ],
-    "peak": 980,
     "replay": {
-      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "53aa81bf3678f5e3b0b87b58cf1d44fb016069ae5f23b046e5f3db08be06b0e8",
-      "plan": "one",
-      "readings": "c7fd57884f9b28e8abc4c915502804d738b9ac090b913eb4a09c105147139326"
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "functions",
+      "readings": "4bda482e13a6bdcd2aaaef81d385b8d196371728e79a9dcabff9d74dc76dd179"
     }
   }
 }

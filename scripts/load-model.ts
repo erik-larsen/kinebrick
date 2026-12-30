@@ -16,7 +16,7 @@ import { findLoosePins } from '../src/loosePins.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { isRope } from '../src/inference/ropes.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
-import type { Mechanism } from '../src/mechanism.ts';
+import type { Mechanism, Pivots } from '../src/mechanism.ts';
 import { movePaths } from '../src/inference/loops.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
@@ -63,17 +63,26 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     movePaths(moved, parts, parts.map((_, i) => i), parts.map((p, i) => placed[i].matrix.clone().multiply(p.matrix.clone().invert())));
     return moved;
   };
-  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) => {
-    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid);
+  // `built`: the model's meshes as built, for whoever reads it as the page does (see findMeshes).
+  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>(), built: Set<string> | null = null) => {
+    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid, built);
     const moved = movedPaths(placed);
     const at = placed.map((p, i) => (p.path ? { ...p, path: moved[allPaths.indexOf(parts[i].path!)] } : p));
-    return readAt(at, moved.slice(0, paths.length), freed, slid);
+    return readAt(at, moved.slice(0, paths.length), freed, slid, built);
   };
-  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>) =>
-    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
+  // What the rule for stuck actuators found in the readings of the parts as loaded, by the pins freed, for those
+  // of the parts moved since (see Pivots), as in the viewer.
+  const loadedPivots = new Map<string, Pivots>();
+  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, built: Set<string> | null) => {
+    const [asLoaded, key] = [placed === parts && !slid.size, freedKey(freed)];
+    const mech = inferMechanism(placed, table, roles, paths, freed, false, asLoaded ? (freed.size ? (press?.pivots[key] ?? null) : kept) : (loadedPivots.get(key) ?? null), slid, touching, built);
+    if (asLoaded && mech.pivots) loadedPivots.set(key, mech.pivots);
+    return withMechanism(placed, mech);
+  };
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
+  if (asBuilt.pivots) loadedPivots.set('', asBuilt.pivots);
   if (asBuilt.loose.length && !known) await readShapes();
   if (known) measureShapes(known, new Set(asBuilt.detached ?? []));
   return { name, text, table, errata, slides: modelSettings(text).slides, ...withMechanism(parts, asBuilt), read, allFree, touching };

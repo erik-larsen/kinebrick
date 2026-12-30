@@ -235,6 +235,18 @@
           "p3975 70644 against p2123 32526",
           "p3960 32012 against p3963 32526"
         ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "-z",
+          "part": "p3975 70644",
+          "to": "above",
+          "source": "book 4 page 37 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4565562.pdf#page=37), step 19: the red arrow on the black gear, clockwise as seen from the reel's side, so anticlockwise from the gear's own; the string, long in step 18, is short here: wound in (the page draws the boom upside down against the file)",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws an arrow on the control and an arrow at the string or the hook; looked at by me."
+          }
+        },
         "signedOff": {
           "by": "orchestrator (decision 424)",
           "date": "2026-12-10",
@@ -257,10 +269,10 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 540,
+    "date": "2026-12-29",
+    "seconds": 174,
     "counts": {
       "not checked": 1,
       "works": 8,
@@ -369,8 +381,7 @@
     },
     "functions": [
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       },
       {
         "result": "works",
@@ -448,7 +459,8 @@
             ]
           ]
         ],
-        "seconds": 43
+        "seconds": 8.2,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -473,8 +485,8 @@
               4.18
             ],
             "p2046 40490": [
-              2.48e-8,
-              3.39e-13
+              0,
+              2.95e-13
             ],
             "p524 32524": [
               0,
@@ -512,7 +524,8 @@
             null
           ]
         ],
-        "seconds": 42.8
+        "seconds": 8.8,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -542,7 +555,7 @@
             ],
             "p2026 48452": [
               0,
-              8.83e-21
+              0
             ],
             "p2123 32526 against p2046 40490": [
               1.12e-7,
@@ -574,7 +587,8 @@
             ]
           ]
         ],
-        "seconds": 66.1
+        "seconds": 10.8,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -587,7 +601,7 @@
         "rates": [
           {
             "p2167 62274c01 against p2166 62271c01": [
-              1.4e-7,
+              1.24e-7,
               0.198
             ],
             "p2180 32524 against p2123 32526": [
@@ -624,7 +638,8 @@
             ]
           ]
         ],
-        "seconds": 146.7
+        "seconds": 46.9,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -638,7 +653,7 @@
           {
             "p608 32072": [
               1,
-              2.05e-13
+              2.24e-13
             ],
             "p473 32072": [
               1,
@@ -649,7 +664,7 @@
               9.18
             ],
             "p469 64781": [
-              2.81e-8,
+              0,
               15.9
             ],
             "p407 48989": [
@@ -703,7 +718,8 @@
             ]
           ]
         ],
-        "seconds": 12.7
+        "seconds": 4.7,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -717,15 +733,15 @@
           {
             "p682 62821": [
               1,
-              9.47e-14
+              2.12e-13
             ],
             "p6 3708": [
               1.4,
-              2.76e-30
+              2.72e-27
             ],
             "p1351 2853": [
               1.4,
-              2.84e-14
+              9.79e-14
             ],
             "p1366 2851 against p1375 2850a": [
               0,
@@ -775,7 +791,8 @@
             ]
           ]
         ],
-        "seconds": 23.2
+        "seconds": 9.2,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -997,7 +1014,8 @@
           [],
           []
         ],
-        "seconds": 182.5
+        "seconds": 67.8,
+        "peak": 1171
       },
       {
         "result": "works",
@@ -1024,6 +1042,9 @@
             "p3975 70644 against p2123 32526": -12.7
           }
         ],
+        "goes": [
+          12.7
+        ],
         "back": [
           [
             [
@@ -1048,20 +1069,19 @@
             ]
           ]
         ],
-        "seconds": 10.4
+        "seconds": 4.1,
+        "peak": 1171
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       }
     ],
-    "peak": 1547,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "0b98ba6dd5d8cdec6e6e9d2aa49d9e3ee7cb6a442d9220175b478c2a97985111"
+      "plan": "functions",
+      "readings": "031aafe0f8c81a6434cf4e95d7dea2580559c0fa400583004a64b558433bfa03"
     }
   }
 }

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -12,10 +12,14 @@ import { neverStops } from '../src/mechanism.ts';
 import { placements } from '../src/placed.ts';
 import { holdForPush } from '../src/push.ts';
 
+// Whether a set's model can be read here: the OMR's files and the LDraw library are not in the repository.
+const modelOf = (set: string): string => JSON.parse(readFileSync(`data/sets/${set}-1.json`, 'utf-8')).curated.model;
+const ready = (set: string) => existsSync(modelOf(set)) && existsSync('ldraw/parts');
+
 // A hand's push as the viewer makes it, step by step (freePushStep, takePushStep, handStands), with its
 // collision test: a part that only hangs gives way to it as it does to a turn and to the check's push.
 async function handOn(set: string, part: number) {
-  const file: string = JSON.parse(readFileSync(`data/sets/${set}-1.json`, 'utf-8')).curated.model;
+  const file = modelOf(set);
   const { mech, parts } = await loadModel(file, true);
   const shapes = await partShapes(file);
   const built = parts.map((p) => p.matrix);
@@ -97,7 +101,7 @@ async function handOn(set: string, part: number) {
 }
 
 describe('a hand that pushes a part', () => {
-  it("tilts the 8285's bonnet over the engine, its hanging grille giving way", async () => {
+  it.skipIf(!ready('8285'))("tilts the 8285's bonnet over the engine, its hanging grille giving way", async () => {
     const push = await handOn('8285', 1069);
     // Without the rule: against its own grille, as in the viewer before 26 December 2026.
     expect(push(1, 200, false).degrees).toBeLessThan(10);
@@ -116,7 +120,7 @@ describe('a hand that pushes a part', () => {
     }
   });
 
-  it("tilts the 42065's body up, its hanging rear panel giving way to the receiver it meets", async () => {
+  it.skipIf(!ready('42065'))("tilts the 42065's body up, its hanging rear panel giving way to the receiver it meets", async () => {
     const push = await handOn('42065', 567);
     expect(push(-1, 200, false).degrees).toBeLessThan(2);
     expect(push(-1, 200).degrees).toBeGreaterThan(20);
@@ -128,7 +132,7 @@ describe('a hand that pushes a part', () => {
     expect(down.tests() - before).toBe(1);
   });
 
-  it("tilts the 42065's body on past where its receiver swung into the frame, and all comes home", async () => {
+  it.skipIf(!ready('42065'))("tilts the 42065's body on past where its receiver swung into the frame, and all comes home", async () => {
     const push = await handOn('42065', 567);
     const { kin, step, turn, held, steps, degrees } = push(-1, 200, true, true);
     expect(degrees).toBeGreaterThan(35);
@@ -141,7 +145,7 @@ describe('a hand that pushes a part', () => {
     expect(held).toHaveLength(0);
   });
 
-  it("keeps the way the 42065's rear panel gave way by, where the axle its body hangs on turns with it", async () => {
+  it.skipIf(!ready('42065'))("keeps the way the 42065's rear panel gave way by, where the axle its body hangs on turns with it", async () => {
     const push = await handOn('42065', 567);
     const { kin, step, turn } = push(-1, 0);
     // The axle p546, held to the beams that tilt with the body.
@@ -151,7 +155,7 @@ describe('a hand that pushes a part', () => {
     let steps = 0;
     while (steps < 200 && step()) steps++;
     expect(steps).toBeGreaterThan(80);
-    expect(Math.abs(kin.jointAngles[own.joint])).toBeLessThan(1e-9);
+    expect(Math.abs(kin.jointAngles.at(own.joint)!)).toBeLessThan(1e-9);
     const kept = kin.aside.way.length;
     turn();
     // Nearly every step home takes a step of the way off it.
@@ -159,7 +163,7 @@ describe('a hand that pushes a part', () => {
     expect(kept - kin.aside.way.length).toBeGreaterThan(35);
   });
 
-  it('puts nothing aside for a longer trial step', async () => {
+  it.skipIf(!ready('42065'))('puts nothing aside for a longer trial step', async () => {
     const push = await handOn('42065', 567);
     const near = push(-1, 200, false).steps;
     const { kin, step } = push(-1, near);

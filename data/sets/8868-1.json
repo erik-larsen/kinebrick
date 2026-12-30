@@ -246,14 +246,13 @@
     ]
   },
   "generated": {
-    "commit": "8f9a56a01",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 32,
+    "date": "2026-12-29",
+    "seconds": 35,
     "counts": {
-      "works": 8,
-      "skipped": 1,
-      "partly": 1
+      "works": 9,
+      "skipped": 1
     },
     "loose": [
       "p1686 71533k01",
@@ -441,7 +440,7 @@
               0
             ],
             "p3360 2944c02 against p2721 2943ac01": [
-              5.62e-8,
+              8.43e-8,
               6.53
             ]
           }
@@ -470,7 +469,8 @@
             ]
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.2,
+        "peak": 938
       },
       {
         "result": "works",
@@ -528,7 +528,8 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.4,
+        "peak": 938
       },
       {
         "result": "works",
@@ -594,7 +595,8 @@
           [],
           []
         ],
-        "seconds": 7.7
+        "seconds": 6.8,
+        "peak": 938
       },
       {
         "result": "works",
@@ -620,7 +622,7 @@
           {
             "p27 3707": [
               2,
-              1.47e-14
+              5.39e-14
             ],
             "p1975 4185a": [
               2,
@@ -628,7 +630,7 @@
             ],
             "p2898 2853": [
               7.18,
-              8.42e-14
+              2.35e-13
             ],
             "p2910 2851": [
               0,
@@ -638,7 +640,7 @@
           {
             "p27 3707": [
               2,
-              9.06e-14
+              1.24e-13
             ],
             "p1975 4185a": [
               2,
@@ -646,7 +648,7 @@
             ],
             "p2898 2853": [
               7.18,
-              1.63e-13
+              2.14e-13
             ],
             "p2910 2851": [
               0,
@@ -656,25 +658,7 @@
           {
             "p27 3707": [
               2,
-              1.64e-13
-            ],
-            "p1975 4185a": [
-              2,
-              0.641
-            ],
-            "p2898 2853": [
-              7.18,
-              2.65e-13
-            ],
-            "p2910 2851": [
-              0,
-              46.9
-            ]
-          },
-          {
-            "p27 3707": [
-              2,
-              1.55e-13
+              2.38e-13
             ],
             "p1975 4185a": [
               2,
@@ -683,6 +667,24 @@
             "p2898 2853": [
               7.18,
               1.35e-13
+            ],
+            "p2910 2851": [
+              0,
+              46.9
+            ]
+          },
+          {
+            "p27 3707": [
+              2,
+              1.59e-13
+            ],
+            "p1975 4185a": [
+              2,
+              0.641
+            ],
+            "p2898 2853": [
+              7.18,
+              2.71e-13
             ],
             "p2910 2851": [
               0,
@@ -814,7 +816,8 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 15.5
+        "seconds": 14,
+        "peak": 938
       },
       {
         "result": "works",
@@ -860,7 +863,8 @@
             ]
           }
         ],
-        "seconds": 0.5
+        "seconds": 0.5,
+        "peak": 938
       },
       {
         "result": "works",
@@ -898,7 +902,8 @@
             ]
           }
         ],
-        "seconds": 0.7
+        "seconds": 0.7,
+        "peak": 938
       },
       {
         "result": "works",
@@ -936,7 +941,8 @@
             ]
           }
         ],
-        "seconds": 0.5
+        "seconds": 0.7,
+        "peak": 938
       },
       {
         "result": "works",
@@ -950,7 +956,7 @@
           {
             "place": "down",
             "drove": {
-              "p3204 2947a": -13.28
+              "p3204 2947a": -13.27
             },
             "stopped": {
               "p3204 2947a": "blocked: p3204 2947a meets p3208 3651"
@@ -964,7 +970,7 @@
           {
             "place": "up",
             "drove": {
-              "p3204 2947a": 13.28
+              "p3204 2947a": 13.27
             },
             "stopped": {
               "p3204 2947a": "end"
@@ -976,31 +982,24 @@
             ]
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.6,
+        "peak": 938
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "A rigid row. The check finds the parts stay, but in the viewer the sweep could not see p2093 3700, and p3282 6143 moved 2.35 LDU by hand (gate 759's sweep). Held until both are shown to stay.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "seconds": 1.4
-        }
+        "result": "works",
+        "seconds": 1.4,
+        "peak": 938
       }
     ],
-    "peak": 875,
     "replay": {
-      "code": "2e8babd2a6663bbf38087b77cdc4e2f5c7950803cb268b8b3014e87dc31fa4b3",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "0799c50e69d39a478f9c8c614cc0f2a6b4f4a3de5c31e0ae4b8bdd5c18b9a479",
-      "plan": "one",
-      "readings": "c8acc65e4cfef2aed4eca79f4aeb47f71b390db6c57aeba8ef37374eed4724fb"
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "plan": "functions",
+      "readings": "6d43d06d68987e556cd956abc8a0b7df763f83de8bc3f0a7de023a2de480c202"
     }
   }
 }

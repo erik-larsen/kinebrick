@@ -1,53 +1,90 @@
 {
   "set": "1972-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T15:25:54.588Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T05:16:56.905Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "models/1972-Go-Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 124,
-      "load": 2.2,
+      "freezeMs": 155,
+      "load": 5.9,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 12,
-        "steps": 502,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2.2,
+        "longestMs": 18,
+        "pressMs": 6,
+        "stallMs": 18,
+        "stallAt": 5220,
+        "gaps200": 0,
+        "steps": 489,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.02,
+        "load": 6.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T05:16:28.291Z",
+          "to": "2026-12-28T05:16:33.560Z",
+          "load": [
+            6.3,
+            6.1
+          ],
+          "jobs": [
+            "8002-1",
+            "42131-1 all, new closing with its bound and the racks' weight"
+          ],
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 18,
+        "stallAt": 5220,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T05:16:28.291Z",
+          "to": "2026-12-28T05:16:33.560Z",
+          "load": [
+            6.3,
+            6.1
+          ],
+          "jobs": [
+            "8002-1",
+            "42131-1 all, new closing with its bound and the racks' weight"
+          ],
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 53.1,
+          "controlMoved": 58.5,
           "moves": [
             [
               58,
-              19.1
+              21.2
             ],
             [
               41,
-              27.6
+              30.7
             ],
             [
               42,
-              27.6
+              30.7
             ],
             [
               43,
-              38.2
+              42.5
             ],
             [
               44,
-              38.2
+              42.5
             ]
           ],
           "stays": [
@@ -76,26 +113,43 @@
               0
             ]
           ],
-          "freezeMs": 124,
-          "load": 2.2,
+          "freezeMs": 155,
+          "load": 5.9,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
-            "steps": 502,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.2,
+            "longestMs": 18,
+            "pressMs": 6,
+            "stallMs": 18,
+            "stallAt": 5220,
+            "gaps200": 0,
+            "steps": 489,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 6.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T05:16:28.291Z",
+              "to": "2026-12-28T05:16:33.560Z",
+              "load": [
+                6.3,
+                6.1
+              ],
+              "jobs": [
+                "8002-1",
+                "42131-1 all, new closing with its bound and the racks' weight"
+              ],
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 59,
+          "controlMoved": 53.2,
           "moves": [
             [
               58,
@@ -103,11 +157,11 @@
             ],
             [
               41,
-              27.6
+              27.7
             ],
             [
               42,
-              27.6
+              27.7
             ],
             [
               43,
@@ -144,21 +198,38 @@
               0
             ]
           ],
-          "freezeMs": 46,
-          "load": 2,
+          "freezeMs": 29,
+          "load": 5.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 1,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
             "steps": 489,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T05:16:35.536Z",
+              "to": "2026-12-28T05:16:40.798Z",
+              "load": [
+                5.9,
+                5.5
+              ],
+              "jobs": [
+                "8002-1",
+                "42131-1 all, new closing with its bound and the racks' weight"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -168,26 +239,62 @@
       "function": 2,
       "model": "models/1972-Go-Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 49,
-      "load": 1.9,
+      "freezeMs": 41,
+      "load": 5.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 324,
-        "frames": 324,
-        "seconds": 5.4,
-        "calib": 0.97,
-        "load": 1.9,
+        "pressMs": 13,
+        "stallMs": 17,
+        "stallAt": 11,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.2,
+        "calib": 1.02,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T05:16:42.784Z",
+          "to": "2026-12-28T05:16:48.058Z",
+          "load": [
+            5.5,
+            5.3
+          ],
+          "jobs": [
+            "8002-1",
+            "42131-1 all, new closing with its bound and the racks' weight"
+          ],
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 11,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T05:16:42.784Z",
+          "to": "2026-12-28T05:16:48.058Z",
+          "load": [
+            5.5,
+            5.3
+          ],
+          "jobs": [
+            "8002-1",
+            "42131-1 all, new closing with its bound and the racks' weight"
+          ],
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 165.9,
+          "controlMoved": 166.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -209,26 +316,43 @@
             ],
             "all": true
           },
-          "freezeMs": 48,
-          "load": 1.9,
+          "freezeMs": 41,
+          "load": 5.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 324,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.9,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T05:16:42.784Z",
+              "to": "2026-12-28T05:16:48.058Z",
+              "load": [
+                5.5,
+                5.3
+              ],
+              "jobs": [
+                "8002-1",
+                "42131-1 all, new closing with its bound and the racks' weight"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.1,
+          "controlMoved": 166.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -239,32 +363,48 @@
             "played": [
               {
                 "part": 219,
-                "moved": 179.6,
+                "moved": 179.4,
                 "shows": [
                   [
                     219,
-                    179.6
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 49,
-          "load": 1.9,
+          "freezeMs": 32,
+          "load": 4.8,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 7,
-            "steps": 323,
-            "frames": 323,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "stallMs": 17,
+            "stallAt": 14,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T05:16:50.031Z",
+              "to": "2026-12-28T05:16:55.275Z",
+              "load": [
+                5.1,
+                4.8
+              ],
+              "jobs": [
+                "42131-1 all, new closing with its bound and the racks' weight"
+              ],
+              "othersSeconds": 9.7,
+              "othersCores": 1.9
+            }
           },
           "reason": null
         }

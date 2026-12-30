@@ -348,24 +348,24 @@ sup{font-size:.72em;line-height:0}
 <p>For 186 official sets, the project lists every function: what each control should move, and what must stay still. A script works each control both ways, as a hand would, and compares. Where gears or cranks fix the exact amount, it checks the amount too.</p>
 <div class="key"><span><i style="background:#0a4ea3"></i>Main branch</span><span><i style="background:#15161a"></i>Preview branch</span></div>
 <div class="bars pair" id="res"></div>
-<p class="note">In each pair, the upper, blue bar is the main branch as of 18 December 2026, with 1,226 functions listed. The lower, black bar is the preview branch as of 27 December, with 1,232. Most skipped functions need a force that the check does not handle yet. Preview's gain includes corrected lists and model files as well as solver work.</p>
-<div class="two" style="margin-top:26px"><div><h3>What limits it</h3><p>Early on, most failures pointed at the reading, not the maths. In the first survey, 444 of 514 traced to a missing or wrong connection, and 57 to the solver. A part the tables do not describe only rides along with its neighbours.</p></div>
+<p class="note">In each pair, the upper, blue bar is the main branch as of 18 December 2026, with 1,226 functions listed. The lower, black bar is the preview branch as of 28 December, with 1,232. Most skipped functions need a force that the check does not handle yet. Preview's gain includes corrected lists and model files as well as solver work.</p>
+<div class="two" style="margin-top:26px"><div><h3>What limits it</h3><p>Early on, most failures pointed at the reading, not the maths. In the first survey, 86% (444 of 514) traced to a missing or wrong connection, and 57 to the solver. A part the tables do not describe only rides along with its neighbours.</p></div>
 <div><h3>What to keep in mind</h3><p>The equations are exact geometry. The choice between motions is a set of preferences tuned on real sets. When a model moves in a way the real one would not, look at the reading first, and then at that choice.</p></div></div>
 </div></section>
 
 <section class="band" id="code"><div class="in">
 <h2>Where each idea lives in the code</h2>
 <table class="stack"><thead><tr><th>Path</th><th>What it holds</th><th>Lines</th></tr></thead><tbody>
-<tr><td><code>src/ldr.ts</code></td><td>Reads LDraw files into placed parts</td><td>800</td></tr>
-<tr><td><code>src/inference/</code></td><td>The reading rules, one file for each kind: gears, pins, studs, loops, strings</td><td>8,000</td></tr>
-<tr><td><code>src/mechanism.ts</code></td><td>The mechanism's data types, and the order in which the rules run</td><td>1,100</td></tr>
+<tr><td><code>src/ldr.ts</code></td><td>Reads LDraw files into placed parts</td><td>900</td></tr>
+<tr><td><code>src/inference/</code></td><td>The reading rules, one file for each kind: gears, pins, studs, loops, strings</td><td>8,400</td></tr>
+<tr><td><code>src/mechanism.ts</code></td><td>The mechanism's data types, and the order in which the rules run</td><td>1,200</td></tr>
 <tr><td><code>src/constraints/</code></td><td>The matrix rows, one file for each kind of connection</td><td>1,300</td></tr>
 <tr><td><code>src/linalg.ts</code></td><td>Null space, tiers of least squares, loop-closing solve. Knows nothing about LEGO</td><td>1,300</td></tr>
-<tr><td><code>src/kinematics.ts</code></td><td>The solver: tree, choice of motion, steps, dead points, play</td><td>11,600</td></tr>
-<tr><td><code>src/collisions.ts</code></td><td>Contact tests</td><td>1,300</td></tr>
-<tr><td><code>src/interaction.ts</code>, <code>src/main.ts</code></td><td>Pointer, drag, motor, camera, panels</td><td>6,000</td></tr>
+<tr><td><code>src/kinematics.ts</code></td><td>The solver: tree, choice of motion, steps, dead points, play</td><td>12,000</td></tr>
+<tr><td><code>src/collisions.ts</code></td><td>Contact tests</td><td>1,500</td></tr>
+<tr><td><code>src/interaction.ts</code>, <code>src/main.ts</code></td><td>Pointer, drag, motor, camera, panels</td><td>6,300</td></tr>
 </tbody></table>
-<p class="note">Line counts are to the nearest hundred, on the preview branch on 26 December 2026.</p>
+<p class="note">Line counts are to the nearest hundred, on the preview branch on 28 December 2026.</p>
 <p style="margin-top:16px">A good order for a first read: <code>src/constraints/equations.ts</code> and <code>joints.ts</code> (about 150 lines together, and the heart of the maths), then <code>gears.ts</code>, then <code>nullSpace</code> in <code>src/linalg.ts</code>. </p>
 </div></section>
 
@@ -423,7 +423,7 @@ sup{font-size:.72em;line-height:0}
 <tr><td><b>Invariance</b></td><td>Do the results change if the whole model is moved or turned, or its parts are nudged by up to 0.05 LDU? Some still do</td></tr>
 </tbody></table>
 
-<p class="note">Written from the main branch at commit 6a2402ef8, with the forces stages and the second set of results from the preview branch at 2e97f451e.</p>
+<p class="note">Written from the main branch at commit 6a2402ef8, with the forces stages from the preview branch at 2e97f451e, and the second set of results and the line counts from that branch at 611e27465.</p>
 </div></section>
 </main>
 
@@ -432,8 +432,8 @@ sup{font-size:.72em;line-height:0}
 const $ = (id) => document.getElementById(id);
 $('models').innerHTML = [['Gear train',7,4,24,23,1],['Four-bar linkage',8,4,24,26,1],['Differential on a stand',15,6,36,39,2],['One-cylinder engine',11,4,24,24,1],['Simple car',15,3,18,12,1],['Car with rack steering',60,13,78,76,2],['956 Auto Chassis',621,37,222,238,6],['8880 Super Car',1419,126,756,806,32]]
   .map((r) => '<tr>' + r.map((c, i) => `<td${i ? '' : ' class="name"'}>${c.toLocaleString('en-US')}</td>`).join('') + '</tr>').join('');
-$('res').innerHTML = [['Works',784,981],['Partly works',216,87],['Does not work',65,25],['Skipped, mostly for forces',125,104],['Not checked, no hand control',36,35]]
-  .map(([n, a, b]) => `<div class="bar"><span>${n}</span><div><i style="--w:${a / 981};--c:#0a4ea3">${a}</i><i style="--w:${b / 981}">${b}</i></div></div>`).join('');
+$('res').innerHTML = [['Works',784,1015],['Partly works',216,57],['Does not work',65,19],['Skipped, mostly for forces',125,104],['Not checked, no hand control',36,37]]
+  .map(([n, a, b]) => `<div class="bar"><span>${n}</span><div><i style="--w:${a / 1015};--c:#0a4ea3">${a.toLocaleString('en-US')}</i><i style="--w:${b / 1015}">${b.toLocaleString('en-US')}</i></div></div>`).join('');
 
 // The method in two dimensions. Bodies: 0 small gear, 1 big gear with its crank, 2 coupler, 3 rocker; -1 is the frame.
 // Lengths in studs. Speeds per body: spin, x shift, y shift.

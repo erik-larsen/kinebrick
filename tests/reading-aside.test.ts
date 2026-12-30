@@ -10,8 +10,9 @@ import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
 import { copies, readAside, readingAsked, readingBack } from '../src/readings.ts';
 
 // Each set with parts to free: the 42054's two clutches as its cab motor slips; the 42055
-// (its tracks, loops round paths) with none.
-const SETS: [string, number[]][] = [['42054-1', [385, 376]], ['42055-1', []]];
+// (its tracks, loops round paths) and the 8285 (its string's curve, which says the way it leaves
+// its drum) with none.
+const SETS: [string, number[]][] = [['42054-1', [385, 376]], ['42055-1', []], ['8285-1', []]];
 const fileOf = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `) && f.endsWith('.mpd')) : undefined);
 const whole = (mech: Mechanism) => JSON.stringify(mech, (_, v) => (v instanceof Map || v instanceof Set ? [...v] : v));
 
@@ -36,6 +37,7 @@ describe('a reading made beside the page', () => {
       // on the page since, as a shift and movePaths move them.
       const [page, helper] = [readParts(file, true), readParts(file, true)];
       for (const path of page.paths.slice(0, 1)) path.points[0].center.x += 0.5;
+      for (const path of page.paths) for (const q of path.points) q.along?.negate();
       const asked = structuredClone(readingAsked(page.parts, page.paths, freed, new Set(), null));
       const answer = readAside(asked, { ...helper, roles }, m.touching);
       expect(answer).not.toBeNull();

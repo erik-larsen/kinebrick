@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel, readParts } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
+import { AirPlay } from '../src/airPlay.ts';
 import { carriedAlong } from '../src/carriedAlong.ts';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { freePushStep, handStands, takePushStep } from '../src/interaction.ts';
@@ -11,10 +12,15 @@ import { neverStops } from '../src/mechanism.ts';
 import { placements } from '../src/placed.ts';
 import { pushDirections, rollsAlong, rollsStraight } from '../src/push.ts';
 
+// Whether a set's model can be read here: an OMR file and the LDraw library are not in the repository, one of our
+// own models is, packed with its parts.
+const modelOf = (set: string): string => JSON.parse(readFileSync(`data/sets/${set}-1.json`, 'utf-8')).curated.model;
+const ready = (set: string) => existsSync(modelOf(set)) && (modelOf(set).startsWith('models/') || existsSync('ldraw/parts'));
+
 // A model pushed by hand along the ground, by a part of the body it stands on, as the locomotion test pushes it:
 // with the viewer's holds and its collision test, in steps of 1 LDU.
 async function rolled(set: string, part: number) {
-  const file: string = JSON.parse(readFileSync(`data/sets/${set}-1.json`, 'utf-8')).curated.model;
+  const file = modelOf(set);
   const { mech, parts } = await loadModel(file, true);
   const read = readParts(file, true);
   const shapes = await partShapes(file, read.text, read.parts);
@@ -29,8 +35,10 @@ async function rolled(set: string, part: number) {
   const grab = new Vector3().setFromMatrixPosition(parts[part].matrix);
 
   // Pushed one way (1) or the other (-1), at most `most` steps; with `carried`, by the rule. How many steps it went.
-  return (way: number, most: number, carried: boolean) => {
+  // `air`: with the air held in its cylinders, as the page holds it.
+  return (way: number, most: number, carried: boolean, air = false) => {
     const kin = new Kinematics(mech);
+    if (air) new AirPlay(mech, parts).set(kin);
     const place = placements();
     const allowed = () => {
       const met = collisions.check(place(kin.poses, mech.bodyOf, built), kin.movedBy);
@@ -77,7 +85,7 @@ describe('a model pushed along the ground', () => {
     // Built as its file has it, it stopped after 37 and 56 steps; with its errata of 26 December it rolls on without the rule too.
     ['8845', 123, "the cross of its universal joint, which has no joint of its own", [null, null]],
   ] as const) {
-    it(`carries what hangs loosely along: the ${set}, ${why}`, async () => {
+    it.skipIf(!ready(set))(`carries what hangs loosely along: the ${set}, ${why}`, async () => {
       const push = await rolled(set, part);
       for (const [i, way] of [1, -1].entries()) {
         const stop = stops[i];
@@ -89,7 +97,14 @@ describe('a model pushed along the ground', () => {
     }, 120000);
   }
 
-  it('leaves alone what the roll drives, and a motion with nothing loose in it', async () => {
+  // With its air held, a false motion (see apart in kinematics.ts) made its front hub look able to stand still: the bar
+  // p270 on the hub was held to it, went round with it, and met p105 after 11 LDU, and p99 after 103 the other way.
+  it.skipIf(!ready('42080'))('rolls the 42080 with the bar at its front axle standing', async () => {
+    const push = await rolled('42080', 295);
+    for (const way of [1, -1]) expect(push(way, 120, true, true).steps).toBe(120);
+  }, 120000);
+
+  it.skipIf(!ready('8815'))('leaves alone what the roll drives, and a motion with nothing loose in it', async () => {
     const { mech, parts } = await loadModel('omr/8815-1 Speedway Bandit.mpd', true);
     const kin = new Kinematics(mech);
     const body = kin.standingBody(0);

@@ -1,45 +1,80 @@
 {
   "set": "950-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T21:53:34.152Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T11:27:06.167Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "models/950-Fork Lift.mpd",
       "verdict": "plays",
-      "freezeMs": 118,
-      "load": 9.7,
+      "freezeMs": 93,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 3,
-        "steps": 506,
-        "frames": 316,
-        "seconds": 5.3,
+        "pressMs": 17,
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "steps": 494,
+        "frames": 312,
+        "seconds": 5.2,
         "calib": 1.01,
-        "load": 9.9,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:26:08.678Z",
+          "to": "2026-12-28T11:26:13.908Z",
+          "load": [
+            4,
+            3.9
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 8.5,
+          "othersCores": 1.6
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:26:08.678Z",
+          "to": "2026-12-28T11:26:13.908Z",
+          "load": [
+            4,
+            3.9
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 8.5,
+          "othersCores": 1.6
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 172.1,
+          "controlMoved": 159.9,
           "moves": [
             [
               199,
-              13.3
+              14.2
             ],
             [
               191,
-              13.3
+              14.2
             ],
             [
               192,
-              13.3
+              14.2
             ]
           ],
           "stays": [
@@ -68,38 +103,54 @@
               0
             ]
           ],
-          "freezeMs": 118,
-          "load": 9.7,
+          "freezeMs": 93,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 506,
-            "frames": 316,
-            "seconds": 5.3,
+            "pressMs": 17,
+            "stallMs": 17,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 494,
+            "frames": 312,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 9.9,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:08.678Z",
+              "to": "2026-12-28T11:26:13.908Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "42000-1 2 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 8.5,
+              "othersCores": 1.6
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166,
+          "controlMoved": 171.1,
           "moves": [
             [
               199,
-              13
+              14.6
             ],
             [
               191,
-              13
+              14.6
             ],
             [
               192,
-              13
+              14.6
             ]
           ],
           "stays": [
@@ -128,21 +179,37 @@
               0
             ]
           ],
-          "freezeMs": 47,
-          "load": 9.3,
+          "freezeMs": 33,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 15,
-            "steps": 506,
-            "frames": 316,
-            "seconds": 5.3,
+            "stallMs": 17,
+            "stallAt": 13,
+            "gaps200": 0,
+            "steps": 482,
+            "frames": 312,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 9.3,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:15.879Z",
+              "to": "2026-12-28T11:26:21.115Z",
+              "load": [
+                3.9,
+                3.9
+              ],
+              "jobs": [
+                "42000-1 2 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 11.1,
+              "othersCores": 2.1
+            }
           },
           "reason": null
         }
@@ -152,38 +219,74 @@
       "function": 2,
       "model": "models/950-Fork Lift.mpd",
       "verdict": "plays",
-      "freezeMs": 43,
-      "load": 10.2,
+      "freezeMs": 44,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 8,
-        "steps": 482,
-        "frames": 322,
-        "seconds": 5.4,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 473,
+        "frames": 313,
+        "seconds": 5.2,
         "calib": 1.01,
-        "load": 9.4,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:26:23.102Z",
+          "to": "2026-12-28T11:26:28.347Z",
+          "load": [
+            3.9,
+            3.9
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:26:23.102Z",
+          "to": "2026-12-28T11:26:28.347Z",
+          "load": [
+            3.9,
+            3.9
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 167,
+          "controlMoved": 173.2,
           "moves": [
             [
               44,
-              37.2
+              36.5
             ],
             [
               46,
-              37.2
+              36.5
             ],
             [
               64,
-              38.3
+              37.5
             ]
           ],
           "stays": [
@@ -212,38 +315,55 @@
               0
             ]
           ],
-          "freezeMs": 43,
-          "load": 10.2,
+          "freezeMs": 44,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 8,
-            "steps": 482,
-            "frames": 322,
-            "seconds": 5.4,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 473,
+            "frames": 313,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 9.4,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:23.102Z",
+              "to": "2026-12-28T11:26:28.347Z",
+              "load": [
+                3.9,
+                3.9
+              ],
+              "jobs": [
+                "42000-1 2 step 0.0175, closings near 0.001 LDU",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 18,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 173.8,
+          "controlMoved": 169.3,
           "moves": [
             [
               44,
-              37.4
+              36.9
             ],
             [
               46,
-              37.4
+              36.9
             ],
             [
               64,
-              38.5
+              38
             ]
           ],
           "stays": [
@@ -272,21 +392,38 @@
               0
             ]
           ],
-          "freezeMs": 35,
-          "load": 9.9,
+          "freezeMs": 27,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 11,
-            "steps": 459,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 484,
             "frames": 314,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 9.9,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:30.316Z",
+              "to": "2026-12-28T11:26:35.576Z",
+              "load": [
+                3.9,
+                3.8
+              ],
+              "jobs": [
+                "42000-1 2 step 0.0175, closings near 0.001 LDU",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 15.9,
+              "othersCores": 3
+            }
           },
           "reason": null
         }
@@ -296,26 +433,64 @@
       "function": 3,
       "model": "models/950-Fork Lift.mpd",
       "verdict": "plays",
-      "freezeMs": 52,
-      "load": 9.9,
+      "freezeMs": 31,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 6,
-        "steps": 322,
-        "frames": 322,
-        "seconds": 5.4,
+        "pressMs": 5,
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
         "calib": 1.01,
-        "load": 10,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:26:37.554Z",
+          "to": "2026-12-28T11:26:42.812Z",
+          "load": [
+            4,
+            3.8
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU",
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42023-1 0 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 16,
+          "othersCores": 3
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:26:37.554Z",
+          "to": "2026-12-28T11:26:42.812Z",
+          "load": [
+            4,
+            3.8
+          ],
+          "jobs": [
+            "42000-1 2 step 0.0175, closings near 0.001 LDU",
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42023-1 0 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 16,
+          "othersCores": 3
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 165.2,
+          "controlMoved": 165,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -326,37 +501,55 @@
             "played": [
               {
                 "part": 105,
-                "moved": 179.8,
+                "moved": 179.5,
                 "shows": [
                   [
                     105,
-                    179.8
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 52,
-          "load": 9.9,
+          "freezeMs": 31,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 10,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:37.554Z",
+              "to": "2026-12-28T11:26:42.812Z",
+              "load": [
+                4,
+                3.8
+              ],
+              "jobs": [
+                "42000-1 2 step 0.0175, closings near 0.001 LDU",
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42023-1 0 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 163.2,
+          "controlMoved": 166.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -367,32 +560,50 @@
             "played": [
               {
                 "part": 105,
-                "moved": 179.8,
+                "moved": 179.4,
                 "shows": [
                   [
                     105,
-                    179.8
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 38,
-          "load": 12.4,
+          "freezeMs": 28,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 12.4,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:44.784Z",
+              "to": "2026-12-28T11:26:50.063Z",
+              "load": [
+                3.8,
+                4
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42024-1 1 step 0.0175, closings near 0.001 LDU",
+                "42039-1 4 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
@@ -402,26 +613,63 @@
       "function": 4,
       "model": "models/950-Fork Lift.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 12.3,
+      "freezeMs": 34,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 321,
-        "frames": 316,
-        "seconds": 5.3,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 317,
+        "frames": 315,
+        "seconds": 5.2,
         "calib": 1.01,
-        "load": 12.3,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:26:52.034Z",
+          "to": "2026-12-28T11:26:57.303Z",
+          "load": [
+            4.1,
+            3.9
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42039-1 4 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 18,
+        "stallAt": 5210,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:26:59.280Z",
+          "to": "2026-12-28T11:27:04.535Z",
+          "load": [
+            3.9,
+            3.8
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42039-1 4 step 0.0175, closings near 0.001 LDU",
+            "42042-1 7 step 0.0175, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.5,
+          "othersCores": 3.3
+        }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 34.1,
+          "controlMoved": 35.1,
           "moves": [],
           "stays": [
             [
@@ -478,26 +726,43 @@
               0
             ]
           ],
-          "freezeMs": 40,
-          "load": 12.3,
+          "freezeMs": 26,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 321,
-            "frames": 316,
-            "seconds": 5.3,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 317,
+            "frames": 315,
+            "seconds": 5.2,
             "calib": 1.01,
-            "load": 12.3,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:52.034Z",
+              "to": "2026-12-28T11:26:57.303Z",
+              "load": [
+                4.1,
+                3.9
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42039-1 4 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 35.5,
+          "controlMoved": 33.6,
           "moves": [],
           "stays": [
             [
@@ -554,21 +819,39 @@
               0
             ]
           ],
-          "freezeMs": 39,
-          "load": 11.7,
+          "freezeMs": 34,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 319,
-            "frames": 314,
+            "longestMs": 18,
+            "pressMs": 13,
+            "stallMs": 18,
+            "stallAt": 5210,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 313,
             "seconds": 5.2,
             "calib": 1.01,
-            "load": 11.7,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:26:59.280Z",
+              "to": "2026-12-28T11:27:04.535Z",
+              "load": [
+                3.9,
+                3.8
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42039-1 4 step 0.0175, closings near 0.001 LDU",
+                "42042-1 7 step 0.0175, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.5,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }

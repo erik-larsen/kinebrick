@@ -11,7 +11,10 @@ import type { Kinematics } from './kinematics.ts';
 // again: for the same reading of the model (a pin freed or a ring shifted makes a new Kinematics), with the
 // same bodies frozen and the model lifted or not as it was, and only if, the control back at that angle, every
 // part stands where it stood then. A door closed or a lever moved in between, and the end is forgotten and
-// looked for again.
+// looked for again. Where a slide at the end of its travel is what stopped the control, that slide alone is asked: the
+// control back at that angle and the slide back at its end, it is the same end, whatever a loose part has done since.
+// Every part asked, the 42037's steering, which wanders by up to 9 LDU as its rear arm rises and falls, and a loose part
+// of the 42000's made every arrival a new search, and some went on past the end on the pins' play.
 
 // How near a part must stand to where it stood at the end: its turn (each of its matrix's nine numbers) and
 // its place (LDU).
@@ -26,6 +29,7 @@ interface End {
   at: number; // the joint's angle
   set: string; // what was frozen, and whether the model was lifted
   places: Matrix4[]; // each body's pose against the one the model stands on
+  slides: { joint: number; offset: number }[]; // the slides whose ends stopped it, if that is what did
 }
 
 export class MotorEnds {
@@ -49,7 +53,7 @@ export class MotorEnds {
   // The control of `joint`, turned `way`, goes no further than where it is.
   note(kin: Kinematics, joint: number, way: number) {
     this.forget(kin, joint, way);
-    this.ends.push({ joint, way, at: kin.jointAngles[joint], set: MotorEnds.set(kin), places: MotorEnds.places(kin) });
+    this.ends.push({ joint, way, at: kin.jointAngles[joint], set: MotorEnds.set(kin), places: MotorEnds.places(kin), slides: kin.endSlides });
   }
 
   forget(kin: Kinematics, joint: number, way: number) {
@@ -72,13 +76,15 @@ export class MotorEnds {
     return left <= Math.abs(angle) ? way * Math.max(0, left) : null;
   }
 
-  // Turned as far as `before` said, whether it is at that end: every part stands where it stood then. If not,
+  // Turned as far as `before` said, whether it is at that end: the slides that stopped it stand where they stood then,
+  // or, where none did, every part. If not,
   // the end is forgotten.
   arrived(kin: Kinematics, joint: number, way: number): boolean {
     const end = this.of(kin).find((e) => e.joint === joint && e.way === way);
     if (!end) return false;
-    const now = MotorEnds.places(kin);
-    const same = Math.abs(end.at - kin.jointAngles[joint]) <= 1e-6 && end.places.every((was, b) => was.elements.every((x, k) => Math.abs(x - now[b].elements[k]) <= (k < 12 ? SAME_TURN : SAME_PLACE)));
+    const now = end.slides.length ? [] : MotorEnds.places(kin);
+    const there = end.slides.length > 0 && end.slides.every((s) => Math.abs(kin.slideOffset(s.joint) - s.offset) <= SAME_PLACE);
+    const same = Math.abs(end.at - kin.jointAngles[joint]) <= 1e-6 && (end.slides.length ? there : end.places.every((was, b) => was.elements.every((x, k) => Math.abs(x - now[b].elements[k]) <= (k < 12 ? SAME_TURN : SAME_PLACE))));
     if (!same) this.forget(kin, joint, way);
     return same;
   }

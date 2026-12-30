@@ -77,7 +77,7 @@
           "p0 99499",
           "p250 32524"
         ],
-        "note": "The page shows the two pins pulled forward and gives no distance; pulled 20 LDU they are out of the top's holes (p506, p507) and stand in the two blocks of the frame (p243, p254 42003), where the viewer's pull ends. The top then tips 0.26 rad, where its beam p513 meets the pin p499; the booklet tips it upright. With the pins pulled right out of the blocks, 40 LDU, it tips 0.3 rad, where its beam p510 meets the upper ends of the two blocks: the beam's face passes 11 LDU from the hinge line and the blocks' corners stand 13.5 out, by LDraw's shapes. The file has the parts as the booklet builds them (pages 45 to 48), so the real parts must give by that 1 mm. Nothing else is then in the way: with those two pairs let through it tips 1.5 rad. Steps 5 and 6 of page 65, which tip the black frame too, are not in this function.",
+        "note": "The page shows the two pins pulled forward and gives no distance; pulled 20 LDU they are out of the top's holes (p506, p507) and stand in the two blocks of the frame (p243, p254 42003), where the viewer's pull ends. The top then tips 0.26 rad, where its beam p513 meets the pin p499; the booklet tips it upright. With the pins pulled right out of the blocks, 40 LDU, it tips 0.3 rad, where its beam p510 meets the upper ends of the two blocks: the beam's face passes 11 LDU from the hinge line and the blocks' corners stand 13.5 out, by LDraw's shapes. That is the line of the upper pins (p516, p519) of the two short links the top hangs on (p517, p520 74695; step 59, page 46). The file has the parts as the booklet builds them (pages 45 to 48), and no part need give: the top can lean on the links' lower pins (p518, p521) first. About those, by the shapes, it is clear to 14 degrees, brushes the two blocks by about 0.1 LDU from 16 to 23, and is clear from 24; from 30 degrees there the upper pins give 72 more, which is the upright top of page 64. Steps 5 and 6 of page 65, which tip the black frame too, are not in this function.",
         "first": [
           {
             "control": "p499 32054",
@@ -110,10 +110,10 @@
     ]
   },
   "generated": {
-    "commit": "d028705de",
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-26",
-    "seconds": 2,
+    "date": "2026-12-29",
+    "seconds": 5,
     "counts": {
       "works": 3,
       "not checked": 1,
@@ -182,7 +182,7 @@
             ],
             "p287 57519": [
               5.62e-8,
-              3.73e-13
+              2.97e-13
             ]
           }
         ],
@@ -217,7 +217,8 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.7,
+        "peak": 570
       },
       {
         "result": "works",
@@ -242,12 +243,12 @@
               0.0868
             ],
             "p335 42095 - 42529": [
-              8.43e-8,
-              1.56e-13
+              5.62e-8,
+              8.93e-14
             ],
             "p306 57519": [
-              8.43e-8,
-              2.99e-13
+              5.62e-8,
+              2.38e-13
             ]
           }
         ],
@@ -282,17 +283,17 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.6,
+        "peak": 570
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The booklet tips the blue top upright (page 64, step 4); the check tips it 0.3 rad, where its beam p510 meets the corners of the blocks p243 and p254. By LDraw's shapes they are 2.5 LDU in the way (1 mm), and the file has them as the booklet builds them. Held until that is settled, on the orchestrator's order of 22 December.",
-          "date": "2026-12-22"
+          "reason": "The top hangs on two links and opens by leaning on their lower pins first, then their upper ones (step 59, page 46; the upright top on page 64); the solver turns it about the upper pins only, where beam p510 meets the blocks p243 and p254 at 0.3 rad. By the shapes the way by the lower pins is clear but for a brush of about 0.1 LDU from 16 to 23 degrees. Held until the top opens by both lines.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -370,7 +371,8 @@
               0.26
             ]
           ],
-          "seconds": 0.7
+          "seconds": 1.1,
+          "peak": 570
         }
       },
       {
@@ -437,16 +439,16 @@
           [],
           []
         ],
-        "seconds": 0.2
+        "seconds": 0.4,
+        "peak": 570
       }
     ],
-    "peak": 568,
     "replay": {
-      "code": "cb7191b381a40e8324c7f2d57875194dfb07834254ed593777ef2b73171595ab",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "e27f0d3ef406b0150a68c398ba5d50518d91501e2f838f54336a55f59a3324f7",
-      "plan": "one",
-      "readings": "1c7b7b803111c9511f807d8dfc6b6d2064aad733ebfc7531ee80440ce5d4f3a9"
+      "holds": "1129014d37f4e6c94ea273f461df3033ecf3370c77f629aa3e8afb9777f2845a",
+      "plan": "functions",
+      "readings": "19bcfcc55741397384874ea4a07b79098bb8f365daaae43e01d35374c94869eb"
     }
   }
 }

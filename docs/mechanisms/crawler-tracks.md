@@ -31,7 +31,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 
 - The two tracks run freely round their sprockets; nothing drives them. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it. (works)
 
@@ -77,13 +77,13 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 
 - The excavator rides on two tracks of chain links, each over two 16 tooth gears, and rolls along on them. (works)
 
-**2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
+**2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer)**
 
 - The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
 - The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 - The idler sprockets and the eight white road wheels turn freely as the tracks run round them. (works)
 
-**2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
+**2017, [42069 Extreme Adventure](https://erik-larsen.github.io/kinebrick/?model=42069-1%20Extreme%20Adventure)**
 
 - The four track units roll; each pivots on its axle to follow the ground. (works)
 

@@ -1,37 +1,74 @@
 {
   "set": "42080-1",
-  "commit": "3ce68eb83",
-  "date": "2026-12-27T02:13:24.506Z",
+  "commit": "7ba4ac703",
+  "date": "2026-12-28T13:23:15.179Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 312,
-      "load": 2.9,
+      "freezeMs": 347,
+      "load": 5.1,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 36,
-        "steps": 624,
-        "frames": 313,
+        "pressMs": 30,
+        "stallMs": 67,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 629,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2.9,
+        "calib": 1.02,
+        "load": 5.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:21:06.167Z",
+          "to": "2026-12-28T13:21:11.505Z",
+          "load": [
+            5,
+            5.1
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch old"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 100,
+        "stallAt": 11,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:20:58.482Z",
+          "to": "2026-12-28T13:21:03.859Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch old"
+          ],
+          "othersSeconds": 18.1,
+          "othersCores": 3.4
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 137.9,
+          "controlMoved": 138,
           "moves": [
             [
               650,
-              177.9
+              161.5
             ],
             [
               653,
@@ -39,7 +76,7 @@
             ],
             [
               2059,
-              40
+              39.1
             ]
           ],
           "stays": [
@@ -59,38 +96,55 @@
               0
             ]
           ],
-          "freezeMs": 299,
-          "load": 3.2,
+          "freezeMs": 338,
+          "load": 5,
           "fps": {
             "median": 60,
             "worst": 54,
             "longestMs": 100,
-            "pressMs": 47,
-            "steps": 621,
-            "frames": 312,
+            "pressMs": 45,
+            "stallMs": 100,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 627,
+            "frames": 314,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 3.2,
+            "calib": 1.02,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:20:58.482Z",
+              "to": "2026-12-28T13:21:03.859Z",
+              "load": [
+                5.2,
+                5
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch old"
+              ],
+              "othersSeconds": 18.1,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 143.1,
+          "controlMoved": 138,
           "moves": [
             [
               650,
-              172.4
+              154.8
             ],
             [
               653,
-              9.5
+              9.6
             ],
             [
               2059,
-              39.9
+              38.4
             ]
           ],
           "stays": [
@@ -110,21 +164,38 @@
               0
             ]
           ],
-          "freezeMs": 312,
-          "load": 2.9,
+          "freezeMs": 347,
+          "load": 5.1,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 36,
-            "steps": 624,
-            "frames": 313,
+            "pressMs": 30,
+            "stallMs": 67,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 629,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.9,
+            "calib": 1.02,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:06.167Z",
+              "to": "2026-12-28T13:21:11.505Z",
+              "load": [
+                5,
+                5.1
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch old"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
@@ -134,21 +205,57 @@
       "function": 2,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 422,
-      "load": 2.7,
+      "freezeMs": 466,
+      "load": 5.2,
       "fps": {
-        "median": 40,
-        "worst": 38,
+        "median": 36,
+        "worst": 35,
         "longestMs": 50,
-        "pressMs": 9,
+        "pressMs": 13,
+        "stallMs": 50,
+        "stallAt": 177,
+        "gaps200": 0,
         "steps": 26,
-        "frames": 411,
-        "seconds": 10.3,
-        "calib": 0.97,
-        "load": 2.9,
+        "frames": 364,
+        "seconds": 10.1,
+        "calib": 1.02,
+        "load": 5.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:21:13.799Z",
+          "to": "2026-12-28T13:21:23.982Z",
+          "load": [
+            5.1,
+            5.1
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 35.3,
+          "othersCores": 3.5
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 177,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:21:13.799Z",
+          "to": "2026-12-28T13:21:23.982Z",
+          "load": [
+            5.1,
+            5.1
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 35.3,
+          "othersCores": 3.5
+        }
       },
       "seconds": 25,
       "runs": [
@@ -157,15 +264,15 @@
           "moves": [
             [
               1946,
-              124.7
+              130
             ],
             [
               1949,
-              126.2
+              131.1
             ],
             [
               1317,
-              171.9
+              178
             ]
           ],
           "stays": [],
@@ -179,26 +286,43 @@
               "up"
             ],
             "strokes": [
-              3419,
-              5909
+              3477,
+              5952
             ],
             "timedOut": false
           },
-          "freezeMs": 295,
-          "load": 2.9,
+          "freezeMs": 330,
+          "load": 5.1,
           "fps": {
-            "median": 40,
-            "worst": 38,
+            "median": 36,
+            "worst": 35,
             "longestMs": 50,
-            "pressMs": 9,
+            "pressMs": 13,
+            "stallMs": 50,
+            "stallAt": 177,
+            "gaps200": 0,
             "steps": 26,
-            "frames": 411,
-            "seconds": 10.3,
-            "calib": 0.97,
-            "load": 2.9,
+            "frames": 364,
+            "seconds": 10.1,
+            "calib": 1.02,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:13.799Z",
+              "to": "2026-12-28T13:21:23.982Z",
+              "load": [
+                5.1,
+                5.1
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch 0.0003"
+              ],
+              "othersSeconds": 35.3,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         },
@@ -207,15 +331,15 @@
           "moves": [
             [
               1946,
-              125.7
+              127.7
             ],
             [
               1949,
-              126.6
+              128.8
             ],
             [
               1317,
-              171.7
+              174.9
             ]
           ],
           "stays": [],
@@ -229,26 +353,43 @@
               "up"
             ],
             "strokes": [
-              3420,
-              5893
+              3471,
+              5946
             ],
             "timedOut": false
           },
-          "freezeMs": 422,
-          "load": 2.7,
+          "freezeMs": 466,
+          "load": 5.2,
           "fps": {
-            "median": 41,
-            "worst": 38,
+            "median": 36,
+            "worst": 35,
             "longestMs": 50,
-            "pressMs": 9,
-            "steps": 25,
-            "frames": 414,
-            "seconds": 10.3,
-            "calib": 0.97,
-            "load": 2.7,
+            "pressMs": 20,
+            "stallMs": 50,
+            "stallAt": 177,
+            "gaps200": 0,
+            "steps": 21,
+            "frames": 354,
+            "seconds": 9.8,
+            "calib": 1.02,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:26.530Z",
+              "to": "2026-12-28T13:21:36.405Z",
+              "load": [
+                5.1,
+                5.2
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch 0.0003"
+              ],
+              "othersSeconds": 32.9,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
@@ -258,21 +399,57 @@
       "function": 3,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 431,
-      "load": 2.6,
+      "freezeMs": 462,
+      "load": 5.1,
       "fps": {
         "median": 60,
-        "worst": 53,
+        "worst": 56,
         "longestMs": 33,
-        "pressMs": 12,
-        "steps": 37,
-        "frames": 314,
-        "seconds": 5.4,
-        "calib": 0.97,
-        "load": 2.6,
+        "pressMs": 13,
+        "stallMs": 33,
+        "stallAt": 144,
+        "gaps200": 0,
+        "steps": 38,
+        "frames": 300,
+        "seconds": 5.1,
+        "calib": 1.02,
+        "load": 5.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:21:38.913Z",
+          "to": "2026-12-28T13:21:44.080Z",
+          "load": [
+            5.2,
+            5.1
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 16.8,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 160,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:21:46.248Z",
+          "to": "2026-12-28T13:21:51.357Z",
+          "load": [
+            5.1,
+            5
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 15,
+          "othersCores": 2.9
+        }
       },
       "seconds": 15,
       "runs": [
@@ -281,15 +458,15 @@
           "moves": [
             [
               1421,
-              8.9
+              8.4
             ],
             [
               1522,
-              73.6
+              69.7
             ],
             [
               1529,
-              73.6
+              68.7
             ]
           ],
           "stays": [],
@@ -303,27 +480,44 @@
               "up"
             ],
             "strokes": [
-              342,
-              1841,
-              1836
+              377,
+              1855,
+              1855
             ],
             "timedOut": false
           },
-          "freezeMs": 431,
-          "load": 2.6,
+          "freezeMs": 462,
+          "load": 5.1,
           "fps": {
             "median": 60,
-            "worst": 53,
+            "worst": 56,
             "longestMs": 33,
-            "pressMs": 12,
-            "steps": 37,
-            "frames": 314,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 2.6,
+            "pressMs": 13,
+            "stallMs": 33,
+            "stallAt": 144,
+            "gaps200": 0,
+            "steps": 38,
+            "frames": 300,
+            "seconds": 5.1,
+            "calib": 1.02,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:38.913Z",
+              "to": "2026-12-28T13:21:44.080Z",
+              "load": [
+                5.2,
+                5.1
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch 0.0003"
+              ],
+              "othersSeconds": 16.8,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -332,15 +526,15 @@
           "moves": [
             [
               1421,
-              9.4
+              8.7
             ],
             [
               1522,
-              75.9
+              71.6
             ],
             [
               1529,
-              75.9
+              70.5
             ]
           ],
           "stays": [],
@@ -354,27 +548,44 @@
               "up"
             ],
             "strokes": [
-              361,
-              1834,
-              1836
+              359,
+              1843,
+              1849
             ],
             "timedOut": false
           },
-          "freezeMs": 167,
-          "load": 2.6,
+          "freezeMs": 162,
+          "load": 5,
           "fps": {
             "median": 60,
-            "worst": 51,
+            "worst": 55,
             "longestMs": 50,
-            "pressMs": 12,
-            "steps": 36,
-            "frames": 314,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 2.6,
+            "pressMs": 13,
+            "stallMs": 50,
+            "stallAt": 160,
+            "gaps200": 0,
+            "steps": 37,
+            "frames": 297,
+            "seconds": 5,
+            "calib": 1.02,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:46.248Z",
+              "to": "2026-12-28T13:21:51.357Z",
+              "load": [
+                5.1,
+                5
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch 0.0003"
+              ],
+              "othersSeconds": 15,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }
@@ -384,30 +595,66 @@
       "function": 4,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 754,
-      "load": 2.8,
+      "freezeMs": 508,
+      "load": 5.1,
       "fps": {
-        "median": 41,
-        "worst": 40,
-        "longestMs": 50,
-        "pressMs": 16,
-        "steps": 474,
-        "frames": 243,
-        "seconds": 5.8,
-        "calib": 0.97,
-        "load": 2.7,
+        "median": 48,
+        "worst": 46,
+        "longestMs": 67,
+        "pressMs": 22,
+        "stallMs": 67,
+        "stallAt": 473,
+        "gaps200": 0,
+        "steps": 494,
+        "frames": 267,
+        "seconds": 5.6,
+        "calib": 1.02,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:21:53.501Z",
+          "to": "2026-12-28T13:21:59.184Z",
+          "load": [
+            5,
+            5
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 17,
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 473,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:21:53.501Z",
+          "to": "2026-12-28T13:21:59.184Z",
+          "load": [
+            5,
+            5
+          ],
+          "jobs": [
+            "pieces measure with contacts tested inside, 172 sets one after another",
+            "42052-1 fn 3 step 0.0175, switch 0.0003"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 145.8,
+          "controlMoved": 144.1,
           "moves": [
             [
               385,
-              136.6
+              135.3
             ]
           ],
           "stays": [],
@@ -415,30 +662,47 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 249,
-          "load": 2.7,
+          "freezeMs": 132,
+          "load": 5.2,
           "fps": {
-            "median": 41,
-            "worst": 40,
-            "longestMs": 50,
-            "pressMs": 16,
-            "steps": 474,
-            "frames": 243,
-            "seconds": 5.8,
-            "calib": 0.97,
-            "load": 2.7,
+            "median": 48,
+            "worst": 46,
+            "longestMs": 67,
+            "pressMs": 22,
+            "stallMs": 67,
+            "stallAt": 473,
+            "gaps200": 0,
+            "steps": 494,
+            "frames": 267,
+            "seconds": 5.6,
+            "calib": 1.02,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:21:53.501Z",
+              "to": "2026-12-28T13:21:59.184Z",
+              "load": [
+                5,
+                5
+              ],
+              "jobs": [
+                "pieces measure with contacts tested inside, 172 sets one after another",
+                "42052-1 fn 3 step 0.0175, switch 0.0003"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 145.9,
+          "controlMoved": 144.3,
           "moves": [
             [
               385,
-              129.1
+              135.2
             ]
           ],
           "stays": [],
@@ -446,21 +710,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 754,
-          "load": 2.8,
+          "freezeMs": 508,
+          "load": 5.1,
           "fps": {
-            "median": 41,
-            "worst": 36,
-            "longestMs": 67,
+            "median": 48,
+            "worst": 45,
+            "longestMs": 33,
             "pressMs": 25,
-            "steps": 458,
-            "frames": 234,
+            "stallMs": 33,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 497,
+            "frames": 269,
             "seconds": 5.7,
-            "calib": 0.97,
-            "load": 2.8,
+            "calib": 1.02,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:01.726Z",
+              "to": "2026-12-28T13:22:07.492Z",
+              "load": [
+                5.2,
+                5.1
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.0175, switch 0.003",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 20.6,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         }
@@ -470,77 +751,74 @@
       "function": 5,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 807,
-      "load": 2.6,
+      "freezeMs": 732,
+      "load": 5,
       "fps": {
-        "median": 19,
-        "worst": 18,
-        "longestMs": 267,
-        "pressMs": 25,
-        "steps": 290,
-        "frames": 159,
-        "seconds": 8.1,
-        "calib": 0.97,
-        "load": 2.7,
+        "median": 23,
+        "worst": 21,
+        "longestMs": 100,
+        "pressMs": 20,
+        "stallMs": 100,
+        "stallAt": 1278,
+        "gaps200": 0,
+        "steps": 350,
+        "frames": 179,
+        "seconds": 7.5,
+        "calib": 1.02,
+        "load": 4.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
-      },
-      "seconds": 22,
-      "runs": [
-        {
-          "controlMoved": 111.6,
-          "moves": [
-            [
-              586,
-              21.9
-            ],
-            [
-              1073,
-              64.6
-            ],
-            [
-              1081,
-              60.2
-            ]
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:22:09.960Z",
+          "to": "2026-12-28T13:22:17.561Z",
+          "load": [
+            5.1,
+            4.9
           ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 625,
-          "load": 2.8,
-          "fps": {
-            "median": 19,
-            "worst": 17,
-            "longestMs": 267,
-            "pressMs": 36,
-            "steps": 276,
-            "frames": 153,
-            "seconds": 7.7,
-            "calib": 0.97,
-            "load": 2.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
+          "jobs": [
+            "42052-1 fn 3 step 0.0175, switch 0.003",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 24.7,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 117,
+        "stallAt": 4207,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:22:20.334Z",
+          "to": "2026-12-28T13:22:28.039Z",
+          "load": [
+            4.9,
+            5
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.0175, switch 0.003",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 23.6,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 21,
+      "runs": [
         {
           "controlMoved": 111.7,
           "moves": [
             [
               586,
-              22.1
+              22.3
             ],
             [
               1073,
-              64.9
+              65.5
             ],
             [
               1081,
-              61.1
+              62.9
             ]
           ],
           "stays": [],
@@ -548,21 +826,94 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 807,
-          "load": 2.6,
+          "freezeMs": 454,
+          "load": 4.9,
           "fps": {
-            "median": 19,
-            "worst": 18,
-            "longestMs": 267,
-            "pressMs": 25,
-            "steps": 290,
-            "frames": 159,
-            "seconds": 8.1,
-            "calib": 0.97,
-            "load": 2.7,
+            "median": 23,
+            "worst": 21,
+            "longestMs": 100,
+            "pressMs": 20,
+            "stallMs": 100,
+            "stallAt": 1278,
+            "gaps200": 0,
+            "steps": 350,
+            "frames": 179,
+            "seconds": 7.5,
+            "calib": 1.02,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:09.960Z",
+              "to": "2026-12-28T13:22:17.561Z",
+              "load": [
+                5.1,
+                4.9
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.0175, switch 0.003",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 24.7,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 110,
+          "moves": [
+            [
+              586,
+              22.3
+            ],
+            [
+              1073,
+              65.3
+            ],
+            [
+              1081,
+              62
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 732,
+          "load": 5,
+          "fps": {
+            "median": 22,
+            "worst": 21,
+            "longestMs": 117,
+            "pressMs": 20,
+            "stallMs": 117,
+            "stallAt": 4207,
+            "gaps200": 0,
+            "steps": 355,
+            "frames": 178,
+            "seconds": 7.6,
+            "calib": 1.02,
+            "load": 5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:20.334Z",
+              "to": "2026-12-28T13:22:28.039Z",
+              "load": [
+                4.9,
+                5
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.0175, switch 0.003",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 23.6,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -572,34 +923,70 @@
       "function": 6,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 740,
-      "load": 2.7,
+      "freezeMs": 808,
+      "load": 4.8,
       "fps": {
-        "median": 41,
-        "worst": 38,
-        "longestMs": 200,
-        "pressMs": 24,
-        "steps": 478,
-        "frames": 278,
-        "seconds": 6.3,
-        "calib": 0.97,
-        "load": 2.7,
+        "median": 59,
+        "worst": 53,
+        "longestMs": 50,
+        "pressMs": 17,
+        "stallMs": 50,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 496,
+        "frames": 314,
+        "seconds": 5.4,
+        "calib": 1.02,
+        "load": 4.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:22:38.540Z",
+          "to": "2026-12-28T13:22:43.962Z",
+          "load": [
+            4.8,
+            4.9
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.0175, switch 0.003",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 17.6,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 17,
+      "stall": {
+        "stallMs": 150,
+        "stallAt": 427,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:22:30.862Z",
+          "to": "2026-12-28T13:22:36.502Z",
+          "load": [
+            4.8,
+            4.8
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.0175, switch 0.003",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 3
+        }
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 91.6,
+          "controlMoved": 91.7,
           "moves": [
             [
               1485,
-              93.3
+              93.5
             ],
             [
               1509,
-              131.8
+              133.8
             ]
           ],
           "stays": [],
@@ -607,34 +994,51 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 740,
-          "load": 2.7,
+          "freezeMs": 808,
+          "load": 4.8,
           "fps": {
-            "median": 42,
-            "worst": 35,
-            "longestMs": 183,
-            "pressMs": 26,
-            "steps": 447,
-            "frames": 256,
-            "seconds": 6.1,
-            "calib": 0.97,
-            "load": 2.7,
+            "median": 55,
+            "worst": 46,
+            "longestMs": 150,
+            "pressMs": 17,
+            "stallMs": 150,
+            "stallAt": 427,
+            "gaps200": 0,
+            "steps": 484,
+            "frames": 302,
+            "seconds": 5.6,
+            "calib": 1.02,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:30.862Z",
+              "to": "2026-12-28T13:22:36.502Z",
+              "load": [
+                4.8,
+                4.8
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.0175, switch 0.003",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 16.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 91,
+          "controlMoved": 86.7,
           "moves": [
             [
               1485,
-              92.1
+              79.4
             ],
             [
               1509,
-              130.7
+              124.7
             ]
           ],
           "stays": [],
@@ -642,21 +1046,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 182,
-          "load": 2.7,
+          "freezeMs": 90,
+          "load": 4.7,
           "fps": {
-            "median": 41,
-            "worst": 38,
-            "longestMs": 200,
-            "pressMs": 24,
-            "steps": 478,
-            "frames": 278,
-            "seconds": 6.3,
-            "calib": 0.97,
-            "load": 2.7,
+            "median": 59,
+            "worst": 53,
+            "longestMs": 50,
+            "pressMs": 17,
+            "stallMs": 50,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 496,
+            "frames": 314,
+            "seconds": 5.4,
+            "calib": 1.02,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:38.540Z",
+              "to": "2026-12-28T13:22:43.962Z",
+              "load": [
+                4.8,
+                4.9
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.0175, switch 0.003",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 17.6,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -666,73 +1087,143 @@
       "function": 7,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 91,
-      "load": 2.7,
+      "freezeMs": 85,
+      "load": 4.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 12,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 0.97,
-        "load": 2.7,
+        "calib": 1.02,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:22:46.003Z",
+          "to": "2026-12-28T13:22:51.228Z",
+          "load": [
+            4.7,
+            4.6
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.00875, switch old",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 18.7,
+          "othersCores": 3.6
+        }
       },
-      "seconds": 14,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:22:46.003Z",
+          "to": "2026-12-28T13:22:51.228Z",
+          "load": [
+            4.7,
+            4.6
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.00875, switch old",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 18.7,
+          "othersCores": 3.6
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 173.5,
+          "controlMoved": 168,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 91,
-          "load": 2.7,
+          "freezeMs": 85,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 7,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.97,
-            "load": 2.7,
+            "calib": 1.02,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:46.003Z",
+              "to": "2026-12-28T13:22:51.228Z",
+              "load": [
+                4.7,
+                4.6
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.00875, switch old",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 18.7,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 170.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 91,
-          "load": 2.6,
+          "freezeMs": 83,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.97,
-            "load": 2.6,
+            "calib": 1.02,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:22:53.272Z",
+              "to": "2026-12-28T13:22:58.498Z",
+              "load": [
+                4.6,
+                4.4
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.00875, switch old",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -742,26 +1233,62 @@
       "function": 8,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 78,
-      "load": 2.5,
+      "freezeMs": 95,
+      "load": 4.7,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 22,
-        "steps": 319,
-        "frames": 319,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2.5,
+        "pressMs": 17,
+        "stallMs": 33,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 1.02,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T13:23:00.545Z",
+          "to": "2026-12-28T13:23:05.955Z",
+          "load": [
+            4.4,
+            4.7
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.00875, switch old",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 10,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T13:23:00.545Z",
+          "to": "2026-12-28T13:23:05.955Z",
+          "load": [
+            4.4,
+            4.7
+          ],
+          "jobs": [
+            "42052-1 fn 3 step 0.00875, switch old",
+            "pieces measure with contacts tested inside, 172 sets one after another"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.4,
+          "controlMoved": 165.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -772,37 +1299,54 @@
             "played": [
               {
                 "part": 1073,
-                "moved": 179.9,
+                "moved": 179.3,
                 "shows": [
                   [
                     1073,
-                    179.9
+                    179.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 74,
-          "load": 2.5,
+          "freezeMs": 85,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 22,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.5,
+            "pressMs": 17,
+            "stallMs": 33,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 1.02,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:23:00.545Z",
+              "to": "2026-12-28T13:23:05.955Z",
+              "load": [
+                4.4,
+                4.7
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.00875, switch old",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 17.7,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.7,
+          "controlMoved": 165.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -813,32 +1357,49 @@
             "played": [
               {
                 "part": 1073,
-                "moved": 179.9,
+                "moved": 179.7,
                 "shows": [
                   [
                     1073,
-                    179.9
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 78,
-          "load": 2.5,
+          "freezeMs": 95,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 21,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.5,
+            "pressMs": 17,
+            "stallMs": 33,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 324,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 1.02,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T13:23:08.033Z",
+              "to": "2026-12-28T13:23:13.476Z",
+              "load": [
+                4.7,
+                4.7
+              ],
+              "jobs": [
+                "42052-1 fn 3 step 0.00875, switch old",
+                "pieces measure with contacts tested inside, 172 sets one after another"
+              ],
+              "othersSeconds": 15.8,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }

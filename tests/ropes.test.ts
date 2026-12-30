@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import type { PlacedPath } from '../src/ldr.ts';
+import { backwards, type PlacedPath } from '../src/ldr.ts';
 import { guidesOf, hangsFrom, leavesDrum, ropesOf } from '../src/inference/ropes.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
@@ -57,6 +57,25 @@ describe('ropes drawn with no wind round a drum', () => {
     expect(left.circle.turn).toBe(-circle.turn);
   });
 
+  it("leaves its drum the way the file's own curve runs at the last turn, where the file gives one", () => {
+    // Turns to and fro, the last at the drum's right; the next point lies straight up from there, but the
+    // curve goes down first, round under the drum: as the 8285's does.
+    const { points } = rope([0, 0, 0], [-15, 0, 0], [15, 0, 0], [15, -40, 0], [15, -300, 0]);
+    const drum = { body: 1, joint: 0, mount: 0, rim: 10, circle: { circle: true, center: new Vector3(0, 0, 0), axis: new Vector3(0, 0, 1), radius: 0, turn: 1 } };
+    const straight = leavesDrum(points, drum).circle.turn;
+    const said = (y: number) => leavesDrum(points.map((q, i) => (i === 2 ? { ...q, along: new Vector3(0, y, 0) } : q)), drum).circle.turn;
+    expect(said(-1)).toBe(straight);
+    expect(said(1)).toBe(-straight);
+  });
+
+  it('runs the other way through every point, taken from its other end', () => {
+    const { points } = rope([0, 0, 0], [10, 0, 0]);
+    const turned = backwards([{ ...points[0], along: new Vector3(1, 0, 0) }, { ...points[1], circle: true }]);
+    expect(turned.map((q) => q.center.x)).toEqual([10, 0]);
+    expect(turned[0].turn).toBe(-1);
+    expect(turned[1].along!.x).toBe(-1);
+  });
+
   it('hangs a hook only within 30 degrees of plumb below its last fixed point (decision 471)', () => {
     // LDraw's y points down.
     expect(hangsFrom(new Vector3(0, 0, 0), new Vector3(10, 100, 0))).toBe(true);
@@ -66,6 +85,38 @@ describe('ropes drawn with no wind round a drum', () => {
 });
 
 describe('the ropes of the sets, read from their ends', () => {
+  // Book 2, page 54: the string goes straight up the drum's front, so the knob p1716, turned
+  // anticlockwise as seen from its own side (+x), lets the hook down.
+  const tow = 'omr/8285-1 Tow Truck.mpd';
+  it.skipIf(!existsSync(tow))("8285: the hook goes down as its knob is turned anticlockwise", async () => {
+    const { parts, mech, kin } = await loadModel(tow, true);
+    const place = (p: number) => new Vector3().setFromMatrixPosition(parts[p].matrix).applyMatrix4(kin.poses[mech.bodyOf[p]]);
+    const joint = kin.parentLink(mech.bodyOf[1716])!.joint;
+    const before = place(1876).y;
+    const { from, to } = mech.joints[joint];
+    const about = Math.sign(to.x - from.x); // the joint's own way against +x
+    kin.turnJoint(joint, 0.05 * about);
+    const e = kin.poses[mech.bodyOf[1716]].elements;
+    const turned = Math.atan2(e[6] - e[9], e[5] + e[10]); // about +x: seen from +x, anticlockwise
+    expect(Math.abs(turned)).toBeGreaterThan(0.04);
+    expect(Math.sign(place(1876).y - before)).toBe(Math.sign(turned));
+  }, 120_000);
+
+  // A shift reads the model again from where its parts then are (see movePaths): the curve's way goes with them.
+  it.skipIf(!existsSync(tow))('8285: its string leaves its drum the same way read again with the crane half round, or its drum half a turn on', async () => {
+    const { parts, mech, kin, read } = await loadModel(tow, true);
+    const drumOf = (m: typeof mech) => m.strings[0].path.points[m.strings[0].drum!.point];
+    const wayOf = (m: typeof mech) => drumOf(m).axis.clone().multiplyScalar(drumOf(m).turn);
+    const half = new Matrix4().makeRotationY(Math.PI);
+    const round = read(parts.map((p) => ({ ...p, matrix: half.clone().multiply(p.matrix) }))).mech;
+    const { center, axis } = drumOf(mech);
+    const on = new Matrix4().makeRotationAxis(axis, Math.PI);
+    on.setPosition(center.clone().sub(center.clone().applyMatrix4(on)));
+    const wound = read(parts.map((p, i) => (mech.bodyOf[i] === mech.strings[0].drum!.body ? { ...p, matrix: on.clone().multiply(p.matrix) } : p))).mech;
+    const same = [wayOf(round).dot(wayOf(mech).transformDirection(half)), wayOf(wound).dot(wayOf(mech))];
+    expect(same.map(Math.round)).toEqual([1, 1]);
+  }, 240_000);
+
   const crane = 'omr/8270-1 Rough Terrain Crane.mpd';
   const rescue = 'omr/8856-1 Whirlwind Rescue.mpd';
 

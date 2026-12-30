@@ -138,7 +138,7 @@
         "mechanisms": [
           "crank-and-link: spoiler"
         ],
-        "source": "book 1: pages 299-304 (steps 462-471: a lever with a curved yellow arrow, fitted in the chassis), page 315 (step 491, a second lever); book 2: pages 37-39 (steps 555-563: the spoiler lift, the yellow arrow pushing its axle), the 'Rear spoiler' page 54 and the photo on page 55",
+        "source": "book 1: pages 299-304 (steps 462-471: a lever with a curved yellow arrow, fitted in the chassis), page 315 (step 491, a second lever); book 2: pages 37-39 (steps 555-563: the spoiler lift, the yellow arrow pushing its axle), the 'Rear spoiler' page 56 and the photo on page 57",
         "control": "p1468 3705",
         "moves": [
           "p1996 32556",
@@ -147,7 +147,12 @@
           "p2673 11946",
           "p2678 11947"
         ],
-        "note": "The lever is the shaft p1468 with its two L beams p1469 and p1470. Its crank p1471 pushes the links back to the shaft p1927, whose cranks lift the pin p1996 of the lift. The two upright axles p1999 and p2000 slide in the frame."
+        "note": "The lever is the shaft p1468 with its two L beams p1469 and p1470. Its crank p1471 pushes the links back to the shaft p1927, whose cranks lift the pin p1996 of the lift. The two upright axles p1999 and p2000 slide in the frame.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-28",
+          "words": "'Rear spoiler' is the heading on page 56 of book 2 and the photograph of the car from behind is on page 57; the list said 54 and 55. Looked at by me."
+        }
       },
       {
         "does": "The two scissor doors swing up and forward on hinges at their front edges.",
@@ -208,17 +213,15 @@
     ]
   },
   "generated": {
-    "commit": "faf4312bc",
-    "uncommitted": true,
+    "commit": "b02f7aa23",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 257,
+    "date": "2026-12-29",
+    "seconds": 269,
     "counts": {
-      "works": 6,
+      "works": 8,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
-      "partly": 2,
       "not checked": 1
     },
     "loose": [
@@ -287,15 +290,15 @@
           {
             "p38 62821": [
               1,
-              6.11e-14
+              4.3e-14
             ],
             "p797 62821": [
               1,
-              5.46e-13
+              4.64e-13
             ],
             "p681 2854": [
               3.89,
-              2.3e-13
+              1.23e-13
             ],
             "p702 2851": [
               0,
@@ -340,8 +343,8 @@
             ]
           ]
         ],
-        "seconds": 32.8,
-        "peak": 2008
+        "seconds": 38.8,
+        "peak": 1535
       },
       {
         "result": "works",
@@ -401,7 +404,7 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p326 3705",
+          "p574 3673",
           "p569 32073"
         ],
         "stop": [
@@ -434,8 +437,8 @@
             0.06
           ]
         ],
-        "seconds": 18.9,
-        "peak": 2160
+        "seconds": 23.1,
+        "peak": 1521
       },
       {
         "result": "works",
@@ -505,8 +508,8 @@
             0.51
           ]
         ],
-        "seconds": 4.9,
-        "peak": 1813
+        "seconds": 4.4,
+        "peak": 1432
       },
       {
         "result": "works",
@@ -519,7 +522,7 @@
         "rates": [
           {
             "p1017 87761": [
-              6.74e-8,
+              0,
               15
             ],
             "p886 35189": [
@@ -531,36 +534,36 @@
               11.3
             ],
             "p97 35189": [
-              0.0000783,
-              2.11e-7
+              0.00000606,
+              0.00000403
             ],
             "p105 35189": [
-              0.0000784,
-              2.11e-7
+              0.00000651,
+              0.00000403
             ]
           }
         ],
         "back": [
           [
             [
-              0.01,
-              0.06
+              0,
+              0
             ],
             [
-              0.01,
-              0.06
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.01,
-              0.06
+              0,
+              0
             ],
             [
-              0.01,
-              0.06
+              0,
+              0
             ]
           ]
         ],
@@ -588,8 +591,8 @@
             0.62
           ]
         ],
-        "seconds": 37.5,
-        "peak": 1993
+        "seconds": 16.7,
+        "peak": 1507
       },
       {
         "result": "works",
@@ -1126,233 +1129,219 @@
             "for": "p60 57515"
           }
         ],
-        "seconds": 72.9,
-        "peak": 3514
+        "seconds": 84.6,
+        "peak": 2819
       },
       {
         "result": "skipped"
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check, but in the viewer the sweep could not see the control, so the rear spoiler's rise is not shown (gate 759's sweep). Held until the row is shown.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.1,
-              -0.5
+        "result": "works",
+        "turned": [
+          [
+            0.1,
+            -0.5
+          ]
+        ],
+        "rates": [
+          {
+            "p1996 32556": [
+              0.0809,
+              79.2
+            ],
+            "p1988 32073": [
+              8.43e-8,
+              79.2
+            ],
+            "p2631 32016": [
+              8.43e-8,
+              79.2
+            ],
+            "p2673 11946": [
+              8.43e-8,
+              79.2
+            ],
+            "p2678 11947": [
+              8.43e-8,
+              79.2
             ]
-          ],
-          "rates": [
-            {
-              "p1996 32556": [
-                0.0809,
-                79.2
-              ],
-              "p1988 32073": [
-                0,
-                79.2
-              ],
-              "p2631 32016": [
-                0,
-                79.2
-              ],
-              "p2673 11946": [
-                0,
-                79.2
-              ],
-              "p2678 11947": [
-                0,
-                79.2
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "ownBack": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              null
+              0,
+              0
             ]
-          ],
-          "torn": [
+          ]
+        ],
+        "ownBack": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
+              0,
+              0
+            ],
+            null
+          ]
+        ],
+        "torn": [
+          [
             [
-              "limit",
-              "limit"
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "onPlay": 0.2,
-          "seconds": 11.5,
-          "peak": 2145
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "onPlay": 0.2,
+        "seconds": 14.2,
+        "peak": 1704
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check, but in the viewer the doors p3452 64394 and p3544 64680 do not move, and by hand p3449 and p3541 55615 stop at 0.33 and 0 degrees (1767/3457, 1678/3549) (gate 759's sweep). Held until the scissor doors open in the viewer.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0,
-              -1.1
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -1.1
+          ],
+          [
+            1.1,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p3452 64394": [
+              1,
+              151
             ],
-            [
-              1.1,
+            "p3544 64680": [
+              0,
               0
             ]
-          ],
-          "rates": [
-            {
-              "p3452 64394": [
-                1,
-                151
-              ],
-              "p3544 64680": [
-                0,
-                0
-              ]
-            },
-            {
-              "p3452 64394": [
-                0,
-                0
-              ],
-              "p3544 64680": [
-                1,
-                151
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0.18
-              ]
-            ],
-            [
-              [
-                0,
-                0.18
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0.18
-              ]
-            ],
-            [
-              [
-                0,
-                0.18
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "movedBy": [
-            [
-              "p3452 64394"
-            ],
-            [
-              "p3544 64680"
-            ]
-          ],
-          "collisionStops": [
-            [
+          },
+          {
+            "p3452 64394": [
               0,
+              0
+            ],
+            "p3544 64680": [
               1,
-              1767,
-              3457,
+              151
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
               0,
               0
             ],
             [
               0,
-              -1,
-              1762,
-              1772,
-              1.1,
-              1.1
+              0.18
+            ]
+          ],
+          [
+            [
+              0,
+              0.18
             ],
             [
-              1,
-              1,
-              1673,
-              1683,
-              1.1,
-              1.1
-            ],
-            [
-              1,
-              -1,
-              1678,
-              3549,
               0,
               0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0.18
+            ]
           ],
-          "seconds": 29.5,
-          "peak": 2349
-        }
+          [
+            [
+              0,
+              0.18
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p3452 64394"
+          ],
+          [
+            "p3544 64680"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1767,
+            3457,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            1762,
+            1772,
+            1.1,
+            1.1
+          ],
+          [
+            1,
+            1,
+            1673,
+            1683,
+            1.1,
+            1.1
+          ],
+          [
+            1,
+            -1,
+            1678,
+            3549,
+            0,
+            0
+          ]
+        ],
+        "seconds": 33.1,
+        "peak": 1934
       },
       {
         "result": "works",
@@ -1421,8 +1410,8 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 13.2,
-        "peak": 2512
+        "seconds": 17.8,
+        "peak": 2324
       },
       {
         "result": "skipped"
@@ -1432,11 +1421,11 @@
       }
     ],
     "replay": {
-      "code": "46a40645a6c007150e9449bb74461a2e6054831684994a2fee0acbe2cf160005",
+      "code": "d892218918c2469ee20407c40905efb23534db6234f31ce352567dd7251b5209",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d365e688e2b339f258a34c2f7aa34e8f2e82c430d22a51f8c161ee7ba904f250",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "acf2ff34563ae536f2525a890ef3932691efb36a74cc94c3dfba53812a5a4149"
+      "readings": "af7181e632fa1009dc669362ad32227d92088919005d4be25d87086bf30cf525"
     }
   }
 }

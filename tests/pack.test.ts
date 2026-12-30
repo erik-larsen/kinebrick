@@ -36,6 +36,7 @@ describe('the packed files', () => {
   it("are named as their models, but for signs the site's build can't take", () => {
     expect(packedFileName('42125-1 Ferrari 488 GTE AF CORSE #51')).toBe('42125-1 Ferrari 488 GTE AF CORSE _51');
     expect(packedFileName("8840-1 Rally Shock n' Roll Racer")).toBe("8840-1 Rally Shock n' Roll Racer");
+    expect(packedFileName('42106-1 Stunt Show Truck & Bike')).toBe('42106-1 Stunt Show Truck _ Bike');
     for (const model of Object.keys(JSON.parse(readFileSync('packed/models.json', 'utf-8')))) expect(existsSync(`packed/${packedFileName(model)}.mpd`), model).toBe(true);
   });
 

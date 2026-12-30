@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection } from '../scripts/gate-close.ts';
+import { checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -119,6 +119,16 @@ describe("the gate's report", () => {
     expect(lines([['plays', fps(9, 40)]])).toContain(`${sets} (1): 6-1`);
   });
 
+  it('names each row that works by the check and does not play, with what the card said, and counts it against green', () => {
+    const row = (n: number, notes: string[]) => ({ function: n, verdict: 'does not play', reason: 'the control did not move', load: 3, fps: fps(60), runs: [{ notes }] });
+    const panel = { set: '1-1', functions: [row(1, ['1 of 2']), { ...row(2, []), verdict: 'plays' }, row(3, ["Stopped: it's jammed"]), row(4, [])] };
+    const r = records({ 'sets/1-1.json': set('1-1', [works, works, works, { result: 'partly' }]), 'panel/1-1.json': panel });
+    const rows = ['fn 1 does not play: the control did not move; the card gave no reason', `fn 3 does not play: the control did not move; the card said "Stopped: it's jammed"`];
+    expect(under(playSection(r, then, []), 'Rows that work by the check and do not play')).toEqual(rows.map((x) => `1-1 ${x}`));
+    // The two count against green.
+    expect([...lacksOf(r, '1-1')!.functions].filter(([, what]) => what.some((w) => w.startsWith('its row does not play'))).map(([n]) => n)).toEqual([1, 3]);
+  });
+
   it('has a row under the bar after another row played twice, and counts it only then', () => {
     const files = (after: object) => records({
       'sets/6-1.json': set('6-1', [works, works]),
@@ -183,11 +193,11 @@ describe("the gate's report", () => {
     expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
-    expect(under(lines, 'No longer green')[0]).toContain('fn 2 not shown by the sweep');
+    // Two things are wrong with it, by function: a row that does not play, and a function that is not shown.
+    expect(under(lines, 'No longer green')[0]).toBe('2-1: fn 1 its row does not play: the control did not move; fn 2 not shown by the sweep and 8 frames in the worst second (at load 12); menu: 2-1: Crank: nothing moved; locomotion: push');
     expect(under(lines, 'Spring functions of these sets')).toEqual(['1-1 fn 2: no by the check, shown']);
     const short = under(lines, 'One function short of green');
-    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push$/);
-    expect(short[1]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
+    expect(short[0]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
   });
 
   it('takes 10 frames at any load as green, and keeps apart a set that is green but for figures without proof', () => {
@@ -201,5 +211,40 @@ describe("the gate's report", () => {
     const stands = greenSection(at(9, 12), at(60, 3));
     expect(under(stands, 'Green but for figures without proof')).toEqual([]);
     expect(under(stands, 'No longer green')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 12)']);
+  });
+
+  it('names the sets that only a row that does not play keeps from green, and the rows the Play test misjudges', () => {
+    const one = (name: string, verdict: string, sweep = 'shown') => ({
+      [`sets/${name}.json`]: set(name, [works]),
+      [`viewer/${name}.json`]: swept(name, [[sweep, fps(60)]]),
+      [`panel/${name}.json`]: played(name, [[verdict, fps(60), 'the boom did not move']]),
+      [`menu/${name}.json`]: menu(name),
+    });
+    const wrong = (name: string, mend: string) => ({ set: name, function: 1, why: 'measured against itself', mend });
+    const r = records({ ...one('1-1', 'plays'), ...one('2-1', 'does not play'), ...one('3-1', 'does not play'), ...one('4-1', 'does not play'), ...one('5-1', 'does not play', 'not shown'), 'play-misjudged.json': [wrong('3-1', '0123456789abcdef0123456789abcdef01234567'), wrong('4-1', 'HEAD')] });
+    const lines = greenSection(r, r);
+    expect(lines).toContain('Green now: 1-1 3-1');
+    expect(under(lines, 'Not green only because a row')).toEqual(['2-1', '4-1'].map((name) => `${name}: fn 1 its row does not play: the boom did not move`));
+    expect(under(lines, 'Rows that the Play test misjudges').map((l) => l.split(':')[0])).toEqual(['3-1 fn 1']);
+    expect(under(lines, 'Of that file, lapsed').map((l) => l.split(':')[0])).toEqual(['4-1 fn 1']);
+    expect(under(lines, 'Where the status page says otherwise')).toEqual([]);
+  });
+});
+
+describe('parts that turn along where the list has them stay', () => {
+  const crank = (more: object) => ({ result: 'works', turned: [[1.5, -1.5]], rates: [{ 'p2 3001': [0.5, 1], 'p3 3002': [0.00512, 0] }], stop: [[null, null]], ...more });
+  const lists = [list({ stays: ['p3 3002'] })];
+  const lines = (result: object, runs?: object[]) =>
+    turnAlong(records({ 'sets/1-1.json': set('1-1', [result], lists), ...(runs ? { 'panel/1-1.json': { set: '1-1', functions: [{ function: 1, verdict: 'plays', runs }] } } : {}) }), '1-1');
+  it('are told by their rate over what Play turned the control', () => {
+    expect(lines(crank({}), [{ turned: [[1, 26.2]], stays: [[3, 7.7]] }, { turned: [[1, 20]], stays: [[3, 6]] }])).toEqual(['fn 1: p3 3002 would turn 7.7 degrees, 0.00512 a radian of p1 3000, which turns 26.2 radians; it went 7.7 in Play, and the row plays']);
+    expect(lines(crank({}), [{ turned: [[1, 1.5]], stays: [[3, 0.4]] }])).toEqual([]);
+  });
+  it('are told by the most it can be where Play kept no turn, and not where the control stopped short of it', () => {
+    expect(lines(crank({}))[0]).toMatch(/9\.1 degrees.* at most 31 radians; no Play record/);
+    expect(lines(crank({ stop: [['limit', 'limit']] }))).toEqual([]);
+  });
+  it('are not told of a row that does not work', () => {
+    expect(lines(crank({ result: 'partly' }))).toEqual([]);
   });
 });

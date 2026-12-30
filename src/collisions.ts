@@ -32,6 +32,10 @@ export const NEAR = 1;
 // How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
 // INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
 export const GRAZE_DEEP = 0.1;
+// Two parts no more than this far into each other (LDU) lie flush: they are not in contact. Whether two faces in one
+// plane cross is told by the last digits of where they stand: the 8859 Tractor's p116 and p149 lie within 0.00001 LDU
+// of each other over 0.14 radian of its hitch lever's turn, which ended at -0.60 on one machine and at -0.69 on another.
+const FLUSH = 0.001;
 // How deep (LDU) a part that touches one of two like parts may go into either as they turn round under it
 // (see Collisions.goesRound). It stands in a wide gap of the 187 set files: of the 23 pairs
 // that touch at every angle and overlap at some, the two of the 42112 Concrete Mixer Truck's drum go 0.12 deep at
@@ -175,9 +179,13 @@ import { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 // they touch, and nothing passes through anything there (a crossing of the parts shows in their
 // other faces). Set once here, so the check, the viewer and the collision worker all have it.
 export const libraryIntersects = ExtendedTriangle.prototype.intersectsTriangle;
+// The two triangles last found to cross, as the library handed them over (see Collisions.overlap).
+let lastCrossed: [ExtendedTriangle, ExtendedTriangle] | null = null;
 ExtendedTriangle.prototype.intersectsTriangle = function (this: ExtendedTriangle, other: ExtendedTriangle, target?: unknown, suppressLog?: boolean) {
   const hit = (libraryIntersects as (this: ExtendedTriangle, o: ExtendedTriangle, t?: unknown, s?: boolean) => boolean).call(this, other, target, suppressLog);
-  return hit && !inOnePlane(this, other);
+  if (!hit || inOnePlane(this, other)) return false;
+  lastCrossed = [this, other];
+  return true;
 } as typeof ExtendedTriangle.prototype.intersectsTriangle;
 
 // How many rounded operations the distance of a corner from a triangle's plane takes, at most: the
@@ -231,12 +239,6 @@ interface Group {
   a: number;
   b: number;
   lastClear: Matrix4 | null;
-  // Made the first time the group is tested after its bodies moved (see check): the boxes round
-  // each side's parts in its own body's frame, and a tree of the larger side's parts' boxes.
-  sideA?: Box3;
-  sideB?: Box3;
-  tree?: BoxTree;
-  treeOnA?: boolean;
 }
 
 // The groups of watched pairs, from the parts' bodies and the pairs not watched (`skip`, numbered
@@ -309,15 +311,14 @@ export function groupsOf(bodyOf: number[], skip: Set<number>, n: number): Group[
   return made.map(({ first, ...g }) => g);
 }
 
-// How each part sat in its body's frame for one watch (see Collisions.satNow), and a group's sides
-// and tree built then, with its parts on each side (see Collisions.built).
-type Sat = (i: number) => Float64Array;
-type Kept = { onA: number[]; onB: number[]; sides: Pick<Group, 'sideA' | 'sideB' | 'tree' | 'treeOnA'>; sat: Sat };
-
-// A group's key among those kept (see Collisions.built): its first pair, its count of pairs and how
-// many parts are on each side; the parts themselves are compared once a key matches.
-function groupKey(g: Group): string {
-  return `${g.a} ${g.b} ${g.count} ${g.onA.length} ${g.onB.length}`;
+// A body as the search of Collisions.check sees it, in the body's own frame: the box round all its parts, and a
+// tree of their boxes. One for each body, whatever others it is watched against: a tree for each group, of the
+// parts watched in it, was the same tree over and over (on the 42100 78,107 trees of 2.7 million boxes, 1.3 s to
+// build, for 388 bodies of 7,289 parts).
+interface Side {
+  parts: number[];
+  box: Box3;
+  tree: BoxTree | null; // built when first searched, or ahead (see Collisions.prepare)
 }
 
 // A tree of boxes, each a part's (by its number), for finding the boxes that meet a given box.
@@ -404,6 +405,137 @@ const oneBox = (bvh: MeshBVH) => {
   });
   return one;
 };
+
+// A mesh's search tree as plain numbers, for apartAtLeast: each node's box (6 numbers: its least x, y, z,
+// its greatest), a node's first child coming right after it, and the place of its second, or -1 for a
+// node with none. Read once a tree, through the library's own walk of it.
+interface PlainTree { boxes: Float64Array; second: Int32Array }
+const plainTrees = new WeakMap<MeshBVH, PlainTree>();
+export function plainTree(bvh: MeshBVH): PlainTree {
+  const known = plainTrees.get(bvh);
+  if (known) return known;
+  // (The library gives a mesh drawn in several groups a tree for each, and walks the first: no part's
+  // meshes here are, and of one that was nothing would be known. See apartAtLeast.)
+  if (bvh.geometry.groups.length > 1) {
+    const open = { boxes: Float64Array.from([-1e9, -1e9, -1e9, 1e9, 1e9, 1e9]), second: Int32Array.of(-1) };
+    plainTrees.set(bvh, open);
+    return open;
+  }
+  const boxes: number[] = [];
+  const second: number[] = [];
+  // The nodes above the one the walk is at, each with how deep it lies.
+  const above: { node: number; depth: number }[] = [];
+  bvh.traverse((depth: number, isLeaf: boolean, box: Float32Array) => {
+    const node = second.length;
+    while (above.length && above[above.length - 1].depth >= depth) above.pop();
+    const parent = above[above.length - 1];
+    if (parent && node !== parent.node + 1) second[parent.node] = node;
+    second.push(-1);
+    for (let k = 0; k < 6; k++) boxes.push(box[k]);
+    if (!isLeaf) above.push({ node, depth });
+  });
+  const tree = { boxes: Float64Array.from(boxes), second: Int32Array.from(second) };
+  plainTrees.set(bvh, tree);
+  return tree;
+}
+
+// How far apart two meshes are at least, b placed in a's coordinates by `bToA` (a matrix's 16 numbers):
+// the least gap between a box that holds triangles of one and a box that holds triangles of the other,
+// b's boxes taken into a's coordinates (each as the box round it there). `most` where all are further
+// apart than that; 0 where two such boxes come within CLOSE of each other, whatever the meshes in them do.
+//
+// This is not how far apart they are: three-mesh-bvh's search for the nearest points gives that
+// (closestPointToGeometry), at 4.5 to 6 ms a pair on the 8448 and the 42100, where its test of whether the
+// two meet takes 0.01 to 0.03; this takes 0.005 to 0.035. Nor does it ask that search anything, so its
+// fault with a mesh of one box (see shapesNear) doesn't come into it.
+const CLOSE = 0.25;
+let bInA = new Float64Array(0);
+let bInAFor = new Int32Array(0);
+let asked = 0;
+const waiting = new Int32Array(2048);
+export function apartAtLeast(a: PlainTree, b: PlainTree, bToA: ArrayLike<number>, most: number): number {
+  if (bInAFor.length < b.second.length) {
+    bInAFor = new Int32Array(2 * b.second.length);
+    bInA = new Float64Array(12 * b.second.length);
+    asked = 0;
+  }
+  asked++;
+  const e = bToA;
+  const gapSq = (i: number, j: number) => {
+    const p = 6 * i;
+    const q = 6 * j;
+    if (bInAFor[j] !== asked) {
+      bInAFor[j] = asked;
+      const x = (b.boxes[q] + b.boxes[q + 3]) / 2, y = (b.boxes[q + 1] + b.boxes[q + 4]) / 2, z = (b.boxes[q + 2] + b.boxes[q + 5]) / 2;
+      const hx = b.boxes[q + 3] - x, hy = b.boxes[q + 4] - y, hz = b.boxes[q + 5] - z;
+      for (let k = 0; k < 3; k++) {
+        const middle = e[k] * x + e[4 + k] * y + e[8 + k] * z + e[12 + k];
+        const half = Math.abs(e[k]) * hx + Math.abs(e[4 + k]) * hy + Math.abs(e[8 + k]) * hz;
+        bInA[q + k] = middle - half;
+        bInA[q + 3 + k] = middle + half;
+      }
+    }
+    let sum = 0;
+    for (let k = 0; k < 3; k++) {
+      const gap = Math.max(a.boxes[p + k] - bInA[q + 3 + k], bInA[q + k] - a.boxes[p + 3 + k]);
+      if (gap > 0) sum += gap * gap;
+    }
+    return sum;
+  };
+  const size = (boxes: Float64Array, q: number) => Math.max(boxes[q + 3] - boxes[q], boxes[q + 4] - boxes[q + 1], boxes[q + 5] - boxes[q + 2]);
+  let least = most * most;
+  let top = 0;
+  waiting[top++] = 0;
+  waiting[top++] = 0;
+  while (top) {
+    const j = waiting[--top];
+    const i = waiting[--top];
+    const gap = gapSq(i, j);
+    if (gap >= least) continue;
+    const [endA, endB] = [a.second[i] < 0, b.second[j] < 0];
+    if (endA && endB) {
+      least = gap;
+      if (least <= CLOSE * CLOSE) return 0;
+      continue;
+    }
+    if (top + 4 > waiting.length) return 0; // a tree deeper than any part's: nothing known
+    // The larger of the two boxes opened, and the nearer half looked at first.
+    const openA = endB || (!endA && size(a.boxes, 6 * i) >= size(b.boxes, 6 * j));
+    const [i1, j1, i2, j2] = openA ? [i + 1, j, a.second[i], j] : [i, j + 1, i, b.second[j]];
+    const firstNearer = gapSq(i1, j1) < gapSq(i2, j2);
+    waiting[top++] = firstNearer ? i2 : i1;
+    waiting[top++] = firstNearer ? j2 : j1;
+    waiting[top++] = firstNearer ? i1 : i2;
+    waiting[top++] = firstNearer ? j1 : j2;
+  }
+  return Math.sqrt(least);
+}
+
+// How much longer a length is made by a placement, at the least: 1 for one that only moves and turns;
+// 0, nothing known, for one that leaves the axes askew.
+function leastStretch({ elements: e }: Matrix4): number {
+  const askew = [[0, 4], [0, 8], [4, 8]].some(([c, d]) => !(Math.abs(e[c] * e[d] + e[c + 1] * e[d + 1] + e[c + 2] * e[d + 2]) < 1e-6));
+  return askew ? 0 : Math.min(...[0, 4, 8].map((c) => Math.hypot(e[c], e[c + 1], e[c + 2])));
+}
+
+// The most that any point of a box (its middle and half its size, 6 numbers from `at` on) is moved by one
+// placement against another, both given as a matrix's 16 numbers: how far its middle goes, and each
+// axis's change times half the box's size along it (a shift, and a turn times its reach).
+export function mostMoved(from: ArrayLike<number>, to: ArrayLike<number>, box: ArrayLike<number>, at: number): number {
+  let x = to[12] - from[12], y = to[13] - from[13], z = to[14] - from[14];
+  let turned = 0;
+  for (let c = 0; c < 3; c++) {
+    const dx = to[4 * c] - from[4 * c], dy = to[4 * c + 1] - from[4 * c + 1], dz = to[4 * c + 2] - from[4 * c + 2];
+    const m = box[at + c];
+    x += dx * m;
+    y += dy * m;
+    z += dz * m;
+    turned += Math.sqrt(dx * dx + dy * dy + dz * dz) * box[at + 3 + c];
+  }
+  return Math.sqrt(x * x + y * y + z * z) + turned;
+}
+// A box so given.
+export const middleAndHalf = (box: Box3) => [...box.getCenter(new Vector3()).toArray(), ...box.getSize(new Vector3()).multiplyScalar(0.5).toArray()];
 
 // Whether two parts' shapes (their shrunken meshes and trees of boxes) are within NEAR of each
 // other, b placed relative to a as `bToA` says. Used on the page and beside it (collisionWorker.ts).
@@ -494,9 +626,11 @@ export const keptFileName = (model: string) =>
     .replace(/[^A-Za-z0-9 ._()-]/g, '_');
 
 // The packed file's name for the model `model` (see scripts/pack-models.ts): the model's own, but for a
-// # ? or %, made _. The site's build takes what follows a # or a ? in a file's name for no part of it,
-// and stopped at the 42125 Ferrari 488 GTE AF CORSE #51. The model itself keeps its name.
-export const packedFileName = (model: string) => model.replace(/[#?%]/g, '_');
+// # ? % or &, made _. The site's build takes what follows a # or a ? in a file's name for no part of it,
+// and stopped at the 42125 Ferrari 488 GTE AF CORSE #51. An & is taken for the start of a query's next
+// part once the viewer asks for the file with "?url": with the 42106 Stunt Show Truck & Bike packed, no
+// model opened at all (gate 762's close). The model itself keeps its name.
+export const packedFileName = (model: string) => model.replace(/[#?%&]/g, '_');
 
 // The parts library's release, from LDConfig.ldr's text: its "!LDRAW_ORG ... UPDATE" line.
 export function libraryRelease(ldconfig: string): string {
@@ -777,12 +911,9 @@ export class Collisions {
   private frameOf = new Map<number, number>();
   private framed: Matrix4[] = [];
   private inFrame: (Box3 | undefined)[] = [];
-  // The sides and search trees built for the groups of the last two watches (see watch), each
-  // group's by its parts on each side, with how its parts sat in their bodies' frames then: a group
-  // watched again with the same parts, sitting the same, takes them up rather than building them
-  // again. On the 42100 and the 42082 the first check after Reset built them all afresh, 1.1 to 2.2
-  // s of the first frame of a Play (the frame rate's worst second on 9 of the card's rows).
-  private built = new Map<string, Kept[]>();
+  // Each body's box and search tree since the last watch, made when first asked for (see sideOf).
+  private sides = new Map<number, Side>();
+  private partsOn = new Map<number, number[]>(); // each body's parts, in order
   // The pairs, by number (see pairNumber), not watched though on two bodies: near at the start, or
   // connected (see watch).
   private skip = new Set<number>();
@@ -792,6 +923,12 @@ export class Collisions {
   // radians short of its place as loaded, where its brick p234 meets the frame's pin p231 as built.
   private nearAsLoaded: Set<number> | null = null;
   keepNearAsLoaded = false;
+  // The pairs left out as the mechanism was last read, before any click (see watchAgain).
+  private skipAsRead = new Set<number>();
+  // What was tested until the mechanism is read afresh: the body each part moved with, and the parts that
+  // stopped nothing (see watch's `shifted`).
+  private wholeBefore: number[] | null = null;
+  private ignoredBefore = new Set<number>();
   // For each pair tested for nearness, whether it was near, and how the second part sat relative
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
   // (after a shift, only the parts the shift moved are).
@@ -955,71 +1092,61 @@ export class Collisions {
   // remembers them. `whole`, where given: the body each part moves with, where friction pins that
   // were freed hold bodies fast to each other again (see Kinematics.whole): not tested against each
   // other.
-  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf) {
+  // `only`: just the pairs of these parts, the others left out as they were (see watchAgain).
+  // `shifted`, where a model in use is read afresh: the parts a shift slid. A pair tested until now that
+  // touches is a control at its stop, and stays tested; left out as near, the stop was gone (the 8416's
+  // steering knob p670 went 0.25 radians on through it). Not a pair of the shifted parts, nor one that
+  // overlaps: the stop must never trap the model.
+  // `geared`: the meshes that came or went, as meshedOtherwise gives them. Nor a gear of one of these with a part
+  // of the other gear's body: the 8466's outer steering gear p716, out of its rack at the lock, stands still from then on,
+  // and tested against the rack's pin p703 it held the wheel fast.
+  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
     partMatrices = this.stood(partMatrices);
     bodyOf = this.apart(bodyOf);
     whole = this.apart(whole);
-    // What the groups watched until now have built, kept (see built).
-    const satBefore = this.satNow();
-    const before = new Map<string, Kept[]>();
-    for (const g of this.groups) {
-      if (!g.sideA) continue;
-      before.set(groupKey(g), [{ onA: g.onA, onB: g.onB, sides: { sideA: g.sideA, sideB: g.sideB, tree: g.tree, treeOnA: g.treeOnA }, sat: satBefore }]);
-    }
-    for (const [key, list] of this.built) if (!before.has(key)) before.set(key, list.slice(0, 1));
-    else before.get(key)!.push(list[0]);
-    this.built = before;
     const n = this.shapes.length;
     const joined = new Set([...connected].map((key) => key.split(',').map(Number)).filter(([a, b]) => !this.atObstacle(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     // A part of the model near an obstacle is still stopped by it, unless they were near as loaded: the
     // model may stand at the obstacle where the mechanism is read afresh (a pin freed, a gear shifted),
     // and would go through it from there (see passWhereItOverlaps too).
     const leftOut = (a: number, b: number) => (this.nearAsLoaded && this.atObstacle(a, b) ? this.nearAsLoaded.has(pairNumber(a, b, n)) : this.isNear(a, b, partMatrices));
-    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => leftOut(a, b)).map(([a, b]) => pairNumber(a, b, n)));
+    const asked = (a: number, b: number) => !only || only.has(a) || only.has(b);
+    const [was, skipped, passed] = [this.wholeBefore, this.skip, this.ignoredBefore];
+    const gearedPair = (a: number, b: number) => geared.some(([gear, others]) => (gear === a && others.has(b)) || (gear === b && others.has(a)));
+    const atItsStop = (a: number, b: number) => shifted !== null && was !== null && !shifted.has(a) && !shifted.has(b) && !gearedPair(a, b)
+      && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.overlap(a, b, partMatrices);
+    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b) && !atItsStop(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     this.nearAsLoaded ??= near;
-    this.skip = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
+    if (!only) this.skipAsRead = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
+    this.skip = only ? new Set([...this.skipAsRead, ...near]) : this.skipAsRead;
     this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
     this.clearAt = null; // other groups may stand in contact there
+    [this.wholeBefore, this.ignoredBefore] = [whole, this.ignored];
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
     this.frameOf = new Map();
     for (let i = n - 1; i >= 0; i--) this.frameOf.set(bodyOf[i], i);
     this.framed = partMatrices;
     this.inFrame = [];
-    // A group with the same parts on each side as one built before, each part sitting in its body's
-    // frame exactly as it did then, takes up what was built: its boxes in those frames are the same
-    // to the last bit, and so is the tree made from them, so check answers as with them built afresh.
-    const satNow = this.satNow();
-    // Whether part i sits as it did for an earlier watch, worked out once a part and watch.
-    const sameAs = new Map<Sat, Uint8Array>();
-    const sitsAsIn = (sat: Sat, i: number) => {
-      let known = sameAs.get(sat);
-      if (!known) sameAs.set(sat, (known = new Uint8Array(n)));
-      if (!known[i]) {
-        const [x, y] = [satNow(i), sat(i)];
-        known[i] = x.every((v, k) => v === y[k]) ? 1 : 2;
-      }
-      return known[i] === 1;
-    };
-    const sameList = (x: number[], y: number[]) => x.length === y.length && x.every((v, k) => v === y[k]);
-    for (const g of this.groups) {
-      for (const was of this.built.get(groupKey(g)) ?? []) {
-        if (!sameList(g.onA, was.onA) || !sameList(g.onB, was.onB)) continue;
-        if (!g.onA.every((i) => sitsAsIn(was.sat, i)) || !g.onB.every((i) => sitsAsIn(was.sat, i))) continue;
-        Object.assign(g, was.sides);
-        break;
-      }
-    }
+    this.sides.clear();
+    this.partsOn.clear();
+    bodyOf.forEach((body, i) => {
+      const parts = this.partsOn.get(body);
+      if (parts) parts.push(i);
+      else this.partsOn.set(body, [i]);
+    });
+    this.forgetDistances();
   }
 
-  // How each part sits in its body's frame (see bodyBox) as the frames are now, worked out when
-  // first asked for each part and kept.
-  private satNow(): Sat {
-    const [framed, frameOf, bodyOf] = [this.framed, this.frameOf, this.bodyOf];
-    const sat: Float64Array[] = [];
-    return (i: number) => (sat[i] ??= Float64Array.from(framed[frameOf.get(bodyOf[i])!].clone().invert().multiply(framed[i]).elements));
+  // After a paddle has clicked a pin wheel a step on: the pairs of the wheel's parts (`wheel`) that touch where
+  // they now stand are left out too. The wheel's four pins stand in each other's places, and where
+  // one touched the beam beside the wheel as built, the next one now does: tested, that pair held the 42083's
+  // paddle fast after one click. The wheel's alone: with every pair worked out again, whatever else stood at its
+  // stop as the paddle clicked went on through it (the 42083's drive lever p1257, 0.51 radians and then 0.73).
+  watchAgain(wheel: Set<number>, partMatrices: Matrix4[]) {
+    if (this.last) this.watch(this.last.bodyOf, this.last.connected, partMatrices, this.last.whole, wheel);
   }
 
   // The pairs of parts that turn face to face on one joint, as "a,b" (the lower first), so aren't
@@ -1199,39 +1326,42 @@ export class Collisions {
   // The first pair of watched parts that now overlap, or null if none do: of the groups in order,
   // the first pair, by its first part and then its second, whose boxes meet and whose meshes
   // overlap. A group whose bodies haven't moved against each other since it was last found clear
-  // is passed over. The pairs worth testing are found through each group's tree of boxes in a
-  // body's own frame (made once, see Group), the other body's boxes moved into that frame, so that
+  // is passed over. The pairs worth testing are found through one body's tree of boxes in its
+  // own frame (made once, see Side), the other body's boxes moved into that frame, so that
   // no box is made anew for a part that can't meet the other body (decision 379's step 4: on the
   // 42100 the boxes and pairs took over half a function's check, the meshes' own test 2%). A pair
   // the search leaves out has boxes apart in that frame, so its meshes can't overlap: the answer is
-  // the one every pair tested in order gives.
-  // A group's two sides' boxes and the search tree of the larger, built once, from the bodies'
-  // boxes in their frames as watch took them (so the same whenever they are built).
-  private sidesOf(group: Group) {
-    if (group.sideA) return;
-    group.sideA = new Box3();
-    group.sideB = new Box3();
-    for (const a of group.onA) group.sideA.union(this.bodyBox(a));
-    for (const b of group.onB) group.sideB.union(this.bodyBox(b));
-    group.treeOnA = group.onA.length >= group.onB.length;
-    const side = group.treeOnA ? group.onA : group.onB;
-    group.tree = new BoxTree(side, side.map((i) => this.bodyBox(i)));
+  // the one every pair tested in order gives. (A body's tree holds parts whose pair with the one asked
+  // for isn't watched: those are left out by `skip`, as the parts that come before it are.)
+  // A body's box, from its parts' boxes in its frame as watch took them (so the same whenever it is made).
+  private sideOf(body: number): Side {
+    let side = this.sides.get(body);
+    if (!side) {
+      side = { parts: this.partsOn.get(body)!, box: new Box3(), tree: null };
+      for (const i of side.parts) side.box.union(this.bodyBox(i));
+      this.sides.set(body, side);
+    }
+    return side;
+  }
+  private treeOf(side: Side): BoxTree {
+    return (side.tree ??= new BoxTree(side.parts, side.parts.map((i) => this.bodyBox(i))));
   }
 
-  // Builds what check builds when first asked (each group's sides and search tree, see sidesOf),
-  // for up to `budget` ms: whether all is built. The page calls it in its idle time once the
-  // pairs to watch are known, so that the first drag's first step does not pay for it (0.1 to 1.1
-  // s on the large models, decision 640). Nothing it builds differs from what check would build.
-  // `first`: a body whose groups are built before the others (the one under the pointer, which the
-  // press most likely to come will drag).
+  // Builds what check builds when first asked (each body's box and search tree, see sideOf), for up to
+  // `budget` ms: whether all is built. The page calls it in its idle time once the pairs to watch are
+  // known, so that the first drag's first step does not pay for it (decision 640). Nothing it builds
+  // differs from what check would build. `first`: a body built before the others (the one under the
+  // pointer, which the press most likely to come will drag).
   prepare(budget: number, first = -1): boolean {
     if (this.waiting) return false;
     const end = performance.now() + budget;
-    const mine = (g: Group) => this.bodyOf[g.a] === first || this.bodyOf[g.b] === first;
-    for (const group of first >= 0 ? [...this.groups.filter(mine), ...this.groups.filter((g) => !mine(g))] : this.groups) {
-      if (group.sideA) continue;
-      if (performance.now() > end) return false;
-      this.sidesOf(group);
+    const bodies = [...this.partsOn.keys()];
+    let some = false; // at least one is built each time, however little the budget
+    for (const body of this.partsOn.has(first) ? [first, ...bodies] : bodies) {
+      if (this.sides.get(body)?.tree) continue;
+      if (some && performance.now() > end) return false;
+      this.treeOf(this.sideOf(body));
+      some = true;
     }
     return true;
   }
@@ -1240,6 +1370,108 @@ export class Collisions {
   // turned round; and how many groups' relative places checks have worked out.
   private clearAt: Map<number, Matrix4> | null = null;
   placed = 0;
+
+  // The clear distances kept (Erik's word of 26 December 2026, after a look at Kinebrick Studio's code):
+  // what a check finds apart is passed over until it may have moved that far.
+  //
+  // For a group, how far apart its two sides' boxes were. Until its two bodies may have gone that far
+  // against each other no part of one can meet a part of the other, and passing it over takes two sums and
+  // a comparison; working out how the two sit to each other and testing their boxes was three quarters of
+  // a check (on the 42100 with a track spinning, 6,275 groups a step, the boxes of 71 of them meeting).
+  // How far a body has gone (`went`, in LDU, by its place in `bodies`): at each check that finds nothing
+  // in contact, the most that any point of its parts can have moved since the one before is added (see
+  // goneSince). It is measured against the motion that most bodies made, which changes no distance between
+  // them: a car's chassis rolling along uses nothing up. Two bodies' distance shrinks by no more than
+  // their two sums grow. `until`: the two sums together at which a group must be looked at again, by its
+  // place in `groups`; -Infinity where its boxes met.
+  //
+  // For two parts whose boxes meet, how far apart their shapes were at least (see apartAtLeast), and how
+  // the second sat to the first then (`clear`, by the pair's number): while no point of the second can
+  // have moved that far from where it was then, the first's coordinates being held, the shapes don't meet.
+  //
+  // The answers are those of a check that passes nothing over (tests/clear-distance.test.ts, and
+  // scripts/perf/clear-distance.ts over the sets' functions). `keepDistances` false leaves both out, for
+  // that comparison.
+  keepDistances = true;
+  private bodies: number[] = [];
+  private went = new Float64Array(0);
+  private until = new Float64Array(0);
+  // Each group's two bodies, by their places in `bodies`.
+  private sideOfA = new Int32Array(0);
+  private sideOfB = new Int32Array(0);
+  // The box round all of each body's parts, in its frame (see middleAndHalf), NaN for a body with no
+  // shape; and its frame's leastStretch.
+  private reach = new Float64Array(0);
+  private stretch = new Float64Array(0);
+  // Where each body stood at the last check that found nothing in contact (see clearAt, its inverse).
+  private stoodClear: Matrix4[] = [];
+  private clear = new Map<number, { apart: number; sat: ArrayLike<number> }>();
+  // Each part's box (see middleAndHalf) once asked for.
+  private boxNumbers: (number[] | undefined)[] = [];
+
+  // Makes what is kept for the groups afresh, for those just worked out (see watch): nothing known yet.
+  // (Two parts' shapes are as far apart however the mechanism is read, so what is kept of them stays.)
+  private forgetDistances() {
+    this.bodies = [...this.frameOf.keys()];
+    const at = new Map(this.bodies.map((b, k) => [b, k]));
+    this.went = new Float64Array(this.bodies.length);
+    this.until = new Float64Array(this.groups.length).fill(-Infinity);
+    this.sideOfA = Int32Array.from(this.groups, (g) => at.get(this.bodyOf[g.a])!);
+    this.sideOfB = Int32Array.from(this.groups, (g) => at.get(this.bodyOf[g.b])!);
+    this.reach = new Float64Array(0);
+    this.stoodClear = [];
+  }
+
+  private measureReach() {
+    const boxes = this.bodies.map(() => new Box3());
+    const at = new Map(this.bodies.map((b, k) => [b, k]));
+    for (let i = 0; i < this.shapes.length; i++) boxes[at.get(this.bodyOf[i])!].union(this.bodyBox(i));
+    this.reach = Float64Array.from(boxes.flatMap((box) => (box.isEmpty() ? new Array<number>(6).fill(NaN) : middleAndHalf(box))));
+    this.stretch = Float64Array.from(this.bodies, (b) => leastStretch(this.framed[this.frameOf.get(b)!]));
+  }
+
+  // How far each body has gone in all, were `partMatrices` a check that found nothing in contact: what
+  // it had gone by the last such check, and the most any point of its parts can have moved since against
+  // the motion most bodies made.
+  private goneSince(partMatrices: Matrix4[], together: Map<number, number>): Float64Array<ArrayBuffer> {
+    if (!this.reach.length) this.measureReach();
+    const counts: number[] = [];
+    for (const k of together.values()) counts[k] = (counts[k] ?? 0) + 1;
+    let most = 0;
+    for (let k = 1; k < counts.length; k++) if (counts[k] > counts[most]) most = k;
+    const one = this.bodies.findIndex((b) => together.get(b) === most);
+    const shared = partMatrices[this.frameOf.get(this.bodies[one])!].clone().multiply(this.clearAt!.get(this.bodies[one])!);
+    const carried = new Matrix4();
+    const gone = this.went.slice();
+    for (let k = 0; k < gone.length; k++) {
+      if (k === one || Number.isNaN(this.reach[6 * k])) continue;
+      gone[k] += mostMoved(carried.multiplyMatrices(shared, this.stoodClear[k]).elements, partMatrices[this.frameOf.get(this.bodies[k])!].elements, this.reach, 6 * k);
+    }
+    return gone;
+  }
+
+  // Whether two parts' shapes can't meet, by how far apart they were and how little the second has moved
+  // against the first since, or by how far apart they are now, kept then; `bToA`: how the second sits.
+  private standApart(a: number, b: number, key: number, bToA: Matrix4): boolean {
+    const kept = this.clear.get(key);
+    const box = (this.boxNumbers[b] ??= middleAndHalf(this.shapes[b].box));
+    if (kept && mostMoved(kept.sat, bToA.elements, box, 0) < kept.apart) return true;
+    let apart = LOOK;
+    for (const ma of this.shapes[a].meshes) {
+      const stretch = leastStretch(ma.matrix);
+      if (!stretch) return false;
+      const toMesh = ma.matrix.clone().invert().multiply(bToA);
+      for (const mb of this.shapes[b].meshes) {
+        apart = Math.min(apart, stretch * apartAtLeast(plainTree(ma.bvh), plainTree(mb.bvh), toMesh.clone().multiply(mb.matrix).elements, apart / stretch));
+        if (!apart) {
+          this.clear.delete(key);
+          return false;
+        }
+      }
+    }
+    this.clear.set(key, { apart: apart - APART_SLACK, sat: bToA.elements });
+    return apart > APART_SLACK;
+  }
 
   // Which bodies have moved together since a check last found nothing in contact: a number for each,
   // the same for two that made the same movement (to TOGETHER). How such two sit to each other hasn't
@@ -1266,34 +1498,52 @@ export class Collisions {
     partMatrices = this.stood(partMatrices, movedBy);
     const passes = (i: number) => this.ignored.has(i) && !this.obstacles.has(i);
     const together = this.movedTogether(partMatrices);
+    const gone = this.keepDistances && together && this.groups.length ? this.goneSince(partMatrices, together) : null;
+    const { until, sideOfA, sideOfB } = this;
+    // The groups found with their boxes apart here, and by how much.
+    const parted: number[] = [];
+    const by: number[] = [];
     // Each part's box in model coordinates, worked out when first needed.
     const boxes: (Box3 | undefined)[] = [];
     const boxOf = (i: number) => (boxes[i] ??= this.shapes[i].box.clone().applyMatrix4(partMatrices[i]));
+    const inverses: (Matrix4 | undefined)[] = [];
+    const inverseOf = (i: number) => (inverses[i] ??= partMatrices[i].clone().invert());
     const n = this.shapes.length;
     const found: number[] = [];
-    for (const group of this.groups) {
+    let hit: [number, number] | null = null;
+    search: for (let g = 0; g < this.groups.length; g++) {
+      if (gone && gone[sideOfA[g]] + gone[sideOfB[g]] < until[g]) continue;
+      const group = this.groups[g];
       if (together && group.lastClear && together.get(this.bodyOf[group.a]) === together.get(this.bodyOf[group.b])) continue;
       this.placed++;
       let brushed = false; // whether a pair let by overlaps here
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
-      this.sidesOf(group);
+      const [onA, onB] = [this.sideOf(this.bodyOf[group.a]), this.sideOf(this.bodyOf[group.b])];
       // B's frame -> A's frame, from the two bodies' frames as placed now.
       const frameA = partMatrices[this.frameOf.get(this.bodyOf[group.a])!];
       const frameB = partMatrices[this.frameOf.get(this.bodyOf[group.b])!];
       const bToA = frameA.clone().invert().multiply(frameB);
-      if (group.sideB!.clone().applyMatrix4(bToA).intersectsBox(group.sideA!)) {
+      const sideB = onB.box.clone().applyMatrix4(bToA);
+      if (!sideB.intersectsBox(onA.box)) {
+        parted.push(g);
+        by.push(boxesApart(sideB, onA.box));
+      } else {
+        until[g] = -Infinity;
         // The pairs whose boxes meet in the tree's frame, as numbers a * n + b.
         found.length = 0;
-        const toTree = group.treeOnA ? bToA : bToA.clone().invert();
+        // The larger side's tree is asked for each part watched on the other.
+        const treeOnA = group.onA.length >= group.onB.length;
+        const tree = this.treeOf(treeOnA ? onA : onB);
+        const toTree = treeOnA ? bToA : bToA.clone().invert();
         const met: number[] = [];
-        for (const q of group.treeOnA ? group.onB : group.onA) {
+        for (const q of treeOnA ? group.onB : group.onA) {
           const box = this.bodyBox(q);
           if (box.isEmpty()) continue;
           met.length = 0;
-          group.tree!.query(box.clone().applyMatrix4(toTree), met);
+          tree.query(box.clone().applyMatrix4(toTree), met);
           for (const t of met) {
-            const [a, b] = group.treeOnA ? [t, q] : [q, t];
+            const [a, b] = treeOnA ? [t, q] : [q, t];
             if (b <= a || this.skip.has(a * n + b) || this.round.get(a * n + b) || passes(a) || passes(b)) continue;
             found.push(a * n + b);
           }
@@ -1302,15 +1552,52 @@ export class Collisions {
         for (const key of found) {
           const a = Math.floor(key / n);
           const b = key % n;
-          if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
-          if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
-          else if (!this.goesRound(a, b)) return [a, b];
+          if (!boxOf(a).intersectsBox(boxOf(b))) continue;
+          if (this.keepDistances && this.standApart(a, b, key, inverseOf(a).clone().multiply(partMatrices[b]))) continue;
+          if (!this.overlap(a, b, partMatrices)) continue;
+          // Flush, they touch as good as anywhere near here, so the bodies are not taken for clear of each other.
+          if (!this.deeperThan(this.letBy.has(key) ? GRAZE_DEEP : FLUSH, a, b, partMatrices)) brushed = true;
+          else if (!this.goesRound(a, b)) {
+            hit = [a, b];
+            break search;
+          }
         }
       }
       group.lastClear = brushed ? null : relative;
     }
-    this.clearAt = new Map([...this.frameOf].map(([body, part]) => [body, partMatrices[part].clone().invert()]));
-    return null;
+    if (!hit) {
+      // (A body that hasn't moved since the last keeps what was worked out for it.)
+      const [was, stood] = [this.clearAt, this.stoodClear];
+      this.clearAt = new Map();
+      this.stoodClear = [];
+      let k = 0;
+      for (const [body, part] of this.frameOf) {
+        const now = partMatrices[part];
+        const still = was !== null && stood[k] !== undefined && stood[k].equals(now);
+        this.clearAt.set(body, still ? was.get(body)! : now.clone().invert());
+        this.stoodClear.push(still ? stood[k] : now.clone());
+        k++;
+      }
+      if (gone) this.went = gone;
+    }
+    if (this.keepDistances) this.keepApart(parted, by, hit ? gone : this.went, hit !== null);
+    return hit;
+  }
+
+  // Keeps how far apart the boxes of these groups are, as the sum at which each must be looked at again
+  // (see until). `gone`: how far each body had gone where they were found so. After a check that found a
+  // contact, what the bodies have gone is next measured from where they stood before it, so what they had
+  // gone from there comes off twice: once as gone, and once for the way back.
+  private keepApart(groups: number[], by: number[], gone: Float64Array<ArrayBuffer> | null, turnedBack: boolean) {
+    if (!gone || !groups.length) return; // no check has found the model clear yet: nothing to measure from
+    if (!this.reach.length) this.measureReach();
+    groups.forEach((g, k) => {
+      const [a, b] = [this.sideOfA[g], this.sideOfB[g]];
+      const at = gone[a] + gone[b];
+      const left = by[k] * this.stretch[a] - APART_SLACK;
+      const until = turnedBack ? 2 * (this.went[a] + this.went[b]) - at + left : at + left;
+      this.until[g] = Number.isNaN(until) ? -Infinity : until;
+    });
   }
 
   // What a turn asks to tell a contact it only brushes from one that stops it (see Kinematics.brushesPast):
@@ -1318,7 +1605,7 @@ export class Collisions {
   // let by that have come clear. `now` places the parts, `movedBy` as in check.
   grazes(now: () => Matrix4[], movedBy: () => Vector3 | null): Omit<Grazes, 'stands'> {
     const n = this.shapes.length;
-    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at);
+    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at) && this.deeperThan(FLUSH, a, b, at);
     return {
       let: (a, b) => void this.letBy.add(pairNumber(a, b, n)),
       hold: (a, b) => void this.letBy.delete(pairNumber(a, b, n)),
@@ -1393,19 +1680,43 @@ export class Collisions {
   }
 
   // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the
-  // second moved that far along either part's own axes, either way.
+  // second moved that far along either part's own axes, either way. The two triangles last found to cross are
+  // tried first: where they still do, the parts overlap there too, and need not be searched (each search 30 to
+  // 60 microseconds, twelve for each contact that stops a step).
   private deeperThan(by: number, a: number, b: number, partMatrices: Matrix4[]): boolean {
-    for (const m of [partMatrices[a], partMatrices[b]]) {
+    const [placeA, placeB] = [partMatrices[a], partMatrices[b]];
+    const known = this.crossing?.placeA === placeA && this.crossing.placeB === placeB ? [this.crossing] : [];
+    for (const m of [placeA, placeB]) {
       for (let k = 0; k < 3; k++) {
         const along = new Vector3().setFromMatrixColumn(m, k).setLength(by);
         for (const d of [along, along.clone().negate()]) {
+          if (known.some((c) => this.crossesMoved(c, d))) continue;
           const moved = partMatrices.slice();
-          moved[b] = new Matrix4().makeTranslation(d).multiply(partMatrices[b]);
+          moved[b] = new Matrix4().makeTranslation(d).multiply(placeB);
           if (!this.overlap(a, b, moved)) return false;
+          const found = this.crossing!;
+          const back = found.toMesh(d).negate();
+          for (const corner of found.ofB) corner.add(back);
+          known.push(found);
         }
       }
     }
     return true;
+  }
+
+  // The two triangles that the last overlap was found by.
+  private crossing: Crossing | null = null;
+  private triangles = [new ExtendedTriangle(), new ExtendedTriangle()];
+  // Whether two such triangles cross with the second part moved by `d`.
+  private crossesMoved(crossing: Crossing, d: Vector3): boolean {
+    const by = crossing.toMesh(d);
+    const [ofB, ofA] = this.triangles;
+    (['a', 'b', 'c'] as const).forEach((corner, i) => {
+      ofB[corner].addVectors(crossing.ofB[i], by);
+      ofA[corner].copy(crossing.ofA[i]);
+    });
+    ofB.needsUpdate = ofA.needsUpdate = true;
+    return ofB.intersectsTriangle(ofA);
   }
 
   // Whether two parts' meshes overlap, placed as `partMatrices` says.
@@ -1418,11 +1729,39 @@ export class Collisions {
       for (const mb of this.shapes[b].meshes) {
         // mb's mesh -> b's part -> a's part -> ma's mesh
         const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
-        if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;
+        if (!ma.bvh.intersectsGeometry(mb.geometry, toA)) continue;
+        // (Each mesh has its tree, so the library hands b's triangle over first, in the frame of a's mesh.)
+        const [ofB, ofA] = lastCrossed!.map((t) => [t.a.clone(), t.b.clone(), t.c.clone()]);
+        const turned = new Matrix4().multiplyMatrices(partMatrices[a], ma.matrix).setPosition(0, 0, 0).invert();
+        this.crossing = { placeA: partMatrices[a], placeB: partMatrices[b], ofA, ofB, toMesh: (d) => d.clone().applyMatrix4(turned) };
+        return true;
       }
     }
     return false;
   }
+}
+
+// Two triangles of two parts that cross (see Collisions.overlap): their corners in the frame of the first part's
+// mesh, where the two parts were, and a shift of the model's frame in that frame.
+interface Crossing {
+  placeA: Matrix4;
+  placeB: Matrix4;
+  ofA: Vector3[];
+  ofB: Vector3[];
+  toMesh: (d: Vector3) => Vector3;
+}
+
+// How far out two shapes' distance is looked for (see standApart), in LDU, and how much is taken off every
+// distance kept for the rounding of what it is worked out from.
+const LOOK = 20;
+const APART_SLACK = 1e-3;
+
+// How far apart two boxes that don't meet are.
+function boxesApart(a: Box3, b: Box3): number {
+  const x = Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x);
+  const y = Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y);
+  const z = Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z);
+  return Math.sqrt(x * x + y * y + z * z);
 }
 
 // For each part of a body that turns on one joint only: the other parts of that body that a turn about

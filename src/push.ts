@@ -5,7 +5,7 @@
 
 import { Vector2, Vector3 } from 'three';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
-import { Drag, Kinematics } from './kinematics.ts';
+import { Drag, Kinematics, LEAST_SLIDE_STEP } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
@@ -71,11 +71,15 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
     const v = kin.pointVelocity(m, body, g);
     if (v.length() > dir.length()) dir.copy(v);
   }
-  // In a drag of its own, that has the point's body for its grabbed one, as the push will have.
+  // In a drag of its own, that has the point's body for its grabbed one, as the push will have, and holds what
+  // the push holds by now: asked again once those are chosen (see holdForPush), a way that goes only without
+  // them, or tears the loops under them, is none.
   const drag = kin.drag;
   const joint = kin.parentLink(body)?.joint;
   kin.drag = new Drag(drag.together);
   [kin.drag.cut, kin.drag.pushCut, kin.drag.springs] = [drag.cut, true, drag.springs];
+  const { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo } = drag.copy();
+  Object.assign(kin.drag, { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo });
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
   try {
@@ -149,7 +153,14 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparin
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const directions = sparing ? sparingDirections(kin, body, now()) : pushDirections(kin, body, now());
-  if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  if (directions === 0) return 0;
+  kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  // The holds chosen can still leave the point no way to go, where a rank lies at the cut: a hold that only
+  // repeats what is still already, or the model asked about where it stands rather than near the origin, tips
+  // it. The 7745's car p188, dragged round a curve, stopped so after 219 LDU, its last way to go cut off by a
+  // row 1 to 2 times RANK_TOLERANCE. Asked again, the push goes by a coarser cut there, as one that starts
+  // locked does.
+  pushDirections(kin, body, now());
   return directions;
 }
 
@@ -201,6 +212,11 @@ export function waysOnFrame(kin: Kinematics, body: number, g: Vector3): Vector3[
 // `aim`: another joint to follow round instead of the body's own, for a push that works on the
 // aim joint (see aimJoint).
 export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): Vector3 | null {
+  return onJoint(kin, body, g, aim)?.way ?? null;
+}
+
+// The same, with the motion of the whole mechanism that carries it.
+function onJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): { way: Vector3; motion: number[] } | null {
   const joint = aim ?? kin.parentLink(body)?.joint;
   if (joint === undefined) return null;
   // An exact motion only: a play motion (see Kinematics.loopPlay) is a drag's last resort, not a
@@ -210,7 +226,70 @@ export function wayOnJoint(kin: Kinematics, body: number, g: Vector3, aim?: numb
   // Against the frame (body 0), or what the main model stands on (decision 717).
   const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
   const v = kin.pointVelocity(motion, body, g).sub(kin.pointVelocity(motion, against, g));
-  return v.length() < 1e-6 ? null : v.normalize();
+  return v.length() < 1e-6 ? null : { way: v.normalize(), motion };
+}
+
+// Where a push is going: the way of its point (a unit vector), and the motion of the whole mechanism that
+// carries it that way, once a step has been aimed (see goOnJoint).
+export interface Going {
+  dir: Vector3;
+  motion?: number[];
+}
+
+// Aims a push's next step the way the point `g` goes as its joint turns (see wayOnJoint), on from the step
+// before; where that gives no way, it goes on as it went. Which of the two ways goes on is told by all that
+// moves, and not by the point: the 42056 Porsche's rear wing, pushed along its linkage, carries the grabbed
+// point round a bend so tight that it goes back within a step while the wing swings on, and told by the point
+// the push took the wing back into its stop.
+export function goOnJoint(kin: Kinematics, body: number, g: Vector3, going: Going, aim?: number): void {
+  const next = onJoint(kin, body, g, aim);
+  if (!next) return;
+  const { way, motion } = next;
+  const on = going.motion?.length === motion.length ? dot(motion, going.motion) : way.dot(going.dir);
+  going.dir.copy(on >= 0 ? way : way.negate());
+  going.motion = on >= 0 ? [...motion] : motion.map((x) => -x);
+}
+
+// Turns a push round.
+export function turnRound(going: Going): void {
+  going.dir.negate();
+  going.motion = going.motion?.map((x) => -x);
+}
+
+// Where the point pushed goes less than this for each radian of the joint it is pushed on (LDU), it has no lever on
+// the joint, and a push that finds no step turns the joint instead (see pushOn). Less than any part is grabbed with:
+// by its middle only where that goes a tenth as fast as a point PUSH_GRAB from it (see grabOffAxle), so about 1.
+const NO_LEVER = 1;
+// By how much, in radians: a drag's step (MAX_TURN_STEP in kinematics.ts at the usual length), the most that a turn
+// takes without looking again whether the parts may stand. The wing's point has a lever again after one.
+const PAST_NO_LEVER = 0.035;
+
+// A push's next step, aimed (see goOnJoint) and taken (see pushAsFarAs). Where it is stuck because the point
+// hardly goes there while the joint turns, no push of the point takes the joint on, and the joint is turned by
+// one step, the way the push went: the 42056 Porsche's rear wing, pushed by a point its linkage carries to a
+// cusp at -0.96 radians, went past or jammed there by where its steps happened to fall.
+// Not where the push ran into something; and the turn's step is refused like any other where the parts may not
+// stand after it, so no push goes past a stop by it.
+export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+  const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+  goOnJoint(kin, body, now(), going, aim);
+  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed);
+  if (pushed.how !== 'stuck' || pushed.went > 0) return pushed;
+  const joint = aim ?? kin.parentLink(body)?.joint;
+  if (joint === undefined || !going.motion || kin.mech.joints[joint].kind !== 'revolute') return pushed;
+  const from = now();
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  const speed = kin.pointVelocity(going.motion, body, from).sub(kin.pointVelocity(going.motion, against, from)).length();
+  const rate = kin.jointRate(going.motion, joint);
+  if (speed >= NO_LEVER * Math.abs(rate)) return pushed;
+  let refused = false;
+  const turned = kin.turnJoint(joint, Math.sign(rate) * PAST_NO_LEVER, () => {
+    if (allowed()) return true;
+    refused = true;
+    return false;
+  });
+  if (Math.abs(turned) < 1e-6) return { how: refused ? 'blocked' : 'stuck', went: 0 };
+  return { how: refused ? 'blocked' : 'moved', went: Math.max(1e-3, now().distanceTo(from)) };
 }
 
 // How far from a part's middle a card row's push may grab it instead (LDU), as the check's GRAB.
@@ -227,21 +306,47 @@ export const PUSH_GRAB = 10;
 // turn, or where it moves none of the points. `middle` and the grab are in the model's
 // coordinates, where the part now is.
 export function grabOffAxle(kin: Kinematics, body: number, middle: Vector3, axes: Vector3[]): { grab: Vector3; dir: Vector3 } | null {
+  const best = fastestPoint(kin, body, pointsRound(middle, axes));
+  if (!best || kin.pointVelocity(best.motion, body, middle).length() >= 0.1 * best.speed) return null;
+  return { grab: best.grab, dir: best.dir };
+}
+
+// The same row's grab where no push from the part's middle moves it: just as the check has it, of the
+// part's own origin and the six points round it. The 42111's axle (p0 92910, function 6) has a ball on
+// its end: its box's middle lies 49 LDU from the ball's centre, where every push was stuck, and
+// pushed 10 LDU from that centre the axle swings.
+export function grabRoundOrigin(kin: Kinematics, body: number, origin: Vector3, axes: Vector3[]): { grab: Vector3; dir: Vector3 } | null {
+  return fastestPoint(kin, body, [origin, ...pointsRound(origin, axes)]);
+}
+
+// The six points PUSH_GRAB from `point` along the axes, each way.
+function pointsRound(point: Vector3, axes: Vector3[]): Vector3[] {
+  return axes.flatMap((axis) => [1, -1].map((way) => point.clone().addScaledVector(axis, way * PUSH_GRAB)));
+}
+
+// The point that goes fastest as the body's own joint turns, how fast and which way, and that motion.
+// Null where the joint can't turn, or moves none of the points.
+function fastestPoint(kin: Kinematics, body: number, points: Vector3[]) {
   const joint = kin.parentLink(body)?.joint;
-  if (joint === undefined) return null;
-  const motion = kin.jointMotion(joint, false);
+  const motion = joint === undefined ? null : kin.jointMotion(joint, false);
   if (!motion) return null;
   let grab: Vector3 | null = null;
   let fastest = new Vector3();
-  for (const axis of axes) {
-    for (const way of [1, -1]) {
-      const point = middle.clone().addScaledVector(axis, way * PUSH_GRAB);
-      const v = kin.pointVelocity(motion, body, point);
-      if (v.length() > Math.max(fastest.length(), 1e-6) + 1e-9) [grab, fastest] = [point, v];
-    }
+  for (const point of points) {
+    const v = kin.pointVelocity(motion, body, point);
+    if (v.length() > Math.max(fastest.length(), 1e-6) + 1e-9) [grab, fastest] = [point, v];
   }
-  if (!grab || kin.pointVelocity(motion, body, middle).length() >= 0.1 * fastest.length()) return null;
-  return { grab, dir: fastest.normalize() };
+  return grab && { grab, speed: fastest.length(), dir: fastest.normalize(), motion };
+}
+
+// The slide a part on no joint of its own goes along: its body's one slide, where hinges are its only
+// other joints. -1 if it has none. The check pushes such a control along its slide (slideOf in
+// scripts/check-functions.ts), and so does the sweep (handWays in scripts/drags/sweep.ts).
+export function ownSlide(kin: Kinematics, body: number): number {
+  if (kin.frames.includes(body) || kin.parentLink(body)) return -1;
+  const own = kin.mech.joints.flatMap((j, k) => (j.bodyA === body || j.bodyB === body ? [k] : []));
+  const slides = own.filter((k) => kin.mech.joints[k].kind === 'slide');
+  return slides.length === 1 && own.every((k) => k === slides[0] || kin.mech.joints[k].kind === 'revolute') ? slides[0] : -1;
 }
 
 // The joints between a body and what its model stands on (see Kinematics.standingBody), nearest the
@@ -524,8 +629,9 @@ export function beforeStep(kin: Kinematics): BeforeStep {
 // moves the whole model, by the body it stands on: the 42077 pushed by its chassis then went on down onto its shock
 // absorbers, 27 LDU, and stuck on the way back 18 LDU from home. Null too where a shock absorber is what ends the step:
 // that is an end the hand feels, not play to take up. Brought to it, the 8110's axle (p951) went on sideways, and as
-// the springs came back and that did not, it ended 19 LDU from home, another part 82.
-export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
+// the springs came back and that did not, it ended 19 LDU from home, another part 82. With `atSpring`, only where one
+// ends it: a push goes to that end, and no further (see pushAsFarAs).
+export function shareToEnd(kin: Kinematics, before: BeforeStep, atSpring = false): number | null {
   let share: number | null = null;
   let sprung = false;
   const stands = kin.poses[kin.standingBody(0)].elements;
@@ -539,7 +645,7 @@ export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
     share = Math.min(share ?? 1, Math.max(0, room / went));
     sprung ||= j.spring !== undefined;
   });
-  return sprung ? null : share;
+  return sprung === atSpring ? share : null;
 }
 
 // A push's step that an end of a slide's travel refused, taken again as long as brings the slide to that end: it
@@ -556,4 +662,38 @@ export function stepToEnd(share: number, take: (share: number) => number | null)
     length *= left;
   }
   return false;
+}
+
+// A push's step that ends where something stops it, not up to a whole step short of it (step 2 of the stepping join,
+// decision 772): the step whole where it may stand; refused by the end of a slide's travel, as far as that end, from
+// which the next step goes on with the slide held (see stepToEnd), but for a shock absorber's end, where the push ends
+// too; refused otherwise, closed on by halves, each half the last whether it stood or not, so that the point never goes
+// past the step that was refused. Halved and then gone on with in small steps, a push went on past its stop another way
+// (the 8002's back leg by 0.15 rad).
+// Returns how far the point was pushed, and how it ended: 'moved' where the next step may go on.
+export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+  const before = beforeStep(kin);
+  // The share of the step refused last that brings a slide to its end, a shock absorber's or another's.
+  let toEnd = 0;
+  let toSpring = 0;
+  const take = (length: number) => {
+    [toEnd, toSpring] = [0, 0];
+    return pushStep(kin, body, grab, dir, length, () => {
+      if (allowed()) return true;
+      if (kin.atLimit() !== null) [toEnd, toSpring] = [shareToEnd(kin, before) ?? 0, shareToEnd(kin, before, true) ?? 0];
+      return false;
+    });
+  };
+  const how = take(step);
+  if (how !== 'blocked') return { how, went: how === 'moved' ? step : 0 };
+  let went = 0;
+  const atSpring = toSpring > 0;
+  const there = stepToEnd(atSpring ? toSpring : toEnd, (share) => {
+    if (take(share * step) !== 'moved') return atSpring ? toSpring : toEnd;
+    went = share * step;
+    return null;
+  });
+  if (there) return { how: atSpring ? 'blocked' : 'moved', went };
+  for (let half = step / 2; 2 * half > LEAST_SLIDE_STEP * (1 + 1e-6); half /= 2) if (take(half) === 'moved') went += half;
+  return { how, went };
 }
