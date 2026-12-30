@@ -45,13 +45,16 @@ export const UNTESTED_PAIRS_COUNT_GREEN = false;
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them. `beside`: what else
 // ran on the machine meanwhile (scripts/beside.ts), in records from 27 December 2026 on; nothing is judged by it yet.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number; beside?: Beside };
+// Where a row's figures were taken, if not with the whole of its record: a gate that shares its runs with the test runners
+// plays only some rows on this Mac, and leaves the others as they are stored (takeRows in scripts/runner/viewer.ts).
+export type From = { commit: string; date: string; machine: string };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
-export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
+export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is the better of two plays from Reset; in records from gate 762 on.
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -131,6 +134,26 @@ export const framesOf = (...all: (Frames | undefined)[]): [number, number, numbe
   return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
 
+// When and at which commit a row's figures were taken: the row's own word, else its record's.
+type Taken = { commit?: string; date?: string };
+export const takenAt = (record: Taken, row: { from?: From }): [string, string] => [(row.from?.date ?? record.date ?? '').slice(0, 10), row.from?.commit ?? record.commit ?? ''];
+
+// A set's frame figures by where they were taken, the newest first, as [date, commit, how many]. Figures of an earlier
+// gate count for green as they stand: a runner found their rows unchanged since. This is what shows that they are older.
+export function figuresFrom(sweep: Swept | null, panel: Played | null): [string, string, number][] {
+  const found = new Map<string, [string, string, number]>();
+  const add = (record: Taken, row: { from?: From }) => {
+    const [date, commit] = takenAt(record, row);
+    const one = found.get(`${date} ${commit}`) ?? [date, commit, 0];
+    one[2]++;
+    found.set(`${date} ${commit}`, one);
+  };
+  for (const f of sweep?.functions ?? []) if (f.fps) add(sweep!, f);
+  if (sweep?.roll && 'worst' in sweep.roll) add(sweep, sweep.roll);
+  for (const f of panel?.functions ?? []) if (f.fps && f.verdict?.startsWith('plays')) add(panel!, f);
+  return [...found.values()].sort((a, b) => b[0].localeCompare(a[0]) || b[2] - a[2]);
+}
+
 // The functions that count and work in the check, but that the viewer's records don't prove (the orchestrator,
 // 24 December 2026), one line for each: `never shown` where the sweep has no "shown" of it (a function
 // that began to work after the last sweep: the 956's gear lever), `no frame figure` where it was shown
@@ -174,6 +197,8 @@ export type Status = {
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
   // Whether anything of it has frame figures.
   measured: boolean;
+  // Where its frame figures were taken (see figuresFrom).
+  figures: [string, string, number][];
   // Why it fails the menu's test (see menuFaults); null where it passes or the test was not asked.
   menu: string[] | null;
   // Why it fails the locomotion gate (see locomotionFaults); null where it passes, doesn't apply or
@@ -232,7 +257,7 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const playWhy = playFaults(record, panel, springsCount);
   const heldBack = unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);

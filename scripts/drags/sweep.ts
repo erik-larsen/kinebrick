@@ -57,7 +57,7 @@
 //   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
 //   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the
 //      wait is on by default, and part of the mode).
-//   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
+//   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>" (or "<set> roll"); KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 //   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record's mode as `viewer` (in the mode guard). Never with records in data/viewer: give KB_SWEEP_OUT too.
 // The frame measure (the orchestrator's ruling of 2026-12-10, Erik's bar of 10 frames a second, the
@@ -430,8 +430,9 @@ async function sweepSet(set: string) {
     if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, ${letGo.limited} let-gos cut off by the next stroke or the end of the wait (the page may have been idle: no sign of slow work)` : ''}; load ${fps?.load ?? '-'}`);
   }
   for (const v of viewers.values()) await v.close();
-  // The roll (see rollMeasure), for a whole sweep of the set: not with --a, the quiet pass, or KB_SWEEP_ONLY.
-  if (!aOnly && !quiet && !only) {
+  // The roll (see rollMeasure), for a whole sweep of the set: not with --a or the quiet pass, and with KB_SWEEP_ONLY
+  // only where that names it ("<set> roll").
+  if (!aOnly && !quiet && (!only || only.has(`${set} roll`))) {
     progress(`${set} roll`);
     out.roll = await rollMeasure(model).catch((e) => ({ error: String(e).slice(0, 200) }));
     for (const viewer of fnViewers) await viewer.close().catch(() => {});

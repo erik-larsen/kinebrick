@@ -1,6 +1,6 @@
 # Test runners
 
-A test runner is another computer on the local network that takes heavy runs off the main machine: the function check (`npm run functions`) and the tests (`npm test`). You start a run on the main machine. It splits the work, sends each runner its share, collects the results, and does itself whatever a runner did not finish. No Claude session runs on a runner. The design is in decisions 454 and 456 of [plan.md](plan.md).
+A test runner is another computer on the local network that takes heavy runs off the main machine: the function check (`npm run functions`), the tests (`npm test`) and a gate's runs in the viewer. You start a run on the main machine. It splits the work, sends each runner its share, collects the results, and does itself whatever a runner did not finish. No Claude session runs on a runner. The design is in decisions 454 and 456 of [plan.md](plan.md).
 
 In this note, `runner-host` stands for the runner's address, `runner-account` for the account on it, and `/Users/runner-account` for that account's home folder. The real names are not in the repository.
 
@@ -104,6 +104,93 @@ npx tsx scripts/runner/dispatch.ts script claude/some-count scripts/count-someth
 - **The result** is `printed.txt`: what the script printed for each set, set by set. What it wrote to its error output is in the runner's `log.txt`, each line with its set's name in front. A set for which the script fails is named in the report, and holds up no other.
 - **Memory:** nothing books it here, unlike in the function check. Try the largest set first (the 42082), and give fewer at a time with `--processes 4` if the script needs several GB for one.
 
+## Play the viewer's runs
+
+A gate plays every set in the viewer five times over. A runner can do any of these runs for a share of the sets:
+
+| Run | Script in `scripts/drags/` | Its records |
+| --- | --- | --- |
+| `sweep` | `sweep.ts`, with `--shift --listed` | `data/viewer/` |
+| `play` | `panel.ts` | `data/panel/` |
+| `menu` | `menu.ts` | `data/menu/` |
+| `pairs` | `switch.ts --pairs` | `data/pairs/` |
+| `locomotion` | `locomote.ts`, every row | `data/locomotion/` |
+
+```bash
+npx tsx scripts/runner/dispatch.ts viewer claude/some-join play --on imac,linux
+```
+
+```bash
+npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 --on linux
+```
+
+- **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
+- **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
+- **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
+- **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
+- **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. `stages` in the entry gives another number for a single run: more pages are quicker, but in Play the frames get slower and less steady with them. A set is stopped after 60 minutes, or after `--limit`.
+- **No software drawing.** Before it plays, the runner opens the viewer once and asks which graphics card draws it. Without a card, or without the browser, it plays nothing and says why.
+- **Nothing is left running.** When the job ends or is stopped, the runner ends its viewer and every browser. Where the runner's script itself is killed, the next job of any kind does so before it begins.
+
+### The order in a gate
+
+Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
+
+1. The locomotion test and the sweep go out, on the gate's commit.
+2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
+3. Play goes out, on that commit.
+4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
+5. The menu and the pairs are played, on that commit. They are short, and by default stay on the main machine.
+
+`data/viewer-runs.json` says which sets were held against which commit. It is needed because a row that the runners found the same keeps its older record.
+
+The dispatcher looks whether the step before was taken. If its records were made at a commit with other code (anything under `src/`, or the script of that run), it says so when Play, the menu or the pairs start, and again at the top of their report, with how many rows or switches those records leave out at most. The run goes on all the same, and ends as one to look at: stop it, take the step before, and start again.
+
+The rule has a reason. On 29 December 2026 all five went out on one commit with an older sweep and Play. The menu then left out 13 rows and the pairs 79 switches, and 11 of the gate's failures were among them.
+
+### What the main machine plays itself
+
+The records in `data/` come from the main machine alone. So after a run the report gives it a list of its own, in single rows for the sweep and Play and in whole sets for the others:
+
+- every row whose verdict differs, a row that newly works too, and every set for which nothing came back;
+- every row whose stored frames are under 20 a second in their worst second;
+- every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names;
+- every row of the twelve functions whose figures differ by chip;
+- in the sweep, the seven rows that its clock decides: 42055 function 3, 42082 functions 4 and 6, 42113 functions 3, 4 and 5, and 42124 function 1. The sweep stops a motor after 10 seconds, and a slower machine gets less far in that time. So a runner's reading of them says nothing, until the sweep waits for a motor that still turns;
+- a tenth of the rows that the runners found the same, drawn by chance each time, as an audit. `--audit 0.3` draws three tenths.
+
+The report gives three commands: one for the rows known beforehand, which can start at once beside the runners (the list is in `here-first.json` in the run's folder), one for those that the results call for, and one that takes both into the records:
+
+```bash
+npx tsx scripts/runner/dispatch.ts take ~/.cache/kinebrick/runs/2026-12-30T01-00-00
+```
+
+It puts each row that was played into its set's record in `data/`, with `from`: the commit, the time and the machine. The other rows of that record are marked with where they are from too, so that old frames never pass for new ones; a record without `from` was made as a whole at its own `commit`. It names every verdict that changed, says how many stored rows are from which commit, and lists every audited row that came out otherwise here than on the runner: a finding, which widens the audit. A row does not go into a record that was made in another way (its `mode`): then the whole set is to be played.
+
+`share` makes the same report again from the records kept, without a run, with another `--base` or `--audit`:
+
+```bash
+npx tsx scripts/runner/dispatch.ts share claude/some-join play --base 6845be051 --audit 0.3
+```
+
+From the second shared gate on, the runners have frames of their own to compare with. Then `--slow moved`, together with `--base`, takes fewer of the rows stored under 20 frames a second: only those stored at 8 to 12, right at the bar, and those whose frames moved by a tenth or more, either way, on the runner that played them. The others keep this machine's stored figures. The status page shows when and at which commit each figure was taken.
+
+### What a runner needs for it
+
+Beyond the rest:
+
+1. **The test browser**, which is a download of its own and not part of `npm ci`. It is the version that the lock file's Playwright names, Chrome Headless Shell, from `cdn.playwright.dev` into the account's cache folder. It needs no administrator, but it needs Erik's yes, and again when the lock file has another Playwright:
+
+   ```bash
+   npx tsx scripts/runner/dispatch.ts browser claude/some-join --on linux
+   ```
+
+2. **Its account logged in at the screen**, again after each restart, and a machine that does not go to sleep.
+3. **On Linux, `angle` in its entry**: the way the browser takes to the graphics card. Without it the browser draws in software there. A Mac needs none.
+4. **`viewer` in its `uses`.**
+
+This is tried out on the main machine only, with a second folder as the runner. No browser has run on a runner yet: which `angle` works on Linux, whether a browser started over SSH reaches the card of a Mac, and how many pages a machine plays at once are still to be found.
+
 ## What happens when a runner fails
 
 A runner sends each set's record as soon as that set is done. If the runner fails, goes silent for 3 minutes, or loses its connection, the records that came back are kept, and the main machine checks the other sets. The same happens for a set whose check failed or ran out of time there. A share of the tests is run again whole. The report names what was taken back, and why.
@@ -202,7 +289,8 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `measured` goes with `processes`: when it was measured, and what each number of processes took. An entry with `processes` and without it is refused.
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
-- `uses` is what the runner may be used for.
+- `uses` is what the runner may be used for: `functions`, `tests`, `viewer`.
+- `pages` is how many pages of the viewer it plays at once, `pageSpeed` how fast one of them is against the other runners' (`speed` without it; a slow processor with a good graphics card is quicker here than in the function check). `stages` gives these two for one of the viewer's runs, where another number is better: `"stages": { "play": { "pages": 4, "pageSpeed": 1.3 } }`. `angle` is what its browser draws with, such as `vulkan` ([the viewer's runs](#play-the-viewers-runs)).
 - `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `chip` and `uses`. It shares the main machine's memory pool, and so its limits.
 
 ## How many processes
@@ -258,6 +346,6 @@ npx tsx scripts/runner/dispatch.ts files --on imac
 
 ## Not built yet
 
-- **Viewer sweeps and frame rates.** They would be a fifth kind of job beside `functions`, `tests`, `times` and `script`: a `kind` in `Job`, its command in `commandOf`, and the files it brings back, all in `runner.ts`. On the runner they need Playwright's test browser (a download of its own, not part of `npm ci`) and an account that is logged in at the screen, as a browser started over SSH does not reach the graphics card. Frame rates must name the machine they were taken on, and nothing else may run there meanwhile.
+- **Frame rates.** The viewer's runs count for their verdicts only. The figures that the green rule reads come from the main machine. A runner's frames could be compared with its own at an earlier commit, whose records are kept.
 - **Windows.** The runner's script has its Windows cases (how it stops a job, how it starts npm), but they have never been run. The function check itself starts `npx` in a way that fails on Windows, for the mechanism pages at its end; decision 456 lists the rest.
 - **Several runners at once.** The split takes any number of them, but it has only been run with one. What a runner did not finish always goes to the main machine, not to another runner.

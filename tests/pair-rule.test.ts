@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { pairsOf } from '../scripts/drags/pair-rule.ts';
+import { modelName } from '../scripts/green.ts';
+import { switchesOf } from '../scripts/runner/viewer.ts';
+import { panelsOf, type PanelRow } from '../src/panel-rows.ts';
+
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
+
+describe("which switches between two rows the pairs' run plays", () => {
+  it('goes from every row that leaves something to every other row, but not within a group', () => {
+    const row = (n: number, has: Partial<PanelRow> = {}) => ({ n, ...has }) as PanelRow;
+    // Function 1 leaves nothing, 2 is lifted, 3 steers, and 4 sets a first step and is of a group with 5.
+    const rows = [row(1), row(2, { lifted: true }), row(3), row(4, { first: [{ control: 7, by: 1 }], group: [4, 5] }), row(5, { group: [4, 5] })];
+    expect(pairsOf(rows, new Set([3])).map(([from, to]) => `${rows[from].n}-${rows[to].n}`)).toEqual(['2-1', '2-3', '2-4', '2-5', '3-1', '3-2', '3-4', '3-5', '4-1', '4-2', '4-3']);
+  });
+
+  // The runners' report counts the switches ahead of a run; the record says how many the run then played. Only the rows
+  // that the run had are counted, as another gate may show others.
+  it.each(['8275-1', '8285-1', '42070-1'])('%s: the report counts as many as the run played', (set) => {
+    const record = read(`data/sets/${set}.json`);
+    const shown = { functions: record.curated.functions.map((_: unknown, i: number) => ({ function: i + 1, verdict: 'shown' })) };
+    const cards = [...panelsOf(set, record, shown, [], read('data/mechanisms.json').kinds, 'all')];
+    for (const { model, rows, pairs } of read(`data/pairs/${set}.json`).models) {
+      const card = cards.find(([file]) => modelName(file) === model)![1];
+      const played = card.rows.filter((r) => rows.includes(r.n));
+      expect(played.length).toBe(rows.length);
+      expect(pairs).toBeGreaterThan(0);
+      expect(switchesOf(played, record)).toBe(pairs);
+    }
+  });
+});

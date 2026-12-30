@@ -1285,7 +1285,7 @@ The joints probe can tell that a control moved, but not whether it moved the rig
 
 **What else ran.** Each frame figure measured since 27 December 2026 carries a field, `beside` (`scripts/beside.ts`), that says what else ran on the machine meanwhile: the pool's other jobs, and how many processor cores were busy with anything but the measure (`othersCores`). An empty machine doesn't read 0: the Mac mini reads 0.2 to 0.4 with nothing else running. Nothing is judged by it yet.
 
-**On another computer.** The function check and the tests can also run on a test runner, another computer on the local network, started from the main machine (`scripts/runner/`; see [Test runners](docs/test-runners.md)). [Proving a branch](DEVELOPER.md#proving-a-branch) says which branches need that.
+**On another computer.** The function check, the tests and a gate's runs in the viewer can also run on a test runner, another computer on the local network, started from the main machine (`scripts/runner/`; see [Test runners](docs/test-runners.md)). [Proving a branch](DEVELOPER.md#proving-a-branch) says which branches need that.
 
 **The hung-task check.** `npx tsx scripts/pool-watch.ts --loop 600` looks at every job in the pool every ten minutes and ends, printing what it found, at the first job that has stopped working: one whose own processes used almost no processor time since the last look (its browser is left out, since a browser draws frames whether its sweep works or not), a request that has waited for room over half an hour, or a job older than four hours. Run in the background by a session, it costs nothing while all is well and wakes that session when a job hangs. It only reports; a job is stopped by the session that started it.
 
@@ -1474,7 +1474,7 @@ Browser-level tests for these paths can come later.
 | `scripts/probe-joints.ts` | Tries every knob of every model both ways and compares what each moves with `tests/joints/` (`npm run joints`; see [The joints probe](#the-joints-probe)) |
 | `scripts/check-functions.ts` | Works each set's functions and writes what happened into its `generated` (`npm run functions`; see [The function check](#the-function-check)) |
 | `scripts/check-pool.ts`, `scripts/pool-watch.ts`, `scripts/beside.ts` | The machine's pool and its quiet, the look for jobs that hang, and what else ran beside a measure (see [The function check](#the-function-check)) |
-| `scripts/runner/` | The test runners: `dispatch.ts` splits a run and collects its results, `runner.ts` does the work on the other computer, `transport.ts` connects the two, and `compare.ts` holds a branch's records against others (see [Test runners](docs/test-runners.md)) |
+| `scripts/runner/` | The test runners: `dispatch.ts` splits a run and collects its results, `runner.ts` does the work on the other computer, `transport.ts` connects the two, `compare.ts` holds a branch's records against others, and `viewer.ts` does so for the viewer's runs (see [Test runners](docs/test-runners.md)) |
 | `scripts/branch-check.ts`, `scripts/stored-readings.ts` | The helpers of the check on GitHub's machines (see [The branch check](docs/branch-check/README.md)) |
 | `scripts/readings.ts` | Keeps every reading of the mechanism a check asks for, with a digest of its answer, and makes them again to tell whether all come out the same (the check's `--skip`) |
 | `scripts/value-digest.ts` | A digest of any value the check works with, numbers to the last bit: the same digest for the same value |
