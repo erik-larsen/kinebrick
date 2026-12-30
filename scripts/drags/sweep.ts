@@ -1300,6 +1300,16 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // beginning to where it stood when taken again, `home` the pull from there.
         let back: [number, number] | null = null;
         const pulls: Record<string, any> = {};
+        // Not before it stands still: the 8845's arm p1 swings home on its shock absorber for a second and a half, and
+        // was taken again in the middle of that. At most 6 s; what is home by then is left out (`far` under 2).
+        const tRest = Date.now();
+        for (let was = await v.where([control]), still = 0; still < 2 && Date.now() - tRest < 6000; ) {
+          await v.page.waitForTimeout(200);
+          const [m] = await v.moved([control], was, -1);
+          still = m.ldu < 0.05 && m.degrees < 0.05 ? still + 1 : 0;
+          was = await v.where([control]);
+        }
+        pulls.rested = Date.now() - tRest;
         const [far] = await v.moved([control], [before[0], before[before.length - 1]], -1);
         const startJoints = start;
         const signed = async (from: [number, number][], released: boolean) => {
