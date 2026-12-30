@@ -7,13 +7,15 @@
 //      shift where the card has one, else the next row).
 // A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
-// (measured first), the new row's control does (within WAIT_MS of the end of its first
-// steps, shift or pin search; for a motor, the part it keeps turning; for a control on the frame, against the
-// part it moves against, see measuredAgainst), and the card marks the new row as the one playing from the
+// (measured first), each control that the new row alone moves in that time goes the least share of that way or more
+// (see leastWays in places.ts; within WAIT_MS of the end of its first
+// steps, shift or pin search; for a motor, the part it keeps turning; for a control on the frame,
+// against the part it moves against, see measuredAgainst), and the card marks the new row as the one playing from the
 // click on. Not covered: an earlier row whose control is itself on the frame. It is measured against the
 // frame, where it cannot move, so if such a row goes on after the switch, this test does not see it. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. A switch that fails is played once more, after the model's
-// others, and counts where it fails twice. Prints a line a switch and a sum; with --pairs it also writes
+// others, and counts where it fails twice. Prints a line a switch, with how far each control of the new row went of how
+// far it goes alone, and a sum; with --pairs it also writes
 // each set's record, which the green rule reads (see below).
 // And, since Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's
 // report of 18 December 2026 on the 8258, whose turntable went back as loaded when the boom was
@@ -55,13 +57,12 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
-import { carrierOf, lockedBy, moved, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut } from './places.ts';
+import { carrierOf, leastWays, lockedBy, moved, MOVED, offPlace, placesOf, type Seen, SPRING_PRESSED, springsOut } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
 const WAIT_MS = 10_000;
 const STEPS_MS = 180_000; // the most a row's first steps may take, which count towards none of the times above (the 42082's take 45 s)
-const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
 const BACK = 0.05; // how far from its place as loaded a first-step control may stand once put back (LDU for a ring, radians for a turned control)
 const LOAD_MS = 600_000;
 const STEER_MS = 8000; // how long a steering row may take to its furthest
@@ -117,11 +118,16 @@ const lists = (row: PanelRow, part: number) => row.control === part || !!row.con
 const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll('${buttons}')[${i}].closest('li').querySelector('.note'); return !n.hidden && n.textContent.endsWith('…'); })()`;
 const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
 
-// How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against".
-type Alone = Map<string, number>;
+// How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
+// each control it works (see controlsOf).
+type Alone = { parts: Map<string, number>; controls: number[] };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
   const poses = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
+  const controls = await controlsOf(page, rows[to]);
+  const controlPoses = () => page.evaluate(placesOf(controls)) as Promise<number[][]>;
+  const from = await controlPoses();
+  const went = controls.map(() => 0);
   const before = await poses();
   const most = parts.map(() => 0);
   await click(page, to);
@@ -129,11 +135,12 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
   let t0 = asked;
   for (;;) {
     (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
+    (await controlPoses()).forEach((q, k) => (went[k] = Math.max(went[k], moved(from[k], q))));
     await page.waitForTimeout(200);
     if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
     else if (Date.now() - t0 >= WATCH_MS) break;
   }
-  return new Map(parts.map((p, k) => [String(p), most[k]]));
+  return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went };
 }
 
 // The row playing left as far over as it goes: until its control, having turned, turns back.
@@ -152,16 +159,30 @@ async function playFar(page: Page, control: number) {
 // cannot move against it, what the Play test measures it against (see panel.ts): the part the list measures it
 // against, or else the first part, not on the frame, that a listed part moves against (the 8419's p212: its
 // switch failed at gate 762 on "the new row's control did not move").
-async function measuredAgainst(page: Page, row: PanelRow): Promise<number> {
-  const own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+async function measuredAgainst(page: Page, row: PanelRow, control: number): Promise<number> {
+  const own = row.moves.find(([p, a]) => p === control && a >= 0);
   if (own) return own[1];
   const onFrame = (part: number) => page.evaluate(`window.kinebrick.mech.bodyOf[${part}] === 0`) as Promise<boolean>;
-  if (await onFrame(row.control)) for (const [, a] of row.moves) if (a >= 0 && !(await onFrame(a))) return a;
+  if (await onFrame(control)) for (const [, a] of row.moves) if (a >= 0 && !(await onFrame(a))) return a;
   return -1;
 }
 
-// One switch: from `from` (playing, or paused) to `to`. Null where it passes, else why.
-async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<string | null> {
+// The controls a row works, the first first, each as it is measured. A motor's housing does not turn, so a part of
+// what turns in it is measured in its place (as panel.ts measures such a row): the 42109's, 8258's and 9397's
+// switches failed on "the new row's control did not move" with the motor's output turning (18 December 2026). The
+// earlier row's control is still measured as listed, so a motor row played first is not seen to go on.
+async function controlsOf(page: Page, row: PanelRow): Promise<Seen[]> {
+  const of: Seen[] = [];
+  for (const part of new Set([row.control, ...(row.controls ?? []).map((c) => c.part)])) {
+    const turned = (await page.evaluate(`(() => { const k = window.kinebrick; return k.mech.roles[${part}] === 'motor' ? k.mech.bodies[k.firstSteps.stepBody(k, ${part})].parts[0] : -1; })()`)) as number;
+    of.push(turned >= 0 ? [turned, -1] : [part, await measuredAgainst(page, row, part)]);
+  }
+  return of;
+}
+
+// One switch: from `from` (playing, or paused) to `to`. `why` it fails, null where it passes; and how far each control of
+// the new row went, of how far it goes when that row is played alone.
+async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<{ why: string | null; went: string }> {
   // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
   // by right: the 42029's steering wheel, which its list says steers nothing, turns the steering
   // gear's upright axle): the switch may move it that much, and MOVED more.
@@ -199,8 +220,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   }
   // Measured once for each new row, for every part any row of the card names.
   if (!alones.has(to)) alones.set(to, await movesAlone(page, rows, to));
-  const coupled = alones.get(to)!.get(`${rows[from].control},-1`)!;
-  const leftCoupled = left.map((x) => alones.get(to)!.get(String(x))!);
+  const coupled = alones.get(to)!.parts.get(`${rows[from].control},-1`)!;
+  const leftCoupled = left.map((x) => alones.get(to)!.parts.get(String(x))!);
   await page.click('#reset', { timeout: LOAD_MS });
   await page.waitForTimeout(300);
   const carriers = new Map<number, number[]>();
@@ -222,41 +243,34 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await click(page, from);
     await page.waitForTimeout(300);
   }
-  const toAgainst = await measuredAgainst(page, rows[to]);
+  const controls = await controlsOf(page, rows[to]);
+  const alone = alones.get(to)!.controls;
+  const least = leastWays(alone);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
-  const { at: [fromAt, toAt, ...leftAt], out } = (await page.evaluate(`(() => {
+  const { at: [fromAt, ...rest], out } = (await page.evaluate(`(() => {
     document.querySelectorAll('${buttons}')[${to}].click();
-    return { at: ${placesOf([[rows[from].control, -1], [rows[to].control, toAgainst], ...left])}, out: ${springsOut} };
+    return { at: ${placesOf([[rows[from].control, -1], ...controls, ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
+  const toAt = rest.slice(0, controls.length);
+  const leftAt = rest.slice(controls.length);
   const leftMoved = left.map(() => 0);
   const asked = Date.now();
   let t0 = asked;
   let fromMoved = 0;
-  let toMoved = 0;
+  const toMoved = controls.map(() => 0);
+  const enough = () => toMoved.every((by, k) => by >= least[k]);
   let unmarked = false;
-  // A motor's housing does not turn, so a new row whose control is a motor (role 'motor') has the
-  // part the motor keeps turning measured in its place, from when the motor has it (as panel.ts
-  // measures such a row): the 42109's, 8258's and 9397's switches failed on "the new row's control
-  // did not move" with the motor's output turning (18 December 2026). The earlier row's control is
-  // still measured as listed, so a motor row played first is not seen to go on.
-  const toIsMotor = (await page.evaluate(`window.kinebrick.mech.roles[${rows[to].control}] === 'motor'`)) as boolean;
-  let toPart = toIsMotor ? -1 : rows[to].control;
-  let toFrom = toAt;
   for (;;) {
     const fromNow = await poseOf(page, rows[from].control);
     fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
     for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
-    if (toPart < 0) {
-      const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
-      if (output >= 0) [toPart, toFrom] = [output, await poseOf(page, output)];
-    }
-    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart, toPart === rows[to].control ? toAgainst : -1)));
+    ((await page.evaluate(placesOf(controls))) as number[][]).forEach((q, k) => (toMoved[k] = Math.max(toMoved[k], moved(toAt[k], q))));
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
     if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
-    else if (Date.now() - t0 >= (toMoved >= MOVED ? WATCH_MS : WAIT_MS)) break;
+    else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;
   }
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
@@ -296,9 +310,10 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     }
   }
   const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
-  const note = toMoved < MOVED || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? `the new row's control did not move (the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return why.length ? why.join('; ') : null;
+  const short = controls.flatMap(([p], k) => (toMoved[k] < least[k] ? [`p${p} by ${toMoved[k].toFixed(1)}, alone by ${alone[k].toFixed(1)}`] : []));
+  const note = short.length || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  return { why: why.length ? why.join('; ') : null, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
 }
 
 const started = Date.now();
@@ -338,8 +353,8 @@ async function playModel(m: (typeof models)[number]) {
     const alones = new Map<number, Alone>();
     type Pair = [number, number, boolean];
     const play = async ([from, to, pause]: Pair, again: boolean) => {
-      const why = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
-      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : 'passes'}; load ${loadavg()[0].toFixed(1)}`);
+      const { why, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
+      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why === null;
     };

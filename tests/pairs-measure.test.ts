@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut } from '../scripts/drags/places.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { motorRunPart } from '../src/mechanism.ts';
@@ -107,4 +107,29 @@ describe('what may go home as the next row plays', () => {
     expect(turn(mech, front, 0, 1)).toBeGreaterThan(0.3);
     expect(out(mech, front)).toBeLessThan(SPRING_PRESSED);
   }, 60_000);
+});
+
+describe('how far the new row must work its controls', () => {
+  // How far a turn of `angle` radians moves a part, by the test's measure.
+  const turned = (angle: number) => moved([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], [Math.cos(angle), Math.sin(angle), 0, 0, -Math.sin(angle), Math.cos(angle), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  // The 8245's row 8 after its row 2: its first arm, p242, which turns 2.2 radians alone, twitched by 0.39 to 2.65 LDU.
+  it('is more than a twitch', () => {
+    const [arm] = leastWays([turned(2.2), 0]);
+    expect(arm).toBeGreaterThan(2 * 2.65);
+  });
+
+  // A motor turns round at both ends: from the middle of the way it goes alone, it has half of it either side.
+  it('is no more than a row can go from anywhere on its way', () => {
+    for (const way of [0.2, 0.5, 1, 2, 3, 6]) for (const start of [0, 0.25, 0.5, 0.75, 1]) {
+      const most = Math.max(...Array.from({ length: 101 }, (_, k) => turned((k / 100 - start) * way)));
+      expect(most).toBeGreaterThanOrEqual(leastWays([turned(way)])[0]);
+    }
+  });
+
+  it('is asked of each control that the row alone moves, and 1 LDU of the first in any case', () => {
+    expect(leastWays([30, 0.4, 1.5])).toEqual([12, 0, 1]);
+    expect(leastWays([0.3, 20])).toEqual([1, 8]);
+    expect(leastWays([0])).toEqual([1]);
+  });
 });

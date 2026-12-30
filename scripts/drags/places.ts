@@ -11,6 +11,18 @@ export type Seen = [number, number];
 export const placesOf = (parts: Seen[]) => `(() => { const k = window.kinebrick; const at = k.matrices(); return ${JSON.stringify(parts)}.map(([p, against]) => (against < 0 ? k.kin.poses[0] : at[against]).clone().invert().multiply(at[p]).elements.slice()); })()`;
 export const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
 
+export const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
+
+// How far each control of a row must go after a switch, from how far the row played alone moves it in the test's
+// time (`alone`, the row's first control first): this share of that, and MOVED at least. A motor that turns round at
+// both ends of its control's way can always go half the way, wherever the row before had left the control, so a sound
+// row comes near a half and not far under it; a tenth less is for the looks, 200 ms apart, that miss its ends. The
+// 8245's arm p242 twitches by 0.4 to 2.7 after its row 2, and goes 32 alone (30 December 2026). A control that the row
+// alone does not move by MOVED (one of several, that it does not come to in the time) is not asked, but for the first,
+// of which MOVED is asked. (One that goes less than twice MOVED alone may miss that from the middle of its way.)
+export const LEAST_SHARE = 0.4;
+export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >= MOVED ? Math.max(MOVED, LEAST_SHARE * a) : i === 0 ? MOVED : 0));
+
 // The part that `row`'s motor moves (a control of the row, or a part it lists to move) and that carries `part`, the
 // nearest first; -1 (the frame) where there is none.
 // Play on another row leaves it where the motor brought it (see row-settings.ts), so a control of the row's first
