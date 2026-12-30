@@ -2359,7 +2359,7 @@ async function start() {
     return box;
   }));
   // `tell` shows the row's note while the row waits for the air after its first steps (see airDone).
-  const prepareRow = (row: PanelRow, tell: (text: string) => void): Promise<boolean | string> | null => {
+  const prepareRow = (row: PanelRow, tell: (text: string, progress?: boolean) => void): Promise<boolean | string> | null => {
     // Play pressed again on the row while it does its first steps: this press waits for the same steps.
     const going = cardSet.row === row.n ? rowWait.of(row.n, cardSet.undone) : null;
     if (going) return going;
@@ -2581,6 +2581,7 @@ async function start() {
       }
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
       done.own = own;
+      done.tell = tell;
       if (!before) cardSet.steps.push(done);
       [done.worked, done.held] = [[...controls, ...(row.controls ?? []).map((c) => c.part)], row.held ?? []];
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.

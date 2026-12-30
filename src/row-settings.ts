@@ -31,18 +31,21 @@ export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate
 // A first step done: its control, and whether it slid on its axle (else it was turned, or a
 // driving ring shifted); how far it slid, in LDU along its own axis (not given where it was stopped on
 // the way, or where a later step turned it: it is then turned back too). `own`: turned, and the row's motor
-// then turned the same control on (see toPutBack); `stood`: where the step left it, while its row is the one
-// played; `on`: how far the row's motor has turned it on from there (see leaveSteps). `worked` and `held`: the
-// controls its row works and the parts it holds meanwhile (see controlHomeSteps in first-steps.ts).
-export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean; stood?: number; on?: number; worked?: number[]; held?: number[] };
+// then turned the same control on (see toPutBack); `tell`: writes that row's note; `stood`: where the step left
+// it, while its row is the one played; `on`: how far the row's motor has turned it on from there (see leaveSteps).
+// `worked` and `held`: the controls its row works and the parts it holds meanwhile (see controlHomeSteps in
+// first-steps.ts).
+export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean; tell?: (text: string, progress?: boolean) => void; stood?: number; on?: number; worked?: number[]; held?: number[] };
 
 // Another row is played: how far the row before turned its own control on, past where its first step had left it, is
 // kept with the step. That worked something else than the step had: the 42068's knob p309 raises the boom by 6 radians,
 // and with its lever over it then slews it. Row 3 may lower the boom since, and row 8, played again, raises it to where
 // it was only by 6 radians and all that it had slewed by (it took the boom as raised until 30 December 2026, and slewed
-// it by 2 degrees, between its uprights). `standsAt`: a control's place now, counted as a list counts its steps.
+// it by 2 degrees, between its uprights). `standsAt`: a control's place now, counted as a list counts its steps. The
+// row left says that this step is not undone, as no other row undoes it.
 export function leaveSteps(steps: StepDone[], standsAt: (control: number) => number) {
   for (const step of steps) {
+    if (step.own) step.tell?.('What it moved stays as it is: Reset puts the model back', true);
     if (step.stood === undefined) continue;
     step.on = (step.on ?? 0) + standsAt(step.control) - step.stood;
     delete step.stood;

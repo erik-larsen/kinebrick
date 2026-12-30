@@ -75,4 +75,11 @@ describe("a row that turns its own control first, played again after another row
       slewed += 5 + motor(-4);
     }
   }, 120_000);
+
+  it('says under the row left that its own step stays, and under no other', () => {
+    const said: unknown[] = [];
+    const step = (control: number, own: boolean): StepDone => ({ control, slide: false, own, tell: (...words) => said.push([control, ...words]) });
+    leaveSteps([step(LEVER, false), step(KNOB, true)], () => 0);
+    expect(said).toEqual([[KNOB, 'What it moved stays as it is: Reset puts the model back', true]]);
+  });
 });
