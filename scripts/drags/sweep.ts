@@ -173,7 +173,7 @@ const modeDiffers = (set: string): string | null => {
   const stored = modeOf(JSON.parse(readFileSync(outFile(set), 'utf-8')));
   return stored.a === mode.a && stored.shift === mode.shift && stored.listed === mode.listed && stored.settle === mode.settle && (stored.viewer ?? '') === (mode.viewer ?? '') ? null : `${set}: MODE DIFFERS: its stored record was swept with ${modeText(stored)}, this run with ${modeText(mode)}`;
 };
-const only: Set<string> | null = process.env.KB_SWEEP_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_SWEEP_ONLY, 'utf-8'))) : null;
+const only: Set<string> | null = new Set<string>(["42022-1 1", "42036-1 5", "42037-1 3", "42037-1 4", "42038-1 1", "42056-1 5", "42063-1 1", "42083-1 8", "42107-1 5", "42112-1 2", "8081-1 7", "8208-1 1", "8448-1 5", "8810-1 1", "8826-1 1", "8838-1 1", "8849-1 3", "8880-1 7", "9392-1 1", "9392-1 5"]); // TRIAL
 const outDir = process.env.KB_SWEEP_OUT || 'data/viewer';
 // A record made with a viewer setting is never kept in data/viewer (the orchestrator's ruling of
 // 2026-12-03): such a run must write its records elsewhere (KB_SWEEP_OUT).
@@ -409,9 +409,9 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, false && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
       if (aOnly) {
-        const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
+        const why = await untrusted(file, false && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
       }
     } catch (e) {
@@ -658,7 +658,7 @@ async function sweepSpring(file: string, fn: any, g: any, fnKey: string): Promis
 // the control stopped; else not shown, with why.
 async function sweepHangs(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
   progress(`${fnKey} hangs`);
-  const v = own(await open(file, `option=weight&rpm=${HANGS_RPM}${listed && fn.lifted ? '&lifted=1' : ''}`));
+  const v = own(await open(file, `option=weight&rpm=${HANGS_RPM}${false && fn.lifted ? '&lifted=1' : ''}`));
   await collisionsReady(v);
   const control = refOf([fn.control].flat()[0]).part;
   const hanging = (fn.hangs as string[]).map((ref) => refOf(ref).part);
@@ -722,7 +722,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
     const t0 = Date.now();
     try { return await job; } finally { time[key] += (Date.now() - t0) / 1000; }
   };
-  const v = own(await timed('open', open(file, listed && fn.lifted ? 'lifted=1' : '')));
+  const v = own(await timed('open', open(file, false && fn.lifted ? 'lifted=1' : '')));
   await timed('collisions', collisionsReady(v));
   v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
   const B: { part: string; seen: boolean; closeView?: CloseView; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
@@ -795,7 +795,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   // How far A asked each control to turn, by the joint's way ([its + way, its - way], as the check's
   // record turned): the most B's strokes in that way go (see keepTurning).
   const askedA = new Map<string, number[]>();
-  const settings = listed && fn.lifted ? 'lifted=1' : '';
+  const settings = false && fn.lifted ? 'lifted=1' : '';
   // The model opened, the list's first steps done, and (--listed) what it says is held frozen.
   const prepare = async (ref: string, noteLimits: boolean) => {
     const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
