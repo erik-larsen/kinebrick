@@ -78,14 +78,15 @@ export const notePlayed = (controls: Seen[], before = 'false') => `(() => {
 
 // What stopped control `k` (its place in what notePlayed was given) at the two ends of its way, the greater first, as the
 // later row played after the earlier one (`after`), by how far it goes and what it meets played `alone`. A contact is
-// 'left' by the earlier row where the control goes further that way alone, and is not stopped by those two parts then;
-// its 'own' where alone too it is stopped by them at an end of its way (not where it only got past them, as a loose
-// part gave way or a smaller step went through); and 'unseen' where it does not come so far alone, so that nobody saw
-// whether it would meet them. Nothing met (null) is an end too where alone it goes just as far that way: a row that
+// 'left' by the earlier row where the control goes further that way alone, and does not meet those two parts there then;
+// its 'own' where alone too it is stopped by them at an end of its way; and 'unseen' where it does not come so far
+// alone, so that nobody saw whether it would meet them. One that it meets at that place alone too, but got past, is
+// none of these: whether it gets past is the control's own matter (the 8081's door does so in some plays only), and
+// the pair is judged as any other. Nothing met (null) is an end too where alone it goes just as far that way: a row that
 // pushes its control one way and lets it come back asks no more of it (the 42125's wheels). Null where an end is
 // none of these, or where the earlier row left none of them.
 const AT_ITS_END = 0.002; // radians: a place that a contact refused lies past the end of the way, or short of it by no more
-const NO_FURTHER = 0.02; // radians: how much further a control may go alone that is counted as no further
+const NO_FURTHER = 0.02; // radians: how much further a control may go alone that is counted as no further, and how near two places are one
 export type Stop = { met: [number, number] | null; why: 'left' | 'own' | 'unseen' };
 export function leftInWay(after: Played, alone: Played, k: number): Stop[] | null {
   const key = (pair: [number, number]) => [...pair].sort((a, b) => a - b).join();
@@ -98,6 +99,9 @@ export function leftInWay(after: Played, alone: Played, k: number): Stop[] | nul
     const more = sign * alone.ends[k][end] - furthest;
     const met = after.met.filter((m) => atEnd(after, m, end)).sort((a, b) => sign * (b.at[k]![end] - a.at[k]![end]))[0];
     if (!met) return Math.abs(more) <= NO_FURTHER ? [{ met: null, why: 'own' }] : [];
+    const there = met.at[k]![end];
+    const passed = more > NO_FURTHER && alone.met.some((m) => key(m.pair) === key(met.pair) && !!m.at[k] && there >= m.at[k]![0] - NO_FURTHER && there <= m.at[k]![1] + NO_FURTHER);
+    if (passed && !own.has(key(met.pair))) return [];
     return [{ met: met.pair, why: own.has(key(met.pair)) ? 'own' : more > NO_FURTHER ? 'left' : 'unseen' }];
   });
   return stops.length === 2 && stops.some((s) => s.why === 'left') ? stops : null;

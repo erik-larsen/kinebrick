@@ -245,9 +245,12 @@ describe('what the earlier row left in the way', () => {
     expect(leftInWay(played([0, 0.1], [c, 0.11], [b, -0.01]), alone, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
     expect(leftInWay(played([0, 1], [c, 1.01], [b, -0.01]), alone, 0)).toBeNull(); // the next tooth of its own stop
     expect(leftInWay(played([0, 0.1], [[2, 1], 0.11], [b, -0.01]), alone, 0)).toBeNull();
-    // One that it got past alone, as a loose part gave way, is no stop of its own.
+    // One that it met there alone too and got past, in that play: not left there, and no stop of its own (the 8081's
+    // door p507, row 3 then 5 on 30 December). Met elsewhere on its way alone, it is left where it stands now.
     const past: Played = { went: [0], ends: [[0, 1]], met: [{ pair: c, at: [[0.3, 0.3]] }, { pair: a, at: [[1.01, 1.01]] }, { pair: b, at: [[-0.01, -0.01]] }] };
-    expect(leftInWay(played([0, 0.29], [c, 0.3], [b, -0.01]), past, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
+    expect(leftInWay(played([0, 0.29], [c, 0.3], [b, -0.01]), past, 0)).toBeNull();
+    expect(leftInWay(played([0, 0.59], [c, 0.6], [b, -0.01]), past, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
+    expect(leftInWay(played([-0.082, 0.08], [[488, 510], -0.084]), { went: [32], ends: [[-0.33, 0.08]], met: [{ pair: [488, 510], at: [[-0.0861, -0.0844]] }] }, 0)).toBeNull();
     // Nothing met at the other end, though it came further that way than alone; or only on the way there.
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11]), alone, 0)).toBeNull();
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11], [b, -0.1]), alone, 0)).toBeNull();
