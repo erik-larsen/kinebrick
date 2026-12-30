@@ -104,7 +104,22 @@ export interface Tier {
   bodies?: number; // its first 3 × bodies components are bodies' turning, which `stillness` may hold still
   stillness?: number; // a body this tier leaves turning less than this fraction of the most is held still (see Options.stillness in kinematics.ts)
   joints?: boolean; // every joint's turning: what judges whether a motion turns the joint at all
+  sum?: LeastSum; // TRIAL: the least sum of sizes, worked out here (see leastSum)
 }
+
+// TRIAL: a tier's least sum of sizes: from the answer the later tiers would give without it ('today'), and from its own
+// least squares ('equal') only where the first start's figures leave room for a sum smaller by `margin`.
+export interface LeastSum {
+  start?: 'today' | 'equal'; // the start to take, once chosen
+  rounds: number;
+  margin: number;
+  known: { live: number[]; equal: Float64Array; start: 'today' | 'equal'; sizes: Float64Array }[]; // this step's problems already worked out: the frame's still motions are asked for twice
+  took: Map<number[], { start: 'today' | 'equal'; today?: number; equal?: number; bound?: number; rounds: number; second: boolean; m: number; c: number }>; // what each answer came from
+}
+const SUM_FLOOR = 0.0001; // of the largest size: the least a size counts as, in its weight
+const PLAIN_PIVOT = 1e-6; // of the largest: a problem whose pivots are all above this needs no search for free directions
+const SUM_LEAK = 1e-6; // a round's bound counts only where its weighted sizes are this near to across every free direction
+const SUM_LEAST = 1e-5; // a sum this near its lower bound is the least there is
 
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
 function applyCosts(costs: number[][], v: number[]): number[] {
@@ -133,7 +148,15 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   const k = motions.length;
   if (k === 0) return null;
   const rates = motions.map(rate);
-  const last = motions.map(tiers.find((t) => t.joints)!.cost);
+  // Each tier's costs, worked out once: the least sum works through the later tiers twice, and its own sizes are the last tier's.
+  const known = new Map<Tier['cost'], number[][]>();
+  const costsOf = (tier: Tier) => {
+    if (!tiers.some((t) => t.sum)) return motions.map(tier.cost); // TRIAL: today's order as it is, for the times
+    let costs = known.get(tier.cost);
+    if (!costs) known.set(tier.cost, (costs = motions.map(tier.cost)));
+    return costs;
+  };
+  const last = costsOf(tiers.find((t) => t.joints)!);
   // How much the motions turn the joints, which says which tiers' costs are only rounding (see
   // NOISE). For a correction (with an offset), at least as much as a motion of unit size: its
   // free motions may barely turn a joint (a truck sliding on its tyres, which may scrub), and
@@ -153,7 +176,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   // Moves the tier as little as it can, of the mixes still free: updates a and free. `costs` are
   // each motion's components in the tier, `among` (K, if given) their dot products, motion
   // with motion, and `base` the offset's components, if there's one.
-  const keepStill = (tier: Tier, costs = motions.map(tier.cost), among?: number[][], base: number[] | null = offset ? tier.cost(offset) : null) => {
+  const keepStill = (tier: Tier, costs = costsOf(tier), among?: number[][], base: number[] | null = offset ? tier.cost(offset) : null) => {
     if (free.length === 0) return;
     const c = costs[0].length;
     if (c === 0) return;
@@ -272,19 +295,219 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + y[j] * f[i], 0));
     free = orthonormalize(left);
   };
-  for (const tier of tiers) {
-    if (free.length === 0) break;
-    const stillness = tier.stillness ?? 0;
-    if (!(stillness > 0 && tier.bodies)) {
-      keepStill(tier);
-      continue;
+  let sumTook: any = null;
+  // TRIAL: see LeastSum.
+  const leastSum = (tier: Tier, later: Tier[]) => {
+    const how = tier.sum!;
+    const costs = costsOf(tier);
+    const c = costs[0].length;
+    if (c === 0) return;
+    const tierScale = Math.max(...costs.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
+    if (!(tierScale > NOISE * scale)) return;
+    const tiny = tolerance * tierScale;
+    const base = offset ? tier.cost(offset) : null;
+    const sizesOf = (v: number[]) => applyCosts(costs, v).map((x, j) => x + (base ? base[j] : 0));
+    const b = sizesOf(a);
+    const m = free.length;
+    // Only the sizes that some direction changes, close together: the work goes over these alone.
+    const wide = free.map((f) => applyCosts(costs, f));
+    const live = Array.from({ length: c }, (_, j) => j).filter((j) => wide.some((x) => x[j] !== 0));
+    const lives = live.length;
+    const columns = wide.map((x) => Float64Array.from(live, (j) => x[j]));
+    const here = Float64Array.from(live, (j) => b[j]);
+    const isLive = new Set(live);
+    const others = b.filter((_, j) => !isLive.has(j)).map(Math.abs); // the sizes no direction changes
+    const othersSum = others.reduce((sum, x) => sum + x, 0);
+    const othersMost = Math.max(0, ...others);
+    // The directions that change a size (of length 1 there), and those that change none.
+    const costly: number[][] = []; // in the free directions
+    const rows: Float64Array[] = []; // the sizes each changes
+    const left: number[][] = [];
+    const narrow = lives < m;
+    let whole: number[][] = [];
+    let plain: number[][] | null = null; // the directions' dot products, where they are taken as they are
+    if (narrow) {
+      const solved = scaledEigen(gramOfTight(live.map((_, q) => Float64Array.from(columns, (col) => col[q]))));
+      if (!solved) return;
+      const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
+      solved.vectors.forEach((u, e) => {
+        if (solved.values[e] <= cut) return;
+        costly.push(columns.map((col) => dotTight(col, u) / solved.values[e]));
+        rows.push(Float64Array.from(u));
+      });
+    } else if (leastPivot((whole = gramOfTight(columns))) > PLAIN_PIVOT) {
+      // Every direction changes the sizes, and by far more than the cut: the directions as they are will do.
+      plain = whole;
+      for (let f = 0; f < m; f++) {
+        costly.push(Array.from({ length: m }, (_, i) => (i === f ? 1 : 0)));
+        rows.push(columns[f]);
+      }
+    } else {
+      const solved = scaledEigen(whole);
+      if (!solved) return;
+      const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
+      solved.vectors.forEach((v, e) => {
+        if (solved.values[e] <= cut) {
+          left.push(combine(free, v));
+          return;
+        }
+        const s = Math.sqrt(solved.values[e]);
+        costly.push(v.map((x) => x / s));
+        const row = new Float64Array(lives);
+        for (let f = 0; f < m; f++) addTight(row, columns[f], v[f] / s);
+        rows.push(row);
+      });
     }
+    if (!rows.length) return;
+    // Rounds of least squares, each weighing a size by 1 over what it was. Each round's answer also says how small
+    // the sum can be at all: its weighted sizes, scaled to at most 1, are across every free direction.
+    let count = 0;
+    let worstLeak = 0;
+    let unused = 0; // rounds whose bound did not count
+    // Joints that always turn in step (each its own part of one other's turn): the sums need only one of each such group, with all their weights.
+    const first: number[] = []; // each group's first size
+    const groupOf = new Int32Array(lives);
+    const share = new Float64Array(lives); // of its group's first
+    const seen = new Map<number, number[]>();
+    let [likely, most0] = [0, 0];
+    for (let q = 0; q < lives; q++) {
+      // The place of its largest entry, over the directions and what it starts from.
+      [likely, most0] = [-1, Math.abs(here[q])];
+      for (let e = 0; e < rows.length; e++) if (Math.abs(rows[e][q]) > most0 * (1 + 1e-9)) [likely, most0] = [e, Math.abs(rows[e][q])];
+      const lead = likely < 0 ? here[q] : rows[likely][q];
+      const others = seen.get(likely) ?? [];
+      const found = others.find((g) => {
+        const p = first[g];
+        const f = lead / (likely < 0 ? here[p] : rows[likely][p]);
+        const cut = 1e-11 * most0;
+        if (Math.abs(here[q] - f * here[p]) > cut) return false;
+        for (let e = 0; e < rows.length; e++) if (Math.abs(rows[e][q] - f * rows[e][p]) > cut) return false;
+        share[q] = f;
+        return true;
+      });
+      if (found !== undefined) groupOf[q] = found;
+      else {
+        groupOf[q] = first.length;
+        share[q] = 1;
+        others.push(first.length);
+        seen.set(likely, others);
+        first.push(q);
+      }
+    }
+    const few = rows.map((row) => Float64Array.from(first, (q) => row[q]));
+    const fewHere = Float64Array.from(first, (q) => here[q]);
+    const lengths = rows.map((row) => Math.sqrt(dotTight(row, row)) || 1);
+    const total = (r: Float64Array) => r.reduce((sum, x) => sum + Math.abs(x), othersSum);
+    const mixed = (y: number[]) => {
+      const r = here.slice();
+      rows.forEach((row, e) => addTight(r, row, y[e]));
+      return r;
+    };
+    const FULL = process.env.KINEBRICK_SUM_FULL === '1'; // every round of both starts, to compare with the first trial
+    const FEW = 5; // rounds a step takes once the start is settled
+    const work = (r: Float64Array, rounds: number, settled: (sum: number, bound: number) => boolean) => {
+      let y: number[] | null = null;
+      let sum = total(r);
+      let bound = othersSum; // what no free direction changes is there in any case
+      const sums: number[] = [sum];
+      for (let k = 0; k < rounds; k++) {
+        const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
+        if (!(most > 0)) break;
+        const w = r.map((x) => 1 / (Math.abs(x) / most + SUM_FLOOR));
+        const weights = new Float64Array(first.length);
+        for (let q = 0; q < lives; q++) weights[groupOf[q]] += share[q] * share[q] * w[q];
+        const roots = weights.map(Math.sqrt);
+        const pulled = fewHere.map((x, q) => x * weights[q]);
+        const next = choleskySolve(gramOfTight(few.map((row) => {
+          const out = new Float64Array(first.length);
+          for (let q = 0; q < first.length; q++) out[q] = row[q] * roots[q];
+          return out;
+        })), few.map((row) => -dotTight(row, pulled)));
+        if (!next) break;
+        count++;
+        r = mixed(next);
+        y = next;
+        const now = total(r);
+        let [pull, strongest] = [0, 0];
+        for (let q = 0; q < lives; q++) {
+          pull += w[q] * r[q] * r[q];
+          strongest = Math.max(strongest, w[q] * Math.abs(r[q]));
+        }
+        // That holds only as far as the weighted sizes really are across the directions, which rounding may spoil.
+        const leak = Math.max(...rows.map((row, e) => {
+          let sum = 0;
+          for (let q = 0; q < lives; q++) sum += row[q] * w[q] * r[q];
+          return Math.abs(sum) / lengths[e];
+        })) / (strongest || 1);
+        worstLeak = Math.max(worstLeak, leak);
+        if (leak <= SUM_LEAK) bound = Math.max(bound, (strongest > 0 ? pull / strongest : 0) + othersSum);
+        else unused++;
+        if (process.env.KINEBRICK_SUM_SHOW) console.error('SUM', how.start ?? 'choose', k, 'm', rows.length, 'live', lives, 'groups', first.length, sum.toFixed(6), '->', now.toFixed(6), 'bound', bound.toFixed(6));
+        sum = now;
+        sums.push(now);
+        if (FULL) continue;
+        if (bound >= (1 - SUM_LEAST) * sum) break;
+        if (k + 1 >= FEW && settled(sum, bound)) break;
+      }
+      return { y, r, sum, bound, sums };
+    };
+    const equalStart = () => {
+      const back = rows.map((row) => -dotTight(row, here));
+      return mixed(plain ? choleskySolve(plain, back)! : back);
+    };
+    const todayStart = () => {
+      const was = { a, free };
+      for (const t of later) if (free.length) oneTier(t);
+      const r = sizesOf(a);
+      ({ a, free } = was);
+      return Float64Array.from(live, (j) => r[j]);
+    };
+    // The first round of the trial's count is the start itself.
+    // The least squares' own answer is the same for the same motions, however they are written.
+    const e0 = equalStart();
+    const near = 1e-9 * e0.reduce((q, x) => Math.max(q, Math.abs(x)), 0);
+    const before = FULL ? undefined : how.known.find((q) => q.live.length === lives && q.live.every((j, i) => j === live[i]) && q.equal.every((x, i) => Math.abs(x - e0[i]) <= near));
+    let today: ReturnType<typeof work> | null = null;
+    let equal: ReturnType<typeof work> | null = null;
+    let start: 'today' | 'equal';
+    let tieTook = {};
+    if (before) {
+      start = before.start;
+      const once = work(before.sizes, 1, () => true);
+      if (start === 'today') today = once;
+      else equal = once;
+    } else {
+      // TRIAL, KINEBRICK_SUM_TIE=1: both starts to their end, and of two answers with sums within a hundredth of each other the one with the smaller squares.
+      const tie = process.env.KINEBRICK_SUM_TIE === '1' && !how.start;
+      if (how.start !== 'equal') today = work(todayStart(), how.rounds - 1, (sum, bound) => bound >= (tie ? 0.995 : how.margin) * sum);
+      if (how.start !== 'today' && (FULL || tie || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => tie ? bound >= 0.995 * sum : !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
+      start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
+      if (today && equal) {
+        const squares = (r: Float64Array) => r.reduce((q, x) => q + x * x, 0);
+        const [t, e] = [squares(today.r), squares(equal.r)];
+        const apart = today.r.reduce((q, x, i) => Math.max(q, Math.abs(x - equal!.r[i])), 0) / today.r.reduce((q, x) => Math.max(q, Math.abs(x)), 1e-12);
+        const tied = Math.abs(today.sum - equal.sum) <= 0.01 * Math.min(today.sum, equal.sum);
+        tieTook = { tied, squaresToday: t, squaresEqual: e, apart };
+        if (tie && tied) start = e < 0.999 * t ? 'equal' : 'today';
+      }
+    }
+    const best = (start === 'equal' ? equal : today)!;
+    if (!before && best.y) how.known.push({ live, equal: e0, start, sizes: best.r });
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, groups: first.length, leak: worstLeak, unused, again: !!before, ...tieTook, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
+    if (!best.y) return;
+    const move = combine(costly, best.y);
+    a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
+    free = narrow ? withoutDirections(free, orthonormalize(costly)) : orthonormalize(left);
+  };
+  function oneTier(tier: Tier): void {
+    const stillness = tier.stillness ?? 0;
+    if (!(stillness > 0 && tier.bodies)) return keepStill(tier);
     // Stillness: the bodies this tier leaves turning only a little are held still first (as
     // still as they can be), and the tier solved again, until it leaves none more of them.
     const n = tier.bodies;
     const start = { a, free };
     const held = new Set<number>();
-    const costs = motions.map(tier.cost);
+    const costs = costsOf(tier);
     const among = gramOf(costs, costs);
     const base = offset ? tier.cost(offset) : null;
     // K of the held bodies' components, added to as each is held.
@@ -306,8 +529,15 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       gramOf(moreCosts, moreCosts).forEach((row, i) => row.forEach((x, l) => (heldAmong[i][l] += x)));
     }
   }
+  for (const [at, tier] of tiers.entries()) {
+    if (free.length === 0) break;
+    if (tier.sum) leastSum(tier, tiers.slice(at + 1));
+    else oneTier(tier);
+  }
   const mix = combine(motions, a);
-  return offset ? mix.map((x, i) => x + offset[i]) : mix;
+  const answer = offset ? mix.map((x, i) => x + offset[i]) : mix;
+  if (sumTook) tiers.find((t) => t.sum)!.sum!.took.set(answer, sumTook);
+  return answer;
 }
 
 // leastTurning for one problem's closing of the loops (see Kinematics.closeLoops): an offset
@@ -593,6 +823,92 @@ export function gramOf(rows: number[][], columns: number[][]): number[][] {
       if (same) out[j][i] = out[i][j];
     }
   }
+  return out;
+}
+
+// The least pivot of Cholesky's method on a matrix of dot products, as a fraction of its largest entry; 0 where it is not positive.
+function leastPivot(a: number[][]): number {
+  const n = a.length;
+  const low = a.map((_, i) => new Float64Array(i + 1));
+  const unit = a.reduce((q, row, i) => Math.max(q, row[i]), 0);
+  let least = Infinity;
+  for (let i = 0; i < n; i++) {
+    const x = low[i];
+    for (let j = 0; j <= i; j++) {
+      const y = low[j];
+      let sum = a[i][j];
+      for (let k = 0; k < j; k++) sum -= x[k] * y[k];
+      if (j < i) x[j] = sum / y[j];
+      else {
+        if (!(sum > 0)) return 0;
+        least = Math.min(least, sum);
+        x[i] = Math.sqrt(sum);
+      }
+    }
+  }
+  return unit > 0 ? least / unit : 0;
+}
+
+function dotTight(x: ArrayLike<number>, y: ArrayLike<number>): number {
+  let sum = 0;
+  for (let k = 0; k < x.length; k++) sum += x[k] * y[k];
+  return sum;
+}
+
+function addTight(to: Float64Array, x: Float64Array, times: number): void {
+  for (let k = 0; k < to.length; k++) to[k] += times * x[k];
+}
+
+// The dot products of rows with each other, two rows by four at a time, in strips the processor's memory holds.
+function gramOfTight(rows: Float64Array[]): number[][] {
+  const n = rows.length;
+  const c = n ? rows[0].length : 0;
+  const out = rows.map(() => new Array<number>(n).fill(0));
+  const STRIP = 256;
+  for (let from = 0; from < c; from += STRIP) {
+    const to = Math.min(c, from + STRIP);
+    let i = 0;
+    for (; i + 1 < n; i += 2) {
+      const [x, y, X, Y] = [rows[i], rows[i + 1], out[i], out[i + 1]];
+      let j = i;
+      for (; j + 3 < n; j += 4) {
+        const [p, q, r, s] = [rows[j], rows[j + 1], rows[j + 2], rows[j + 3]];
+        let [a, b, d, e, f, g, h, l] = [0, 0, 0, 0, 0, 0, 0, 0];
+        for (let k = from; k < to; k++) {
+          const v = x[k];
+          const w = y[k];
+          a += v * p[k];
+          b += v * q[k];
+          d += v * r[k];
+          e += v * s[k];
+          f += w * p[k];
+          g += w * q[k];
+          h += w * r[k];
+          l += w * s[k];
+        }
+        X[j] += a;
+        X[j + 1] += b;
+        X[j + 2] += d;
+        X[j + 3] += e;
+        Y[j] += f;
+        Y[j + 1] += g;
+        Y[j + 2] += h;
+        Y[j + 3] += l;
+      }
+      for (; j < n; j++) {
+        const p = rows[j];
+        let [a, f] = [0, 0];
+        for (let k = from; k < to; k++) {
+          a += x[k] * p[k];
+          f += y[k] * p[k];
+        }
+        X[j] += a;
+        Y[j] += f;
+      }
+    }
+    if (i < n) for (let k = from; k < to; k++) out[i][i] += rows[i][k] * rows[i][k];
+  }
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) out[j][i] = out[i][j];
   return out;
 }
 
