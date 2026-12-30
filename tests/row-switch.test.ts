@@ -174,22 +174,25 @@ describe("a row's turned first step, counted from the model as loaded", () => {
     expect(shiftOrTurnFirst(a.k, 1, 0, null)).toBe(true);
     expect(stepOffset(a.k, 1)).toBeCloseTo(0, 12);
   });
-  it('turns a knob back to its place where the camera sees it the other way round and the first turn stops short at an end', () => {
+  it('turns a knob back to its place in one turn where the camera sees it the other way round', () => {
     // A lever at 0.4 of a travel from -0.5 to 0.5, turned as a knob, which goes by how the camera
-    // sees it: here the other way round. Asked back to 0, the first turn goes 0.1 the wrong way to
-    // the end; the rest is counted from there (twice the turn back would end at -0.3).
+    // sees it: here the other way round. Asked back to 0, it goes there and never out to its end.
     const kin = { whole: (body: number) => body, jointAngles: [0.4], parentLink: () => ({ joint: 0 }), turnsLikeAKnob: () => true };
+    const been: number[] = [];
     const interaction = {
+      turnSense: () => -1,
       *turnPartSteps(_part: number, angle: number): Generator<void, number> {
         const to = Math.max(-0.5, Math.min(0.5, kin.jointAngles[0] - angle));
         const went = to - kin.jointAngles[0];
         kin.jointAngles[0] = to;
+        been.push(to);
         return went;
       },
     };
     const k = { mech: { roles: [], bodyOf: [0, 1] }, kin, interaction, setup: { slideOf: () => null, camera: { position: null }, onDragEnded: () => {} } };
     expect(shiftOrTurnFirst(k, 1, 0, null)).toBe(true);
     expect(kin.jointAngles[0]).toBeCloseTo(0, 12);
+    expect(been).toHaveLength(1);
   });
   it('says how far a ring stands from its place as built', () => {
     const k = { mech: { roles: [], bodyOf: [0, 1] }, kin: {}, setup: { slideOf: () => ({ position: 10, built: 0, positions: [-10, 0, 10] }) } };
