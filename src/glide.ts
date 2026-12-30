@@ -3,7 +3,7 @@
 // look-only pass of 23 December 2026: the 42113's rotors, the 42063's front wheel, the 8820's rear arm,
 // a red lever turned over). Drawing only: the mechanism stands at its end all along.
 
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { type Box3, Matrix4, Quaternion, Vector3 } from 'three';
 
 // The way from one place to another as one turn about a line and a slide along it, as a part on an
 // axle or a hinge goes: at `t` 0 the first place, at 1 the second. Straight on where it turns too
@@ -31,6 +31,27 @@ export function screwWay(from: Matrix4, to: Matrix4): (t: number) => Matrix4 {
   };
 }
 
-// How far, at most, any part goes from one set of places to another, by its middle, in LDU.
-export const furthest = (from: Matrix4[], to: Matrix4[]) =>
-  from.reduce((far, m, i) => Math.max(far, new Vector3().setFromMatrixPosition(m).distanceTo(new Vector3().setFromMatrixPosition(to[i]))), 0);
+// How far, at most, any part goes from one set of places to another, in LDU: by the corner of its box (`boxes`,
+// by the part's own axes) that goes furthest. By its origin alone, a part turned about it went nowhere: the 8270's
+// legs, put back from half a turn out, were drawn at home at once.
+export function furthest(from: Matrix4[], to: Matrix4[], boxes: Box3[]): number {
+  let far = 0;
+  from.forEach((m, i) => {
+    const by = to[i].elements.map((x, e) => x - m.elements[e]);
+    if (by.every((x) => Math.abs(x) < 1e-9)) return;
+    const { min, max } = boxes[i];
+    const corners = boxes[i].isEmpty() ? [[0, 0, 0]] : [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => [x, y, z])));
+    for (const [x, y, z] of corners) far = Math.max(far, Math.hypot(...[0, 1, 2].map((e) => by[e] * x + by[4 + e] * y + by[8 + e] * z + by[12 + e])));
+  });
+  return far;
+}
+
+// The parts that do not go from one set of places to the other with the first part of their body (`bodies`: each
+// body's parts): a pin put back into its hole, which is of what it holds from then on, while that stood still.
+export function goAlone(from: Matrix4[], to: Matrix4[], bodies: number[][]): number[] {
+  return bodies.flatMap(([first, ...others]) => {
+    if (!others.length) return [];
+    const back = from[first].clone().multiply(to[first].clone().invert());
+    return others.filter((i) => back.clone().multiply(to[i]).elements.some((x, e) => Math.abs(x - from[i].elements[e]) > (e < 12 ? 1e-3 : 0.05)));
+  });
+}
