@@ -2,7 +2,7 @@
 // which functions are listed, played, or greyed, their names, and the modules the site gets.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { keptFileName } from '../src/collisions.ts';
+import { keptFileName, packedFileName } from '../src/collisions.ts';
 import { functionName, panelName, panelsOf, partOf, playSpeed, type SetRecord } from '../src/panel-rows.ts';
 import { panelsPlugin } from '../src/panels-plugin.ts';
 
@@ -266,5 +266,12 @@ describe('the Mechanisms panel rows', () => {
     const panels = JSON.parse(module.replace(/^export default /, '').replace(/;\s*$/, ''));
     expect(Object.keys(panels)).toEqual(['956-Auto Chassis']);
     expect(module.length).toBeLessThan(10_000);
+  });
+
+  it("gives every packed model's size, for how much there is to load", () => {
+    const index = (panelsPlugin(process.cwd()).load as (this: unknown, id: string) => string).call({}, '\0virtual:panels');
+    const sizes: Record<string, number> = JSON.parse(/packedSizes = (.*);/.exec(index)![1]);
+    const models = Object.keys(read('packed/models.json')).map(packedFileName);
+    expect(models.filter((m) => sizes[m] !== readFileSync(`packed/${m}.mpd`).length)).toEqual([]);
   });
 });

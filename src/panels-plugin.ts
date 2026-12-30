@@ -1,7 +1,8 @@
 // The Mechanisms panel's data (see panel-rows.ts), made from the records (the panel test's too) when the site is built or
 // served: the module "virtual:panels" gives, by model (its file's name, as panelName gives it),
-// the set it is of, and a loader for that set's panels, each set's in a small file of its own.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+// the set it is of, and a loader for that set's panels, each set's in a small file of its own. And each packed
+// model's size in bytes, for how much there is to load: a file sent compressed gives only its compressed length.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { type Panel, panelName, panelsOf, trainPanel } from './panel-rows.ts';
@@ -13,6 +14,7 @@ export function panelsPlugin(root: string): Plugin {
   const read = (path: string) => JSON.parse(readFileSync(join(root, path), 'utf8'));
   const setsDir = join(root, 'data/sets');
   const sets = () => readdirSync(setsDir).filter((f) => /^\d[^/]*-\d+\.json$/.test(f)).map((f) => f.replace(/\.json$/, ''));
+  const packedSizes = () => Object.fromEntries(readdirSync(join(root, 'packed')).filter((f) => f.endsWith('.mpd')).map((f) => [f.replace(/\.mpd$/, ''), statSync(join(root, 'packed', f)).size]));
   const panels = (set: string): Record<string, Panel> => {
     const viewer = existsSync(join(root, `data/viewer/${set}.json`)) ? read(`data/viewer/${set}.json`) : null;
     const played = existsSync(join(root, `data/panel/${set}.json`)) ? read(`data/panel/${set}.json`) : null;
@@ -38,7 +40,7 @@ export function panelsPlugin(root: string): Plugin {
     // after that gets the new rows.
     configureServer(server) {
       const afresh = (file: string) => {
-        if (!/[\\/]data[\\/](sets[\\/]|trains[\\/]|viewer[\\/]|panel[\\/]|holds\.json|mechanisms\.json)/.test(file)) return;
+        if (!/[\\/]data[\\/](sets[\\/]|trains[\\/]|viewer[\\/]|panel[\\/]|holds\.json|mechanisms\.json)|[\\/]packed[\\/][^\\/]*\.mpd$/.test(file)) return;
         for (const id of [...server.moduleGraph.idToModuleMap.keys()]) {
           if (id === '\0' + INDEX || id.startsWith('\0' + SET)) server.moduleGraph.invalidateModule(server.moduleGraph.getModuleById(id)!);
         }
@@ -56,7 +58,7 @@ export function panelsPlugin(root: string): Plugin {
           for (const model of own) models[model] = set;
           loaders.push(`${JSON.stringify(set)}: () => import(${JSON.stringify(SET + set)})`);
         }
-        return `export const setOfModel = ${JSON.stringify(models)};\nexport const loadSet = {\n${loaders.join(',\n')}\n};\n`;
+        return `export const setOfModel = ${JSON.stringify(models)};\nexport const packedSizes = ${JSON.stringify(packedSizes())};\nexport const loadSet = {\n${loaders.join(',\n')}\n};\n`;
       }
       if (id.startsWith('\0' + SET)) {
         const set = id.slice(1 + SET.length);
