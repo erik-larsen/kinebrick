@@ -21,6 +21,7 @@ const SAME_PLACE = 0.1;
 const AT_END = 1e-9;
 
 interface End {
+  met?: [number, number] | null; // the two parts that met there, if it was a contact
   joint: number;
   way: number;
   at: number; // the joint's angle
@@ -55,6 +56,11 @@ export class MotorEnds {
   forget(kin: Kinematics, joint: number, way: number) {
     const ends = this.of(kin);
     this.ends = ends.filter((e) => e.joint !== joint || e.way !== way);
+  }
+
+  // The end known that way, if any.
+  known(kin: Kinematics, joint: number, way: number): End | undefined {
+    return this.of(kin).find((e) => e.joint === joint && e.way === way);
   }
 
   // How far a turn of `joint` by `angle` goes before the end it found that way, or null if it knows of none

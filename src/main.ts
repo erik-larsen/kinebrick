@@ -77,7 +77,7 @@ import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
+import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf, type Stops } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -2181,6 +2181,7 @@ async function start() {
     const middleWas = followedNow(true);
     interaction.stopMotor();
     undoCardSettings();
+    playing = null;
     clearFocus();
     turns.length = 0;
     showTurns();
@@ -2605,7 +2606,7 @@ async function start() {
   }
   const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
-    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
+    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.note()}`;
     const tip = () => controls[inTurn.place() - 1].ref;
     // Where a control stands: a motor's, the part it turns, as its housing stands still.
     const standsAt = (c: RowControl) => placeSeen(motorRunPart(mech, c.part), -1);
@@ -2620,9 +2621,9 @@ async function start() {
       const home = c.open && !slides ? () => seen.home() : undefined;
       return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: reachOf(c, slides), home, done, paddle: row.paddle === true });
     };
-    const done = () => {
+    const done = (stops: Stops) => {
       if (playing !== inTurn) return;
-      inTurn.ended(apart(began, standsAt(controls[inTurn.place() - 1])));
+      inTurn.ended(apart(began, standsAt(controls[inTurn.place() - 1])), stops);
       const c = inTurn.next();
       holdForRow(c.held ?? []);
       const why = (text: string | null) => {
@@ -2630,6 +2631,7 @@ async function start() {
         interaction.stopMotor();
         next(text, text.endsWith('…'));
       };
+      if (inTurn.allStill()) return why('Stopped: it ran into something, both ways');
       next(note(), true, tip());
       if (goesAsRead(c.part)) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
