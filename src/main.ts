@@ -119,6 +119,7 @@ const NAMED_MODELS: [string, string][] = [
   ['gearbox', 'Two-speed gearbox'],
   ['single-piston-engine', 'Single-cylinder engine'],
   ['four-bar', 'Four-bar linkage'],
+  ['gear-linkage-wall', 'Geared linkage'],
   ['rack-and-pinion', 'Rack and pinion'],
   ['linear-actuator', 'Linear actuator'],
 ];
@@ -137,6 +138,7 @@ const OPENINGS: Record<string, string> = {
   'gearbox': 'autospin=13',
   'single-piston-engine': 'autospin=7,cw&rpm=200',
   'four-bar': 'turn=3,-8.7&autospin=3',
+  'gear-linkage-wall': 'autospin=7',
   'rack-and-pinion': 'autospin=11&rpm=42',
   'linear-actuator': 'autospin=12&rpm=160',
   '852-Helicopter': 'rpm=135&autospin=143',

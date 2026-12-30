@@ -130,3 +130,80 @@ describe('four-bar linkage', () => {
     expect(kin.turnsLikeAKnob(coupler)).toBe(false);
   });
 });
+
+describe('geared linkage', () => {
+  // A crank carries a 20 tooth gear round; a 24 tooth gear, floating on two arms, passes its turning
+  // on to a 40 tooth one.
+  const { mech, kin, bodyOf } = load('models/gear-linkage-wall.ldr');
+  const crank = bodyOf('18575.dat');
+  const output = bodyOf('3649.dat');
+  const floating = bodyOf('3648b.dat');
+  const crankJoint = kin.parentLink(crank)!.joint;
+
+  // The angle nearest to the last one that is the same but for whole turns.
+  const near = (angle: number, last: number) => angle + TURN * Math.round((last - angle) / TURN);
+  // How far a body has turned about z, in the file's axes (x to y).
+  const turnedAboutZ = (body: number) => Math.atan2(kin.poses[body].elements[1], kin.poses[body].elements[0]);
+
+  // Where the output's angle should be with the crank turned to an angle, from the arms' lengths and
+  // the tooth counts alone (x to the right, y down, as in the file). The floating gear's centre is
+  // where the two arms meet. Seen from the arm that joins their centres, two meshed gears turn
+  // opposite ways, each by the other's share of the teeth.
+  function byGeometry() {
+    const arm1 = Math.hypot(32, 44); // the bent arm, between its pin holes
+    const arm2 = 80;
+    let first: number | undefined;
+    let a1 = 0;
+    let a2 = 0;
+    return (turned: number) => {
+      const [x, y] = [-40 + 20 * Math.sin(turned), -94 - 20 * Math.cos(turned)];
+      const d = Math.hypot(60 - x, -118 - y);
+      const [ux, uy] = [(60 - x) / d, (-118 - y) / d];
+      const along = (arm1 ** 2 - arm2 ** 2 + d ** 2) / (2 * d);
+      const across = Math.sqrt(arm1 ** 2 - along ** 2);
+      const [gx, gy] = [x + along * ux - across * uy, y + along * uy + across * ux];
+      a1 = near(Math.atan2(gy - y, gx - x), a1);
+      a2 = near(Math.atan2(-118 - gy, 60 - gx), a2);
+      const middle = a1 - (20 / 24) * (turned - a1);
+      const out = a2 - (24 / 40) * (middle - a2);
+      first ??= out;
+      return out - first;
+    };
+  }
+
+  it('has seven bodies, with nothing loose: the wall, the crank and the beam on its end, the output, the floating gear and its two arms', () => {
+    expect(mech.bodies).toHaveLength(7);
+    expect(mech.loose).toEqual([]);
+    expect(mech.joints.map((j) => j.kind)).toEqual(Array(7).fill('revolute'));
+    expect(new Set([bodyOf('3895.dat'), crank, bodyOf('18654.dat'), output, floating, bodyOf('32348.dat'), bodyOf('32316.dat')]).size).toBe(7);
+  });
+
+  it('a turn of the crank turns the output half a turn the same way, unevenly, as the arms and the teeth say', () => {
+    kin.reset();
+    const expected = byGeometry();
+    expected(0);
+    const steps: number[] = [];
+    let crankAt = 0;
+    let at = 0;
+    for (let i = 0; i < 72; i++) {
+      kin.turnJoint(crankJoint, TURN / 72);
+      crankAt = near(turnedAboutZ(crank), crankAt);
+      const now = near(turnedAboutZ(output), at);
+      steps.push(((now - at) / TURN) * 72);
+      at = now;
+      expect(Math.abs(at - expected(crankAt))).toBeLessThan((2 * Math.PI) / 180);
+    }
+    expect(Math.abs(crankAt)).toBeCloseTo(TURN, 6);
+    expect(at / crankAt).toBeCloseTo(0.5, 2);
+    // Its speed, as a share of the crank's: from about at rest to faster than the crank.
+    const speeds = steps.map((s) => s * Math.sign(crankAt));
+    expect(Math.min(...speeds)).toBeCloseTo(-0.1, 1);
+    expect(Math.max(...speeds)).toBeCloseTo(1.16, 1);
+  });
+
+  it('stays together: after 10 turns no joint has drifted apart', () => {
+    kin.reset();
+    for (let i = 0; i < 10; i++) expect(Math.abs(kin.turnJoint(crankJoint, TURN))).toBeCloseTo(TURN, 6);
+    mech.joints.forEach((_, j) => expect(jointGap(mech, kin, j)).toBeLessThan(1e-6));
+  });
+});
