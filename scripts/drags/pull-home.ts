@@ -1,52 +1,67 @@
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { whichTells } from '../../src/givesWay.ts';
 import type { Viewer } from './drag.ts';
 
 // Whether a hand brings a control back (the orchestrator, 30 December 2026): the sweep pushed each control out and
 // never pulled it back, so a control that went to its end and stayed there was seen by no test. After a way out the
-// hand lets go, waits until the control stands still, takes it again and pulls it towards home. A report only: no
-// verdict reads it.
+// hand lets go, waits until the control stands still, takes it again and pulls it home. A report only: no verdict
+// reads it.
 //
-// Left out by right: a control for which the check found no end (a wheel), a motor, a stepper's wheel and paddles, what goes home by itself (on a
-// spring, or by its weight), and what stands less than FAR from where the way began.
+// THE NATURAL PULL decides: straight back towards where the point now under the pointer was when the way out began, as a
+// person makes it, or, where the control turned more than STRAIGHT, back along the path by which it came. If that brings
+// back less than half of the way out, the page has failed the person, whatever a cleverer pull would do. The other
+// pulls are then made only to sort the failure: home when aimed afresh, or home by none.
 //
-// WHERE THE MEASURE ASKS: everything it asks of the page (where the control stands, its joints' angles, which way
-// is home) it asks before the press; from the press until the pointer lets go it asks nothing of the solver, as a hand
-// does not. The 42022's knob stayed at its end by a rounding right after the press (gate 764), and a question in
-// between would have been a motion of its own there. The part that the hand held is read as the pointer lets go
-// (keepAtRelease in drag.ts).
+// WHAT IS ASKED OF THE SOLVER, AND WHEN. Before the natural pull nothing: its way is worked out from where the parts are
+// drawn, before the way out and now, and from the control's joints' angles, which are read and not worked out. From the
+// press until the pointer lets go nothing either. The 42022's knob stayed at its end by a rounding right after the press
+// (gate 764), and any motion asked of the solver just before the press hid that. What the hand held is read as the pointer lets
+// go (keepAtRelease in drag.ts). Only the pulls that sort a failure ask, before their press, which way the joint goes home.
+//
+// Left out by right: a control for which the check found no end (a wheel), a motor, a stepper's wheel and paddles, what goes
+// home by itself (on a spring, or by its weight), and what stands less than FAR from where the way began.
 
 export const FAR = 2; // LDU or degrees: a control that stands nearer to home than this is home
 export const HOME = 0.5; // the share of the way out that a pull must bring back (the orchestrator, 30 December 2026)
 const STILL_MS = 6000; // the longest wait for the control to stand still: 2.6 s was the most in 326 ways
+export const STRAIGHT = Math.PI / 2; // a control that turned further is pulled back along its path: the straight line to where it was would pass its axle on the wrong side
 const SAME = 1; // LDU and degrees: two ways that end nearer than this end at the same place
 
 // How far a control went: LDU, degrees, and the turn of the joint that tells its motion, with its sign; null where the
 // mechanism was read afresh meanwhile, whose joints have other numbers then.
 export type Went = [number, number, number | null];
 
-// One pull. `by`: `joint`, straight along the way that the grabbed point goes as the control's own joint turns home;
-// `line`, against the way out's own stroke; `arc`, back along the circle by which the grabbed point came. `home`: how far
-// it came, as a share of the way out (1 is home, 2 as far past it). `holds`: the part that the hand held, where that
-// was not the control (-1: none): such a pull counts for nothing. `notMade`: what lay over the control, which could not be taken.
+// One pull, `by`: `straight` or `path`, the natural one first (see above), and `path` after a straight one that failed;
+// `joint`, straight along the way that the grabbed point goes as the control's own joint turns home; `line`, the way out's own
+// stroke backwards. `home`: how far it came, as a share of the way out (1 is home, 2 as far past it). `holds`: the part
+// that the hand held, where that was not the control (-1: none): such a pull counts for nothing. `notMade`: why it could not be.
 export interface Pull {
-  by: 'joint' | 'line' | 'arc';
+  by: 'straight' | 'path' | 'joint' | 'line';
   home?: number;
   holds?: number;
   pinsAsked?: number[];
   notMade?: string;
 }
-// The pulls after one way out, kept with it in the record. `same`: the way ended where an earlier one had, and is not pulled again.
-// `again`: the same way and its pulls once more, on a page opened afresh, where every pull made here failed.
+// The pulls after one way out, kept with it in the record, `out` as it stood then. `same`: the way ended where an earlier
+// one had, and is not pulled again; `atHome`: it stood at home by itself. `again`: the same way and its pulls once more, on a
+// page opened afresh, where the natural pull failed.
 export interface PullsHome {
   out: Went;
   same?: true;
+  atHome?: true;
   pulls: Pull[];
   again?: PullsHome | null; // null: the control was not seen there, or did not go as far
 }
 
-const made = (pulls: Pull[]) => pulls.filter((p) => p.home !== undefined && p.holds === undefined);
-export const cameHome = (pulls: Pull[]) => made(pulls).some((p) => p.home! >= HOME);
-export const stayed = (pulls: Pull[]) => made(pulls).length > 0 && !cameHome(pulls);
+// What the pulls say of a place: `home` by the natural one, home by another (`aimed`) or by none; null where the natural
+// one was not made, or held another part.
+export function sorted(pulls: Pull[]): 'home' | 'aimed' | 'none' | null {
+  const comes = (p: Pull) => p.home !== undefined && p.holds === undefined && p.home >= HOME;
+  const [natural] = pulls;
+  if (!natural || natural.home === undefined || natural.holds !== undefined) return null;
+  return comes(natural) ? 'home' : pulls.some(comes) ? 'aimed' : 'none';
+}
+export const stayed = (pulls: Pull[]) => ['aimed', 'none'].includes(sorted(pulls) ?? '');
 
 // How far a pull came home, as a share of the way out. By the joint's turn, where it tells both; else by the three
 // distances: out, pulled, and left to home, taken as on one line. Not by what is left alone: a control pulled through
@@ -108,8 +123,48 @@ async function standsStill(v: Viewer, control: number) {
   }
 }
 
-// Which way the grabbed point goes home on the screen, as the control's own joint turns back to where it stood: as a
-// unit vector in pixels, and as points on its circle. Null where that joint has no way back to go, or the pointer is not on the control.
+// The motion that takes the control from where it is drawn now to where it was drawn before, against the frame. Each of
+// the two: the places of the control and of a part of the frame (Viewer.where).
+export function motionHome(before: number[][], now: number[][]): Matrix4 {
+  const at = (elements: number[]) => new Matrix4().fromArray(elements);
+  return at(now[1]).multiply(at(before[1]).invert()).multiply(at(before[0])).multiply(at(now[0]).invert());
+}
+// How far that motion turns, in radians, and the way of a point of the control on it, in 25 steps: round the axis and
+// along it. `turned`: how far the control's joint turned (null: not known), as places alone don't tell a turn of more
+// than half a round.
+export function pathHome(home: Matrix4, point: Vector3, turned: number | null): { turn: number; points: Vector3[] } {
+  const q = new Quaternion().setFromRotationMatrix(home);
+  if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+  const axis = new Vector3(q.x, q.y, q.z);
+  const sine = axis.length();
+  const steps = Array.from({ length: 25 }, (_, i) => (i + 1) / 25);
+  const shift = new Vector3().setFromMatrixPosition(home);
+  if (sine < 1e-4) return { turn: 0, points: steps.map((t) => point.clone().addScaledVector(shift, t)) };
+  axis.divideScalar(sine);
+  const least = 2 * Math.atan2(sine, q.w);
+  const rounds = turned === null ? [0] : [0, -1, 1, -2, 2, -3, 3];
+  const off = (k: number) => Math.abs(Math.abs(least + 2 * Math.PI * k) - Math.abs(turned ?? least));
+  const turn = least + 2 * Math.PI * rounds.reduce((a, b) => (off(b) < off(a) - 1e-3 ? b : a));
+  const along = shift.dot(axis);
+  const across = shift.clone().addScaledVector(axis, -along);
+  const centre = across.clone().add(axis.clone().cross(across).divideScalar(Math.tan(least / 2))).divideScalar(2);
+  return { turn: Math.abs(turn), points: steps.map((t) => point.clone().sub(centre).applyAxisAngle(axis, turn * t).add(centre).addScaledVector(axis, along * t)) };
+}
+
+// The point of the control under the pointer, and points in the model on the screen, in pixels.
+const pointUnder = (v: Viewer) => v.page.evaluate(([x, y]) => (window as any).kinebrick.interaction.hitAt(x, y)?.point.toArray() ?? null, v.pointer()) as Promise<[number, number, number] | null>;
+const onScreen = (v: Viewer, points: Vector3[]): Promise<[number, number][]> =>
+  v.page.evaluate((points) => {
+    const { camera, ldrawSpace, renderer } = (window as any).kinebrick.setup;
+    const r = renderer.domElement.getBoundingClientRect();
+    return points.map((p) => {
+      const q = camera.position.clone().fromArray(p).applyMatrix4(ldrawSpace.matrixWorld).project(camera);
+      return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height] as [number, number];
+    });
+  }, points.map((p) => p.toArray()));
+
+// Which way the grabbed point goes on the screen as the control's own joint turns back to where it stood, as a unit vector in
+// pixels: asked of the solver. Null where that joint has no way back to go, or the pointer is not on the control.
 const homeward = (v: Viewer, control: number, angles: Angles) =>
   v.page.evaluate(({ control, angles, x, y }) => {
     const k = (window as any).kinebrick;
@@ -124,18 +179,10 @@ const homeward = (v: Viewer, control: number, angles: Angles) =>
     if (!motion) return null;
     const going = kin.pointVelocity(motion, body, hit.point).sub(kin.pointVelocity(motion, 0, hit.point));
     const r = k.setup.renderer.domElement.getBoundingClientRect();
-    const px = (p: any): [number, number] => { const q = p.clone().applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(k.setup.camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
+    const px = (p: any) => { const q = p.clone().applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(k.setup.camera); return [((q.x + 1) / 2) * r.width, ((1 - q.y) / 2) * r.height]; };
     const [a, b] = [px(hit.point), px(hit.point.clone().addScaledVector(going.clone().normalize(), 30 * Math.sign(home)))];
     const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    // The circle about the joint's axis, in the sense in which the point goes as the joint turns on.
-    const joint = mech.joints[link.joint];
-    const P = kin.poses[joint.bodyA === body ? joint.bodyB : joint.bodyA];
-    const from = joint.from.clone().applyMatrix4(P);
-    const axis = joint.to.clone().applyMatrix4(P).sub(from).normalize();
-    const out = hit.point.clone().sub(from);
-    const sense = Math.sign(axis.clone().cross(out).dot(going));
-    const arc = Array.from({ length: 25 }, (_, i) => px(out.clone().applyAxisAngle(axis, (sense * home * (i + 1)) / 25).add(from)));
-    return { way: going.length() > 1e-6 && far > 1 ? ([(b[0] - a[0]) / far, (b[1] - a[1]) / far] as [number, number]) : null, arc };
+    return going.length() > 1e-6 && far > 1 ? ([(b[0] - a[0]) / far, (b[1] - a[1]) / far] as [number, number]) : null;
   }, { control, angles, x: v.pointer()[0], y: v.pointer()[1] });
 
 // The place where the way out left the model, put back exactly; false where the mechanism was read afresh since, which it fits no more.
@@ -150,19 +197,20 @@ const putBack = (v: Viewer) =>
     return new Promise<boolean>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))));
   });
 
-// The pulls home after a way out that began at `start`, the first from where the sweep's own motion left the control,
-// with nothing put back before it; each later one, only after a pull that failed, from that same place. `stroke` is
-// the way out's own: how far round (radians), or how far across the screen. `stood`: where earlier ways ended, to
-// which this one's place is added. Afterwards the model stands where the way out left it; `changed` where it can't, as a pull
-// had the mechanism read afresh (it freed pins, or shifted a ring).
-export async function pullHome(v: Viewer, control: number, start: Began, stroke: { round: number } | { dx: number; dy: number }, far: number, stood: number[][][]): Promise<{ home: PullsHome | null; changed: boolean }> {
+// The pulls home after a way out that began at `start`: the natural one from where the sweep's own motion left the control,
+// with nothing put back before it; the others, only where that failed and until one brings it home, each from that same
+// place. `stroke` is the way out's own: how far round (radians), or how far across the screen; `far`, how many pixels a
+// straight pull goes, at least as far as home. `stood`: where earlier ways ended, to which this one's place is added.
+// Afterwards the model stands where the way out left it; `changed` where it can't, as a pull had the mechanism read afresh
+// (it freed pins, or shifted a ring).
+export async function pullHome(v: Viewer, control: number, start: Began, stroke: { round: number } | { dx: number; dy: number }, far: number, stood: number[][][]): Promise<{ home: PullsHome; changed: boolean }> {
   await standsStill(v, control);
   await v.letGoDone();
   const [gone] = await v.moved([control], start.place);
   const readAfresh = await v.page.evaluate(() => (window as any).pullBegan !== (window as any).kinebrick.mech);
   const out = readAfresh ? null : turnOf(start.angles, await anglesOf(v, control), null);
-  if (gone.ldu < FAR && gone.degrees < FAR && !(out && (Math.abs(out[1]) * 180) / Math.PI >= FAR)) return { home: null, changed: false };
   const home: PullsHome = { out: [gone.ldu, gone.degrees, out && out[1]], pulls: [] };
+  if (gone.ldu < FAR && gone.degrees < FAR && !(out && (Math.abs(out[1]) * 180) / Math.PI >= FAR)) return { home: { ...home, atHome: true }, changed: false };
   const place = await v.where([control]);
   for (const one of stood) {
     const [apart] = await v.moved([control], one);
@@ -172,25 +220,45 @@ export async function pullHome(v: Viewer, control: number, start: Began, stroke:
   await keepStanding(v);
   v.measures = false; // no frame figure counts a pull
   let stands = true;
-  for (const by of ['joint', 'line', 'arc'] as const) {
+  for (const kind of ['natural', 'path', 'joint', 'line'] as const) {
     if (home.pulls.length && !(stands = await putBack(v))) break;
+    let by = kind === 'natural' ? ('straight' as const) : kind;
     if (!(await v.aim(control))) {
-      home.pulls.push({ by, notMade: await under(v, control) });
+      home.pulls.push({ by, notMade: `${await under(v, control)} in the way` });
       break;
     }
-    const to = by === 'line' || readAfresh ? null : await homeward(v, control, start.angles);
-    if (by === 'joint' ? !to?.way : by === 'arc' ? !to : false) continue;
     const from = await v.where([control]);
+    let points: [number, number][] = [];
+    if (kind === 'natural' || kind === 'path') {
+      const point = await pointUnder(v);
+      const back = point && pathHome(motionHome(start.place, from), new Vector3(...point), out && out[1]);
+      if (kind === 'path' && home.pulls[0].by === 'path') continue;
+      if (kind === 'path' || (back && back.turn > STRAIGHT)) by = 'path';
+      points = back ? await onScreen(v, back.points) : [];
+      if (by === 'straight') {
+        const [x, y] = v.pointer();
+        const last = points.at(-1) ?? [x, y];
+        const long = Math.hypot(last[0] - x, last[1] - y);
+        const reach = Math.max(far, long);
+        points = long < 1 ? [] : Array.from({ length: 20 }, (_, i) => [x + ((last[0] - x) / long) * reach * ((i + 1) / 20), y + ((last[1] - y) / long) * reach * ((i + 1) / 20)]);
+      }
+      if (!points.length) {
+        home.pulls.push({ by, notMade: 'its way home does not show on the screen' });
+        break;
+      }
+    } else if (kind === 'joint') {
+      const way = readAfresh ? null : await homeward(v, control, start.angles);
+      if (!way) continue;
+      points = Array.from({ length: 20 }, (_, i) => [v.pointer()[0] + (way[0] * far * (i + 1)) / 20, v.pointer()[1] + (way[1] * far * (i + 1)) / 20]);
+    }
     const angles = await anglesOf(v, control);
     const freed = await freedPins(v);
-    const centre = 'round' in stroke ? await v.centreOf(control) : undefined;
+    const centre = kind === 'line' && 'round' in stroke ? await v.centreOf(control) : undefined;
     // From here until the pointer lets go nothing is asked of the solver (see the head of this file).
     await v.press();
-    if (by === 'joint') await v.push(far * to!.way![0], far * to!.way![1]);
-    else if (by === 'arc') await v.follow(to!.arc);
+    if (kind !== 'line') await v.follow(points);
     else if ('round' in stroke) await v.turn(control, -stroke.round, centre);
     else await v.push(-stroke.dx, -stroke.dy);
-    // Null where it held the control, or a part of one body with it; nothing is kept of a valve's lever (endStroke).
     const holds = await v.page.evaluate((control) => {
       const { bodyOf } = (window as any).kinebrick.mech;
       const kept = (window as any).atRelease;
@@ -201,7 +269,7 @@ export async function pullHome(v: Viewer, control: number, start: Began, stroke:
     const turned = out && turnOf(angles, await anglesOf(v, control, true), out[0]);
     const asked = (await freedPins(v)).filter((p) => !freed.includes(p));
     home.pulls.push({ by, home: Math.round(shareHome(home.out, [pulled.ldu, pulled.degrees, turned && turned[1]], [left.ldu, left.degrees]) * 100) / 100, ...(holds !== null ? { holds } : {}), ...(asked.length ? { pinsAsked: asked } : {}) });
-    if (cameHome(home.pulls)) break;
+    if (home.pulls.at(-1)!.holds === undefined && home.pulls.at(-1)!.home! >= HOME) break;
   }
   stands = stands && (await putBack(v));
   await v.letGoDone();
@@ -211,54 +279,57 @@ export async function pullHome(v: Viewer, control: number, start: Began, stroke:
 }
 const freedPins = (v: Viewer): Promise<number[]> => v.page.evaluate(() => (new URLSearchParams(location.search).get('free') ?? '').split(',').filter((s) => s).map(Number));
 
-// What a function's record says of its pulls, control by control.
-// `places`: where a pull was made; of these `stay`: the control came home by none, here and on the page opened afresh;
-// `second`: by none here, by one there; `once`: by none here, and there no pull could be made; `later`: by the second or third pull.
-interface Control { control: string; places: number; stay: number; second: number; once: number; later: number; notMade: string[] }
+// What a function's record says of its pulls, control by control, in places where a control ended. `places`: where the
+// natural pull was made; of these, by it on both pages the control stayed, and `none`: came home by no pull, `aimed`: by another;
+// `second`: it came home by it on the page opened afresh; `once`: it could not be made there.
+interface Control { control: string; places: number; none: number; aimed: number; second: number; once: number; notMade: string[] }
 type Way = { kind: string; amount: number; notMade?: string; cut?: string; home?: PullsHome };
 export function pullsOf(fn: { B?: unknown[] } | undefined): Control[] {
   return ((fn?.B ?? []) as { control?: unknown; drags?: Way[] }[]).filter((b) => b.drags).map((b) => {
-    const pulled = b.drags!.flatMap((w) => (w.home && !w.home.same ? [w.home] : []));
-    const failed = pulled.filter((h) => stayed(h.pulls));
-    const [stay, second] = [failed.filter((h) => h.again && stayed(h.again.pulls)), failed.filter((h) => h.again && cameHome(h.again.pulls))];
-    return {
-      control: String(b.control),
-      places: pulled.filter((h) => made(h.pulls).length).length,
-      stay: stay.length,
-      second: second.length,
-      once: failed.length - stay.length - second.length,
-      later: pulled.filter((h) => cameHome(h.pulls) && made(h.pulls)[0].home! < HOME).length,
-      notMade: [
-        ...b.drags!.flatMap((w) => (w.notMade ?? w.cut ? [`push ${w.kind} ${w.amount}: ${w.notMade ?? w.cut} in the way`] : [])),
-        ...b.drags!.flatMap((w) => (w.home?.pulls ?? []).flatMap((p) => (p.notMade ? [`pull after ${w.kind} ${w.amount}: ${p.notMade} in the way`] : []))),
-      ],
-    };
+    const c: Control = { control: String(b.control), places: 0, none: 0, aimed: 0, second: 0, once: 0, notMade: [] };
+    for (const w of b.drags!) {
+      const over = w.notMade ?? w.cut;
+      if (over) c.notMade.push(`push ${w.kind} ${w.amount}: ${over} in the way`);
+      for (const p of w.home?.pulls ?? []) {
+        if (p.notMade) c.notMade.push(`pull after ${w.kind} ${w.amount}: ${p.notMade}`);
+        if (p.holds !== undefined) c.notMade.push(`pull after ${w.kind} ${w.amount}: the hand held ${p.holds < 0 ? 'nothing' : `p${p.holds}`}`);
+      }
+      const first = sorted(w.home?.pulls ?? []);
+      if (first) c.places++;
+      if (first !== 'aimed' && first !== 'none') continue;
+      const again = sorted(w.home!.again?.pulls ?? []);
+      if (again === 'home') c.second++;
+      else if (again === null) c.once++;
+      else if (first === 'none' && again === 'none') c.none++;
+      else c.aimed++;
+    }
+    return c;
   });
 }
 
-// The report of the pulls: this record's against an earlier one's (which may have none). `stay` are the lines that become
-// "worse:" lines on the orchestrator's word; until then they are a report, as the others.
-export interface PullLines { stay: string[]; second: string[]; later: string[]; notMade: string[] }
+// The report of the pulls: this record's against an earlier one's (which may have none). `none` and `aimed` are the lines that
+// become "worse:" lines on the orchestrator's word; until then they are a report, as the others.
+export interface PullLines { none: string[]; aimed: string[]; second: string[]; notMade: string[] }
 type SweepRecord = { functions?: { function: number; B?: unknown[] }[] } | null | undefined;
 export function pullLines(set: string, now: SweepRecord, then: SweepRecord): PullLines {
-  const lines: PullLines = { stay: [], second: [], later: [], notMade: [] };
+  const lines: PullLines = { none: [], aimed: [], second: [], notMade: [] };
   for (const f of now?.functions ?? []) {
     const was = pullsOf(then?.functions?.find((g) => g.function === f.function));
     for (const c of pullsOf(f)) {
-      const [part, name] = [`${set} function ${f.function}: ${c.control.split(' ')[0]}`, was.find((w) => w.control === c.control)];
-      const had = name && name.places ? `had ${name.stay}` : 'not pulled back before';
-      if (c.stay) lines.stay.push(`${part} does not come back from ${c.stay} of ${c.places} places, ${had}`);
+      const [part, before] = [`${set} function ${f.function}: ${c.control.split(' ')[0]}`, was.find((w) => w.control === c.control)];
+      const had = (n: number | undefined) => (before?.places ? `had ${n}` : 'not pulled back before');
+      if (c.none) lines.none.push(`${part} does not come back from ${c.none} of ${c.places} places, ${had(before?.none)}`);
+      if (c.aimed) lines.aimed.push(`${part} comes back only when aimed afresh from ${c.aimed} of ${c.places} places, ${had(before?.aimed)}`);
       if (c.second) lines.second.push(`${part} came back the second time, from ${c.second} of ${c.places} places`);
       if (c.once) lines.second.push(`${part} did not come back from ${c.once} of ${c.places} places, and could not be pulled a second time`);
-      if (c.later) lines.later.push(`${part} came back, but not by the first pull, from ${c.later} of ${c.places} places`);
       for (const one of c.notMade) lines.notMade.push(`${part}, ${one}`);
     }
   }
   return lines;
 }
 export const PULL_TITLES: Record<keyof PullLines, string> = {
-  stay: 'Controls that a hand does not bring back (a report only)',
+  none: 'Controls that a hand does not bring back by any pull (a report only)',
+  aimed: 'Controls that do not come back by the natural pull, but when aimed afresh (a report only)',
   second: 'Did not come back the first time, but the second, on a page opened afresh (a report only)',
-  later: 'Came back, but not by the first pull (a report only)',
-  notMade: 'Pushes and pulls not made, with what lay over the control (a report only)',
+  notMade: 'Pushes and pulls not made, and pulls that held another part (a report only)',
 };

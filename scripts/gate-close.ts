@@ -150,7 +150,7 @@ export function sweepSection(now: Records, then: Records): string[] {
     });
   }
   // Whether a hand brings each control back (see pull-home.ts).
-  const pulls: PullLines = { stay: [], second: [], later: [], notMade: [] };
+  const pulls: PullLines = { none: [], aimed: [], second: [], notMade: [] };
   for (const [set, record] of now.viewer) {
     const lines = pullLines(set, record, then.viewer.get(set));
     for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind]);

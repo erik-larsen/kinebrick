@@ -1167,7 +1167,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     let pulling = 0; // seconds
     const stopsB: string[] = [];
     const windowsB: FrameWindow[] = [];
-    const againAt: number[] = []; // the ways after which every pull failed, by their place in `drags`
+    const againAt: number[] = []; // the ways after which the natural pull failed, by their place in `drags`
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
     const measure = async (before: number[][], at: false | HandReading = false) => {
@@ -1253,10 +1253,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const keepB = () => v.page.evaluate(() => { const k = (window as any).kinebrick; (window as any).sweepB = { snap: k.kin.snapshot(), mech: k.mech }; });
       await keepB();
       let firstWay = true;
-      // Whether it is to be pulled home (see pull-home.ts): the check found an end, and it is no part of a stepper, whose
-      // pawl lets it go one way only.
+      // Whether it is to be pulled home (see pull-home.ts): the check found an end, or turned it less than its whole
+      // reach (1.5 radians) some way, and it is no part of a stepper, whose pawl lets it go one way only.
       const ratchets = await v.page.evaluate((p) => { const { mech } = (window as any).kinebrick; return (mech.steppers ?? []).some((x: any) => x.wheel === mech.bodyOf[p] || x.carriers.includes(mech.bodyOf[p])); }, control);
-      const pullsBack = pulled && !ratchets && !!g.stop?.[controls.indexOf(ref)]?.some((end: string | null) => end);
+      const pullsBack = pulled && !ratchets && (!!g.stop?.[controls.indexOf(ref)]?.some((end: string | null) => end) || !!g.turned?.[controls.indexOf(ref)]?.some((x: number) => Math.abs(x) < 1.45));
       const stood: number[][][] = [];
       for (const w of ways) {
         // Where a way worked the mechanism out afresh (a ring shifted at its drag's end), the snapshot
@@ -1313,8 +1313,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const tPull = Date.now();
         stopsB.push(...(await v.stops()));
         const { home, changed } = await pullHome(v, control, from, w.kind === 'round' ? { round: w.amount } : { dx, dy }, HAND_PUSH, stood);
-        if (home) drags[drags.length - 1].home = home;
-        if (home && stayed(home.pulls)) againAt.push(drags.length - 1);
+        drags[drags.length - 1].home = home;
+        if (stayed(home.pulls)) againAt.push(drags.length - 1);
         if (changed && w !== ways[ways.length - 1]) {
           // A pull that had the mechanism read afresh: the next way is to begin where it would have without it.
           await v.letGoDone();
@@ -1346,7 +1346,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000 - pulling;
     await v.close();
-    // Where every pull failed, the same way and its pulls once more on a page opened afresh: only what fails there too
+    // Where the natural pull failed, the same way and its pulls once more on a page opened afresh: only what fails there too
     // counts, and the first failure stays in the record (the orchestrator, 30 December 2026).
     const tAgain = Date.now();
     for (const at of againAt) {
