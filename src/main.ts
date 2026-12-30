@@ -52,6 +52,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
+import { findSkis, skisMoved } from './inference/skis.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
@@ -1086,6 +1087,9 @@ async function start() {
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
   mech.loosePins ??= findLoosePins(mech, startParts, shapes);
+  // The skis it stands on (see skis.ts), found once, in the model as built.
+  const skis = findSkis(mech, startParts, shapes);
+  if (skis.length) mech.skis = skis;
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   // For each joint, the turns it made before the mechanism was read afresh from where the parts stood
   // (see turned-before.ts): empty where it is read as loaded.
@@ -1260,6 +1264,7 @@ async function start() {
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     mech.loosePins ??= findLoosePins(mech, placed, shapes);
+    if (skis.length) mech.skis = skisMoved(skis, startParts, placed, mech.bodyOf);
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     if (frozenIn) keepFrozen(frozenIn, { mech, kin }, cardSet.frozen);

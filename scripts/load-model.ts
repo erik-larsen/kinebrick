@@ -15,6 +15,8 @@ import { partShapes } from './part-shapes.ts';
 import { findLoosePins } from '../src/loosePins.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { isRope } from '../src/inference/ropes.ts';
+import { findSkis, onOneTrack, skisMoved } from '../src/inference/skis.ts';
+import type { Slider } from '../src/inference/sliders.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
 import type { Mechanism, Pivots } from '../src/mechanism.ts';
 import { movePaths } from '../src/inference/loops.ts';
@@ -45,9 +47,12 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   // slidesAsked).
   // The parts' shapes, where a model has loose parts: their boxes say whether a tread rests on one
   // (see Mechanism.looseBoxes). Read only then, unless the caller gave them.
+  // The skis it stands on (see skis.ts), found once, in the model as built.
+  let skis: Slider[] = [];
   const withMechanism = (placed: PlacedPart[], mech: Mechanism) => {
     if (known && mech.loose.length) mech.looseBoxes = looseBoxes(mech, placed, known);
     if (known) mech.loosePins ??= findLoosePins(mech, placed, known.map((s) => s.shape));
+    if (skis.length) mech.skis = skisMoved(skis, parts, placed, mech.bodyOf);
     const kin = new Kinematics(mech);
     kin.scrub = (modelSettings(text).scrub ?? DEFAULT_SCRUB * 100) / 100;
     return { parts: placed, mech, kin };
@@ -83,8 +88,9 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
   if (asBuilt.pivots) loadedPivots.set('', asBuilt.pivots);
-  if (asBuilt.loose.length && !known) await readShapes();
+  if ((asBuilt.loose.length || onOneTrack(asBuilt)) && !known) await readShapes();
   if (known) measureShapes(known, new Set(asBuilt.detached ?? []));
+  if (known) skis = findSkis(asBuilt, parts, known.map((s) => s.shape));
   return { name, text, table, errata, slides: modelSettings(text).slides, ...withMechanism(parts, asBuilt), read, allFree, touching };
 }
 

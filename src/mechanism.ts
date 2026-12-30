@@ -357,6 +357,9 @@ export interface Mechanism {
   // The bodies that can only spin in place (see loosePins.ts), where the shapes were known: set by
   // whoever read them, after the reading, as looseBoxes is.
   loosePins?: number[];
+  // The skis it stands on beside its one track (see skis.ts), where the shapes were known: set by whoever read
+  // them, after the reading.
+  skis?: Slider[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
