@@ -251,14 +251,22 @@ function worstHole(k: any, loaded: Mechanism, part: number): { apart: number; ma
 // moved (goesHomeSteps). Each returns null where the step can go home, or has gone, else where it is kept, in words for
 // the row's note.
 
+// The parts a row holds, held: returns what lets go of those that were not held before.
+function holdThese(k: any, held: number[]): () => void {
+  const frozen = (p: number) => k.kin.isFrozen(bodyAt(k, p));
+  const holds = held.filter((p) => !frozen(p));
+  for (const p of holds) if (!frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  return () => {
+    for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  };
+}
+
 // The control turned to its place as loaded: `rounds`, to the nearest whole turn, or where that is barred the next the
 // other way (a leg of the 8270 more than half a turn out); else all the way it went.
 function* controlHomeSteps(k: any, control: number, held: number[], rounds: boolean, slice: number): Generator<void, void> {
   const link = k.kin.parentLink(stepBody(k, control));
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
-  const frozen = (p: number) => k.kin.isFrozen(bodyAt(k, p));
-  const holds = held.filter((p) => !frozen(p));
-  for (const p of holds) if (!frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+  const letGo = holdThese(k, held);
   try {
     const turns = turnsOf(k, link.joint) / (2 * Math.PI);
     const nearest = Math.round(turns);
@@ -267,7 +275,7 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
       if (Math.abs(turnsOf(k, link.joint) - 2 * Math.PI * target) <= BACK_TURN) break;
     }
   } finally {
-    for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
+    letGo();
   }
 }
 
@@ -293,29 +301,79 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
   const from = stepOffset(k, part);
   yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
   if (isBack(k, part)) return null;
-  const inWay = worked.filter((control) => control !== part && movesApart(k, control, metGoingHome(k, part)));
-  // The step again once a control has come home, and not before: barred from the first, it would turn the other way (see
-  // shiftOrTurnFirstSteps).
-  const again = function* (): Generator<void, boolean> {
-    for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
-    if (!inWay.some((control) => isBack(k, control))) return false;
-    yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
-    return isBack(k, part);
-  };
-  if (inWay.length) {
-    if (yield* again()) return null;
-    // A control may be barred in its turn by the part, half way home: the 41999's shell by its door (function 7). Then
-    // the part goes out again to where it stood, and the control comes home past it.
-    yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
-    if (yield* again()) return null;
-  }
   const met = metGoingHome(k, part);
+  // (Not isBack's 0.02: the 41999's shell bars its door from 0.01 radians on.)
+  const inWay = worked.filter((control) => control !== part && Math.abs(stepOffset(k, control)) > 1e-3 && movesApart(k, control, held, met));
+  // A control may be barred in its turn by the part, half way home: the 41999's shell by its door (function 7). Then
+  // the part goes out again to where it stood, and the control comes home past it. Each way is tried unseen first, so
+  // that nothing is turned back for nothing: the 42055's motor (function 2) once its gear lever is home drives other
+  // parts than it did, and five turns back left the knob p2253 barred as it was.
+  for (const out of inWay.length ? [false, true] : []) {
+    if (!(yield* unseen(k, clearsTheWay(k, part, out ? from : null, inWay, held, slice)))) continue;
+    if (out) yield* shiftOrTurnFirstSteps(k, part, from, null, slice);
+    for (const control of inWay) yield* controlHomeSteps(k, control, held, false, slice);
+    yield* shiftOrTurnFirstSteps(k, part, 0, null, slice);
+    if (isBack(k, part)) return null;
+  }
   return !met ? '' : met[0] === met[1] ? `, where p${met[0]} meets the ground` : `, where p${met[0]} meets p${met[1]}`;
 }
 
+// The steps run with the model standing where it was at each pause, and after them: a trial that nobody sees.
+function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
+  const stood = k.kin.snapshot();
+  try {
+    for (;;) {
+      k.setup.longStep = true; // (the sweep counts no stop for it)
+      const next = steps.next();
+      if (next.done) return next.value;
+      const trial = k.kin.snapshot();
+      k.setup.longStep = false;
+      k.kin.restore(stood);
+      yield;
+      k.kin.restore(trial);
+    }
+  } finally {
+    steps.return(undefined as T);
+    k.setup.longStep = false;
+    k.kin.restore(stood);
+  }
+}
+
+// Whether a part, turned out to `out` first where that is given, comes home once the controls have: their joints
+// alone turned, with nothing read afresh.
+function* clearsTheWay(k: any, part: number, out: number | null, controls: number[], held: number[], slice: number): Generator<void, boolean> {
+  const turnTo = function* (control: number, target: number): Generator<void, boolean> {
+    const body = stepBody(k, control);
+    const link = k.kin.parentLink(body);
+    if (!link) return false;
+    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+    try {
+      yield* turnFar(k.kin, link.joint, target - turnsOf(k, link.joint), () => k.setup.blockedBy() === null, slice, k.matrices);
+    } finally {
+      k.kin.letGoAfterDrag();
+    }
+    return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
+  };
+  const turned = turnedBy(k, part);
+  if (turned === null) return false;
+  if (out !== null) yield* turnTo(turned, k.setup.slideOf?.(part) ? turnsOf(k, k.kin.parentLink(stepBody(k, turned)).joint) : out);
+  for (const control of controls) {
+    const letGo = holdThese(k, held);
+    try {
+      yield* turnTo(control, 0);
+    } finally {
+      letGo();
+    }
+  }
+  return yield* turnTo(turned, 0);
+}
+
+// The part whose turning puts a step's control back: itself, or for a ring the catch that shifts it (null: no catch).
+const turnedBy = (k: any, part: number): number | null => (k.setup.slideOf?.(part) ? (k.catchOf?.(part) ?? null) : part);
+
 // What a control that a step set, or the catch that shifts it, meets on its way to its place as loaded.
 function metGoingHome(k: any, part: number): [number, number] | null {
-  const turned = k.setup.slideOf?.(part) ? (k.catchOf?.(part) ?? null) : part;
+  const turned = turnedBy(k, part);
   if (turned === null) return null;
   const body = stepBody(k, turned);
   const link = k.kin.parentLink(body);
@@ -323,11 +381,12 @@ function metGoingHome(k: any, part: number): [number, number] | null {
 }
 
 // Whether a control, turned, moves one of two parts that meet against the other (one part twice: against the ground).
-function movesApart(k: any, control: number, met: [number, number] | null): boolean {
+function movesApart(k: any, control: number, held: number[], met: [number, number] | null): boolean {
   const body = stepBody(k, control);
   const link = k.kin.parentLink(body);
   if (!met || !link) return false;
   const before = k.kin.snapshot();
+  const letGo = holdThese(k, held);
   k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
   try {
     const motion = k.kin.jointMotion(link.joint);
@@ -342,6 +401,7 @@ function movesApart(k: any, control: number, met: [number, number] | null): bool
     });
   } finally {
     k.kin.letGoAfterDrag();
+    letGo();
     k.kin.restore(before);
   }
 }

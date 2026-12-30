@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
+import { workFirst } from '../src/first-steps.ts';
 import { runSteps } from '../src/pieces.ts';
 
 // Play on another row puts back what a row's first steps slid. Where the row's motor has turned one of the parts
@@ -133,5 +134,16 @@ describe('what a row slid first, put back for the next row', () => {
       [0, 1].forEach((i) => expect(moved(built[i], inFrame(k, [1190, 1235][i]))).toBeLessThan(comesDown ? 0.5 : Infinity));
       expect(moved(comesDown ? built[2] : tilted, inFrame(k, 1351))).toBeLessThan(0.1);
     }
+  }, 120_000);
+
+  // Its motor p3153 (function 2), run on by about five turns with the knob p2253 and the gear lever p3250 set first. With
+  // the lever home again the motor drives other parts than it did, and nothing brings the knob home.
+  it.skipIf(!ready('42055-1', 2))("the 42055's motor is not turned back for nothing, and the row names what meets", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 2));
+    runSteps(k.run(true));
+    expect(workFirst(k, 3153, 32, null).went).toBeGreaterThan(31);
+    const stands = inFrame(k, 3153);
+    expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
+    expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
   }, 120_000);
 });
