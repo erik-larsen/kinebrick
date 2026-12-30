@@ -50,6 +50,7 @@ import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
+import { pairsOf, steers as steersBy } from './pair-rule.ts';
 import { LAUNCH } from './drag.ts';
 import { modelName, type Pairs } from '../green.ts';
 import { carrierOf, moved, offPlace, placesOf, type Seen } from './places.ts';
@@ -93,7 +94,7 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
     const name = byFile ? file : modelName(file);
     const address = byFile ? `file=${encodeURIComponent(file)}&library=/ldraw/` : `model=${encodeURIComponent(name)}`;
     // Which of its rows steer, by what the set's list says of them.
-    const steers = new Set(panel.rows.map((row) => row.n).filter((n) => /steer/i.test(JSON.stringify([record.curated.functions[n - 1]?.does, record.curated.functions[n - 1]?.mechanisms]))));
+    const steers = new Set(panel.rows.map((row) => row.n).filter((n) => steersBy(record, n)));
     if (!byFile && !packed.has(name)) continue;
     if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers });
     else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [] }]);
@@ -315,8 +316,6 @@ async function playModel(m: (typeof models)[number]) {
       const other = rows.findIndex((_, j) => j !== k && apart(k, j));
       return other >= 0 ? [[k, other, false] as [number, number, boolean]] : [];
     });
-    const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length) || m.steers.has(r.n);
-    const pairsOf = (): [number, number, boolean][] => rows.flatMap((r, k) => (leaves(r) ? rows.flatMap((_, j) => (j === k || r.group?.includes(rows[j].n) ? [] : [[k, j, false] as [number, number, boolean]])) : []));
     const alones = new Map<number, Alone>();
     type Pair = [number, number, boolean];
     const play = async ([from, to, pause]: Pair, again: boolean) => {
@@ -326,7 +325,7 @@ async function playModel(m: (typeof models)[number]) {
       return why === null;
     };
     const once: Pair[] = [];
-    for (const pair of named ?? (allPairs ? pairsOf() : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
+    for (const pair of named ?? (allPairs ? pairsOf(rows, m.steers).map(([k, j]): Pair => [k, j, false]) : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
       pairs++;
       of.pairs++;
       if (!(await play(pair, false))) once.push(pair);

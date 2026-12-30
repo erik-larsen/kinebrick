@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
+import { pairsOf, steers } from '../drags/pair-rule.ts';
 import { modelName } from '../green.ts';
 import { STAGES } from './runner.ts';
 
@@ -172,12 +173,9 @@ export function olderRecords(o: StepBefore): string | null {
   return `**The step before was not taken on this commit's code:** ${which.join(' and ')} were made at a commit with other code. They leave out ${out} ${o.stage === 'pairs' ? 'switches' : 'rows'}, which are not played here; some of them perhaps rightly, which only new records can say. Take that step, commit its records, and start this run again on that commit.`;
 }
 
-// How many switches the pairs' run plays on a card: from each row that leaves something set, or steers, to each other
-// row that is not of its group (`pairsOf` in scripts/drags/switch.ts).
-function switchesOf(rows: PanelRow[], record: SetRecord): number {
-  const steers = (n: number) => /steer/i.test(JSON.stringify([record.curated.functions[n - 1]?.does, record.curated.functions[n - 1]?.mechanisms]));
-  const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length) || steers(r.n);
-  return rows.filter(leaves).reduce((n, r) => n + rows.filter((other) => other !== r && !r.group?.includes(other.n)).length, 0);
+// How many switches the pairs' run plays on a card.
+export function switchesOf(rows: PanelRow[], record: SetRecord): number {
+  return pairsOf(rows, new Set(rows.map((r) => r.n).filter((n) => steers(record, n)))).length;
 }
 
 // The same for a commit in a checkout.
