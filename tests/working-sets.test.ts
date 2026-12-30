@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -192,6 +192,12 @@ describe('the Working sets menu', () => {
     expect(says(tested([1, 2]))).toEqual([4, null]);
     expect(says(tested([1, 2], [{ from: 1, to: 2, why: 'the wheel did not turn', load: 7 }]))).toEqual([3, ['function 2 after function 1: the wheel did not turn']]);
     expect(says(tested([1, 2], [], 'the page did not open'))).toEqual([3, ['x: the page did not open']]);
+    // What the earlier row left in the way is told, and holds nothing back.
+    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, why: 'p5 between p3 and p5, and p5 and p6' }] }] };
+    expect(says(inWay)).toEqual([4, null]);
+    expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 between p3 and p5, and p5 and p6']);
+    expect(blockedPairs(tested([1, 2]))).toEqual([]);
+    expect(blockedPairs(null)).toEqual([]);
     // A row whose hold was lifted after the test: its pairs were never played.
     expect(says(tested([1]))).toEqual([3, ['function 2 not in the test of the pairs']]);
   });

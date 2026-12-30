@@ -340,7 +340,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       }
     }
   }
-  const blocked = short.length > 0 && inWay.length === short.length ? `blocked by what the earlier row left (${inWay.join('; ')})` : '';
+  const blocked = short.length > 0 && inWay.length === short.length ? inWay.join('; ') : '';
   const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
   return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
 }
@@ -383,7 +383,7 @@ async function playModel(m: (typeof models)[number]) {
     type Pair = [number, number, boolean];
     const play = async ([from, to, pause]: Pair, again: boolean) => {
       const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
-      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked || 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
+      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked ? `blocked by what the earlier row left (${blocked})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
       if (!why && blocked) (of.blocked ??= []).push({ from: rows[from].n, to: rows[to].n, why: blocked });
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why === null;

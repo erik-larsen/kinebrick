@@ -61,7 +61,8 @@ export type Misjudged = { set: string; function: number; why: string; mend: stri
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
-// `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second.
+// `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
+// `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure.
 export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; why: string }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
@@ -121,6 +122,11 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
   faults.push(...playing.filter((n) => !tested.has(n)).map((n) => `function ${n} not in the test of the pairs`));
   return faults.length ? faults : null;
 }
+
+// The pairs of rows where a control of the later row can go neither way because of what the earlier row left there, a
+// line each: the model's own way, shown on the status page and held against no set.
+export const blockedPairs = (pairs: Pairs | null): string[] =>
+  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.why}`));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A

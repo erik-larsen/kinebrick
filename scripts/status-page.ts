@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { bucketOf, framesOf, markMisjudged, misjudgedNow, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
+import { blockedPairs, bucketOf, framesOf, markMisjudged, misjudgedNow, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -92,6 +92,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     play: bucketOf(results, curated, false) === 4 ? status.play : null,
     // Why it fails the test of the pairs of rows, likewise.
     pairs: statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
+    // The pairs of rows where what the earlier row left stands in the later one's way: a report, no fault.
+    blocked: blockedPairs(paired(set.set)),
     name: row.name ?? '',
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
