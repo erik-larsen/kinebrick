@@ -44,6 +44,7 @@ h1 { font-family: var(--display); font-size: 30px; font-weight: 700; line-height
 .cause .fill { display: block; height: 100%; background: var(--bar); border-radius: 4px; }
 .cause .who { color: var(--muted); font-size: 13px; }
 #trend { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+#trend[hidden] { display: none; } /* (the trains' page has no history) */
 #trend h2 { font-family: var(--display); font-size: 21px; font-weight: 700; }
 #chart { position: relative; }
 #chart svg { display: block; width: 100%; overflow: visible; }
