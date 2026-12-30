@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { commandHere, compareRecords, differences, knownHere, onlyList, take, takeRows, type ViewerRecords } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeRows, type ViewerRecords } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -121,7 +121,7 @@ function world(): World {
   copyFileSync('scripts/runner/runner.ts', join(folder, 'runner.ts'));
 
   for (const [set, seconds] of Object.entries({ '1-1': 30, '2-1': 20, '3-1': 10 })) {
-    writeFileSync(join(checkout, 'data/sets', `${set}.json`), JSON.stringify({ set, curated: { functions: [{}, {}] }, generated: { seconds, functions: [{ result: 'works' }, { result: 'works' }] } }));
+    writeFileSync(join(checkout, 'data/sets', `${set}.json`), JSON.stringify({ set, curated: { functions: [{ mechanisms: ['lever'] }, { mechanisms: ['lever'] }] }, generated: { seconds, functions: [{ result: 'works' }, { result: 'works' }] } }));
   }
   writeFileSync(join(checkout, 'scripts/check-functions.ts'), CHECK);
   writeFileSync(join(checkout, 'scripts/mechanisms.ts'), "import { writeFileSync } from 'node:fs'; writeFileSync('pages.txt', 'written');");
@@ -631,6 +631,19 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/1-1: .*the page went/);
   });
 
+  it.concurrent('say first, and at the top of the report, that the step before was not taken', () => {
+    const w = viewerWorld();
+    const functions = [{ does: 'lifts the bed', mechanisms: ['lever'], control: 'p1', moves: ['p2'] }];
+    writeFileSync(join(w.checkout, 'data/sets/1-1.json'), JSON.stringify({ set: '1-1', curated: { model: '1-1 Car.mpd', functions }, generated: { seconds: 1, functions: [{ result: 'works', turned: [[1, 1]] }] } }));
+    git(w.checkout, 'commit', '-qam', 'a set with a row, and no sweep of it');
+    const { stdout, status } = start(w, 'viewer', git(w.checkout, 'rev-parse', 'HEAD'), 'play', '1-1');
+    const words = 'the sweep records of 1 of 1 sets (none there) were made at a commit with other code. They leave out 1 rows';
+    expect(stdout.split(words)).toHaveLength(3);
+    expect(stdout.indexOf(words)).toBeLessThan(stdout.indexOf('second: play of 1 sets'));
+    expect(stdout.lastIndexOf(words)).toBeLessThan(stdout.indexOf('| Machine | Pages at once |'));
+    expect(status).toBe(1);
+  });
+
   it.concurrent('are not played where the browser draws in software, or by a runner that may not', () => {
     const w = viewerWorld();
     writeFileSync(join(w.runner.folder, 'software'), '');
@@ -798,6 +811,80 @@ describe("what this machine plays after the runners", () => {
     expect(toLookAt).toBe(true);
     expect(JSON.parse(readFileSync(join(top, 'data/panel/1-1.json'), 'utf-8')).functions.map((f: { verdict: string }) => f.verdict)).toEqual(['plays', 'does not play', 'plays']);
     expect(JSON.parse(readFileSync(join(top, 'data/panel/2-1.json'), 'utf-8'))).toEqual(stored.get('2-1'));
+  });
+});
+
+describe('the order of the viewer\'s runs in a gate', () => {
+  // A project of one set with three functions that work: a steering, a lever and a second lever.
+  const gate = () => {
+    const top = mkdtempSync(join(tmpdir(), 'gate-order-'));
+    const write = (path: string, what: unknown) => {
+      mkdirSync(join(top, path, '..'), { recursive: true });
+      writeFileSync(join(top, path), typeof what === 'string' ? what : JSON.stringify(what));
+    };
+    const commit = (words: string) => {
+      git(top, 'add', '.');
+      git(top, 'commit', '-qm', words);
+      return git(top, 'rev-parse', 'HEAD');
+    };
+    const record = (at: string, verdicts: string[]) => ({ commit: at, functions: verdicts.map((verdict, i) => ({ function: i + 1, model: '1-1 Car.mpd', verdict })) });
+    git(top, 'init', '-q');
+    git(top, 'config', 'user.name', 'a test');
+    git(top, 'config', 'user.email', 'test@example.com');
+    const functions = ['steers the wheels', 'lifts the bed', 'opens the door'].map((does, i) => ({ does, mechanisms: ['lever'], control: `p${i + 1}`, moves: [`p${i + 11}`] }));
+    write('data/sets/1-1.json', { curated: { model: '1-1 Car.mpd', functions }, generated: { functions: functions.map(() => ({ result: 'works', turned: [[1, 1]] })) } });
+    write('data/holds.json', []);
+    write('data/mechanisms.json', { kinds: [{ kind: 'lever', name: 'Lever' }] });
+    write('packed/models.json', { '1-1 Car': {} });
+    for (const file of ['src/solver.ts', 'scripts/drags/sweep.ts', 'scripts/drags/panel.ts']) write(file, 'one');
+    return { top, write, commit, record, said: (at: string, stage: string) => olderRecordsAt(top, at, stage, ['1-1']) };
+  };
+
+  it.concurrent('is asked for where the records of the step before were made with other code, with the rows or switches they leave out', () => {
+    const { top, write, commit, record, said } = gate();
+    const old = commit('the gate before').slice(0, 9);
+    write('data/viewer/1-1.json', record(old, ['shown', 'shown', 'not shown']));
+    write('data/panel/1-1.json', record(old, ['plays', 'does not play']));
+    // The code is still that of the records.
+    const same = commit('its records');
+    for (const stage of ['locomotion', 'sweep', 'play', 'menu', 'pairs']) expect(said(same, stage)).toBeNull();
+    write('src/solver.ts', 'two');
+    const now = commit('other code');
+    for (const stage of ['locomotion', 'sweep']) expect(said(now, stage)).toBeNull();
+    expect(said(now, 'play')).toMatch(new RegExp(`the sweep records of 1 of 1 sets \\(${old}\\) were made at a commit with other code\\. They leave out 1 rows`));
+    expect(said(now, 'menu')).toMatch(/the sweep records of 1 of 1 sets .* and the Play records of 1 of 1 sets .* They leave out 2 rows/);
+    // The steering is played with each of the others after it; with the one row that plays there is no switch.
+    expect(said(now, 'pairs')).toMatch(/They leave out 2 switches/);
+    // The sweep taken on this code: the third function is not shown, and only Play's records are still older.
+    write('data/viewer/1-1.json', record(now, ['shown', 'shown', 'not shown']));
+    const swept = commit("the sweep's records");
+    expect(said(swept, 'play')).toBeNull();
+    expect(said(swept, 'menu')).toMatch(/code:\*\* the Play records of 1 of 1 sets .* They leave out 1 rows/);
+    rmSync(top, { recursive: true, force: true });
+  });
+
+  it.concurrent('is kept where a shared run left older records as they were, and where a set has nothing to play', () => {
+    const { top, write, commit, record, said } = gate();
+    const old = commit('the gate before').slice(0, 9);
+    write('data/viewer/1-1.json', record(old, ['shown', 'shown', 'shown']));
+    write('src/solver.ts', 'two');
+    const now = commit('other code');
+    expect(said(now, 'play')).toMatch(/They leave out 0 rows/);
+    // The runners found it as stored, and one row was played here for the audit.
+    write('here/1-1.json', record(now, ['shown']));
+    const run = { checkout: top, commit: now, sets: ['1-1'], stage: 'sweep', stored: new Map([['1-1', record(old, ['shown', 'shown', 'shown'])]]) };
+    take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 2', why: 'an audit' }], folder: join(top, 'here') }] });
+    expect(existsSync(join(top, 'data/viewer-runs.json'))).toBe(false); // that row was not played
+    take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 1', why: 'an audit' }], folder: join(top, 'here') }] });
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' } });
+    expect(said(commit("the sweep's records"), 'play')).toBeNull();
+    // No record at all: told of only where the set could have a row.
+    rmSync(join(top, 'data/viewer'), { recursive: true });
+    rmSync(join(top, 'data/viewer-runs.json'));
+    expect(said(commit('no records'), 'play')).toMatch(/\(none there\).* They leave out 3 rows/);
+    write('data/sets/1-1.json', { curated: { model: '1-1 Car.mpd', functions: [] } });
+    expect(said(commit('nothing to play'), 'play')).toBeNull();
+    rmSync(top, { recursive: true, force: true });
   });
 });
 

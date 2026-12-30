@@ -77,7 +77,7 @@ import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, st
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
-import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, onlyList, type Slow, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
+import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, type Slow, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -735,7 +735,7 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
     writeFileSync(join(out, `here-${name}.json`), JSON.stringify(onlyList(rows, functions)));
     return commandHere(stage, rows, join(out, `here-${name}.json`), join(out, `here-${name}`));
   };
-  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, first, then: compared.then }, null, 2));
+  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then }, null, 2));
   const commands = { first: command('first', first), then: command('then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
   return { text: `${viewerReport(stage, compared, first, commands)}\n\n${base}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
@@ -746,6 +746,8 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
 export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: number; minutes: number; say: Say }): Promise<Proof> {
   const { checkout, commit, stage, machines, out, say } = o;
   const all = [...storedAt(checkout, commit, o.sets).keys()];
+  const older = olderRecordsAt(checkout, commit, stage, all);
+  if (older) say(older); // at once: the run can still be stopped
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
   // A set takes about as long, against the others, as its last sweep did.
   const swept = stage === 'sweep' ? stored : storedRecords(checkout, commit, STAGES.sweep.records);
@@ -765,7 +767,7 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
   for (const s of shares) if (s.problem) lines.push('', `**${s.machine.name}: ${s.problem.replace(/\.$/, '')}.**`);
   const found = shares.map((s) => ({ machine: s.machine.name, records: new Map([...s.viewer].map(([set, text]) => [set, JSON.parse(text)])) }));
   const proof = shareOut(o, found, shares.flatMap((s) => s.skipped));
-  return { text: `${lines.join('\n')}\n\n${proof.text}`, toLookAt: proof.toLookAt || shares.some((s) => !!s.problem) };
+  return { text: `${older ? `${older}\n\n` : ''}${lines.join('\n')}\n\n${proof.text}`, toLookAt: !!older || proof.toLookAt || shares.some((s) => !!s.problem) };
 }
 
 // The same report from the records kept, without a run: with another base, or a wider audit.
@@ -775,13 +777,15 @@ export function shareAgain(o: ViewerRun, runners: string[]): Proof {
   const sets = [...storedAt(o.checkout, o.commit, o.sets).keys()];
   const stored = storedRecords(o.checkout, o.commit, STAGES[o.stage].records);
   // Which sets had nothing to do is not kept: those with neither record.
-  return shareOut(o, found, sets.filter((set) => !stored.has(set) && !found.some((f) => f.records.has(set))));
+  const older = olderRecordsAt(o.checkout, o.commit, o.stage, sets);
+  const proof = shareOut(o, found, sets.filter((set) => !stored.has(set) && !found.some((f) => f.records.has(set))));
+  return older ? { text: `${older}\n\n${proof.text}`, toLookAt: true } : proof;
 }
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
 function takeRun(checkout: string, run: string): Proof {
-  const { commit, stage, first, then }: { commit: string; stage: string; first: Here[]; then: Here[] } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
-  return take({ checkout, stage, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
+  const { commit, stage, sets, first, then }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[] } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  return take({ checkout, commit, sets, stage, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
 }
 
 // ---------------------------------------------------------------------------

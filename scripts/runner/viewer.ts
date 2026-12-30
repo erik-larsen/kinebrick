@@ -12,6 +12,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
+import { modelName } from '../green.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -114,6 +116,114 @@ export function storedRecords(checkout: string, commit: string, folder: string):
   const sets = git('ls-tree', '--name-only', commit, `data/${folder}/`).split('\n').flatMap((path) => /\/(\d[\w]*-\w+)\.json$/.exec(path)?.[1] ?? []);
   return new Map(sets.map((set) => [set, JSON.parse(git('show', `${commit}:data/${folder}/${set}.json`))]));
 }
+
+// ---------------------------------------------------------------------------
+// The records of the step before (docs/test-runners.md, "The order in a gate")
+
+// Which sets were held against the code of a commit in a shared run, by run and commit. Such a run leaves the records of
+// the rows that the runners found the same as they are, with the older commit they were made at, so that the records
+// alone don't say that the step was taken. Written by `take`.
+const HELD = 'data/viewer-runs.json';
+type Held = Record<string, Record<string, string>>; // { play: { <commit>: '42000-1 42022-1 …' } }
+
+// The runs whose records say which rows a run has.
+const BEFORE: Record<string, string[]> = { play: ['sweep'], menu: ['sweep', 'play'], pairs: ['sweep', 'play'] };
+
+export interface StepBefore {
+  stage: string;
+  sets: string[];
+  records: Record<string, ViewerRecords>; // the commit's, of the sweep and of Play
+  held: Held;
+  sameCode(commit: string, stage: string): boolean; // whether a run's code there is this commit's
+  countOf(set: string, sweep: Swept, play: PanelRecord | null | 'all'): number; // how many rows, or switches for the pairs, the run has of the set by these records ('all': whatever Play found)
+  shown(set: string): Swept; // a sweep's record that shows every function
+}
+
+// What is said where the records of a step before were made at a commit with other code, or are not there: for how many
+// sets, and how many rows or switches they leave out. Null where all of them are this code's. A set without a record
+// counts only if it could have a row: some have nothing to play.
+export function olderRecords(o: StepBefore): string | null {
+  // What the run has of a set if every function is shown and plays: the most that it can have.
+  const most = new Map<string, number>();
+  const mostOf = (set: string) => most.get(set) ?? most.set(set, o.countOf(set, o.shown(set), 'all')).get(set)!;
+  const older = (stage: string) => {
+    const now = new Set(Object.entries(o.held[stage] ?? {}).flatMap(([commit, sets]) => (o.sameCode(commit, stage) ? sets.split(' ') : [])));
+    return new Set(o.sets.filter((set) => !now.has(set) && (o.records[stage].has(set) ? !o.sameCode(o.records[stage].get(set)!.commit ?? '', stage) : mostOf(set) > 0)));
+  };
+  const by = (BEFORE[o.stage] ?? []).map((stage) => ({ stage, older: older(stage) }));
+  if (!by.some((b) => b.older.size)) return null;
+  const has = (stage: string, set: string) => by.find((b) => b.stage === stage)?.older.has(set) ?? false;
+  let out = 0;
+  for (const set of o.sets) {
+    if (!has('sweep', set) && !has('play', set)) continue;
+    const sweep = (o.records.sweep.get(set) ?? null) as Swept;
+    const play = BEFORE[o.stage].includes('play') ? ((o.records.play.get(set) ?? null) as PanelRecord | null) : 'all';
+    out += (has('sweep', set) ? mostOf(set) : o.countOf(set, sweep, 'all')) - o.countOf(set, sweep, play);
+  }
+  const which = by.filter((b) => b.older.size).map((b) => {
+    const at = new Set([...b.older].map((set) => o.records[b.stage].get(set)?.commit ?? 'none there'));
+    return `the ${b.stage === 'play' ? 'Play' : b.stage} records of ${b.older.size} of ${o.sets.length} sets (${[...at].sort().join(', ')})`;
+  });
+  return `**The step before was not taken on this commit's code:** ${which.join(' and ')} were made at a commit with other code. They leave out ${out} ${o.stage === 'pairs' ? 'switches' : 'rows'}, which are not played here; some of them perhaps rightly, which only new records can say. Take that step, commit its records, and start this run again on that commit.`;
+}
+
+// How many switches the pairs' run plays on a card: from each row that leaves something set, or steers, to each other
+// row that is not of its group (`pairsOf` in scripts/drags/switch.ts).
+function switchesOf(rows: PanelRow[], record: SetRecord): number {
+  const steers = (n: number) => /steer/i.test(JSON.stringify([record.curated.functions[n - 1]?.does, record.curated.functions[n - 1]?.mechanisms]));
+  const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length) || steers(r.n);
+  return rows.filter(leaves).reduce((n, r) => n + rows.filter((other) => other !== r && !r.group?.includes(other.n)).length, 0);
+}
+
+// The same for a commit in a checkout.
+export function olderRecordsAt(checkout: string, commit: string, stage: string, sets: string[]): string | null {
+  if (!BEFORE[stage]) return null;
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: checkout, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const read = <T>(path: string, none: T): T => {
+    try {
+      return JSON.parse(git('show', `${commit}:${path}`));
+    } catch {
+      return none;
+    }
+  };
+  const same = new Map<string, boolean>();
+  const sameCode = (at: string, run: string) => {
+    if (!/^[0-9a-f]{7,40}$/.test(at)) return false;
+    const key = `${at} ${run}`;
+    if (!same.has(key)) {
+      try {
+        git('diff', '--quiet', at, commit, '--', 'src', `scripts/drags/${STAGES[run].script}.ts`);
+        same.set(key, true);
+      } catch {
+        same.set(key, false); // it differs, or there is no such commit here
+      }
+    }
+    return same.get(key)!;
+  };
+  const [holds, kinds] = [read<Hold[]>('data/holds.json', []), read<{ kinds: Kind[] }>('data/mechanisms.json', { kinds: [] }).kinds];
+  // The menu and the pairs open the packed models only.
+  const packed = stage === 'play' ? null : new Set(Object.keys(read<Record<string, unknown>>('packed/models.json', {})));
+  const records = new Map<string, SetRecord>();
+  const recordOf = (set: string) => {
+    if (!records.has(set)) records.set(set, read<SetRecord>(`data/sets/${set}.json`, { curated: { model: '', functions: [] } }));
+    return records.get(set)!;
+  };
+  return olderRecords({
+    stage,
+    sets,
+    records: { sweep: storedRecords(checkout, commit, STAGES.sweep.records), play: storedRecords(checkout, commit, STAGES.play.records) },
+    held: read<Held>(HELD, {}),
+    sameCode,
+    countOf: (set, sweep, play) => {
+      const record = recordOf(set);
+      const cards = [...panelsOf(set, record, sweep, holds, kinds, play)].filter(([model]) => !packed || packed.has(modelName(model)));
+      return cards.reduce((n, [, { rows }]) => n + (stage === 'pairs' ? switchesOf(rows, record) : rows.length), 0);
+    },
+    shown: (set) => ({ functions: recordOf(set).curated.functions.map((_, i) => ({ function: i + 1, verdict: 'shown' })) }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 
 // A runner's records of a run, as they are kept.
 export function keptRecords(folder: string): ViewerRecords {
@@ -287,7 +397,7 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
 // the stored records, and where the audit found another verdict than the runner's.
-export function take(o: { checkout: string; stage: string; stored: ViewerRecords; lists: { rows: Here[]; folder: string }[] }): { text: string; toLookAt: boolean } {
+export function take(o: { checkout: string; commit?: string; sets?: string[]; stage: string; stored: ViewerRecords; lists: { rows: Here[]; folder: string }[] }): { text: string; toLookAt: boolean } {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
   const folder = join(o.checkout, 'data', STAGES[stage].records);
@@ -329,6 +439,17 @@ export function take(o: { checkout: string; stage: string; stored: ViewerRecords
       for (const d of differences(stage, set, was ?? {}, here, '').differ) if (whole || (verdicts.has(d.what) && its.some((h) => h.row === d.what)) || !byRow) changed.push(`${set} ${d.what}: ${was ? `${d.stored}, now ` : ''}${d.there}`);
       if (byRow) writeFileSync(file, `${JSON.stringify(whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine), null, 2)}\n`);
     }
+  }
+  // With what was played here, these sets are held against the run's commit (see HELD).
+  if (byRow && o.commit && o.sets) {
+    const left = new Set(problems.map((p) => p.split(/[ :]/)[0]));
+    const file = join(o.checkout, HELD);
+    const held: Held = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
+    const now = o.sets.filter((set) => !left.has(set));
+    const others = Object.entries(held[stage] ?? {}).map(([commit, sets]) => [commit, sets.split(' ').filter((set) => !now.includes(set)).join(' ')]);
+    const before = held[stage]?.[o.commit]?.split(' ') ?? [];
+    if (now.length) held[stage] = Object.fromEntries([...others.filter(([commit, sets]) => sets && commit !== o.commit), [o.commit, [...new Set([...before, ...now])].sort().join(' ')]]);
+    if (now.length) writeFileSync(file, `${JSON.stringify(held, null, 2)}\n`);
   }
   const lines = [`${stage}: ${played} ${byRow ? 'rows' : 'sets'} played here, ${changed.length} verdicts not as the commit stores them; now in ${folder}.`];
   const list = (words: string, items: string[]) => {

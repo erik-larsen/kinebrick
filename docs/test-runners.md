@@ -137,12 +137,16 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
 
 1. The locomotion test and the sweep go out, on the gate's commit.
-2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself, and committed.
+2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
 3. Play goes out, on that commit.
-4. Play's records are finished in `data/panel/` in the same way, and committed.
+4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
 5. The menu and the pairs are played, on that commit. They are short, and by default stay on the main machine.
 
-Before steps 3 and 5, look that the commit named holds the records of the step before. With older records nothing fails and the report says nothing of it: the rows are only missing. On 29 December 2026 all five went out on one commit with an older sweep and Play. The menu then left out 13 rows and the pairs 79 switches, and 11 of the gate's failures were among them.
+`data/viewer-runs.json` says which sets were held against which commit. It is needed because a row that the runners found the same keeps its older record.
+
+The dispatcher looks whether the step before was taken. If its records were made at a commit with other code (anything under `src/`, or the script of that run), it says so when Play, the menu or the pairs start, and again at the top of their report, with how many rows or switches those records leave out at most. The run goes on all the same, and ends as one to look at: stop it, take the step before, and start again.
+
+The rule has a reason. On 29 December 2026 all five went out on one commit with an older sweep and Play. The menu then left out 13 rows and the pairs 79 switches, and 11 of the gate's failures were among them.
 
 ### What the main machine plays itself
 
