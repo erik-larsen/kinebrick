@@ -56,4 +56,25 @@ describe('what a row slid first, put back for the next row', () => {
     expect(runSteps(k.putBack([2631, 2665], []))).toBe(true);
     expect(moved(open, inFrame(k, 2631))).toBeLessThan(0.1);
   }, 120_000);
+
+  // Its cover (function 4), p506, opened with the pins p499 and p500 pulled out of it.
+  it.skipIf(!ready('42095-1', 4))("the 42095's cover closes before its two pins go back in", async () => {
+    const k: any = await firstStepsViewer(rowOf('42095-1', 4));
+    const built = [499, 500, 506].map((p) => inFrame(k, p));
+    runSteps(k.run(true));
+    expect(turn(k, 506, -1)).toBeLessThan(-0.2);
+    expect(runSteps(k.putBack([506], []))).toBe(true);
+    [499, 500, 506].forEach((p, i) => expect(moved(built[i], inFrame(k, p))).toBeLessThan(0.1));
+  }, 60_000);
+
+  it.skipIf(!ready('8270-1', 5))('a pin stays out where nothing of the row can bring its holes in line', async () => {
+    const k: any = await firstStepsViewer(rowOf('8270-1', 5));
+    hold(k, [64, 65]);
+    runSteps(k.run(true));
+    hold(k, [64, 65]);
+    turn(k, 73, 1);
+    turn(k, 75, 1);
+    k.kin.unfreezeAll();
+    expect(runSteps(k.putBack([], [64, 65]))).toBe(false);
+  }, 60_000);
 });

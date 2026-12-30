@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
-import { holesInLineSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { holesInLineSteps, isBack, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -235,11 +235,15 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       nextSlide.wants(-1);
     }
   }
-  // The slid steps undone, the last first, as main.ts's prepareRow does it for the row played next (`unslide`,
-  // and unslideOnAxle). Whether each part went back.
+  // The steps undone, the last first, as main.ts's prepareRow does it for the row played next (`putBack` and
+  // `unslide` there, and unslideOnAxle). Whether each went back.
   function* putBack(worked: number[], held: number[]): Generator<void, boolean> {
     for (const { part, by, slide } of [...steps].reverse()) {
-      if (!slide) continue;
+      if (!slide) {
+        yield* shiftOrTurnFirstSteps(k, part, 0, null, 0.035);
+        if (!isBack(k, part)) return false;
+        continue;
+      }
       yield* uprightSteps(k, part, 0.035, -by);
       if (!(yield* holesInLineSteps(k, loaded, part, worked, held, 0.035))) return false;
       if (!slid.has(part) && !setup.slideOnAxle(part)) return false;

@@ -196,7 +196,9 @@ const HOLES_APART = 0.1;
 
 // How far apart the holes stand that a part slid out of goes back into: the most that any joint it has in the
 // model as loaded (`loaded`) would stand open with the part put back where it now hangs, a turn out of line
-// counted at a stud away.
+// counted at a stud away. A hole whose part has moved without its body's pose is passed over, as its place cannot be
+// told from here: a wheel on the pin, and, once the model was read where it stood (readWhereItIs in main.ts), every
+// part that had moved by then.
 export function holesApart(k: any, loaded: Mechanism, part: number): number {
   const now: Matrix4[] = k.matrices();
   const built = (i: number): Matrix4 => k.parts[i].matrix;
@@ -246,11 +248,11 @@ export function holesApart(k: any, loaded: Mechanism, part: number): number {
 // legs that the row had turned, which tied each leg to the chassis where it stood: every other row but the
 // slewing then stopped at once, "it's jammed" (gate 763's pairs, 29 December 2026). What moved a control and
 // leaves the holes in line stays as it is: the 42078's door stands open with its lock bars back down. Returns
-// false where they still do not stand in line after that.
+// false where they still do not stand in line after that, or no control could be turned back: the part then stays out,
+// and the row played next says that it cannot go back.
 export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worked: number[], held: number[], slice: number): Generator<void, boolean> {
   if (holesApart(k, loaded, part) <= HOLES_APART) return true;
   const own = loaded.bodyOf[part];
-  let turned = false;
   const near = new Set([own, ...loaded.joints.flatMap((j) => (j.bodyA === own ? [j.bodyB] : j.bodyB === own ? [j.bodyA] : []))]);
   const frozen = (p: number) => k.kin.isFrozen(bodyAt(k, p));
   const holds = held.filter((p) => !frozen(p));
@@ -258,15 +260,14 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
   try {
     for (const control of worked) {
       if (control === part || !near.has(loaded.bodyOf[control])) continue;
-      const link = k.kin.parentLink(bodyAt(k, control));
+      const link = k.kin.parentLink(stepBody(k, control));
       if (!link || k.mech.joints[link.joint].kind !== 'revolute') continue;
-      turned = true;
       yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * Math.round(turnsOf(k, link.joint) / (2 * Math.PI)), null, slice);
     }
   } finally {
     for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
   }
-  return !turned || holesApart(k, loaded, part) <= HOLES_APART;
+  return holesApart(k, loaded, part) <= HOLES_APART;
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
