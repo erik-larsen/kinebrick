@@ -193,7 +193,7 @@ describe('the Working sets menu', () => {
     expect(says(tested([1, 2], [{ from: 1, to: 2, why: 'the wheel did not turn', load: 7 }]))).toEqual([3, ['function 2 after function 1: the wheel did not turn']]);
     expect(says(tested([1, 2], [], 'the page did not open'))).toEqual([3, ['x: the page did not open']]);
     // What the earlier row left in the way is told, and holds nothing back.
-    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, controls: [{ control: 'p5 3700', went: 1.3, alone: 40, stops: [{ met: ['p3 3001', 'p5 3700'], left: true }, { met: ['p6 3002'], left: false }] }] }] }] };
+    const inWay: Pairs = { models: [{ model: 'x', rows: [1, 2], pairs: 2, fails: [], blocked: [{ from: 1, to: 2, controls: [{ control: 'p5 3700', went: 1.3, alone: 40, stops: [{ met: ['p3 3001', 'p5 3700'], why: 'left' }, { met: ['p6 3002'], why: 'own' }] }] }] }] };
     expect(says(inWay)).toEqual([4, null]);
     expect(blockedPairs(inWay)).toEqual(['function 2 after function 1: p5 3700 goes 1.3 of 40.0 LDU: p3 3001 meets p5 3700, and the other way p6 3002 meets the ground (its own stop)']);
     expect(blockedPairs(tested([1, 2]))).toEqual([]);

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, offPlace, noteMet, placesOf, type Played, SPRING_PRESSED, springsOut, turnedHome, wentHome } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, notePlayed, offPlace, placesOf, type Played, SPRING_PRESSED, springsOut, type Stop, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -173,27 +173,31 @@ describe('what the earlier row left in the way', () => {
     const k: any = await firstStepsViewer({ file: `omr/${fileOf(set)}`, steps: [], controls: [] });
     k.firstSteps = firstSteps;
     k.kin.findGround(k.parts);
-    const inPage = (text: string) => new Function('window', `return ${text}`)(w);
     const w: any = { kinebrick: k };
+    let draw = () => {};
+    const inPage = (text: string) => new Function('window', 'requestAnimationFrame', `return ${text}`)(w, (look: () => void) => (draw = look));
     const turnFar = (part: number, by: number, far: number) => {
       const body = k.kin.whole(k.mech.bodyOf[part]);
       const { joint } = k.kin.parentLink(body);
       k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
-      for (let went = 0; went < far; went += Math.abs(by)) if (Math.abs(k.kin.turnJoint(joint, by, () => k.setup.blockedBy() === null)) < 1e-9) break;
+      for (let went = 0, by1 = by; went < far && Math.abs(by1) > 1e-9; went += Math.abs(by1)) {
+        by1 = k.kin.turnJoint(joint, by, () => k.setup.blockedBy() === null);
+        draw();
+      }
       k.kin.letGoAfterDrag();
     };
-    const play = (part: number, far: number): Played => {
+    const play = (part: number, far: number, ways = [1, -1]): Played => {
       const was = k.kin.snapshot();
-      inPage(noteMet([part]));
-      for (const way of [1, -1]) {
+      inPage(notePlayed([[part, -1]]));
+      for (const way of ways) {
         turnFar(part, way * 0.025, far);
         k.kin.restore(was);
       }
-      return w.metAsPlayed;
+      return w.asPlayed;
     };
     return { k, turnFar, play };
   };
-  const sorted = (pairs: { met: [number, number]; left: boolean }[] | null) => (pairs ?? []).filter((s) => s.left).map((s) => s.met);
+  const left = (stops: Stop[] | null) => (stops ?? []).filter((s) => s.why === 'left').map((s) => s.met);
 
   // The 8245's row 2 rolls the buggy to where its p38 meets the arm p244, which row 8 turns at p242; the other way the
   // arm stands at its own stop, p249, as loaded.
@@ -202,7 +206,7 @@ describe('what the earlier row left in the way', () => {
     const alone = play(242, 3);
     expect(leftInWay(alone, alone, 0)).toBeNull();
     turnFar(28, -0.025, 7);
-    expect(sorted(leftInWay(play(242, 3), alone, 0))).toEqual([[38, 244]]);
+    expect(left(leftInWay(play(242, 3), alone, 0))).toEqual([[38, 244]]);
   }, 60_000);
 
   // The 8063's row 1 steers the tractor hard over, and row 4 then rolls it at its front wheels, into its trailer at both
@@ -212,45 +216,81 @@ describe('what the earlier row left in the way', () => {
     const alone = play(700, 1.5);
     expect(alone.met).toEqual([]);
     turnFar(499, 0.025, 7);
-    expect(sorted(leftInWay(play(700, 1.5), alone, 0))).toEqual([[555, 837], [557, 791]]);
+    expect(left(leftInWay(play(700, 1.5), alone, 0))).toEqual([[555, 837], [557, 791]]);
   }, 60_000);
 
-  const played = (ends: [number, number], ...met: [[number, number], number][]): Played => ({ ends: [ends], met: met.map(([pair, at]) => ({ pair, at: [[at, at]] })) });
+  // The 42125's row 1 steers the front wheels to full lock, where row 4, which pushes them one way and lets them come
+  // back, cannot press them up, as each meets a part of the car. (At one lock two contacts meet at the same place, and
+  // either may be named.)
+  it.skipIf(!fileOf('42125-1'))('is one on a way that the row goes and comes back from', async () => {
+    for (const [lock, parts] of [[1, [[339, 431], [343, 435]]], [-1, [[339, 432]]]] as const) {
+      const { turnFar, play } = await pageOf('42125-1');
+      const alone = [318, 326].map((part) => play(part, 0.47, [-1]));
+      turnFar(675, lock * 0.025, 7);
+      const stops = [318, 326].map((part, i) => leftInWay(play(part, 0.47, [-1]), alone[i], 0));
+      expect(alone.map((a) => a.ends[0].map((x) => x.toFixed(2)))).toEqual([['-0.48', '0.00'], ['-0.48', '0.00']]);
+      for (const by of stops) {
+        expect(by?.[0]).toEqual({ met: null, why: 'own' });
+        expect(parts).toContainEqual(by?.[1].met);
+        expect(by?.[1].why).toBe('left');
+      }
+    }
+  }, 60_000);
+
+  const played = (ends: [number, number], ...met: [[number, number], number][]): Played => ({ went: [0], ends: [ends], met: met.map(([pair, at]) => ({ pair, at: [[at, at]] })) });
 
   it('is none that stops the control alone too, nor any where it may go one way', () => {
     const [a, b, c]: [number, number][] = [[1, 2], [3, 4], [5, 6]];
     const alone = played([0, 1], [a, 1.01], [b, -0.01]);
-    expect(leftInWay(played([0, 0.1], [c, 0.11], [b, -0.01]), alone, 0)).toEqual([{ met: c, left: true }, { met: b, left: false }]);
+    expect(leftInWay(played([0, 0.1], [c, 0.11], [b, -0.01]), alone, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
     expect(leftInWay(played([0, 1], [c, 1.01], [b, -0.01]), alone, 0)).toBeNull(); // the next tooth of its own stop
     expect(leftInWay(played([0, 0.1], [[2, 1], 0.11], [b, -0.01]), alone, 0)).toBeNull();
-    // Nothing met at the other end, or only on the way there (a hint, or a step taken again shorter).
+    // Nothing met at the other end, though it came further that way than alone; or only on the way there.
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11]), alone, 0)).toBeNull();
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11], [b, -0.1]), alone, 0)).toBeNull();
+    // Nothing met there, where alone it goes no further that way; and that is not enough by itself.
+    expect(leftInWay(played([-0.13, 0], [c, -0.15]), played([-0.47, 0]), 0)).toEqual([{ met: null, why: 'own' }, { met: c, why: 'left' }]);
+    // Pressed against it from the start, it is met on the one way only.
+    expect(leftInWay(played([0, 0], [c, -0.015]), played([-0.47, 0]), 0)).toEqual([{ met: null, why: 'own' }, { met: c, why: 'left' }]);
+    expect(leftInWay(played([-0.47, 0]), played([-0.47, 0]), 0)).toBeNull();
     // Both, where neither stops it alone.
-    expect(leftInWay(played([-0.5, 0.5], [a, 0.51], [b, -0.52]), played([-1.5, 1.5]), 0)).toEqual([{ met: a, left: true }, { met: b, left: true }]);
-    // A stop that it reaches only now, as the one before it is out of the way, is its own: the 42068's upper boom, once
-    // row 3 has raised the boom (p985 on p1061 at -0.16 radians, where p427 stops it at -0.08 as loaded).
-    expect(leftInWay(played([-0.16, 0], [b, 0.02], [c, -0.17]), played([-0.08, 2], [a, -0.09]), 0)).toEqual([{ met: b, left: true }, { met: c, left: false }]);
+    expect(leftInWay(played([-0.5, 0.5], [a, 0.51], [b, -0.52]), played([-1.5, 1.5]), 0)).toEqual([{ met: a, why: 'left' }, { met: b, why: 'left' }]);
+    // One on a way that it does not go so far alone is not called its own: the 42068's upper boom, once row 3 has raised
+    // the boom (p985 on p1061 at -0.16 radians, where alone its motor goes on and on the other way).
+    expect(leftInWay(played([-0.16, 0], [b, 0.02], [c, -0.17]), played([0, 4.9]), 0)).toEqual([{ met: b, why: 'left' }, { met: c, why: 'unseen' }]);
   });
 
   it('is noted of the control that was on its way, counted as built, and afresh each time', () => {
     const at = [0, 0.1];
     let bar: [number, number] | null = null;
-    const w: any = { kinebrick: { mech: {}, firstSteps: { stepOffset: (_: unknown, p: number) => at[p], fromAsBuilt: (_: unknown, p: number, x: number) => (p ? -x : x) }, setup: { blockedBy: () => bar } } };
-    const note = () => new Function('window', `return ${noteMet([0, 1])}`)(w);
+    let draw = () => {};
+    const k: any = { mech: {}, kin: { poses: [new Matrix4()] }, setup: { blockedBy: () => bar }, matrices: () => at.map((x) => new Matrix4().makeTranslation(x * 10, 0, 0)) };
+    k.firstSteps = { stepOffset: (_: unknown, p: number) => at[p], fromAsBuilt: (_: unknown, p: number, x: number) => (p ? -x : x) };
+    const w: any = { kinebrick: k };
+    const note = () => new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1], [1, -1]])}`)(w, (look: () => void) => (draw = look));
     const step = (p: number, to: number, met: typeof bar = null) => {
       const was = at[p];
       [at[p], bar] = [to, met];
-      expect(w.kinebrick.setup.blockedBy()).toBe(met);
+      expect(k.setup.blockedBy()).toBe(met);
       if (met) at[p] = was;
+      draw();
     };
     note();
     step(0, 0.1);
     step(0, 0.2, [7, 8]);
     step(1, 0.3);
     step(1, 0.4, [7, 9]);
-    expect(w.metAsPlayed).toEqual({ ends: [[0, 0.1], [-0.3, -0.1]], met: [{ pair: [7, 8], at: [[0.2, 0.2], null] }, { pair: [7, 9], at: [null, [-0.4, -0.4]] }] });
+    // Tried and let be before a frame was drawn: no way gone.
+    [at[0], at[0]] = [0.9, 0.1];
+    draw();
+    const first = w.asPlayed;
+    expect(first.went.map((x: number) => x.toFixed(6))).toEqual(['1.000000', '2.000000']);
+    expect({ ends: first.ends, met: first.met }).toEqual({ ends: [[0, 0.1], [-0.3, -0.1]], met: [{ pair: [7, 8], at: [[0.2, 0.2], null] }, { pair: [7, 9], at: [null, [-0.4, -0.4]] }] });
+    const old = draw;
     note();
-    expect(w.metAsPlayed).toEqual({ ends: [[0.1, 0.1], [-0.3, -0.3]], met: [] });
+    expect(w.asPlayed).toEqual({ went: [0, 0], ends: [[0.1, 0.1], [-0.3, -0.3]], met: [] });
+    at[0] = 0.5;
+    old(); // The look of the note before ends with it.
+    expect(first.ends[0]).toEqual([0, 0.1]);
   });
 });

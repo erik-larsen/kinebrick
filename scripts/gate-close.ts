@@ -486,7 +486,7 @@ export function greenSection(now: Records, then: Records): string[] {
 // is one with a control or a contact that it did not have at the ref; how far the control went is no part of that.
 export function blockedSection(now: Records, then: Records): string[] {
   const pairs = (r: Records) => new Map([...r.pairs].flatMap(([set, record]) => (record as Pairs).models.flatMap((m) => (m.blocked ?? []).map((b): [string, string] => {
-    const same = JSON.stringify([m.model, b.from, b.to, b.controls.map((c) => [c.control, c.stops.map((s) => `${[...s.met].sort().join(' ')}${s.left ? '' : ' as loaded'}`).sort()])]);
+    const same = JSON.stringify([m.model, b.from, b.to, b.controls.map((c) => [c.control, c.stops.map((s) => `${[...s.met].sort().join(' ')} ${s.why}`).sort()])]);
     return [same, `${set}: function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`];
   }))));
   const [is, was] = [pairs(now), pairs(then)];
