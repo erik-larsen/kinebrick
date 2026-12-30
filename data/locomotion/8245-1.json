@@ -1,11 +1,11 @@
 {
   "set": "8245-1",
-  "commit": "6845be051",
-  "date": "2026-12-29T15:50:50.390Z",
-  "load": 6.4,
+  "commit": "968a6756a",
+  "date": "2026-12-30T22:04:11.410Z",
+  "load": 3.3,
   "model": "8245-1 Robot's Revenge",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       29,
@@ -35,6 +35,8 @@
     "travel": 413.2,
     "least": 238.8,
     "standingBody": 0,
+    "bar": 206.6,
+    "farthest": "p244 6553.dat b42, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -45,16 +47,18 @@
       "strokeLdu": 477.5,
       "straight": {
         "asked": 579.3,
-        "went": 108.3,
+        "went": 108.5,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 108.3,
+      "travel": 108.5,
       "least": 71.6,
       "standingBody": 0,
+      "bar": 54.3,
+      "farthest": "p244 6553.dat b42, 0 off",
       "behind": [],
       "behindCount": 0,
       "passes": true,
@@ -64,19 +68,28 @@
         244
       ],
       "stops": [
-        "p38 6578.dat / p244 6553.dat ×113",
-        "p244 6553.dat / p249 6553.dat ×14",
-        "p37 2994.dat / p244 6553.dat ×6"
+        "p38 6578.dat / p244 6553.dat ×177",
+        "p244 6553.dat / p249 6553.dat ×77",
+        "p37 2994.dat / p244 6553.dat ×27"
       ]
     }
   },
   "wheel": {
-    "part": 29,
-    "wheelTurned": 13.4,
+    "part": 23,
+    "looked": "0 degrees round from its axle, 5 above level, its other side",
+    "wheelTurned": 12.6,
+    "drove": 477.9,
+    "wentRound": 0,
+    "mostAtAMove": 1,
+    "turnedBack": false,
+    "viewWent": 0,
+    "leastSeen": 0.97,
     "caughtUp": true,
-    "travel": 508.9,
+    "travel": 477.9,
     "least": 238.8,
     "standingBody": 1,
+    "bar": 239,
+    "farthest": "p71 32134.dat b18, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -85,55 +98,59 @@
   "motor": {
     "part": 29,
     "started": true,
-    "seconds": 9.5,
+    "seconds": 10,
     "verdict": "passes",
     "tread": 38,
-    "rolled": 268.3,
+    "rolled": 264.7,
     "turn": 238.8,
-    "travel": 268.3,
-    "least": 201.2,
+    "travel": 264.7,
+    "least": 198.5,
     "share": 1,
     "seen": true,
     "standingBody": 1,
+    "bar": 132.3,
+    "farthest": "p66 32002.dat b14, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
     "stops": [
-      "p38 6578.dat / p244 6553.dat ×73",
-      "p244 6553.dat / p249 6553.dat ×61",
-      "p37 2994.dat / p244 6553.dat ×24"
+      "p38 6578.dat / p244 6553.dat ×96",
+      "p244 6553.dat / p249 6553.dat ×79",
+      "p37 2994.dat / p244 6553.dat ×31"
     ]
   },
   "rows": [
     {
       "name": "Scissor linkage: punch",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Free wheels: buggy",
       "drives": true,
-      "seconds": 6.1,
+      "seconds": 6.5,
       "verdict": "passes",
-      "tread": 31,
-      "rolled": 68.4,
+      "tread": 29,
+      "rolled": 72,
       "halfTurn": 119.4,
       "thereAndBack": 108.6,
-      "travel": 68.3,
-      "least": 51.3,
+      "travel": 71.8,
+      "least": 54,
       "share": 1,
-      "carried": 3.7,
+      "carried": 3.8,
       "seen": true,
       "standingBody": 1,
+      "bar": 36,
+      "farthest": "p71 32134.dat b18, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [
-        "p38 6578.dat / p244 6553.dat ×72",
-        "p244 6553.dat / p249 6553.dat ×62",
+        "p38 6578.dat / p244 6553.dat ×81",
+        "p244 6553.dat / p249 6553.dat ×63",
         "p37 2994.dat / p244 6553.dat ×24"
       ],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Pull-back motor: rubber band",
@@ -148,48 +165,52 @@
       "share": 1,
       "seen": true,
       "standingBody": 0,
+      "bar": 66.5,
+      "farthest": "p245 6553.dat b42, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Free wheels: tail",
       "drives": true,
       "seconds": 2.3,
       "verdict": "passes",
-      "tread": 279,
-      "rolled": 126.1,
+      "tread": 281,
+      "rolled": 125.9,
       "halfTurn": 119.4,
-      "travel": 126.1,
-      "least": 94.6,
+      "travel": 125.9,
+      "least": 94.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
+      "bar": 62.9,
+      "farthest": "p245 6553.dat b42, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Hinge: head",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Hinge: arms",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Hangs free: foot",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     }
   ],
-  "seconds": 53,
+  "seconds": 83.1,
   "passes": true,
   "fails": []
 }
