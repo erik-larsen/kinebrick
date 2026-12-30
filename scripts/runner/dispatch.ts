@@ -1060,7 +1060,7 @@ async function main() {
     mkdirSync(out, { recursive: true });
     if (what === 'viewer') {
       const pages = (name: string) => Number(value('--processes') ?? wanted.find((r) => r.name === name)?.pages ?? PAGES);
-      const machines = ready.map((m) => ({ ...m, processes: pages(m.name) }));
+      const machines = ready.map((m) => ({ ...m, processes: pages(m.name), speed: wanted.find((r) => r.name === m.name)?.pageSpeed ?? m.speed }));
       return finish(await runInViewer({ ...inViewer, machines, ...(value('--limit') ? { limit: Number(value('--limit')) } : {}), minutes, say }));
     }
     if (what === 'browser') {

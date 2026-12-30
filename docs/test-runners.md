@@ -273,7 +273,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for: `functions`, `tests`, `viewer`.
-- `pages` is how many pages of the viewer it plays at once, and `angle` what its browser draws with, such as `vulkan` ([the viewer's runs](#play-the-viewers-runs)).
+- `pages` is how many pages of the viewer it plays at once, `pageSpeed` how fast one of them is against the other runners' (`speed` without it; a slow processor with a good graphics card is quicker here than in the function check), and `angle` what its browser draws with, such as `vulkan` ([the viewer's runs](#play-the-viewers-runs)).
 - `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `chip` and `uses`. It shares the main machine's memory pool, and so its limits.
 
 ## How many processes

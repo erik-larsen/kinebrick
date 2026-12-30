@@ -24,6 +24,7 @@ export interface Runner {
   chip: string; // process.arch there. Where it isn't this machine's, the last digits differ (see dispatch.ts)
   uses: string[]; // what it may be used for: functions, tests, viewer
   pages?: number; // viewer: how many pages it plays at once
+  pageSpeed?: number; // viewer: how fast one page is, against the other runners' (default: `speed`)
   angle?: string; // viewer: what its browser draws with (Chromium's --use-angle); a Mac needs none
 }
 
@@ -53,6 +54,7 @@ export function readList(file = LIST): RunnerList {
       : r.speed !== undefined && !(r.speed > 0) ? 'speed'
       : !r.chip ? 'chip'
       : r.pages !== undefined && !(Number.isInteger(r.pages) && r.pages > 0) ? 'pages'
+      : r.pageSpeed !== undefined && !(r.pageSpeed > 0) ? 'pageSpeed'
       : r.angle !== undefined && !/^[a-z][a-z-]*$/.test(r.angle) ? 'angle'
       : !Array.isArray(r.uses) ? 'uses'
       : null;

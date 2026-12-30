@@ -739,6 +739,9 @@ describe("what this machine plays after the runners", () => {
     ]);
     // By chance: another draw takes others.
     expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before }], random: () => 0.99 }).then.at(-1)).toMatchObject({ set: '3-1', row: 'function 18' });
+    // A row that stood at no frames both times has not fallen.
+    const still = records({ '1-1': [row(5, 'plays', 0)] });
+    expect(compareRecords({ ...o, sets: ['1-1'], stored: still, first: [], found: [{ machine: 'm', records: still, before: still }], audit: 0 }).then).toEqual([]);
     // Without a gate before, no frames are judged.
     expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }], audit: 0 }).then.some((h) => h.why.startsWith('its frames'))).toBe(false);
   });

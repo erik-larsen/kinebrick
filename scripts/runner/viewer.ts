@@ -208,7 +208,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
           if (once === undefined) add({ set, row, why: 'stored slow, and the runner has no frames of its own to compare with' });
           else if (Math.abs(worst - once) >= once * MOVED && worst !== once) add({ set, row, why: `stored slow, and its frames on ${machine} moved from ${once} to ${worst}` });
         }
-        if (once !== undefined && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
+        if (once !== undefined && worst < once && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
       }
       const differing = new Set(differ.map((d) => d.what));
       if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
