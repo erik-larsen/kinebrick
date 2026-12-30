@@ -735,6 +735,14 @@ describe("what this machine plays after the runners", () => {
     expect(knownHere('locomotion', ['854-1'], new Map([['854-1', { passes: true }]]))).toMatchObject([{ set: '854-1', row: null }]);
   });
 
+  it("takes the rows that the sweep's clock decides, in the sweep alone", () => {
+    const stored = records({ '42113-1': [row(1, 'shown'), row(3, 'shown'), row(5, 'shown')], '42124-1': [row(1, 'shown')], '42055-1': [row(3, 'shown'), row(4, 'shown')] });
+    const of = (stage: string) => knownHere(stage, [...stored.keys()], stored).map((h) => `${h.set} ${h.row}`);
+    expect(of('sweep')).toEqual(expect.arrayContaining(['42113-1 function 3', '42113-1 function 5', '42124-1 function 1', '42055-1 function 3']));
+    expect(of('sweep')).not.toContain('42113-1 function 1');
+    expect(of('play')).toEqual([]);
+  });
+
   it('goes on with what differs, what lost a third of its frames, what is missing, and an audit', () => {
     const stored = records({ '1-1': [row(1), row(2, 'does not play'), row(3), row(4)], '2-1': [row(1)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)) });
     const there = records({ '1-1': [row(1), row(2), row(3, 'plays', 40), row(4, 'plays', 41)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)), '4-1': [row(1)] });
