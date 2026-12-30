@@ -135,7 +135,8 @@ const asPlayed = async (page: Page) => (await page.evaluate('window.asPlayed')) 
 // those met on their way (`played`, see notePlayed). A row of several controls may work one after the other: it is
 // watched until each has moved, and as long again as a row of one, for on a slow page the second had not begun by
 // then, and what rides on it seemed to stray once it moved after another row (the front wheels p438 of the 8880 and
-// p1296 of the 42039, 30 December 2026). The parts too are measured at every frame.
+// p1296 of the 42039, 30 December 2026). The parts too are measured at every frame. How far the `controls` went is as of
+// WATCH_MS all the same: that is what the row is asked for after another, and one that comes later may not come in time then.
 type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[]; played: Played };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   stage(`fn${rows[to].n} alone`);
@@ -149,17 +150,23 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
   const asked = Date.now();
   let t0 = asked;
   let begun = controls.length > 1 ? Infinity : 0; // when the last of several controls was seen to have moved
+  let inTime: number[] | null = null;
   for (;;) {
     (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
     await page.waitForTimeout(200);
     const waits = await stillWaits(page, to);
-    if (begun === Infinity && (await asPlayed(page)).went.slice(0, controls.length).every((by) => by >= MOVED)) begun = Date.now();
-    if (waits && Date.now() - asked < STEPS_MS) t0 = Date.now();
-    else if (Date.now() - Math.max(t0, begun) >= WATCH_MS || Date.now() - t0 >= WAIT_MS) break;
+    const went = (await asPlayed(page)).went.slice(0, controls.length);
+    if (begun === Infinity && went.every((by) => by >= MOVED)) begun = Date.now();
+    if (waits && Date.now() - asked < STEPS_MS) {
+      t0 = Date.now();
+      continue;
+    }
+    if (Date.now() - t0 >= WATCH_MS) inTime ??= went;
+    if (Date.now() - Math.max(t0, begun) >= WATCH_MS || Date.now() - t0 >= WAIT_MS) break;
   }
   const played = await asPlayed(page);
   const byFrame = played.went.slice(controls.length);
-  return { parts: new Map(parts.map((p, k) => [String(p), Math.max(most[k], byFrame[k])])), controls: played.went.slice(0, controls.length), seen: controls, played };
+  return { parts: new Map(parts.map((p, k) => [String(p), Math.max(most[k], byFrame[k])])), controls: inTime ?? played.went.slice(0, controls.length), seen: controls, played };
 }
 
 // The row playing left as far over as it goes: until its control, having turned, turns back.
