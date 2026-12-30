@@ -151,7 +151,19 @@ describe('what the earlier row left in the way', () => {
     const body = k.kin.whole(k.mech.bodyOf[28]);
     const { joint } = k.kin.parentLink(body);
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
-    while (Math.abs(k.kin.turnJoint(joint, -0.025, () => k.setup.blockedBy() === null)) > 1e-9);
+    const roll = () => Math.abs(k.kin.turnJoint(joint, -0.025, () => k.setup.blockedBy() === null));
+    // Short of there the arm has a little way to go: its last step is cut off to where nothing meets any more, and it
+    // is asked for the way that the test counts, 85 LDU of the 213 it goes alone.
+    const names: string[] = [];
+    for (let rolled = 0; ; ) {
+      const by = roll();
+      if (by < 1e-9) break;
+      if ((rolled += by) < 2.6) continue;
+      names.push(JSON.stringify(ask(stopsOf(242, 85))));
+      k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+    }
+    expect(names.length).toBeGreaterThan(5);
+    expect(new Set(names)).toEqual(new Set(['[[38,244],[244,249]]']));
     k.kin.letGoAfterDrag();
     ask(keepPlaces('left'));
     const before = k.matrices()[244].elements.slice();
@@ -173,7 +185,7 @@ describe('what the earlier row left in the way', () => {
         return by;
       },
     };
-    expect(seenBy({ kin, mech: { joints: [{ kind: 'revolute' }] }, firstSteps: { stepBody: () => 1 }, setup: { blockedBy: () => null } }, stopsOf(5, 100))).toBeNull();
+    expect(seenBy({ kin, mech: { joints: [{ kind: 'revolute' }] }, firstSteps: { stepBody: () => 1 }, setup: { blockedBy: () => null }, matrices: () => Array(6).fill(kin.poses[1]) }, stopsOf(5, 100))).toBeNull();
   });
 
   it("is told by the card, where it has a row of several controls", () => {

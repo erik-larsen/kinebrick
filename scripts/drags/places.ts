@@ -32,7 +32,7 @@ export const stopsOf = (part: number, far: number) => `(() => {
   const link = k.kin.parentLink(body);
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return null;
   const was = k.kin.snapshot();
-  const at = () => k.kin.poses[link.parent].clone().invert().multiply(k.kin.poses[body]).elements.slice();
+  const at = () => k.kin.poses[0].clone().invert().multiply(k.matrices()[${part}]).elements.slice();
   const from = at();
   const went = () => Math.max(...at().map((x, i) => Math.abs(x - from[i]) * (i >= 12 ? 1 : 20)));
   const pairs = [];
@@ -43,7 +43,12 @@ export const stopsOf = (part: number, far: number) => `(() => {
       for (let round = 0; ; round += 0.025) {
         if (round > 2 * Math.PI) return null;
         pair = null;
-        const turned = k.kin.turnJoint(link.joint, way * 0.025, () => (pair = k.setup.blockedBy()) === null);
+        // (A step is cut short to where nothing meets, so the pair that cut it is kept.)
+        const turned = k.kin.turnJoint(link.joint, way * 0.025, () => {
+          const met = k.setup.blockedBy();
+          if (met) pair = met;
+          return met === null;
+        });
         if (went() >= ${far} || Math.abs(turned - way * 0.025) > 1e-9) break;
       }
       if (went() >= ${far} || !pair) return null;
