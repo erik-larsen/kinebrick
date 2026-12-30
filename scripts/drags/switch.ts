@@ -127,13 +127,7 @@ const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll(
 const beforeControls = (i: number) => `(${waitingRow(i)} && !window.kinebrick.cardTurn())`;
 const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
 
-// Whether a row still waits. As long as none of its controls has started, their way is noted afresh from where they stand
-// (what the row's first steps move is not its motor's doing), in one task of the page with the question.
-const stillWaits = async (page: Page, i: number, controls: Seen[]) =>
-  (await page.evaluate(`(() => {
-    if (${beforeControls(i)}) ${notePlayed(controls)};
-    return ${waitingRow(i)};
-  })()`)) as boolean;
+const stillWaits = async (page: Page, i: number) => (await page.evaluate(waitingRow(i))) as boolean;
 const asPlayed = async (page: Page) => (await page.evaluate('window.asPlayed')) as Played;
 
 // How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
@@ -147,14 +141,14 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
   const controls = await controlsOf(page, rows[to]);
   const before = await poses();
   const most = parts.map(() => 0);
-  await page.evaluate(notePlayed(controls));
+  await page.evaluate(notePlayed(controls, beforeControls(to)));
   await click(page, to);
   const asked = Date.now();
   let t0 = asked;
   for (;;) {
     (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
     await page.waitForTimeout(200);
-    if ((await stillWaits(page, to, controls)) && Date.now() - asked < STEPS_MS) t0 = Date.now();
+    if ((await stillWaits(page, to)) && Date.now() - asked < STEPS_MS) t0 = Date.now();
     else if (Date.now() - t0 >= WATCH_MS) break;
   }
   const played = await asPlayed(page);
@@ -273,7 +267,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const { at: [fromAt, ...leftAt], out } = (await page.evaluate(`(() => {
-    ${notePlayed(controls)};
+    ${notePlayed(controls, beforeControls(to))};
     document.querySelectorAll('${buttons}')[${to}].click();
     return { at: ${placesOf([[rows[from].control, -1], ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
@@ -291,7 +285,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
-    const waits = await stillWaits(page, to, controls);
+    const waits = await stillWaits(page, to);
     toMoved = (await asPlayed(page)).went;
     if (waits && Date.now() - asked < STEPS_MS) t0 = Date.now();
     else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;

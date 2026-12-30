@@ -245,6 +245,9 @@ describe('what the earlier row left in the way', () => {
     expect(leftInWay(played([0, 0.1], [c, 0.11], [b, -0.01]), alone, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
     expect(leftInWay(played([0, 1], [c, 1.01], [b, -0.01]), alone, 0)).toBeNull(); // the next tooth of its own stop
     expect(leftInWay(played([0, 0.1], [[2, 1], 0.11], [b, -0.01]), alone, 0)).toBeNull();
+    // One that it got past alone, as a loose part gave way, is no stop of its own.
+    const past: Played = { went: [0], ends: [[0, 1]], met: [{ pair: c, at: [[0.3, 0.3]] }, { pair: a, at: [[1.01, 1.01]] }, { pair: b, at: [[-0.01, -0.01]] }] };
+    expect(leftInWay(played([0, 0.29], [c, 0.3], [b, -0.01]), past, 0)).toEqual([{ met: c, why: 'left' }, { met: b, why: 'own' }]);
     // Nothing met at the other end, though it came further that way than alone; or only on the way there.
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11]), alone, 0)).toBeNull();
     expect(leftInWay(played([-0.4, 0.1], [c, 0.11], [b, -0.1]), alone, 0)).toBeNull();
@@ -267,7 +270,7 @@ describe('what the earlier row left in the way', () => {
     const k: any = { mech: {}, kin: { poses: [new Matrix4()] }, setup: { blockedBy: () => bar }, matrices: () => at.map((x) => new Matrix4().makeTranslation(x * 10, 0, 0)) };
     k.firstSteps = { stepOffset: (_: unknown, p: number) => at[p], fromAsBuilt: (_: unknown, p: number, x: number) => (p ? -x : x) };
     const w: any = { kinebrick: k };
-    const note = () => new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1], [1, -1]])}`)(w, (look: () => void) => (draw = look));
+    const note = () => new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1], [1, -1]], 'window.steps')}`)(w, (look: () => void) => (draw = look));
     const step = (p: number, to: number, met: typeof bar = null) => {
       const was = at[p];
       [at[p], bar] = [to, met];
@@ -292,5 +295,14 @@ describe('what the earlier row left in the way', () => {
     at[0] = 0.5;
     old(); // The look of the note before ends with it.
     expect(first.ends[0]).toEqual([0, 0.1]);
+    // What the row's first steps do, up to the last frame of them, is no part of the motor's way.
+    w.steps = true;
+    note();
+    step(0, 0.8, [7, 8]);
+    step(0, 0.7);
+    w.steps = false;
+    step(0, 0.75);
+    expect(w.asPlayed.went[0]).toBeCloseTo(0.5, 6);
+    expect([w.asPlayed.ends[0], w.asPlayed.met]).toEqual([[0.7, 0.75], []]);
   });
 });
