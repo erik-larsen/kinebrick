@@ -56,3 +56,29 @@ export function toPutBack(set: RowSet, next: { n: number; lifted?: boolean; firs
   const hold = [...(set.pins ?? [])].filter(([pin, row]) => row !== next.n && !next.shift?.includes(pin)).map(([pin]) => pin);
   return { unfreeze: [...set.frozen], unlift: set.lifted && !next.lifted, undo, hold };
 }
+
+// What a row does before its motor (the earlier row's steps put back, its own first steps, the air they
+// set going), while it runs. Play pressed again on the same row meanwhile waits for that same work, and
+// does none of its own: it once took the steps for done, as they are marked at their start, freed the
+// row's pins and began its motor, with a step still gliding to its place. The 41999's function 7 then had
+// 181 bodies, and the glide went on with places for 177 (30 December 2026).
+export class RowWait {
+  private now: { row: number; undone: number; work: Promise<boolean | string> } | null = null;
+
+  // The work under way for `row`, or null. `undone`: how many times what the card set has been put back
+  // (see cardSet in main.ts); work begun before the last of them stops by itself and is no row's.
+  of(row: number, undone: number): Promise<boolean | string> | null {
+    return this.now && this.now.row === row && this.now.undone === undone ? this.now.work : null;
+  }
+
+  // Keeps `work` as the row's until it ends, well or not.
+  keep(row: number, undone: number, work: Promise<boolean | string>): Promise<boolean | string> {
+    const mine = { row, undone, work };
+    const over = () => {
+      if (this.now === mine) this.now = null;
+    };
+    this.now = mine;
+    work.then(over, over);
+    return work;
+  }
+}
