@@ -31,8 +31,8 @@ export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate
 // A first step done: its control, and whether it slid on its axle (else it was turned, or a
 // driving ring shifted); how far it slid, in LDU along its own axis (not given where it was stopped on
 // the way, or where a later step turned it: it is then turned back too). `own`: turned, and the row's motor
-// then turned the same control on (see toPutBack). `worked` and `held`: for a slid one, the controls its row works and
-// the parts it holds meanwhile (see holesInLineSteps in first-steps.ts).
+// then turned the same control on (see toPutBack). `worked` and `held`: the controls its row works and the
+// parts it holds meanwhile (see controlHomeSteps in first-steps.ts).
 export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean; worked?: number[]; held?: number[] };
 
 // What the card has set since the model was last as loaded: the row that set it, whether that row

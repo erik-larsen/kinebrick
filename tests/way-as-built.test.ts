@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { uprightSteps, workFirst } from '../src/first-steps.ts';
+import { goesHomeSteps, holesInLineSteps, uprightSteps, workFirst } from '../src/first-steps.ts';
 import { runSteps, turnFar } from '../src/pieces.ts';
 import { hungOn, otherWayRound, wayOf, waysAsBuilt } from '../src/way-as-built.ts';
 
@@ -78,4 +78,49 @@ it.skipIf(!existsSync(car) || !existsSync('ldraw/parts'))("the 42077's nose flap
     runSteps(uprightSteps(k, FLAP, Infinity));
     expect(round.kin.jointAngles[joint]).toBeCloseTo(way * 2 * Math.PI, 3);
   }
+
+  // So does the flap as a row's own control, turned back for the holes of a part that goes back beside it: here for a
+  // stand-in, a hole of the bonnet's 20 LDU off the flap's hinge.
+  const own = mech.bodyOf[FLAP];
+  const beside = parts.findIndex((_, i) => mech.joints.some((j) => (j.bodyA === own && j.bodyB === mech.bodyOf[i]) || (j.bodyB === own && j.bodyA === mech.bodyOf[i])));
+  const aside = (v: Vector3, j: { from: Vector3; to: Vector3 }) => v.clone().add(new Vector3(1, 2, 3).cross(j.to.clone().sub(j.from)).normalize().multiplyScalar(20));
+  const loaded = { ...mech, joints: mech.joints.map((j) => (j.bodyA === own || j.bodyB === own ? { ...j, from: aside(j.from, j), to: aside(j.to, j) } : j)) } as typeof mech;
+  for (const way of [1, -1]) {
+    runSteps(turnFar(round.kin, joint, way * (2 * Math.PI + 0.3) - round.kin.jointAngles[joint], () => true, Infinity, k.matrices));
+    expect(runSteps(holesInLineSteps({ ...k, parts }, loaded, beside, [FLAP], [], Infinity))).toBe(null);
+    expect(round.kin.jointAngles[joint]).toBeCloseTo(way * 2 * Math.PI, 3);
+  }
+
+  // And a part that goes out again to where it stood, to let a control past (goesHomeSteps), goes out the way it had come
+  // from. The stand-in's stops: the flap comes no nearer than 0.15 while the gear p60 is off its place, and that gear
+  // does not turn while the flap is nearer than 0.25.
+  const GEAR = 60;
+  const car2 = freed();
+  const flapJoint = car2.kin.parentLink(car2.mech.bodyOf[FLAP])!.joint;
+  const gearJoint = car2.kin.parentLink(car2.mech.bodyOf[GEAR])!.joint;
+  const [flapAt, gearAt] = [flapJoint, gearJoint].map((j) => () => Math.abs(car2.kin.jointAngles[j]));
+  const v = viewer(car2);
+  const stops = () => ((gearAt() > 0.01 && flapAt() < 0.15) || (gearAt() > 0.01 && gearAt() < 0.49 && flapAt() < 0.25) ? [GEAR, FLAP] : null);
+  let furthest = 0;
+  const barred = {
+    ...v, setup: { ...v.setup, blockedBy: stops },
+    interaction: {
+      *turnPartSteps(part: number, turn: number, _from: unknown, slice: number) {
+        const body = car2.mech.bodyOf[part];
+        const { joint: j } = car2.kin.parentLink(body)!;
+        car2.kin.holdWhatTheDragDoesntNeed(body, () => car2.kin.jointMotion(j) !== null, j);
+        yield* turnFar(car2.kin, j, turn, () => stops() === null, slice, v.matrices);
+        car2.kin.letGoAfterDrag();
+        furthest = Math.max(furthest, flapAt());
+      },
+    },
+  };
+  runSteps(v.interaction.turnPartSteps(FLAP, 0.3, null, Infinity));
+  runSteps(v.interaction.turnPartSteps(GEAR, 0.5, null, Infinity));
+  expect([flapAt(), gearAt()].map((x) => Math.round(x * 100))).toEqual([30, 50]);
+  expect(runSteps(goesHomeSteps(barred, FLAP, [GEAR], [], Infinity))).toBe(null);
+  expect(flapAt()).toBeLessThan(0.02);
+  expect(gearAt()).toBeLessThan(0.02);
+  // (Asked out the wrong way, it is barred, and the knob's second try takes it twice as far as it had stood.)
+  expect(furthest).toBeCloseTo(0.3, 3);
 }, 120_000);

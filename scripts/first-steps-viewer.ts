@@ -7,7 +7,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
-import { holesInLineSteps, isBack, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { goesHomeSteps, holesInLineSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { pinOf } from '../src/inference/pins.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, likeParts, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -70,8 +71,9 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   }
   const start = whole ? all : kept.map((i) => ({ ...all[i] }));
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  const freed = new Set<number>(); // the friction pins freed (see freePins)
   const readModel = (placed: PlacedPart[], slid: Set<number>, built: Set<string> | null = null) => {
-    if (whole) return (model as any).read(placed, new Set(), new Set(slid), built);
+    if (whole) return (model as any).read(placed, new Set(freed), new Set(slid), built);
     const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid), null, built);
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
@@ -239,16 +241,17 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     }
   }
   // The steps undone, the last first, as main.ts's prepareRow does it for the row played next (`putBack` and
-  // `unslide` there, and unslideOnAxle). Whether each went back.
-  function* putBack(worked: number[], held: number[]): Generator<void, boolean> {
+  // `unslide` there, and unslideOnAxle). Whether each went back, or what kept one.
+  function* putBack(worked: number[], held: number[]): Generator<void, boolean | string> {
     for (const { part, by, slide } of [...steps].reverse()) {
       if (!slide) {
-        yield* shiftOrTurnFirstSteps(k, part, 0, null, 0.035);
-        if (!isBack(k, part)) return false;
+        const kept = yield* goesHomeSteps(k, part, worked, held, 0.035);
+        if (kept !== null) return kept;
         continue;
       }
       yield* uprightSteps(k, part, 0.035, -by);
-      if (!(yield* holesInLineSteps(k, loaded, part, worked, held, 0.035))) return false;
+      const kept = yield* holesInLineSteps(k, loaded, part, worked, held, 0.035);
+      if (kept !== null) return kept;
       if (!slid.has(part) && !setup.slideOnAxle(part)) return false;
       slid.delete(part);
       const back = kin.poses[0].clone().invert();
@@ -263,6 +266,13 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     return true;
   }
   const loaded = mech;
+  // The friction pins of a row's `shift` freed, as the card frees them before the row's motor starts, with those that
+  // turn as the model is loaded.
+  const freePins = (pins: number[]) => {
+    for (const c of loaded.connections) if (c.freed) freed.add(pinOf(c));
+    for (const pin of pins) freed.add(pin);
+    readAsBuilt(new Map());
+  };
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
@@ -272,7 +282,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),
-    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack,
+    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack, freePins,
   };
   return k;
 }
