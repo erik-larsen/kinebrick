@@ -1,17 +1,19 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { afterAll, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { Kinematics } from '../src/kinematics.ts';
 import { likeParts, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 
 // A drag's first turn step that is refused at a contact is tried again in two halves (turnOwed in src/interaction.ts). The
 // 42022's steering knob on the floor, pulled to its end at -0.90 radian, let go and pulled back, met p61 on p200 a whole step
 // on, closed on it and stood there for good. In two half steps it comes to the same place and meets nothing. Held 20 LDU
-// beside its axle: held on it, a pull has no way of its own. And the way of a pull is worked out before the press: asked
-// after it, the solver leaves a loose part 2e-15 LDU off, and the step no longer counts as the drag's first.
+// beside its axle: held on it, a pull has no way of its own. Every question to the solver moves the whole model to the
+// origin and back, and at one place in five on the ground the press's own questions leave a loose part 2e-15 LDU off. The
+// step is the drag's first there too (`off`).
 
 const KNOB = 177;
 const HOT_ROD = 'omr/42022-1 Hot Rod.mpd';
@@ -24,7 +26,7 @@ afterAll(() => {
 });
 
 const there = existsSync(HOT_ROD) && existsSync('ldraw/parts');
-it.skipIf(!there).each([[177], [175]])("the 42022's knob, held 20 LDU beside its axle at p%i and let go at its end, is pulled back", async (part) => {
+it.skipIf(!there).each([[177, false], [175, false], [177, true]])("the 42022's knob, held 20 LDU beside its axle at p%i and let go at its end, is pulled back (where the press leaves a part a rounding off: %s)", async (part, off) => {
   const { text, mech, kin, parts } = await loadModel(HOT_ROD, true);
   const nothing = () => {};
   const flashed: [number, number][] = []; // the parts shown as stopping the hand
@@ -121,6 +123,7 @@ it.skipIf(!there).each([[177], [175]])("the 42022's knob, held 20 LDU beside its
   // A pull of 150 pixels the way the knob goes as its joint turns so, and the let-go.
   const pull = async (way: number) => {
     const start = onScreen(point());
+    const stood = kin.snapshot();
     const at0 = point().applyMatrix4(ldrawSpace.matrixWorld.clone().invert());
     const motion = kin.jointMotion(joint, false)!;
     const speed = kin.pointVelocity(motion, mech.bodyOf[KNOB], at0).sub(kin.pointVelocity(motion, 0, at0)); // as seen from the frame, which rolls
@@ -135,7 +138,9 @@ it.skipIf(!there).each([[177], [175]])("the 42022's knob, held 20 LDU beside its
         await new Promise((r) => setImmediate(r));
       }
     };
+    kin.restore(stood); // the question above settles what the press would leave off
     send('pointerdown', start);
+    kin.jointMotion(joint, false); // the solver asked something between the press and the first step
     for (let k = 1; k <= 20; k++) {
       send('pointermove', pointer(k));
       await work();
@@ -146,6 +151,20 @@ it.skipIf(!there).each([[177], [175]])("the 42022's knob, held 20 LDU beside its
   await pull(-1);
   expect(angle()).toBeCloseTo(-0.903, 2); // its end: p200 meets p201
   expect(flashed.at(-1)).toEqual([200, 201]);
+  // The whole model stood somewhere else on the ground, as if it had rolled there: where a press leaves a part off its place.
+  const pressMoves = () => {
+    const stood = kin.snapshot();
+    send('pointerdown', onScreen(point()));
+    const left = !Kinematics.sameState(stood, kin.snapshot());
+    send('pointerup', onScreen(point()));
+    kin.restore(stood);
+    return left;
+  };
+  for (let k = 0; k < 100 && pressMoves() !== off; k++) {
+    kin.carry(new Matrix4().makeTranslation(0.37, 0, 0.21));
+    place();
+  }
+  expect(pressMoves()).toBe(off);
   flashed.length = 0;
   await pull(1);
   expect(angle()).toBeGreaterThan(0.5); // as far as the pointer went

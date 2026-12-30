@@ -396,6 +396,7 @@ interface Drag {
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   endState: ReturnType<Kinematics['snapshot']> | null; // where everything stood when a turn of the drag last met something (a stop, a limit), until anything moves (see turnOwed)
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
+  turnedYet: boolean; // whether a step of this drag has turned its joint at all (see turnOwed)
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
   rolls: boolean; // whether it rolls the model: it pushes the body the model stands on, on tyres or tracks, a way they roll (push only; see rollsAlong and carriedAlong.ts)
   straight: boolean; // whether it pushes the body the model stands on, which can roll straight (push only; see rollsStraight)
@@ -1362,13 +1363,14 @@ export function setUpInteraction(s: InteractionSetup) {
       stopped = false;
       const from = s.kin.snapshot();
       const carried = s.kin.carriedOver();
-      first = Kinematics.sameState(d.startState, from);
+      first = !d.turnedYet;
       let turned = s.kin.turnJoint(d.joint, step, allowed);
       // The drag's first step refused at a contact: tried again in two halves, to the same place. A whole step leaves
       // the parts a little off their way, and may meet there what they pass by: the 42022's steering knob, let go at
       // -0.90 radian on the floor and pulled back, met p61 on p200 a step on, closed on it and stood at -0.87 for good.
       // Not where the first half was refused already (it came less far): a drag begun at a stop costs no more. Where the
-      // second is refused, what the step came to stands.
+      // second is refused, what the step came to stands. The first by the drag's own mark, not by where everything stands:
+      // each question to the solver moves the whole model to the origin and back, and may leave a loose part a rounding off.
       if (stopped && Math.abs(turned - step) > 1e-12 && Math.abs(turned) >= Math.abs(step) / 2 - 1e-12 && first) {
         const [came, left, struck] = [s.kin.snapshot(), s.kin.carriedOver(), d.struck];
         s.kin.restore(from);
@@ -1383,6 +1385,7 @@ export function setUpInteraction(s: InteractionSetup) {
           d.struck = struck;
         }
       }
+      if (turned !== 0) d.turnedYet = true;
       const short = Math.abs(turned - step) > 1e-12;
       if (short && first && stopped && d.struck && !quiet) s.appearance.flashBlocked(d.struck);
       first = false;
@@ -2971,7 +2974,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, endedWay: 0, endState: null, startState: s.kin.snapshot(), turnedYet: false, still: null, stillMode: null, rolls: false, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
