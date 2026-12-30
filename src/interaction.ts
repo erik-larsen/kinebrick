@@ -372,19 +372,21 @@ interface Shift {
   lever: boolean; // a gear lever clicking between its gate positions, rather than a part sliding
 }
 
-// What is left of a push's closing on what stopped it (see pushTowards): the next half's share of a step, what it met first
-// (shown once it is done), the way the hand pulled, and where everything stood.
+// A push's closing on what stopped it, begun in one frame and gone on with in the next (see pushTowards): the halves still to
+// come, as measured where it began; where the pointer was then, and the hand's way there; and where everything stood last.
 interface Closing {
-  share: number;
-  pair: [number, number] | null;
-  way: number[];
+  goOn: (deadline: number, whole: boolean) => boolean; // whether it is through; else what is left is kept on the drag again
+  target: Vector2;
+  way: Vector2;
   state: KinematicsState;
 }
 // Whether a closing goes on: nothing has moved since, and the hand still pulls that way (as noWayHere tells it). Pulled
 // another way, a whole step is tried afresh.
-function goesOnClosing(kin: Kinematics, closing: Closing, way: number[]): boolean {
-  const along = way.reduce((sum, x, i) => sum + x * closing.way[i], 0);
-  return along > 0.99 * Math.hypot(...way) * Math.hypot(...closing.way) && Kinematics.sameState(closing.state, kin.snapshot());
+function goesOnClosing(kin: Kinematics, closing: Closing, target: Vector2, from: Vector2): boolean {
+  if (!Kinematics.sameState(closing.state, kin.snapshot())) return false;
+  if (target.equals(closing.target)) return true;
+  const way = target.clone().sub(from);
+  return way.dot(closing.way) > 0.99 * way.length() * closing.way.length();
 }
 interface Drag {
   pointerId: number;
@@ -1117,6 +1119,14 @@ export function setUpInteraction(s: InteractionSetup) {
     const heading = towedBy(d.tow, target);
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
+      const kept = d.closing;
+      d.closing = null;
+      if (kept && goesOnClosing(s.kin, kept, target, toScreen(grabPoint(d)))) {
+        if (!kept.goOn(deadline, whole)) return false;
+        if (d.struck && !quiet) s.appearance.flashBlocked(d.struck);
+        if (d.struck && target.equals(kept.target)) return true;
+        continue; // the pointer has gone on meanwhile
+      }
       const g = grabPoint(d);
       // The part's own motions first (see Kinematics.ownMotions); the whole model only if none.
       // Those the arrow found where the last step left the model, if nothing has changed since.
@@ -1231,9 +1241,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // mode decided) and the next try is half as long, down to MAX_STEP, which meets what is in the
       // way as every push step did before: so a contact, an end or the ground is still met within
       // MAX_STEP, by the same pair. Gone, the next may be twice as long.
-      const closing = d.closing && goesOnClosing(s.kin, d.closing, way) ? d.closing : null;
-      d.closing = null;
-      if (d.pushMost > MAX_STEP && !closing) {
+      if (d.pushMost > MAX_STEP) {
         s.longStep = true;
         let tried: ReturnType<typeof take>;
         try {
@@ -1264,7 +1272,7 @@ export function setUpInteraction(s: InteractionSetup) {
         [back, mustHold, met] = [parts, must, null];
         return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, (ok) => take(ok, most), allowed, (h) => h === 'moved') : take(allowed, most);
       }, () => met, search);
-      let how = closing ? 'blocked' : step(MAX_STEP, !askedHere);
+      let how = step(MAX_STEP, !askedHere);
       // Refused by the end of a slide's travel alone (no spring's, and no push of the whole model): as far as that end,
       // and the next step goes on from there, as the function check's push does (pushAsFarAs in push.ts).
       let short = false;
@@ -1275,27 +1283,34 @@ export function setUpInteraction(s: InteractionSetup) {
         });
         if (short) how = 'moved';
       }
-      if (stills.length && !closing) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
+      if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       if (how === 'moved' && !short) d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
       // Refused otherwise: closed on by halves, as pushAsFarAs does, so that the part ends at what it meets and not
       // up to a step short of it. Not again while the hand rests there (askedHere). Each half is a push of its own, 20 to
       // 40 ms on a model like the 8110: where the frame's time is up the next frame goes on with the next half, at least
       // one a frame, and the part creeps the last bit. All in one frame, the page stood for up to a quarter of a second.
+      // The halves are measured from where the step was refused, all of them: worked out afresh in each frame, the
+      // 8110's axle p608 ended up to 11 LDU from where it does in one frame.
       if (how === 'blocked' && !askedHere) {
-        const first = closing ? closing.pair : pairs[0];
-        let due = closing !== null;
-        for (let share = closing?.share ?? 0.5; share * MAX_STEP >= LEAST_SLIDE_STEP; share /= 2) {
-          if (!due && !whole && performance.now() > deadline) {
-            d.closing = { share, pair: first, way, state: s.kin.snapshot() };
-            return false;
+        const first = pairs[0];
+        let share = 0.5;
+        const goOn = (deadline: number, whole: boolean, due = true): boolean => {
+          for (; share * MAX_STEP >= LEAST_SLIDE_STEP; share /= 2) {
+            if (!due && !whole && performance.now() > deadline) {
+              d.closing = { goOn, target: target.clone(), way: gap.clone(), state: s.kin.snapshot() };
+              return false;
+            }
+            step(share * MAX_STEP, false);
+            due = false;
           }
-          step(share * MAX_STEP, false);
-          due = false;
-        }
+          noteNoWay(s.kin, d.body, way);
+          d.struck = first;
+          return true;
+        };
+        if (!goOn(deadline, whole, false)) return false;
         pairs[0] = first;
-      }
-      if (how === 'blocked') noteNoWay(s.kin, d.body, way);
+      } else if (how === 'blocked') noteNoWay(s.kin, d.body, way);
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
