@@ -83,19 +83,18 @@ describe('what a row slid first, put back for the next row', () => {
 
   // Its hood (function 7), p2928, over the grille p2650, which the row tips forward by 1.2 once its long axle is out.
   // The hood stands in the grille's way where it is a little open, and not where it is shut or further up.
-  it.skipIf(!ready('42114-1', 7))("the 42114's grille goes home from under the hood, which closes first where they meet", async () => {
-    for (const [open, closes] of [[0, false], [0.025, true], [0.05, true], [0.1, true], [0.15, true], [0.2, false], [0.26, false]] as const) {
-      const k: any = await firstStepsViewer(rowOf('42114-1', 7));
-      const built = [2650, 2928, 2956].map((p) => inFrame(k, p));
-      runSteps(k.run(true));
-      expect(turn(k, 2928, -open)).toBeCloseTo(-open, 1);
-      const opened = inFrame(k, 2928);
-      expect(runSteps(k.putBack([2928], []))).toBe(true);
-      expect(moved(built[0], inFrame(k, 2650))).toBeLessThan(0.5);
-      expect(moved(built[2], inFrame(k, 2956))).toBeLessThan(0.5);
-      expect(moved(closes ? built[1] : opened, inFrame(k, 2928))).toBeLessThan(0.1);
-      expect([...k.turnedHome]).toEqual(closes ? [2928] : []);
-    }
+  // One test for each place of the hood, as each opens the model afresh: in one test they took longer than its limit on a slower machine.
+  it.skipIf(!ready('42114-1', 7)).each([[0, false], [0.025, true], [0.05, true], [0.1, true], [0.15, true], [0.2, false], [0.26, false]])("the 42114's grille goes home from under the hood, which closes first where they meet (open by %s: %s)", async (open, closes) => {
+    const k: any = await firstStepsViewer(rowOf('42114-1', 7));
+    const built = [2650, 2928, 2956].map((p) => inFrame(k, p));
+    runSteps(k.run(true));
+    expect(turn(k, 2928, -open)).toBeCloseTo(-open, 1);
+    const opened = inFrame(k, 2928);
+    expect(runSteps(k.putBack([2928], []))).toBe(true);
+    expect(moved(built[0], inFrame(k, 2650))).toBeLessThan(0.5);
+    expect(moved(built[2], inFrame(k, 2956))).toBeLessThan(0.5);
+    expect(moved(closes ? built[1] : opened, inFrame(k, 2928))).toBeLessThan(0.1);
+    expect([...k.turnedHome]).toEqual(closes ? [2928] : []);
   }, 120_000);
 
   // The page's note of what it turned home is of one putting back only: a third row, before which the hood is not turned
