@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { againstStored, apart, changedSets, changedSince, cutOf, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
+import { againstStored, apart, changedSets, changedSince, cutOf, detailTable, differences, figureList, largestGap, lostSinceCut, shareOut } from '../scripts/branch-check.ts';
 
 describe('shareOut, the sets split over machines', () => {
   it('gives each share about the same work, every set in one share', () => {
@@ -221,5 +221,32 @@ describe('cutOf, where a branch was cut', () => {
 
   it('is none where the branch was cut from preview itself', () => {
     expect(cutOf(mine, new Map([['another', new Set(['z'])]]))).toBe(null);
+  });
+});
+
+describe('lostSinceCut, what a branch lost since it was cut', () => {
+  const file = (...results: string[]) => ({ set: '42082-1', curated: { functions: results.map(() => ({ does: 'The cab door slides open' })) }, generated: { functions: results.map((result) => ({ result })) } });
+  const line = (number: number, change: string) => `42082-1 function ${number} (The cab door slides open): ${change}`;
+
+  it('does not count what preview itself lowered and the branch merged in', () => {
+    expect(lostSinceCut(file('works'), file('works'), file('partly'), file('partly'))).toEqual({ lost: [], lowered: [line(1, 'works → partly')] });
+  });
+
+  it('counts what an earlier branch mended and preview never had, whatever preview did since', () => {
+    expect(lostSinceCut(file('works'), file('no'), file('no'), file('no')).lost).toEqual([line(1, 'works → no')]);
+    expect(lostSinceCut(file('works'), file('partly'), file('no'), file('no')).lost).toEqual([line(1, 'works → no')]);
+  });
+
+  it('counts what is worse than in preview now, too', () => {
+    expect(lostSinceCut(file('works'), file('works'), file('partly'), file('no')).lost).toEqual([line(1, 'works → no')]);
+    expect(lostSinceCut(file('works'), file('works'), file('works'), file('partly')).lost).toEqual([line(1, 'works → partly')]);
+  });
+
+  it('judges each function by itself', () => {
+    expect(lostSinceCut(file('works', 'works'), file('works', 'no'), file('partly', 'no'), file('partly', 'no'))).toEqual({ lost: [line(2, 'works → no')], lowered: [line(1, 'works → partly')] });
+  });
+
+  it('counts every loss in a set that preview does not have', () => {
+    expect(lostSinceCut(file('works'), null, null, file('no')).lost).toEqual([line(1, 'works → no')]);
   });
 });
