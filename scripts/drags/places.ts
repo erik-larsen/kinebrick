@@ -25,7 +25,7 @@ export const leastWays = (alone: number[]): number[] => alone.map((a, i) => (a >
 
 // What stops a control both ways, asked of the page: its joint is turned each way from where it stands, as the page
 // turns it, and put back. The two pairs of parts that stop it (one part twice: the ground), or null where one way it
-// goes `far` or more (as `moved` counts it), where no contact stops it, or where it has no joint that turns.
+// goes `far` or more (as `moved` counts it) or once round, where no contact stops it, or where it has no joint that turns.
 export const stopsOf = (part: number, far: number) => `(() => {
   const k = window.kinebrick;
   const body = k.firstSteps.stepBody(k, ${part});
@@ -40,7 +40,8 @@ export const stopsOf = (part: number, far: number) => `(() => {
     let pair = null;
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
     try {
-      for (;;) {
+      for (let round = 0; ; round += 0.025) {
+        if (round > 2 * Math.PI) return null;
         pair = null;
         const turned = k.kin.turnJoint(link.joint, way * 0.025, () => (pair = k.setup.blockedBy()) === null);
         if (went() >= ${far} || Math.abs(turned - way * 0.025) > 1e-9) break;
@@ -56,7 +57,7 @@ export const stopsOf = (part: number, far: number) => `(() => {
 })()`;
 
 // The controls that the card itself says ran into something both ways, each with the two pairs of parts, first the way
-// it went first (see cardTurn in src/interaction.ts). Of a row of one control it says none; nor of one that swung a
+// it went first (see cardTurn in src/main.ts). Of a row of one control it says none; nor of one that swung a
 // tenth or more of its way: for those the test asks stopsOf.
 export const cardStops = '(window.kinebrick.cardTurn?.()?.blocked ?? []).map(({ part, met }) => ({ part, met }))';
 

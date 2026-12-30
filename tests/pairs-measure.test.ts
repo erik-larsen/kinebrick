@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
+import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { cardStops, carrierOf, keepPlaces, keptPlace, leastWays, lockedBy, moved, offPlace, placesOf, SPRING_PRESSED, springsOut, stopsOf } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
@@ -161,6 +162,19 @@ describe('what the earlier row left in the way', () => {
     expect(broughtBy[0]).toBeGreaterThan(50);
     expect(broughtBy[1]).toBeLessThan(0.01);
   }, 60_000);
+
+  it('is nothing for a part that goes round and round, however far it is asked', () => {
+    let round = 0;
+    const kin = {
+      poses: [new Matrix4(), new Matrix4()], parentLink: () => ({ joint: 0, parent: 0 }), jointMotion: () => null,
+      snapshot: () => null, restore: () => {}, holdWhatTheDragDoesntNeed: () => {}, letGoAfterDrag: () => {},
+      turnJoint: (_: number, by: number) => {
+        kin.poses[1].makeRotationX((round += by));
+        return by;
+      },
+    };
+    expect(seenBy({ kin, mech: { joints: [{ kind: 'revolute' }] }, firstSteps: { stepBody: () => 1 }, setup: { blockedBy: () => null } }, stopsOf(5, 100))).toBeNull();
+  });
 
   it("is told by the card, where it has a row of several controls", () => {
     const blocked = [{ part: 242, met: [[244, 249], [38, 244]] }];

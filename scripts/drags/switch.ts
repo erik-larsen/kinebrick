@@ -120,11 +120,14 @@ const lists = (row: PanelRow, part: number) => row.control === part || !!row.con
 // Whether a row is still at what it does before its motor (its first steps, a search for pins), and a
 // wait until it is done: its note ends in "…" meanwhile.
 const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll('${buttons}')[${i}].closest('li').querySelector('.note'); return !n.hidden && n.textContent.endsWith('…'); })()`;
+// The same as long as none of its controls has started: a row of several looks for pins between two of them too, and
+// what the first has done by then counts (the page's cardTurn is null until the first starts, and for a row of one).
+const beforeControls = (i: number) => `(${waitingRow(i)} && !window.kinebrick.cardTurn())`;
 const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
 
 // How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
-// each control it works (see controlsOf), from when its first steps are done.
-type Alone = { parts: Map<string, number>; controls: number[] };
+// each control it works (`controls`, measured as `seen`, see controlsOf), from when its first steps are done.
+type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[] };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
   const poses = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
@@ -143,10 +146,10 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
     await page.waitForTimeout(200);
     if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
       t0 = Date.now();
-      [from, went] = [await controlPoses(), controls.map(() => 0)];
+      if ((await page.evaluate(beforeControls(to))) as boolean) [from, went] = [await controlPoses(), controls.map(() => 0)];
     } else if (Date.now() - t0 >= WATCH_MS) break;
   }
-  return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went };
+  return { parts: new Map(parts.map((p, k) => [String(p), most[k]])), controls: went, seen: controls };
 }
 
 // The row playing left as far over as it goes: until its control, having turned, turns back.
@@ -254,8 +257,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await click(page, from);
     await page.waitForTimeout(300);
   }
-  const controls = await controlsOf(page, rows[to]);
-  const alone = alones.get(to)!.controls;
+  // The same parts as alone: asked again, a motor's may be another, further from its axis, as the model was read afresh.
+  const { controls: alone, seen: controls } = alones.get(to)!;
   const least = leastWays(alone);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
@@ -284,7 +287,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) {
       // What its first steps move is not its motor's doing.
       t0 = Date.now();
-      [toAt, toMoved] = [(await page.evaluate(placesOf(controls))) as number[][], controls.map(() => 0)];
+      if ((await page.evaluate(beforeControls(to))) as boolean) [toAt, toMoved] = [(await page.evaluate(placesOf(controls))) as number[][], controls.map(() => 0)];
     } else if (Date.now() - t0 >= (enough() ? WATCH_MS : WAIT_MS)) break;
   }
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
@@ -345,9 +348,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       }
     }
   }
-  // (A row whose every control is blocked stops itself and is marked no more, by right.)
+  // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay.join('; ') : '';
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !blocked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
   return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
 }
 
