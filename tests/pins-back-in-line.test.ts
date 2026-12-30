@@ -27,7 +27,8 @@ const hold = (k: any, parts: number[]) => parts.map((p) => k.kin.whole(k.mech.bo
 describe('what a row slid first, put back for the next row', () => {
   // Its outriggers (function 5): four lock pins, p88 to p91, the legs p73 and p75, the arms p64 and p65 held.
   it.skipIf(!ready('8270-1', 5))("the 8270's lock pins go in with the legs back in line, and the other rows go", async () => {
-    for (const way of [1, -1]) {
+    // The last: more than half a turn out, from where the shorter way round is barred.
+    for (const way of [1, -1, -4.7]) {
       const k: any = await firstStepsViewer(rowOf('8270-1', 5));
       const parts = [73, 75, 88, 89, 90, 91];
       const built = parts.map((p) => inFrame(k, p));

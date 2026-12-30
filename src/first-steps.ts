@@ -262,7 +262,13 @@ export function* holesInLineSteps(k: any, loaded: Mechanism, part: number, worke
       if (control === part || !near.has(loaded.bodyOf[control])) continue;
       const link = k.kin.parentLink(stepBody(k, control));
       if (!link || k.mech.joints[link.joint].kind !== 'revolute') continue;
-      yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * Math.round(turnsOf(k, link.joint) / (2 * Math.PI)), null, slice);
+      // The shorter way round, and where that is barred, back the other: a leg of the 8270 more than half a turn out.
+      const turns = turnsOf(k, link.joint) / (2 * Math.PI);
+      const nearest = Math.round(turns);
+      for (const target of [nearest, nearest > turns ? nearest - 1 : nearest + 1]) {
+        yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice);
+        if (Math.abs(turnsOf(k, link.joint) - 2 * Math.PI * target) <= BACK_TURN) break;
+      }
     }
   } finally {
     for (const p of holds) if (frozen(p)) k.kin.toggleFreeze(bodyAt(k, p));
