@@ -78,7 +78,7 @@ import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
 import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
-import { loadSet, setOfModel } from 'virtual:panels';
+import { loadSet, packedSizes, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
@@ -639,12 +639,14 @@ async function start() {
   const copyPoint = (p: PathPoint) => ({ ...p, center: p.center.clone(), axis: p.axis.clone() });
   const stringPaths = ropes ? inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length)))).strings.map((s) => s.path.points[0].center.toArray().join()) : [];
 
-  // Loading, with how much has come. Not of how much: a file sent compressed gives its compressed length.
+  // Loading, with how much has come of how much. The whole is the file's size as the site was built: a file sent
+  // compressed gives its compressed length.
   const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
   buildEachPartOnce(loader);
   firstPieceOnly(loader, drawnShapes.filter((shape) => shape.path && stringPaths.includes(shape.path.points[0].center.toArray().join())).map((shape) => shapeName(shape.submodel)));
   summary.textContent = 'Loading…';
-  const model = await load((e) => (summary.textContent = `Loading… ${megabytes(e.loaded)} MB`));
+  const whole = packedSizes[packedFileName(MODEL)];
+  const model = await load((e) => (summary.textContent = `Loading… ${megabytes(e.loaded)}${whole ? ` of ${megabytes(whole)}` : ''} MB`));
   // Hidden until the camera is pointed at it (frameCamera, below): the page shows how loading is
   // going in between, and would show the model from wherever the camera happened to be.
   model.visible = false;
