@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit, upFor } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
-import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
+import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
 import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeRows, type ViewerRecords } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
@@ -1025,10 +1025,22 @@ describe('the list of runners', () => {
     expect(read({ processes: 10 })).toThrow(/"measured"/);
     expect(read({ chip: undefined })).toThrow(/"chip"/);
     expect(read({ pages: 0 })).toThrow(/"pages"/);
+    expect(read({ stages: { play: { pages: 0 } } })).toThrow(/"pages"/);
+    expect(read({ stages: { play: { pageSpeed: 0 } } })).toThrow(/"pageSpeed"/);
+    expect(read({ stages: { plays: { pages: 4 } } })).toThrow(/"stages"/);
     expect(read({ angle: 'gl --x' })).toThrow(/"angle"/);
     expect(read({ transport: 'ssh' })).toThrow(/"host"/);
     expect(read({ transport: 'ssh', host: 'h', account: 'a', key: 'k' })).toThrow(/"memoryMb"/);
     expect(read({ folder: '/x; rm -r y' })).toThrow(/"folder"/);
+  });
+});
+
+describe('the pages of the viewer at once', () => {
+  it.concurrent('are the ones for the run where the entry names any, else those for all runs', () => {
+    const runner: Runner = { name: 'a', transport: 'local', folder: '/a', chip: 'x64', uses: ['viewer'], speed: 2, pages: 8, stages: { play: { pages: 4, pageSpeed: 1.3 }, menu: { pages: 6 } } };
+    expect(pagesIn(runner, 'play')).toEqual({ pages: 4, speed: 1.3 });
+    expect(pagesIn(runner, 'menu')).toEqual({ pages: 6, speed: 2 });
+    expect(pagesIn({ ...runner, pageSpeed: 0.7 }, 'sweep')).toEqual({ pages: 8, speed: 0.7 });
   });
 });
 

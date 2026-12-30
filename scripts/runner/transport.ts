@@ -7,6 +7,7 @@ import { existsSync, lstatSync, readFileSync, symlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { poolDir } from '../check-pool.ts';
+import { STAGES } from './runner.ts';
 
 // A runner, as the list names it. The list is a file outside the repository, as it names hosts and accounts.
 export interface Runner {
@@ -25,12 +26,18 @@ export interface Runner {
   uses: string[]; // what it may be used for: functions, tests, viewer
   pages?: number; // viewer: how many pages it plays at once
   pageSpeed?: number; // viewer: how fast one page is, against the other runners' (default: `speed`)
+  stages?: Record<string, { pages?: number; pageSpeed?: number }>; // viewer: the same two for one of its runs, such as play
   angle?: string; // viewer: what its browser draws with (Chromium's --use-angle); a Mac needs none
 }
 
 export interface RunnerList {
   here?: { processes?: number; testsMb?: number }; // this machine's own share
   runners: Runner[];
+}
+
+// How many pages a runner plays at once in one of the viewer's runs, and how fast one of them is, as its entry says.
+export function pagesIn(r: Runner, stage: string): { pages?: number; speed?: number } {
+  return { pages: r.stages?.[stage]?.pages ?? r.pages, speed: r.stages?.[stage]?.pageSpeed ?? r.pageSpeed ?? r.speed };
 }
 
 export const LIST = join(homedir(), '.config', 'kinebrick', 'runners.json');
@@ -53,8 +60,9 @@ export function readList(file = LIST): RunnerList {
       : r.transport === 'ssh' && !(r.memoryMb! > 0) ? 'memoryMb'
       : r.speed !== undefined && !(r.speed > 0) ? 'speed'
       : !r.chip ? 'chip'
-      : r.pages !== undefined && !(Number.isInteger(r.pages) && r.pages > 0) ? 'pages'
-      : r.pageSpeed !== undefined && !(r.pageSpeed > 0) ? 'pageSpeed'
+      : Object.keys(r.stages ?? {}).some((stage) => !Object.hasOwn(STAGES, stage)) ? 'stages'
+      : [r, ...Object.values(r.stages ?? {})].some(({ pages }) => pages !== undefined && !(Number.isInteger(pages) && pages > 0)) ? 'pages'
+      : [r, ...Object.values(r.stages ?? {})].some(({ pageSpeed }) => pageSpeed !== undefined && !(pageSpeed > 0)) ? 'pageSpeed'
       : r.angle !== undefined && !/^[a-z][a-z-]*$/.test(r.angle) ? 'angle'
       : !Array.isArray(r.uses) ? 'uses'
       : null;

@@ -76,7 +76,7 @@ import { figureList, type Work } from '../branch-check.ts';
 import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, storedAt, toLookAt } from './compare.ts';
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
-import { LIST, readList, type Runner, transportOf } from './transport.ts';
+import { LIST, pagesIn, readList, type Runner, transportOf } from './transport.ts';
 import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, type Slow, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
@@ -1063,8 +1063,10 @@ async function main() {
     if (!ready.length) throw new Error('no runner can take it now');
     mkdirSync(out, { recursive: true });
     if (what === 'viewer') {
-      const pages = (name: string) => Number(value('--processes') ?? wanted.find((r) => r.name === name)?.pages ?? PAGES);
-      const machines = ready.map((m) => ({ ...m, processes: pages(m.name), speed: wanted.find((r) => r.name === m.name)?.pageSpeed ?? m.speed }));
+      const machines = ready.map((m) => {
+        const { pages, speed } = pagesIn(wanted.find((r) => r.name === m.name)!, inViewer.stage);
+        return { ...m, processes: Number(value('--processes') ?? pages ?? PAGES), speed: speed ?? m.speed };
+      });
       return finish(await runInViewer({ ...inViewer, machines, ...(value('--limit') ? { limit: Number(value('--limit')) } : {}), minutes, say }));
     }
     if (what === 'browser') {

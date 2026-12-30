@@ -128,7 +128,7 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
 - **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
-- **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. A set is stopped after 60 minutes, or after `--limit`.
+- **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. `stages` in the entry gives another number for a single run: more pages are quicker, but in Play the frames get slower and less steady with them. A set is stopped after 60 minutes, or after `--limit`.
 - **No software drawing.** Before it plays, the runner opens the viewer once and asks which graphics card draws it. Without a card, or without the browser, it plays nothing and says why.
 - **Nothing is left running.** When the job ends or is stopped, the runner ends its viewer and every browser. Where the runner's script itself is killed, the next job of any kind does so before it begins.
 
@@ -289,7 +289,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for: `functions`, `tests`, `viewer`.
-- `pages` is how many pages of the viewer it plays at once, `pageSpeed` how fast one of them is against the other runners' (`speed` without it; a slow processor with a good graphics card is quicker here than in the function check), and `angle` what its browser draws with, such as `vulkan` ([the viewer's runs](#play-the-viewers-runs)).
+- `pages` is how many pages of the viewer it plays at once, `pageSpeed` how fast one of them is against the other runners' (`speed` without it; a slow processor with a good graphics card is quicker here than in the function check). `stages` gives these two for one of the viewer's runs, where another number is better: `"stages": { "play": { "pages": 4, "pageSpeed": 1.3 } }`. `angle` is what its browser draws with, such as `vulkan` ([the viewer's runs](#play-the-viewers-runs)).
 - `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `chip` and `uses`. It shares the main machine's memory pool, and so its limits.
 
 ## How many processes
