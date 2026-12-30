@@ -9,6 +9,7 @@
 // they went at least 1 LDU or turned at least 1 degree (MOVED in check-functions.ts) against what
 // they're measured against (the frame, unless another part is given).
 
+import { openModel, viewerAt } from './open-page.ts';
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
@@ -244,18 +245,18 @@ export const LAUNCH = {
 };
 
 export async function open(file: string, settings = ''): Promise<Viewer> {
-  const base = process.argv[2] ?? 'http://localhost:5174';
+  const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   await page.addInitScript(FRAME_HOOK);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
-  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
-  await page.waitForFunction(() => {
-    const k = (window as any).kinebrick;
-    return k && k.kin && k.kin.poses.length > 0;
-  }, null, { timeout: 300_000 });
+  // (Closed where no model opens, too: a script that goes on to the next one would leave a browser running each time.)
+  await openModel(page, `${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`, 300_000).catch(async (e) => {
+    await browser.close();
+    throw e;
+  });
   await frames(page);
   const calibMs = await calibrate(page);
   // The viewer's searches for the friction pins that hold a part (setup.pinsToFree, answered by a
