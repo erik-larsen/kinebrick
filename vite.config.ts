@@ -6,6 +6,8 @@ import { configDefaults } from 'vitest/config';
 import { installedPlugin } from './scripts/installed.ts';
 import { panelsPlugin } from './src/panels-plugin.ts';
 
+const builtName = (name = '') => (/\.mpd$/i.test(name) ? 'assets/[name]-[hash].ldr' : 'assets/[name]-[hash][extname]');
+
 export default defineConfig({
   // Relative paths, so the built site works wherever it's served from (such as
   // erik-larsen.github.io/kinebrick/).
@@ -14,7 +16,9 @@ export default defineConfig({
   // Vite's public/ folder), so the manifest's icon paths hold.
   publicDir: 'media/favicons',
   // three.js makes the one script about 650 KB; that's expected, so don't warn about it.
-  build: { chunkSizeWarningLimit: 1000 },
+  // A model file is built as .ldr, not .mpd: GitHub takes .mpd for a kind of video and sends it whole, where it sends
+  // .ldr compressed, 6.7 times smaller. The page asks for each by the name it was built with; the files here keep theirs.
+  build: { chunkSizeWarningLimit: 1000, rollupOptions: { output: { assetFileNames: (file) => builtName(file.names[0]) } } },
   // Serve a plain 404 for missing files, rather than the page itself.
   appType: 'mpa',
   plugins: [
