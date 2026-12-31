@@ -1369,7 +1369,9 @@ async function start() {
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
     const given = keptForFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free, given), () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
+    const key = keyOfReading(parts, free, given);
+    if (known && placed === startParts) keptReadings.keepFirst(key, known);
+    mech = known ?? keptReadings.mechanism(key, () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
     rowsAhead = null;
