@@ -62,10 +62,21 @@ export type Misjudged = { set: string; function: number; why: string; mend: stri
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// A control that what the earlier row left stops, the parts as the lists name them ("p38 3004"): how far it `went` of how
+// far it goes `alone`, and what stopped it each way: the two parts that `met` (one: that part and the ground; none: it
+// goes no further that way alone), and `why` (see leftInWay in scripts/drags/places.ts). `of`: the rigid pieces that those
+// two belong to, each by its first part, for the same stop has other parts of them named from run to run: the 8245's
+// arm p244 runs into the buggy's wheel by its tyre p38 or its rim p37 (30 December 2026).
+export type Blocked = { control: string; went: number; alone: number; stops: { met: string[]; of: string[]; why: 'left' | 'own' | 'unseen' }[] };
+const STOPPED = { left: '', own: ' (its own stop)', unseen: ' (alone it does not come so far that way)' };
+export const blockedWords = ({ control, went, alone, stops }: Blocked): string =>
+  `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], why }) => (a ? `${a} meets ${b}${STOPPED[why]}` : 'it goes as far as alone')).join(', and the other way ')}`;
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
-// `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; error?: string }[] };
+// `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
+// `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure;
+// `once`: those that failed the first of `tries` and not the last, which is none either (see failedOnce).
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; once?: { from: number; to: number; why: string; load: number; tries: number }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -124,6 +135,18 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
   faults.push(...playing.filter((n) => !tested.has(n)).map((n) => `function ${n} not in the test of the pairs`));
   return faults.length ? faults : null;
 }
+
+// The pairs of rows where a control of the later row can go neither way because of what the earlier row left there, a
+// line each: held against no set, but shown on the status page and listed at each gate
+// (scripts/gate-close.ts), as a part put back inside another would look the same.
+export const blockedPairs = (pairs: Pairs | null): string[] =>
+  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`));
+
+// The pairs of rows that failed at first and not when played again, a line each: held against no set, but counted and
+// listed at each gate (scripts/gate-close.ts). A pair that fails three tries in four gets past a gate nearly every other
+// time, as the 42124's rows after its steering did in one of two runs on the same code (30 December 2026).
+export const failedOnce = (pairs: Pairs | null): string[] =>
+  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
