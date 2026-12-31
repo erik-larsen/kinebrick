@@ -5,9 +5,9 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 1015,
-      "partly": 57,
-      "no": 19,
+      "works": 1023,
+      "partly": 56,
+      "no": 11,
       "functions": 1232
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -27,6 +27,14 @@
     ]
   },
   "waiting": [
+    {
+      "id": "first-play-and-the-bar",
+      "kind": "A question for you",
+      "title": "Does a row's first play count against your bar of 10 frames a second?",
+      "what": "Your bar of 10 December: a set is green only where every function holds 10 frames a second, the freeze at the press counted. Found on 31 December: the first play of some rows is under 10 in its worst second, with frames of about a second or more, and the row runs well from its second play on. Today's Play test keeps the better of two plays, so it has never counted the first one; nobody decided that on purpose. Corrected the same morning: the first count, 50 rows of 18 sets and three menu sets, rested mostly on old records; 47 of the 50 rows were last played on code from before 29 December, when the page began to make its readings ahead. What is measured on today's code: the 42055's rows 2, 4 and 6 (0, 0 and 1 frames a second in the first play; 19, 16 and 11 in the second), where a driving ring that clicks into a new place costs a fresh reading of the mechanism inside one frame: one frame of about 1.4 to 1.8 seconds on the page (the reading takes 2.8 seconds in the solver run alone, which is slower than the page). A mend for that is being built (the reading made ahead when Play is pressed). The true list is made again from join 765's own Play records after its close. A visitor always meets the first play. My recommendation: it counts, as the press's freeze does. Until you answer, the test goes on as it is, the first play is shown beside each row's figure, and nothing leaves the green sets for it.",
+      "reply": "Say \"it counts\" or \"it does not count\"",
+      "since": "2026-12-31"
+    },
     {
       "id": "sessions-waiting",
       "kind": "For your look",
@@ -64,13 +72,18 @@
     },
     {
       "when": "Now",
-      "title": "Join 764 is being built",
-      "what": "Gate 763 closed on 30 December (decision 783): 83% (1,024 of 1,232) of the functions work and 127 sets are green. Join 764 is built by the first worker on the branch claude/join-764, one accepted step at a time; each merge is proven on the two test runners before the next goes in. At 13:00 on 30 December it has eighteen steps, all on GitHub: (1) the card rows' readings made ahead (about a second off the first press of Play on the 8275 and the 42069); (2) the locomotion test's mends; (3) the 8270's legs turned back before its lock pins go in; (4) the sign of a turned first step read on the model as built; (5) step 2 of the stepping join (ends of travel found to the same accuracy whatever the step; six functions better in the check); (6) the sweep reads how far a hand moved a part before the pointer lets go and as the let-go's own event ends, so that a sprung part, a ring slid and a stepper clicked at the let-go are all read; (7) Play pressed again on a row that still does its first steps waits for them; (8) a gear stick that stands at no driving ring holds none; (9) a row's own control is turned back before a first step goes home, and the page notes which controls it turned home itself; (10) a turned first step and its put-back turn once, the right way; (11) the card says when a spring row cannot move and which control of a row ran into something; (12) the built site's model files sent compressed; (13) a gate's viewer runs can be played on the test runners; (14) a row that raises its own control in a first step raises it again after another row has worked it (the 42068's row 8); (15) a hand's push closes on its stop over several frames, where step 5 had taken up to a quarter of a second in one frame; (16) a hand's first turn step that is refused at a contact is tried again in two halves, which cures the 42022's steering knob that step 5 left stuck at one end; (17) an eighth row read from the Mac mini alone at a shared gate; (18) what stops a pull's first step is shown only once it does stop it; and a command that lists the files the check of all sets reads. Proven so far: steps 1 to 14 by their suites and rounds; steps 15, 16 and 18 on the page. Still running: both suites and the check of all sets on the last head, and a sweep of every steering function pulled out and back, on the join, the join without step 5 and the join with step 16. Named with step 5, for the decision: the 9392's steering by hand on the floor hardly turns (a loose beam rocks into the frame; its mend is the contact that guides a part); the 42131's lever makes two pushes by hand where three; the 42000's swing dies away at 30 frames a second; a longer first pause on the 42115's scissor doors; the pushes that Play itself makes still close on a stop in one go. Not in join 764: the pairs test's new measure (it changed several times on 30 December and still owes one run of all pairs); the mend of a second pull the other way; the more exact step and the contact that guides a part (both pushed on branches of their own, for the join after); the helper's early start; the hand's better rest; the push rule that turns few joints; the 8272's skis. Gate 764 will be the first gate shared between the Mac mini and the two test runners, forecast at about 4.4 hours for its viewer runs where gate 763 took 13."
+      "title": "Join 765 is closed; the next join is being built",
+      "what": "Join 765 closed on 31 December (decision 787): 83% (1,023 of 1,232) of the functions work and 129 sets are green. The next join is being built and proven on the test machines. In it, by what a visitor meets: the push mend (frames of pushed rows back to nearly what they were before join 764; chosen form: 6 ms of solver steps a frame); a rule for the 42124's steering pairs, which mends that set but breaks one pair of the 8865 and is not ready; the first play's long frame for rows with a driving ring (readings made ahead, and a wait with the row saying so); a frame figure that does not hang on one play; the pairs test for steering rows that a motor works; the sweep's floor option and marks; the check's new measure (on to 5 LDU or 5 degrees)."
     },
     {
       "when": "Now",
       "title": "Kinebrick Studio's example models as tests",
       "what": "Decision 768, on Erik's word of 27 December. The first worker copies 27 or more of their models, unchanged and with their credit and licence (CC BY 4.0), into models/studio-examples, and writes one test file that states for each model what its own first line says it does. A model we do not read or move so becomes a known gap with its cause, counted, and no order to mend it. Built on a branch while gate 762 runs, proven by its own tests, and merged into preview after the gate. Its report: a table, one row a model."
+    },
+    {
+      "when": "Next gate",
+      "title": "Found at gate 764, with no mend yet",
+      "what": "Open after join 765: the 8245's second row has one frame of 0.7 to 1.3 seconds in every play (the end of the roll taken again three times in one frame; a first mend takes a quarter off). The 8275's blade has a slow stretch in 18 of 32 plays (a hanging part comes to rest on the blade's own beam); held. The 8838's swing arm stops with \"it's jammed\" in 7 of 10 plays of 15 seconds; held, and all 71 pushed rows are being played for 20 seconds to find others. The 8081's doors are held. A push's first arrival at an end costs one frame of 0.4 to 1.7 seconds; to be spread over frames. The 42110's latch and the 42111's sixth row stay at 1 to 3 frames in their worst second. Six pairs of rows fail in the 42076, the 42111 and the 42124. Five controls go 0.04 to 0.06 radians the other way: travel or play, to be seen on the page. While Play puts back what the row before had set, the next row waits 7 to 12 seconds on the 8289."
     },
     {
       "when": "Next gate",
@@ -354,6 +367,21 @@
     }
   ],
   "done": [
+    {
+      "date": "2026-12-31",
+      "n": 787,
+      "what": "Join 765 and its gate are closed. 83% (1,023 of 1,232) of the functions work and 129 sets are green, where 128. The 9396 helicopter and the 8862 backhoe are green again: the helicopter's pitch lever plays after the main rotor, and Play turns an air row's valve lever home, which cured 125 of 137 pairs of rows that start from an air row. Pull requests 5 and 6 are in. The pairs test is new and stricter. The 8275 leaves the green sets by a hold: its blade has a slow stretch in 18 of 32 plays. Found after gate 764's close and mended for the next join: four pushed rows had become plainly slower (the 42063's fork from 59 to 11 frames a second in the middle). New rules: a mend counts as proven at a gate only where a test of the gate fails without it; every stepping join is measured row by row for frames; frame figures are made on a quiet machine."
+    },
+    {
+      "date": "2026-12-31",
+      "n": 786,
+      "what": "A correction of decision 785. It said that the list of rows played on the Mac mini because a test machine's frames fell gave 34 false alarms of 35 and was to be cut. That count was wrong and its author withdrew it: 7 of the 35 rows fell on the Mac mini too, and 5 were compared wrongly. The list stays, and its rule is mended to compare only a measure that both records have. Also: about ten Play rows lost a third to a half of their frames at gate 764 and stay above the bar of 10; whether the join brings that is being measured on one test machine with both codes."
+    },
+    {
+      "date": "2026-12-31",
+      "n": 785,
+      "what": "Gate 764 is closed and join 764 is on preview, with a step 22 mended in the gate. 83% (1,025 of 1,232) of the functions work and 128 sets are green, where 127. Play found that the join's finer ends had taken the \"one way only\" from 78 controls, so that the 42078's container doors were turned inward and blocked every row after them; mended in the gate and played again. Two older faults came to light by the Play test's truer wait and are stored as found: the 9396's pitch lever after the main rotor, and the 8862's boom and bucket after the dipper arm; both mends are built for join 765. In: the 8094, 8270, 42055, 42070 and 42088. Out: the 9396, 8862, 8245 (frames) and 8081 (a hold on its doors)."
+    },
     {
       "date": "2026-12-30",
       "n": 784,

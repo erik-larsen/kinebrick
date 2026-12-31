@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
 import { pairsOf, steers } from '../drags/pair-rule.ts';
-import { modelName } from '../green.ts';
+import { blockedBy, blockedWords, modelName, type Pairs } from '../green.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -52,6 +52,7 @@ interface Row {
   afterAnother?: Figures;
   from?: From;
 }
+type PairLists = Pairs['models'][number];
 // A record of any of the runs, as far as it is read here.
 interface ViewerRecord {
   commit?: string;
@@ -60,17 +61,21 @@ interface ViewerRecord {
   seconds?: number;
   functions?: Row[]; // sweep, play
   roll?: (Figures & { from?: From }) | null; // sweep
-  models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number }[]; // menu, pairs
+  models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number; blocked?: PairLists['blocked']; once?: PairLists['once'] }[]; // menu, pairs
   passes?: boolean | null; // locomotion
   fails?: string[];
 }
 export type ViewerRecords = Map<string, ViewerRecord>;
 
-// Each verdict in a record, by what it is about. `why` is told beside it, but a difference in it alone is none.
+// Each verdict in a record, by what it is about. `why` is told beside it, but a difference in it alone is none. `by`: what
+// blocks a blocked pair (see blockedBy); a pair that something else blocks now is a difference.
 export interface Verdict {
   is: string;
+  by?: string;
   why?: string;
 }
+
+const pairName = (model: string, { from, to }: { from: number; to: number }) => `${model}: function ${from}, then ${to}`;
 
 export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
@@ -86,7 +91,8 @@ export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Ver
     if (stage === 'menu') for (const row of m.rows as { name: string; passes: boolean; why: string | null }[]) add(`${m.model}: ${row.name}`, { is: row.passes ? 'passes' : 'fails', ...(row.why ? { why: row.why } : {}) });
     if (stage === 'pairs') {
       add(`${m.model}: pairs played`, { is: String(m.pairs) });
-      for (const f of m.fails ?? []) add(`${m.model}: function ${f.from}, then ${f.to}`, { is: 'fails', why: f.why });
+      for (const f of m.fails ?? []) add(pairName(m.model, f), { is: 'fails', why: f.why });
+      for (const b of m.blocked ?? []) add(pairName(m.model, b), { is: 'blocked', why: b.controls.map(blockedWords).join('; '), by: blockedBy(b.controls) });
     }
   }
   return found;
@@ -102,18 +108,31 @@ export interface ViewerDifference {
 
 const told = (v: Verdict | undefined, missing: string) => (v ? `${v.is}${v.why ? ` (${v.why})` : ''}` : missing);
 
-// The verdicts of one set that are not the stored ones, and how many are.
-export function differences(stage: string, set: string, stored: ViewerRecord, there: ViewerRecord, machine: string): { differ: ViewerDifference[]; same: number } {
+// The pairs of rows that failed once and passed when played again, by name, with why they failed. No verdict: they pass.
+function onceIn(record: ViewerRecord): Map<string, string> {
+  return new Map((record.models ?? []).flatMap((m) => (m.once ?? []).map((f): [string, string] => [pairName(m.model, f), `failed 1 of ${f.tries} tries: ${f.why}`])));
+}
+
+// Whether a pairs record lists its blocked pairs, for the model that `what` is about: the older ones don't (see Pairs).
+const tellsBlocked = (record: ViewerRecord, what: string) => (record.models ?? []).some((m) => m.blocked && what.startsWith(`${m.model}: `));
+
+// The verdicts of one set that are not the stored ones, and how many are. `untold`: the pairs that one record calls
+// blocked and the other does not name, as it is from before such pairs were listed: that is no difference.
+export function differences(stage: string, set: string, stored: ViewerRecord, there: ViewerRecord, machine: string): { differ: ViewerDifference[]; same: number; untold: ViewerDifference[] } {
   const [was, is] = [verdictsOf(stage, stored), verdictsOf(stage, there)];
-  // A pairs record names the pairs that fail, so one it does not name passes.
+  // A pairs record names the pairs that fail and those that are blocked, so one it does not name passes.
   const missing = stage === 'pairs' ? 'passes' : 'not there';
   const differ: ViewerDifference[] = [];
+  const untold: ViewerDifference[] = [];
   let same = 0;
   for (const what of new Set([...was.keys(), ...is.keys()])) {
-    if (was.get(what)?.is === is.get(what)?.is) same++;
-    else differ.push({ set, what, stored: told(was.get(what), missing), there: told(is.get(what), missing), machine });
+    const [a, b] = [was.get(what), is.get(what)];
+    const blind = (a?.is === 'blocked' && !b && !tellsBlocked(there, what)) || (b?.is === 'blocked' && !a && !tellsBlocked(stored, what));
+    if (blind) untold.push({ set, what, stored: told(a, 'it could not tell'), there: told(b, 'it could not tell'), machine });
+    else if (a?.is === b?.is && a?.by === b?.by) same++;
+    else differ.push({ set, what, stored: told(a, missing), there: told(b, missing), machine });
   }
-  return { differ, same };
+  return { differ, same, untold };
 }
 
 // The records of a run that a commit stores, by set.
@@ -285,6 +304,8 @@ export interface Found {
 export interface Compared {
   differ: ViewerDifference[];
   same: number;
+  untold: ViewerDifference[]; // see differences
+  once: ViewerDifference[]; // the pairs that failed once and passed when played again, there or in the stored record
   fresh: string[]; // sets with no stored record
   missing: string[]; // sets of which no record came back
   then: Here[]; // what the main machine plays beside knownHere
@@ -294,7 +315,7 @@ export interface Compared {
 export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
-  const result: Compared = { differ: [], same: 0, fresh: [], missing: [], then: [] };
+  const result: Compared = { differ: [], same: 0, untold: [], once: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
     if (taken.has(keyOf(h)) || taken.has(keyOf({ set: h.set, row: null }))) return;
@@ -310,10 +331,15 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         add({ set, row: null, why: 'no stored record' });
         continue;
       }
-      const { differ, same } = differences(stage, set, was, record, machine);
+      const { differ, same, untold } = differences(stage, set, was, record, machine);
       result.differ.push(...differ);
       result.same += same;
+      result.untold.push(...untold);
+      const [then, now] = [onceIn(was), onceIn(record)];
+      const tells = !!was.models?.some((m) => m.once);
+      for (const what of new Set([...then.keys(), ...now.keys()])) result.once.push({ set, what, stored: then.get(what) ?? told(verdictsOf(stage, was).get(what), tells ? 'passes' : 'passes, or failed once: it could not tell'), there: now.get(what) ?? told(verdictsOf(stage, record).get(what), 'passes'), machine });
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
+      if (untold.length) add({ set, row: null, why: 'a pair is blocked, and the stored record could not tell' });
       const earlier = framesOf(before.get(set) ?? {});
       const storedFrames = framesOf(was);
       for (const [row, worst] of byRow ? framesOf(record) : []) {
@@ -360,10 +386,14 @@ const cell = (text: string) => text.replaceAll('|', '/').replaceAll('\n', ' ');
 
 export function viewerReport(stage: string, c: Compared, first: Here[], commands: { first: string; then: string; take: string }): string {
   const lines = [`${stage}: ${c.same} verdicts as the commit stores them, ${c.differ.length} differ.`];
-  if (c.differ.length) {
-    lines.push('', '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
-    for (const d of c.differ) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
-  }
+  const table = (words: string, found: ViewerDifference[]) => {
+    if (!found.length) return;
+    lines.push('', ...(words ? [words, ''] : []), '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
+    for (const d of found) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
+  };
+  table('', c.differ);
+  table(`**Blocked by what the earlier row left, where one of the two records could not tell (${c.untold.length}):** it is from before such pairs were listed. Not counted above, and no failure.`, c.untold);
+  table(`**Failed once and passed when played again, there or in the stored record (${c.once.length}):** a report only, for which nothing is played here.`, c.once);
   if (c.fresh.length) lines.push('', `**No stored record to compare with, for ${c.fresh.length} sets:** ${c.fresh.join(', ')}`);
   if (c.missing.length) lines.push('', `**No record came back for ${c.missing.length} sets:** ${c.missing.join(', ')}`);
   const what = BY_ROW.includes(stage) ? 'rows' : 'sets';

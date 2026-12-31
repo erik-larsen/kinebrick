@@ -177,12 +177,13 @@
     ]
   },
   "generated": {
-    "commit": "17d75e8f2",
+    "commit": "6c7b50624",
     "freeParts": "wheels",
-    "date": "2026-12-30",
-    "seconds": 17,
+    "date": "2026-12-31",
+    "seconds": 15,
     "counts": {
-      "works": 7,
+      "works": 6,
+      "partly": 1,
       "skipped": 2
     },
     "loose": [],
@@ -307,8 +308,8 @@
             1.23
           ]
         ],
-        "seconds": 2.7,
-        "peak": 1021
+        "seconds": 2.3,
+        "peak": 817
       },
       {
         "result": "works",
@@ -476,8 +477,8 @@
             "p164 2851"
           ]
         ],
-        "seconds": 5.3,
-        "peak": 1021
+        "seconds": 4.7,
+        "peak": 817
       },
       {
         "result": "works",
@@ -520,7 +521,7 @@
           ]
         ],
         "seconds": 0.7,
-        "peak": 1021
+        "peak": 817
       },
       {
         "result": "works",
@@ -594,159 +595,166 @@
           }
         ],
         "seconds": 0.9,
-        "peak": 1021
+        "peak": 817
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.08,
-            -1.5
+        "result": "partly",
+        "hold": {
+          "reason": "On the page one of the two doors now and then stops at 8 to 10 LDU (0.08 rad) of its way, at a panel that brushes a beam 0.12 LDU deep (p510 on p488, p478 on p456); with short frames it stops, with long ones it jumps over. The check and the Play test do not see it. Orchestrator (decision 424), 31 December 2026.",
+          "date": "2026-12-31"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.08,
+              -1.5
+            ],
+            [
+              1.5,
+              -0.08
+            ]
           ],
-          [
-            1.5,
-            -0.08
-          ]
-        ],
-        "rates": [
-          {
-            "p478 64392": [
+          "rates": [
+            {
+              "p478 64392": [
+                1,
+                220
+              ],
+              "p510 64682": [
+                0,
+                0
+              ],
+              "p472 41239": [
+                0,
+                0
+              ],
+              "p504 41239": [
+                0,
+                0
+              ],
+              "p415 32278": [
+                0,
+                0
+              ]
+            },
+            {
+              "p478 64392": [
+                0,
+                0
+              ],
+              "p510 64682": [
+                1,
+                220
+              ],
+              "p472 41239": [
+                0,
+                0
+              ],
+              "p504 41239": [
+                0,
+                0
+              ],
+              "p415 32278": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              null
+            ],
+            [
+              null,
+              "limit"
+            ]
+          ],
+          "freed": 1,
+          "movedBy": [
+            [
+              "p478 64392"
+            ],
+            [
+              "p510 64682"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
               1,
-              220
+              378,
+              478,
+              0.08,
+              0.08
             ],
-            "p510 64682": [
-              0,
-              0
-            ],
-            "p472 41239": [
-              0,
-              0
-            ],
-            "p504 41239": [
-              0,
-              0
-            ],
-            "p415 32278": [
-              0,
-              0
-            ]
-          },
-          {
-            "p478 64392": [
-              0,
-              0
-            ],
-            "p510 64682": [
+            [
               1,
-              220
-            ],
-            "p472 41239": [
-              0,
-              0
-            ],
-            "p504 41239": [
-              0,
-              0
-            ],
-            "p415 32278": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              -1,
+              368,
+              510,
+              0.08,
+              0.08
             ]
           ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
+          "freedFor": [
+            {
+              "pin": "p473 6558",
+              "for": "p475 41239"
+            },
+            {
+              "pin": "p505 6558",
+              "for": "p507 41239"
+            }
           ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            null
-          ],
-          [
-            null,
-            "limit"
-          ]
-        ],
-        "freed": 1,
-        "movedBy": [
-          [
-            "p478 64392"
-          ],
-          [
-            "p510 64682"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            378,
-            478,
-            0.08,
-            0.08
-          ],
-          [
-            1,
-            -1,
-            368,
-            510,
-            0.08,
-            0.08
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p473 6558",
-            "for": "p475 41239"
-          },
-          {
-            "pin": "p505 6558",
-            "for": "p507 41239"
-          }
-        ],
-        "seconds": 1.5,
-        "peak": 1021
+          "seconds": 1.3,
+          "peak": 817
+        }
       },
       {
         "result": "skipped"
@@ -893,8 +901,8 @@
             0.27
           ]
         ],
-        "seconds": 1.3,
-        "peak": 1021
+        "seconds": 1.2,
+        "peak": 817
       },
       {
         "result": "skipped"
@@ -940,13 +948,13 @@
           ]
         ],
         "seconds": 0.4,
-        "peak": 1021
+        "peak": 817
       }
     ],
     "replay": {
       "code": "00472ce541af8a9a5b8f32300223459efe2f1897b67e7ea86425d7a516cfbdb0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "afea414cf8c002c4e16969675f7de60ed843bce6f3dba774c6e66234492333c6",
       "plan": "functions",
       "readings": "481169e4c818cdc0e3a4be3b14142ef90f345319dc791be9daef53b4b39fab35"
     }

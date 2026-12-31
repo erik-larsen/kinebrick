@@ -15,10 +15,19 @@ describe("which switches between two rows the pairs' run plays", () => {
     expect(pairsOf(rows, new Set([3])).map(([from, to]) => `${rows[from].n}-${rows[to].n}`)).toEqual(['2-1', '2-3', '2-4', '2-5', '3-1', '3-2', '3-4', '3-5', '4-1', '4-2', '4-3']);
   });
 
+  it("goes from an air row too, as it leaves its valve's lever worked", () => {
+    const rows = [{ n: 1, air: true }, { n: 2 }, { n: 3, air: true }] as PanelRow[];
+    expect(pairsOf(rows, new Set()).map(([from, to]) => `${rows[from].n}-${rows[to].n}`)).toEqual(['1-2', '1-3', '3-1', '3-2']);
+  });
+
   // The runners' report counts the switches ahead of a run; the record says how many the run then played. Only the rows
   // that the run had are counted, as another gate may show others.
-  it.each(['8275-1', '8285-1', '42070-1'])('%s: the report counts as many as the run played', (set) => {
+  // (None with air rows until their pairs have been played by the rule of 31 December 2026, which has them.)
+  it.each(['8275-1', '8258-1', '42070-1'])('%s: the report counts as many as the run played', (set) => {
     const record = read(`data/sets/${set}.json`);
+    // A row held since the run is not on the card any more, but the run played it: it counts as the check found it
+    // (the 8275's function 5, held at join 765's close, 31 December 2026).
+    record.generated.functions = record.generated.functions.map((f: { hold?: object; found?: object }) => (f.hold && f.found ? f.found : f));
     const shown = { functions: record.curated.functions.map((_: unknown, i: number) => ({ function: i + 1, verdict: 'shown' })) };
     const cards = [...panelsOf(set, record, shown, [], read('data/mechanisms.json').kinds, 'all')];
     for (const { model, rows, pairs } of read(`data/pairs/${set}.json`).models) {

@@ -72,11 +72,16 @@ export type Blocked = { control: string; went: number; alone: number; stops: { m
 const STOPPED = { left: '', own: ' (its own stop)', unseen: ' (alone it does not come so far that way)' };
 export const blockedWords = ({ control, went, alone, stops }: Blocked): string =>
   `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], why }) => (a ? `${a} meets ${b}${STOPPED[why]}` : 'it goes as far as alone')).join(', and the other way ')}`;
+// What a blocked pair is told apart by: each control with the rigid pieces that meet at its stops, and whether the earlier
+// row left them so. How far the control went is no part of that, nor which parts of the two pieces are named.
+export const blockedBy = (controls: Blocked[]): string =>
+  JSON.stringify(controls.map((c) => [c.control, c.stops.map((s) => `${[...s.of].sort().join(' ')}${s.why === 'left' ? ' left' : ''}`).sort()]));
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
 // `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
 // `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure;
 // `once`: those that failed the first of `tries` and not the last, which is none either (see failedOnce).
+// Records from before 31 December 2026 may lack the last two: they can't tell whether a pair was so.
 export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; once?: { from: number; to: number; why: string; load: number; tries: number }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the

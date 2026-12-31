@@ -21,7 +21,7 @@
 // report of 18 December 2026 on the 8258, whose turntable went back as loaded when the boom was
 // played): the parts the earlier row lists to move, other than its first-step controls and what the
 // new row lists, must stand where the earlier row left them (as its control must), each against the part
-// the list measures it against; and each control
+// the list measures it against, after an air row from when its lever is home (see leftStanding in places.ts); and each control
 // the earlier row's first steps set, which the new row does not set or list, must be back at its
 // place as loaded: on the frame, or on the part that carries it, where the earlier row moved that (see carrierOf
 // and offPlace in places.ts), or on the part that carries it of those the new row moves. Three things may go home as the
@@ -45,8 +45,9 @@
 // --settings: in place of the two switches, every row that sets something before its motor (first
 // steps, a lift, held parts) played for PLAY_MS, then Play on another row apart from it.
 // --pairs: every ordered pair of rows where the earlier one leaves something standing: it sets something
-// before its motor (as --settings, or pins its Shift press frees), or it steers, and is then left as far
-// over as it goes (STEER_MS at most), so that the next row starts on a car in a corner. Two switches a model missed the 8258's
+// before its motor (as --settings, or pins its Shift press frees), or it is an air row, whose lever stands
+// worked, or it steers, and is then left as far over as it goes (STEER_MS at most), so that the next row
+// starts on a car in a corner (see pair-rule.ts). Two switches a model missed the 8258's
 // engine row after its steering row, which did not start (the third worker's report of 22 December 2026).
 // The pairs the rule above passes over (one row's control moved by the other by right) are played too, and
 // only asked whether the new row starts and is marked.
@@ -67,9 +68,10 @@ import { pairsOf, steers as steersBy } from './pair-rule.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
-import { carrierOf, leastWays, leftInWay, lists, lockedBy, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
+import { carrierOf, leastWays, leftInWay, leftStanding, lists, lockedBy, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
+const AIR_MS = 10_000;
 const WATCH_MS = 2500;
 const WAIT_MS = 10_000;
 const STEPS_MS = 180_000; // the most a row's first steps may take, which count towards none of the times above (the 42082's take 45 s)
@@ -110,7 +112,7 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
     const steers = new Set(panel.rows.map((row) => row.n).filter((n) => steersBy(record, n)));
     if (!byFile && !packed.has(name)) continue;
     if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers });
-    else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [] }]);
+    else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [], blocked: [], once: [] }]);
   }
 }
 console.log(`${models.length} models with two rows or more`);
@@ -211,6 +213,20 @@ async function controlsOf(page: Page, row: PanelRow): Promise<Seen[]> {
   return of;
 }
 
+// Waits, AIR_MS at most, till the air moves one of `parts`. An air row's lever goes to and fro and waits at each end for the
+// air, so that no air flows while it is between two places: 1.5 s after their start the levers of the 8851's rows 1 and 3
+// and the 8049's row 4 were there, and a switch at that moment can't show a cylinder that goes on after it.
+async function airWorks(page: Page, parts: Seen[]) {
+  const places = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
+  let was = await places();
+  for (const since = Date.now(); Date.now() - since < AIR_MS; ) {
+    await page.waitForTimeout(100);
+    const now = await places();
+    if (now.some((pose, k) => moved(was[k], pose) >= 0.1)) return;
+    was = now;
+  }
+}
+
 // One switch: from `from` (playing, or paused) to `to`. `why` it fails, null where it passes; `blocked`: what is in the new row's
 // way, where that is all that is wrong; and how far each control of
 // the new row went, of how far it goes when that row is played alone.
@@ -230,11 +246,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // asked to stay, and its place to be back (the 8837's knob, pulled up 16 LDU and then turned).
   const slidOwn = (rows[from].first ?? []).some((f) => f.slide && f.control === rows[from].control);
   const selectors = [...new Set((rows[from].first ?? []).filter((f) => !own(f)).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
-  // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
-  // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
   // Each against the part the list measures it against: the 8258's upper boom's actuator stands still
   // against its housing while the lower boom, the next row, carries both.
-  const left = rows[from].air ? [] : rows[from].moves.filter(([p]) => p !== rows[from].control && !sets(rows[from], p) && !sets(rows[to], p) && !lists(rows[to], p)).slice(0, 4);
+  const left = leftStanding(rows[from], rows[to]);
   // Not the parts that hang on one of the earlier row's first-step controls: they go back with it
   // when the switch puts it back (the 952's harrow on its hitch lever, 19 December 2026). Found by
   // doing those steps here, from the model as loaded, with the viewer's own first-step code, and
@@ -272,6 +286,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   await ready(page, from);
   if (far) await playFar(page, rows[from].control);
   else await page.waitForTimeout(PLAY_MS);
+  if (rows[from].air) await airWorks(page, left);
   if (pause) {
     await click(page, from);
     await page.waitForTimeout(300);
@@ -294,10 +309,21 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   let toMoved = controls.map(() => 0);
   const enough = () => toMoved.every((by, k) => by >= least[k]);
   let unmarked = false;
+  let leverHome = false;
+  let flowed = 0; // how far the air still drove them till then, told in the log
   for (;;) {
     const fromNow = await poseOf(page, rows[from].control);
     fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
-    for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
+    // After an air row, from where they stand once the page says that it turned the lever home: until then, a frame or
+    // two after the click, the air still flows (the 8837's boom goes 1.1 LDU in that one frame).
+    const { now, home: shut } = (await page.evaluate(`({ now: ${placesOf(left)}, home: ${turnedHome}.includes(${rows[from].control}) })`)) as { now: number[][]; home: boolean };
+    if (rows[from].air && shut && !leverHome) {
+      leverHome = true;
+      flowed = Math.max(0, ...now.map((pose, k) => Math.max(leftMoved[k], moved(leftAt[k], pose))));
+      leftAt.splice(0, leftAt.length, ...now);
+      leftMoved.fill(0);
+    }
+    for (const [k, pose] of now.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], pose));
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
@@ -364,7 +390,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay : [];
   const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked.length && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
+  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + (flowed >= MOVED ? `; the air went on by ${flowed.toFixed(1)} till its lever was home` : '') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
 }
 
 const started = Date.now();
@@ -376,7 +402,9 @@ let pairs = 0;
 let failed = 0;
 let failedOnce = 0; // and not when played again
 async function playModel(m: (typeof models)[number]) {
-  const of: Pairs['models'][number] = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [] };
+  // Both lists are written where they are empty too, so that a record says that no pair was so.
+  type Found = Pairs['models'][number];
+  const of: Found & Required<Pick<Found, 'blocked' | 'once'>> = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [], blocked: [], once: [] };
   found.set(m.set, [...(found.get(m.set) ?? []), of]);
   const browser = await chromium.launch(LAUNCH);
   try {
@@ -409,7 +437,7 @@ async function playModel(m: (typeof models)[number]) {
     const play = async ([from, to, pause]: Pair, again: boolean) => {
       const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
-      if (!why && blocked.length) (of.blocked ??= []).push({ from: rows[from].n, to: rows[to].n, controls: blocked });
+      if (!why && blocked.length) of.blocked.push({ from: rows[from].n, to: rows[to].n, controls: blocked });
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why;
     };
@@ -424,7 +452,7 @@ async function playModel(m: (typeof models)[number]) {
       if (await play(pair, true)) failed++;
       else {
         failedOnce++;
-        (of.once ??= []).push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
+        of.once.push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
       }
     }
   } catch (e) {
