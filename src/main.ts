@@ -2548,6 +2548,8 @@ async function start() {
         const home = await goesHome(firstSteps.goesHomeSteps(viewerApi, done.control, own ? [] : (done.worked ?? []), done.held ?? [], FIRST_STEP_SLICE));
         if (cardSet.undone !== undone) return false;
         if (!home && !own) return cannot();
+        // Noted as turned home by the page (see turnedHome), as the test of the pairs of rows would take it for a fault.
+        if (home && done.lever) viewerApi.turnedHome.add(done.control);
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
