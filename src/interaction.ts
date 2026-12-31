@@ -182,6 +182,9 @@ const MOTOR_FRAME_BUDGET = 30; // ms
 // speed of a turn (see pushSpeed), many steps a frame, and took them until MOTOR_FRAME_BUDGET was spent: the 42065's body,
 // a light model, went at 27 frames a second for 60 (join 764). So it goes somewhat slower than asked, and smoothly.
 const PUSH_FRAME_BUDGET = 6; // ms
+// But two steps a frame where two are cheap: a second is taken anyway where the first took less than this. The 42111's
+// boot lid, whose step takes a little more than the 6, went one a frame without it: 15 seconds for three rounds, not 12.
+const PUSH_SECOND_STEP = 12; // ms
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
@@ -2725,14 +2728,16 @@ export function setUpInteraction(s: InteractionSetup) {
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
-    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET); attempt++) {
+    let steps = 0;
+    const timeLeft = () => moved === 0 || performance.now() - started < (steps === 1 ? PUSH_SECOND_STEP : PUSH_FRAME_BUDGET);
+    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && timeLeft(); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
         motorHeldIn = s.kin;
       }
       stuck = false;
-      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET)) {
+      while (moved < distance - 1e-9 && timeLeft()) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see goOnJoint and pushOn).
@@ -2749,6 +2754,7 @@ export function setUpInteraction(s: InteractionSetup) {
           return !pair;
         }, aim, hint);
         moved += went;
+        steps++;
         if (went > 0) push.goes = Math.sign(jointAt() - jointWas);
         if (how !== 'moved') {
           stuck = true;
