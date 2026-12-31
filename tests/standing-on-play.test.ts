@@ -167,3 +167,33 @@ describe.skipIf(!there)('the 42124, its steering left over to one side', () => {
     STEERED.forEach((p, i) => expect(apart(built[i], onCar(p))).toBeLessThan(0.5));
   }, 120_000);
 });
+
+// Its own gaps are not what stood open before: the 42122 Jeep's steering, on the ground, leaves its loops up to 0.02 LDU open,
+// by exact steps too and on its way back. Kept as they stood where its motor began afresh, they took the rear axle p157 along.
+const JEEP = 'omr/42122-1 Jeep Wrangler.mpd';
+it.skipIf(!existsSync(JEEP) || !existsSync('ldraw/parts'))('a control goes on with the gaps it opened itself, another leaves them', async () => {
+  const loaded = await loadModel(JEEP, true);
+  const kin = Object.assign(new Kinematics(loaded.mech), { scrub: loaded.kin.scrub });
+  const [steering, rearAxle] = [85, 157].map((part) => loaded.mech.bodyOf[part]);
+  const joint = (body: number) => kin.parentLink(body)!.joint;
+  // What a drag of a part begun here takes for standing open before it.
+  const standing = (body: number) => {
+    kin.letGoAfterDrag();
+    kin.holdWhatTheDragDoesntNeed(body, () => true, joint(body));
+    return [...(kin as unknown as { standingOpen(): Map<number, unknown> }).standingOpen().keys()];
+  };
+  for (const turns of [[-0.0233], [0.0262, 0.0043, -0.02]]) {
+    const start = kin.snapshot();
+    kin.holdWhatTheDragDoesntNeed(steering, () => true, joint(steering));
+    for (const by of turns) kin.turnJoint(joint(steering), by);
+    expect(kin.loopOpening().most).toBeGreaterThan(0.002); // or this tells nothing
+    const left = kin.snapshot();
+    expect(standing(steering)).toEqual([]);
+    kin.restore(start);
+    kin.restore(left); // put back, it still knows
+    expect(standing(steering)).toEqual([]);
+    expect(standing(rearAxle)).not.toEqual([]);
+    kin.letGoAfterDrag();
+    kin.restore(start);
+  }
+}, 120_000);

@@ -727,6 +727,7 @@ export interface KinematicsState {
   // they are.
   airHeld?: [number, number][];
   aside?: Aside; // the parts that gave way (see mayStand); absent, none
+  openedBy?: number; // the joint whose turn opened the loops here (see Kinematics.openedBy); absent, none
 }
 
 // The pose a share `t` of the way from `a` to `b`, two states of one solver a small turn apart.
@@ -740,7 +741,7 @@ function between(a: KinematicsState, b: KinematicsState, t: number): KinematicsS
     b.roots.get(root)!.decompose(p2, q2, new Vector3());
     roots.set(root, new Matrix4().compose(p.lerp(p2, t), q.slerp(q2, t), r));
   }
-  return { ...a, roots, jointAngles: mix(a.jointAngles, b.jointAngles), treadTravel: mix(a.treadTravel, b.treadTravel), treadScrub: mix(a.treadScrub, b.treadScrub) };
+  return { ...a, roots, jointAngles: mix(a.jointAngles, b.jointAngles), treadTravel: mix(a.treadTravel, b.treadTravel), treadScrub: mix(a.treadScrub, b.treadScrub), openedBy: (a.openedBy ?? -1) >= 0 ? a.openedBy : b.openedBy };
 }
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
@@ -1094,6 +1095,9 @@ export class Kinematics {
   // (see Collisions.obstacles). Only a test against something outside the model needs it: the parts of the
   // model meet each other there as anywhere, and the ground is as high. To be read at each question, never kept.
   movedBy: Vector3 | null = null;
+  // The joint whose turn opened the loops as they now stand; -1 for none (see standingOpen). It goes with the pose, which a
+  // motor may put back, and is told by the loops, not by the kind of step: an exact one left the 42122's steering 0.009 LDU open.
+  private openedBy = -1;
   private closingStands: StandingGaps | null = null; // while a step closes the loops: the joints that stood open before the drag and still stand (see standingGap)
   private closingQuietly = false; // the loops are closed again with the bodies a step left still held (see closeQuietly)
   private closingStill: number[] = []; // least motion: the bodies a step left still, kept so as the loops close (see advance)
@@ -6069,8 +6073,14 @@ export class Kinematics {
     return [...carried(j.bodyA, j.from), ...carried(j.bodyB, pointOnB(j))];
   }
 
+  // Notes whose doing the loops' opening is after a turn of `joint` (see openedBy); `before`: how far they were open before it.
+  private noteOpener(joint: number, before: number, played = false) {
+    if (this.loopOpening().most <= DEAD_POINT_GAP) this.openedBy = -1;
+    else if (played || before <= DEAD_POINT_GAP) this.openedBy = joint;
+  }
+
   // The loops' joints that stand open where the model is now, within their play (see standingGap): none where this same
-  // control left them so, on play, in its last step. Its gaps are that play spread over its own loops, and go as it goes
+  // control opened them (see openedBy). Its gaps are that play spread over its own loops, and go as it goes
   // back: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
   private standingOpen(): StandingGaps {
     const open: StandingGaps = new Map();
@@ -6090,7 +6100,7 @@ export class Kinematics {
       if (apart < STANDING_LEAST || apart > Math.max(DEAD_POINT_GAP, this.loopBudgets().get(index) ?? 0)) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
-    if (most > DEAD_POINT_GAP && this.lastStep?.played && this.lastStep.joint === this.drag.turning?.joint) open.clear();
+    if (most > DEAD_POINT_GAP && this.openedBy >= 0 && this.openedBy === this.drag.turning?.joint) open.clear();
     return open;
   }
 
@@ -7918,6 +7928,7 @@ export class Kinematics {
     const trail = this.keepsPoses ? this.trail : null;
     if (!trail?.onPlay || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
     const from = this.stepState();
+    const openBefore = this.loopOpening().most;
     const poses = trail.poses.slice();
     const start = poses.at(-1)!.at;
     let to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
@@ -7948,6 +7959,7 @@ export class Kinematics {
       this.trail = null;
       return 0;
     }
+    this.noteOpener(joint, openBefore);
     if (part > 0) poses.push({ at: to, state: this.snapshot(), played: last.played * part });
     [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
     if (last.played > 0) this.onPlay += Math.abs(to - start);
@@ -9531,9 +9543,10 @@ export class Kinematics {
       const played = this.played;
       const opens = played ? this.playOpened : 0;
       const before = this.snapshot();
+      const openBefore = this.loopOpening().most;
       this.stepFrom = { joint, angle: this.jointAngles[joint], state: before, movedBy: this.movedBy };
       const hasMoved = Math.abs(turned) > 1e-12 || underWay;
-      const wasClosed = !played && this.loopOpening().most <= DEAD_POINT_GAP;
+      const wasClosed = !played && openBefore <= DEAD_POINT_GAP;
       const asFound = motion;
       if (!halved) step1 = { motion, played, stepByTiers: this.stepByTiers, gripped: this.gripped, endHeld: [...this.endHeld], endSlack: this.endSlack };
       halved = false;
@@ -9820,6 +9833,7 @@ export class Kinematics {
       const lastStep = this.lastStep;
       const ran = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep.exact + 1 : 1;
       this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
+      this.noteOpener(joint, openBefore, played);
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never
@@ -10004,7 +10018,7 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside };
+    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside, openedBy: this.openedBy };
     Kinematics.madeBy.set(state, this);
     return state;
   }
@@ -10024,6 +10038,7 @@ export class Kinematics {
     const from = Kinematics.madeBy.get(state);
     if (from && from.mech !== this.mech && from.mech.bodyOf.length === this.mech.bodyOf.length) {
       this.poseAsRead(from.mech, from.posesIn(state), state.jointAngles);
+      this.openedBy = -1;
       const was = new Map(from.mech.treads.map((t, i) => [t.part, i]));
       this.mech.treads.forEach((t, i) => {
         this.treadTravel[i] = state.treadTravel[was.get(t.part) ?? -1] ?? 0;
@@ -10042,6 +10057,7 @@ export class Kinematics {
     this.treadScrub = state.treadScrub.slice();
     if (state.airHeld) this.airHeld = new Map(state.airHeld);
     this.aside = state.aside ?? NONE_ASIDE;
+    this.openedBy = state.openedBy ?? -1;
     this.stood = state.jointAngles;
     this.updatePoses();
     this.onRestore?.();
