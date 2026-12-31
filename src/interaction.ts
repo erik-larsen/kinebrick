@@ -1372,9 +1372,9 @@ export function setUpInteraction(s: InteractionSetup) {
       const moved = new Vector2(clientX - d.lastX, clientY - d.lastY);
       angle = Math.max(-0.5, Math.min(0.5, moved.dot(screenPerRadian) / screenPerRadian.lengthSq()));
     }
-    // The joint's angle is bodyB relative to bodyA, so flip it if we're turning bodyA.
-    const sign = s.mech.joints[d.joint].bodyB === d.body ? 1 : -1;
-    d.owed += sign * angle;
+    // The joint's angle grows as bodyB turns about its axis, seen from bodyA, and as bodyA turns about that axis the other
+    // way round, which is the direction that turnAxis gives for bodyA: no sign to change here.
+    d.owed += angle;
   }
 
   // Turns the part by what it's owed, a step at a time, until `deadline` (from
