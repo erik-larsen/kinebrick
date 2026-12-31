@@ -126,6 +126,7 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 
 - **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
+- **Two more tables for the pairs.** A pair that is blocked by what the earlier row left has a verdict of its own, "blocked", and it differs too where something else blocks it now. Records from before 31 December 2026 may not list such pairs. Where the stored record could not tell, the pair stands in a table of its own and does not count as a difference. A pair that failed once and passed when played again is only reported: it passes.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
 - **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
 - **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. `stages` in the entry gives another number for a single run: more pages are quicker, but in Play the frames get slower and less steady with them. A set is stopped after 60 minutes, or after `--limit`.
@@ -153,6 +154,7 @@ The rule has a reason. On 29 December 2026 all five went out on one commit with 
 The records in `data/` come from the main machine alone. So after a run the report gives it a list of its own, in single rows for the sweep and Play and in whole sets for the others:
 
 - every row whose verdict differs, a row that newly works too, and every set for which nothing came back;
+- in the pairs, every set with a blocked pair of which the stored record could not tell, so that its record says it from then on;
 - every row whose stored frames are under 20 a second in their worst second;
 - every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names;
 - every row of the twelve functions whose figures differ by chip;
