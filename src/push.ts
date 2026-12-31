@@ -5,7 +5,7 @@
 
 import { Vector2, Vector3 } from 'three';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
-import { Drag, Kinematics, LEAST_SLIDE_STEP } from './kinematics.ts';
+import { Drag, Kinematics, type KinematicsState, LEAST_SLIDE_STEP } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
@@ -234,6 +234,19 @@ function onJoint(kin: Kinematics, body: number, g: Vector3, aim?: number): { way
 export interface Going {
   dir: Vector3;
   motion?: number[];
+  // What was asked at the last step's end (see pushPastCrossing), and where and for what: the next step asks the same.
+  asked?: { state: KinematicsState; for: string; drag: object; g: Vector3; next: ReturnType<typeof onJoint> };
+}
+
+const askedFor = (kin: Kinematics, body: number, aim?: number) => [body, aim, [...kin.frozen].join(), kin.fixedBody, kin.scrub].join(' ');
+
+// onJoint, or its answer kept from the last step's end where nothing has moved since. Asked a second time it cost a fifth of a
+// step (the 42055's function 9), and now and then answered otherwise: what the solver keeps from one question to the next had changed.
+function askedOnJoint(kin: Kinematics, body: number, g: Vector3, going: Going, aim?: number): ReturnType<typeof onJoint> {
+  const was = going.asked;
+  going.asked = undefined;
+  if (was && was.drag === kin.drag && was.for === askedFor(kin, body, aim) && was.g.equals(g) && Kinematics.sameState(was.state, kin.snapshot())) return was.next;
+  return onJoint(kin, body, g, aim);
 }
 
 // Aims a push's next step the way the point `g` goes as its joint turns (see wayOnJoint), on from the step
@@ -242,7 +255,7 @@ export interface Going {
 // point round a bend so tight that it goes back within a step while the wing swings on, and told by the point
 // the push took the wing back into its stop.
 export function goOnJoint(kin: Kinematics, body: number, g: Vector3, going: Going, aim?: number): void {
-  const next = onJoint(kin, body, g, aim);
+  const next = askedOnJoint(kin, body, g, going, aim);
   if (!next) return;
   const { way, motion } = next;
   const on = going.motion?.length === motion.length ? dot(motion, going.motion) : way.dot(going.dir);
@@ -309,7 +322,9 @@ function pushPastCrossing(kin: Kinematics, body: number, grab: Vector3, going: G
   const [before, dir] = [kin.snapshot(), going.dir.clone()];
   const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed, hint, closing);
   const same = () => {
-    const next = onJoint(kin, body, grab.clone().applyMatrix4(kin.poses[body]), aim);
+    const g = grab.clone().applyMatrix4(kin.poses[body]);
+    const next = onJoint(kin, body, g, aim);
+    going.asked = { state: kin.snapshot(), for: askedFor(kin, body, aim), drag: kin.drag, g, next };
     if (!next || !by || by.length !== next.motion.length) return true;
     return Math.abs(dot(next.motion, by)) >= SAME_WAY * Math.hypot(...next.motion) * Math.hypot(...by) || Math.abs(next.way.dot(going.dir)) >= SAME_WAY;
   };
