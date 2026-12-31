@@ -8,8 +8,9 @@ import { runSteps } from '../src/pieces.ts';
 // How far a row's first steps go of what its set's list asks, and which of them stopped short (25 December
 // 2026). Only the parts near the steps' parts and the controls are read. Needs the OMR files and the library in ldraw/.
 const missing = (set: string, number: number) => !existsSync('ldraw/parts') || !existsSync(rowOf(set, number).file);
-const stepsOf = async (set: string, number: number, near: number) => {
-  const k = await firstStepsViewer(rowOf(set, number), near);
+const stepsOf = async (set: string, number: number, near: number, by?: number) => {
+  const row = rowOf(set, number);
+  const k = await firstStepsViewer(by === undefined ? row : { ...row, steps: row.steps.map((step, i) => (i ? step : { ...step, by })) }, near);
   const went: StepWent[] = [];
   runSteps(k.run(true, (_, step) => went.push(step as StepWent)));
   return { k, went };
@@ -25,9 +26,10 @@ describe("a row's first step that stops short of its figure", () => {
     expect(went.map(stoppedShort)).toEqual([false, false]);
   }, 60_000);
 
-  // Decision 264: a lever that stops at its catch once the catch's ring has shifted did what it is for.
+  // Decision 264: a lever that stops at its catch once the catch's ring has shifted did what it is for. Asked here for
+  // more than its catch gives, -0.6, as its list had it until 31 December 2026; the list now asks for what it gives.
   it.skipIf(missing('42082-1', 4))("the 42082's lever is not short: its catch has shifted its ring", async () => {
-    const { k, went } = await stepsOf('42082-1', 4, 200);
+    const { k, went } = await stepsOf('42082-1', 4, 200, -0.6);
     const lever = k.steps[0];
     expect(went[0].went).toBeLessThan(0.9 * went[0].asked);
     expect(went[0].met).not.toBeNull();
@@ -35,6 +37,14 @@ describe("a row's first step that stops short of its figure", () => {
     expect(stoppedShort(went[0])).toBe(false);
     // Nor when the next row sets the same lever, which now stands there.
     expect(stoppedShort(workFirst(k, lever.part, lever.by, null))).toBe(false);
+  }, 60_000);
+
+  it.skipIf(missing('42082-1', 4))("the 42082's lever, asked for what its list says, goes all of it and shifts the same ring", async () => {
+    const { k, went } = await stepsOf('42082-1', 4, 200);
+    expect(went[0].went).toBeCloseTo(went[0].asked, 6);
+    expect(went[0].met).toBeNull();
+    // The ring where the lever pushed against its end took it: a step names its ring only where it went short.
+    expect(k.setup.slideOf(k.kept.indexOf(2495))?.position).toBeCloseTo(10, 6);
   }, 60_000);
 
   it('is one that went under 0.9 of its figure with no ring shifted', () => {
