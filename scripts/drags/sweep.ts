@@ -1163,13 +1163,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (isMotor) {
       const before = await v.where(watch);
       // Left running until its output has turned as far as the check turned this control (as part A's runMotor runs it),
-      // or is at an end: the motor turned back or stopped there, or it came no further. The clock is a last guard only,
+      // or has been at both its ends, or stopped, or came no further. The clock is a last guard only,
       // and the record says where it ended the run (motorGuard). It decided the run before, after 10 s: the 42113's motor
       // came 265 degrees on the main machine then, and 191 on a runner, where a part of its function 5 had not moved yet.
       const askedB = Math.max(...(g.turned?.[controls.indexOf(ref)] ?? [1.5]).map((x: number) => Math.abs(x))) || 1.5;
       const listedParts = [...moves, ...stays];
       await v.page.evaluate(turnsFromHere);
-      await v.page.evaluate(watchMotor, { asked: askedB, stands: MOTOR_STANDS });
+      await v.page.evaluate(watchMotor, { asked: askedB, ends: 2, stands: MOTOR_STANDS });
       // How far each listed part goes at the most, in any frame: one that swings may be back by the end of the run.
       await v.page.evaluate(EACH_FRAME);
       await v.page.evaluate(`window.kbEach.watch(${JSON.stringify(listedParts.map((m) => [m.part, m.against]))}); window.kbEach.begin()`);

@@ -113,6 +113,27 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     expect((globalThis as any).window.sweepFurthest).toBe(0.3);
   });
 
+  it('goes on the other way from a first end, up to the turn asked, where two ends are asked for', () => {
+    // The 8258's function 3: an end after 5 degrees, and far the other way.
+    const { page, run } = viewer();
+    watchMotor({ asked: 1.8, ends: 2, stands: 5 });
+    run([0.05, 0.087, 0, -0.3, -0.6, -0.9, -1.2, -1.5, -1.85, -1.9]);
+    expect(page.paused).toBe(true);
+    expect(page.frames).toBe(9);
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+    expect((globalThis as any).window.sweepFurthest).toBe(1.85);
+  });
+
+  it('ends at the second end, and keeps the furthest of both ways', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 1.8, ends: 2, stands: 5 });
+    // Back over all it had come, in more turns than `stands`: no standing.
+    run([0.2, 0.4, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0, -0.1, -0.2, -0.1, 0]);
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+    expect(page.frames).toBe(11);
+    expect((globalThis as any).window.sweepFurthest).toBe(0.6);
+  });
+
   it('ends a motor that stops for good without a turn, jammed', () => {
     const { page, k } = viewer();
     watchMotor({ asked: 0.41 });
