@@ -90,6 +90,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Its rows below the bar in their first play, shown and not counted (see FIRST_PLAY_COUNTS in green.ts).
+    firstPlays: status.firstPlays,
     // Where its frame figures were taken, as [date, commit, how many] (see figuresFrom in green.ts).
     figures: status.figures,
     // Its spring functions, by number, while they don't count towards green (see green.ts).
