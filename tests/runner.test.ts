@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeRows, type ViewerRecords } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeRows, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -716,11 +716,43 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(differ('sweep', { functions: [{ function: 1, verdict: 'shown' }] }, { functions: [] })).toEqual([['function 1', 'shown', 'not there']]);
     const menu = (...passes: boolean[]) => ({ models: [{ model: 'M', rows: passes.map((p) => ({ name: 'Free wheels', passes: p, why: p ? null : 'nothing moved' })) }] });
     expect(differ('menu', menu(true, true), menu(true, false))).toEqual([['M: Free wheels (2)', 'passes', 'fails (nothing moved)']]);
-    const pairs = (n: number, ...fails: object[]) => ({ models: [{ model: 'M', rows: [1, 2], pairs: n, fails }] });
+    const pairs = (n: number, ...fails: { from: number; to: number; why: string }[]) => ({ models: [{ model: 'M', rows: [1, 2], pairs: n, fails }] });
     expect(differ('pairs', pairs(2), pairs(2, { from: 1, to: 2, why: 'it did not start' }))).toEqual([['M: function 1, then 2', 'passes', 'fails (it did not start)']]);
     expect(differ('pairs', pairs(2), pairs(1))).toEqual([['M: pairs played', '2', '1']]);
+    // A pair that its record calls blocked has a verdict of its own; what blocks it counts, how far the control went does not.
+    const stop = (went: number, piece: string) => ({ from: 1, to: 2, controls: [{ control: 'p5 3700', went, alone: 213, stops: [{ met: ['p38 3004', 'p5 3700'], of: [piece, 'p5'], why: 'left' as const }] }] });
+    const words = (went: string) => `blocked (p5 3700 goes ${went} of 213.0 LDU: p38 3004 meets p5 3700)`;
+    const listed = (blocked: ReturnType<typeof stop>[]) => ({ models: [{ model: 'M', rows: [1, 2], pairs: 2, fails: [], blocked, once: [] }] });
+    expect(differ('pairs', listed([stop(1.3, 'p36')]), listed([stop(2, 'p36')]))).toEqual([]);
+    expect(differ('pairs', listed([]), listed([stop(1.3, 'p36')]))).toEqual([['M: function 1, then 2', 'passes', words('1.3')]]);
+    expect(differ('pairs', listed([stop(1.3, 'p36')]), listed([]))).toEqual([['M: function 1, then 2', words('1.3'), 'passes']]);
+    expect(differ('pairs', listed([stop(1.3, 'p36')]), listed([stop(1.3, 'p7')]))).toEqual([['M: function 1, then 2', words('1.3'), words('1.3')]]);
+    expect(differ('pairs', pairs(2, { from: 1, to: 2, why: 'it did not start' }), listed([stop(1.3, 'p36')]))).toEqual([['M: function 1, then 2', 'fails (it did not start)', words('1.3')]]);
+    // A record from before such pairs were listed could not tell: that is no difference.
+    expect(differences('pairs', '1-1', pairs(2), listed([stop(1.3, 'p36')]), 'm')).toEqual({ differ: [], same: 1, untold: [{ set: '1-1', what: 'M: function 1, then 2', stored: 'it could not tell', there: words('1.3'), machine: 'm' }] });
     expect(differ('locomotion', { passes: true, fails: [] }, { passes: false, fails: ['push'] })).toEqual([['the set', 'passes', 'fails: push']]);
     expect(differ('locomotion', { passes: null, fails: [] }, { passes: null, fails: [] })).toEqual([]);
+  });
+
+  it('tells in the report which pairs of rows are blocked, and which failed once and passed when played again', () => {
+    const blocked = [{ from: 1, to: 2, controls: [{ control: 'p5 3700', went: 1.3, alone: 213, stops: [{ met: ['p38 3004', 'p5 3700'], of: ['p36', 'p5'], why: 'left' }] }] }];
+    const once = [{ from: 2, to: 1, why: 'it did not start', load: 3, tries: 2 }];
+    const record = (lists: object) => ({ models: [{ model: 'M', rows: [1, 2], pairs: 2, fails: [], ...lists }] });
+    const compared = (was: object, now: object) =>
+      compareRecords({ stage: 'pairs', sets: ['1-1'], stored: new Map([['1-1', record(was)]]) as ViewerRecords, found: [{ machine: 'm', records: new Map([['1-1', record(now)]]) as ViewerRecords, before: new Map() }], nothing: [], first: [], audit: 0 });
+    const report = (c: ReturnType<typeof compared>) => viewerReport('pairs', c, [], { first: '', then: '', take: '' });
+    // Against an older record, which could tell neither: no verdict differs, and the set is played here, so that its record says it.
+    const old = compared({}, { blocked, once });
+    expect([old.differ, old.same]).toEqual([[], 1]);
+    expect(old.then).toEqual([{ set: '1-1', row: null, why: 'a pair is blocked, and the stored record could not tell' }]);
+    expect(report(old)).toContain('| 1-1 | M: function 1, then 2 | it could not tell | blocked (p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700) | m |');
+    expect(report(old)).toContain('| 1-1 | M: function 2, then 1 | passes, or failed once: it could not tell | failed 1 of 2 tries: it did not start | m |');
+    // Failing once is a report only: no difference, and nothing to play here.
+    const flaky = compared({ blocked, once: [] }, { blocked, once });
+    expect([flaky.differ, flaky.untold, flaky.then]).toEqual([[], [], []]);
+    expect(report(flaky)).toContain('| 1-1 | M: function 2, then 1 | passes | failed 1 of 2 tries: it did not start | m |');
+    expect(report(compared({ blocked: [], once }, { blocked: [], once: [] }))).toContain('| 1-1 | M: function 2, then 1 | failed 1 of 2 tries: it did not start | passes | m |');
+    expect(report(compared({ blocked, once: [] }, { blocked, once: [] }))).not.toMatch(/Blocked|Failed once/);
   });
 });
 

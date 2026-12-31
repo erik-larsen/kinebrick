@@ -110,7 +110,7 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
     const steers = new Set(panel.rows.map((row) => row.n).filter((n) => steersBy(record, n)));
     if (!byFile && !packed.has(name)) continue;
     if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers });
-    else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [] }]);
+    else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [], blocked: [], once: [] }]);
   }
 }
 console.log(`${models.length} models with two rows or more`);
@@ -376,7 +376,9 @@ let pairs = 0;
 let failed = 0;
 let failedOnce = 0; // and not when played again
 async function playModel(m: (typeof models)[number]) {
-  const of: Pairs['models'][number] = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [] };
+  // Both lists are written where they are empty too, so that a record says that no pair was so.
+  type Found = Pairs['models'][number];
+  const of: Found & Required<Pick<Found, 'blocked' | 'once'>> = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [], blocked: [], once: [] };
   found.set(m.set, [...(found.get(m.set) ?? []), of]);
   const browser = await chromium.launch(LAUNCH);
   try {
@@ -409,7 +411,7 @@ async function playModel(m: (typeof models)[number]) {
     const play = async ([from, to, pause]: Pair, again: boolean) => {
       const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
-      if (!why && blocked.length) (of.blocked ??= []).push({ from: rows[from].n, to: rows[to].n, controls: blocked });
+      if (!why && blocked.length) of.blocked.push({ from: rows[from].n, to: rows[to].n, controls: blocked });
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why;
     };
@@ -424,7 +426,7 @@ async function playModel(m: (typeof models)[number]) {
       if (await play(pair, true)) failed++;
       else {
         failedOnce++;
-        (of.once ??= []).push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
+        of.once.push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
       }
     }
   } catch (e) {
