@@ -81,7 +81,7 @@ Each detail by the set it first appears in.
 | seats | 2018, [42075 First Responder](https://erik-larsen.github.io/kinebrick/?model=42075-1%20First%20Responder) | 1 |
 | king pin | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | container doors | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
-| bucket | 2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1) | 1 |
+| bucket | 2019, [42088 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42088-1%20Cherry%20Picker) | 1 |
 | winch arm | 2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter) | 1 |
 | rear doors | 2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter) | 1 |
 | grab | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
@@ -366,7 +366,7 @@ Each detail by the set it first appears in.
 
 - *doors:* The two doors swing open on hinges at their front edges. (works)
 
-**2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1)**
+**2019, [42088 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42088-1%20Cherry%20Picker)**
 
 - *bucket:* The bucket turns round on the upright pins it hangs from at the boom's tip. (works)
 

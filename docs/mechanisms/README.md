@@ -74,8 +74,8 @@ Each kind by the year it first appears, the newest last.
 | 2013 | [Lights and electrics](lights.md) | Not mechanisms | [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) |
 | 2016 | [Steering mode selector](steering-mode-selector.md) | Steering | [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) |
 | 2016 | [Sequential gearbox](sequential-gearbox.md) | Gearboxes | [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) |
-| 2016 | [Rotary tool](rotary-tool.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) |
-| 2016 | [Conveyor](conveyor.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) |
+| 2016 | [Rotary tool](rotary-tool.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator) |
+| 2016 | [Conveyor](conveyor.md) | Moving and lifting | [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator) |
 | 2017 | [Rudder](rudder.md) | Steering | [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) |
 | 2017 | [Telelever suspension](telelever.md) | Suspension | [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) |
 | 2017 | [Removable part](removable.md) | Not mechanisms | [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) |
