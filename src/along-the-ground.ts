@@ -15,3 +15,20 @@ export function alongTheGround(was: Matrix4, now: Matrix4): Matrix4 {
   const to = new Vector3().setFromMatrixPosition(was);
   return new Matrix4().makeTranslation(to.x - from.x, 0, to.z - from.z).multiply(turn);
 }
+
+// How far a model may tip (radians) or rise (LDU) before it is read afresh as it stands on the floor.
+const TIPPED = 1e-3;
+const RISEN = 0.1;
+
+// How a model in use is read afresh: `moved`, what stands it back where it is once read (see Kinematics.carry), and `stands`,
+// where its frame is read, or null for as the frame sees it, as built. Settled onto its tyres again as it is read (see
+// Kinematics.settleFooting), it is carried by how far its frame, now posed `frame`, has moved since it settled (by `settling`).
+// But one on the floor whose frame has tipped or risen since, an arm swung on its springs, was settled by that tip once more, and
+// stood on another floor: it is read tipped as it stands, and only its way along the floor taken back.
+export function readFrom(frame: Matrix4, settling: Matrix4, onFloor: boolean): { moved: Matrix4; stands: Matrix4 | null } {
+  const moved = frame.clone().multiply(settling.clone().invert());
+  const up = new Vector3(0, 1, 0).transformDirection(moved);
+  if (!onFloor || (up.angleTo(new Vector3(0, 1, 0)) < TIPPED && Math.abs(moved.elements[13]) < RISEN)) return { moved, stands: null };
+  const along = alongTheGround(moved, new Matrix4());
+  return { moved: along, stands: along.clone().invert().multiply(frame) };
+}
