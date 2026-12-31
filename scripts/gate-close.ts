@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
-import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
+import { noLines, PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, type Blocked, blockedBy, failedOnce, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 
@@ -116,7 +116,7 @@ export function checkSection(now: Records, then: Records): string[] {
 
 // Whether a hand brings each control back (see pull-home.ts). `ends`: what each line of a set's record ends with.
 function pullsHome(now: Map<string, any>, then: Map<string, any>, ends = (_: any) => ''): string[] {
-  const pulls: PullLines = { none: [], aimed: [], second: [], notMade: [] };
+  const pulls = noLines();
   for (const [set, record] of now) {
     const lines = pullLines(set, record, then.get(set));
     for (const kind of Object.keys(pulls) as (keyof PullLines)[]) pulls[kind].push(...lines[kind].map((l) => l + ends(record)));
