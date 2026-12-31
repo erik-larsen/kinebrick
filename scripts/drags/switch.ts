@@ -45,8 +45,9 @@
 // --settings: in place of the two switches, every row that sets something before its motor (first
 // steps, a lift, held parts) played for PLAY_MS, then Play on another row apart from it.
 // --pairs: every ordered pair of rows where the earlier one leaves something standing: it sets something
-// before its motor (as --settings, or pins its Shift press frees), or it steers, and is then left as far
-// over as it goes (STEER_MS at most), so that the next row starts on a car in a corner. Two switches a model missed the 8258's
+// before its motor (as --settings, or pins its Shift press frees), or it is an air row, whose lever stands
+// worked, or it steers, and is then left as far over as it goes (STEER_MS at most), so that the next row
+// starts on a car in a corner (see pair-rule.ts). Two switches a model missed the 8258's
 // engine row after its steering row, which did not start (the third worker's report of 22 December 2026).
 // The pairs the rule above passes over (one row's control moved by the other by right) are played too, and
 // only asked whether the new row starts and is marked.
