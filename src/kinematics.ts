@@ -845,6 +845,9 @@ export class Drag {
   // Those of the joints held that were let go since, each with the way the control was turning and where it stood as it was: held again
   // as the control comes back to there (see Kinematics.holdAgainOnWayBack).
   gaveWay = new Map<number, { way: number; at: number }>();
+  // All that gave way in the drag, held again since or not: the next drag of the same control begins with none of them held
+  // (see Kinematics.lastFreeChoice), wherever this one ended, a hair short of its start or past it.
+  everGaveWay = new Set<number>();
   takenFrom: number | null = null; // where the control stood at the start of what was last taken again (see takeAgainOnce)
   later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
@@ -4936,7 +4939,7 @@ export class Kinematics {
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
-    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
+    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set([...this.drag.heldJoints].filter((j) => !this.drag.everGaveWay.has(j))) };
     this.noteSteeringHome();
     this.drag = new Drag();
     this.syncHeldColumns();
@@ -7844,7 +7847,11 @@ export class Kinematics {
   private noteGivenWay(way: number, from: number, before: Set<number>) {
     const { gaveWay, heldJoints, firstHeld, takenFrom } = this.drag;
     for (const j of heldJoints) gaveWay.delete(j);
-    for (const j of [...before, ...firstHeld]) if (!heldJoints.has(j) && !gaveWay.has(j)) gaveWay.set(j, { way, at: from });
+    for (const j of [...before, ...firstHeld]) {
+      if (heldJoints.has(j) || gaveWay.has(j)) continue;
+      gaveWay.set(j, { way, at: from });
+      this.drag.everGaveWay.add(j);
+    }
     if (takenFrom !== null) for (const given of gaveWay.values()) if (given.way === way && (given.at - takenFrom) * way > 0) given.at = takenFrom;
   }
 
