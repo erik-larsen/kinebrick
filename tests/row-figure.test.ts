@@ -60,7 +60,8 @@ describe("a row's frame figure", () => {
 describe("a row's first play", () => {
   const record = { set: '1-1', curated: { model: 'models/1-1.mpd', functions: [{ control: 'p1 3000' }, { control: 'p2 3000' }] }, generated: { functions: [{ result: 'works' }, { result: 'works' }] } };
   const swept = { date: '2027-01-01', commit: 'x', roll: null, functions: [1, 2].map((n) => ({ function: n, verdict: 'shown', fps: f(60) })) };
-  const panel = { functions: [{ function: 1, verdict: 'plays', fps: f(12), firstPlay: f(0) }, { function: 2, verdict: 'plays', fps: f(12), firstPlay: f(30) }] };
+  const opened = { commit: 'x', date: '2027-01-01' };
+  const panel = { functions: [{ function: 1, verdict: 'plays', fps: f(12), firstPlay: { ...f(0), opened } }, { function: 2, verdict: 'plays', fps: f(12), firstPlay: { ...f(30), opened } }] };
 
   it('holds its set back where it is under the bar (decision 788)', () => {
     const s = statusOf(record, swept, panel);
@@ -72,10 +73,12 @@ describe("a row's first play", () => {
     const [one, two] = panel.functions;
     const none = statusOf(record, swept, { functions: [{ ...one, firstPlay: undefined }, two] });
     expect(none).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
-    const busy = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(0), load: 20 } }, two] });
+    const busy = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(0), load: 20, opened } }, two] });
     expect(busy).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    // The first of a gate's plays, after other rows in the same page, is no such first play, slow or not.
+    for (const worst of [0, 30]) expect(statusOf(record, swept, { functions: [{ ...one, firstPlay: f(worst) }, two] })).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
     // At the bar or over it, it is proof at any load; and a row that does not play has no first play to measure.
-    const over = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(10), load: 20 } }, { ...two, verdict: 'does not play', firstPlay: undefined }] });
+    const over = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(10), load: 20, opened } }, { ...two, verdict: 'does not play', firstPlay: undefined }] });
     expect(over).toMatchObject({ firstPlays: [], firstPlaysMissing: [] });
   });
 });

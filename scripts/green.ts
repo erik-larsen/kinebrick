@@ -31,8 +31,13 @@ export const noProof = (f: { worst: number; load: number; after?: number; twice?
 // Whether a row's first play counts against the bar: it does, on Erik's word of 31 December 2026, "It counts" (decision
 // 788). The bar counts the press's freeze, and a visitor always meets the first play. Up to join 765 the better of two
 // plays was the row's figure, and the first counted for nothing.
-// A set leaves the green sets only on a first play that was measured: a row whose record has none yet, or one under BAR
-// at a load that makes it no proof (see noProof), is listed as not yet measured (`firstPlaysMissing`), and holds nothing back.
+// Which play that is, decision 788's rule (ii) made exact by the orchestrator on 31 December 2026: "a row's first play is
+// the play right after the model is opened afresh for that row". Such a `firstPlay` says so in its record (`opened`). One
+// without that is the first of a Play test's or a gate's plays of the row, in a page where other rows had played and
+// readings were made already: the gate's report shows it, and it counts against no set.
+// A set leaves the green sets only on a first play that was measured: a row whose record has none of that kind yet, or
+// one under BAR at a load that makes it no proof (see noProof), is listed as not yet measured (`firstPlaysMissing`), and
+// holds nothing back.
 export const FIRST_PLAY_COUNTS = true;
 // What such a figure is called, after its function: "fn 3 in its first play".
 export const IN_FIRST_PLAY = ' in its first play';
@@ -62,10 +67,14 @@ export type Swept = { functions: { function: number; msOneCall?: number; msPerSt
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is from its plays from Reset after the first (scripts/drags/row-figure.ts; the better of two up to join 765);
 // in records from gate 762 on.
-// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on.
+// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on. `opened`: when and
+// at which commit the model was opened afresh for that play; without it other rows had played in the page before.
+export type FirstPlay = Frames & { opened?: { commit: string; date: string } };
+// A row's first play as it counts: made in the model opened afresh, and proof (see noProof); null where there is none.
+export const countedFirstPlay = (f: { firstPlay?: FirstPlay }): FirstPlay | null => (f.firstPlay?.opened && !noProof(f.firstPlay) ? f.firstPlay : null);
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: Frames; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: FirstPlay; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -296,8 +305,8 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   }
   // And in its first play (see FIRST_PLAY_COUNTS), where that was measured.
   const playing = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays'));
-  const firstPlaysMissing = playing.filter((f) => !f.firstPlay || noProof(f.firstPlay)).map((f) => f.function);
-  const firstPlays = playing.filter((f) => f.firstPlay && f.firstPlay.worst < BAR && !noProof(f.firstPlay)).map((f) => [f.function, f.firstPlay!] as const);
+  const firstPlaysMissing = playing.filter((f) => !countedFirstPlay(f)).map((f) => f.function);
+  const firstPlays = playing.flatMap((f) => { const x = countedFirstPlay(f); return x && x.worst < BAR ? [[f.function, x] as const] : []; });
   if (firstPlayCounts) for (const [n, x] of firstPlays) all.push([`fn ${n}${IN_FIRST_PLAY}`, x.worst, x.median, x.pressMs, false]);
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
