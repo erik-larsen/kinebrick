@@ -186,6 +186,10 @@ export function framesSection(now: Records, then: Records): string[] {
     for (const set of new Set([...r.viewer.keys(), ...r.panel.keys()])) for (const f of figuresOf(r, set)) if (f.worst < BAR) names.add(`${set} ${f.what}`);
     return names;
   };
+  // The rows under BAR in their first play, apart from the figures (FIRST_PLAY_COUNTS in green.ts).
+  const firsts = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays') && f.firstPlay?.worst < BAR).map((f: any) => `${set} fn ${f.function}: ${f.firstPlay.worst}, longest frame ${f.firstPlay.longestMs} ms; its figure ${f.fps?.worst ?? 'none'}`));
+  // And the rows with plays on both sides of it (row-figure.ts).
+  const mixed = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays') && f.fps?.plays?.under > 0 && f.fps.plays.under < f.fps.plays.of).map((f: any) => `${set} fn ${f.function}: ${f.fps.plays.under} of ${f.fps.plays.of} plays under ${BAR}; its figure ${f.fps.worst}`));
   const fell: string[] = [];
   const slow: string[] = [];
   const doubtful: string[] = [];
@@ -208,6 +212,8 @@ export function framesSection(now: Records, then: Records): string[] {
     ...listed(`Under ${BAR} at a load of ${MOST_LOAD} or less, and not so at the ref`, fell),
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
     ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
+    ...listed(`Rows under ${BAR} in their first play (shown, and counted against no set)`, firsts),
+    ...listed('Rows with plays on both sides of the bar', mixed),
     `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
     ...listed(`Plays that stood still for ${LONG_WAIT} s or more, their page live, while the mechanism was read afresh (held against no set)`, [...now.panel].flatMap(([set, panel]) => longWaits(panel).map((w) => `${set} fn ${w.function}, ${w.play} play: ${w.s.join(' and ')} s`))),
   ];

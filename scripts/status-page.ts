@@ -92,6 +92,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     slow: status.slow,
     // Its rows that stood still while the mechanism was read afresh, each as [function, the longest wait in seconds].
     waits: [...new Set(longWaits(panel).map((w) => w.function))].map((n) => [n, Math.max(...longWaits(panel).filter((w) => w.function === n).flatMap((w) => w.s))]),
+    // Its rows below the bar in their first play, shown and not counted (see FIRST_PLAY_COUNTS in green.ts).
+    firstPlays: status.firstPlays,
     // Where its frame figures were taken, as [date, commit, how many] (see figuresFrom in green.ts).
     figures: status.figures,
     // Its spring functions, by number, while they don't count towards green (see green.ts).

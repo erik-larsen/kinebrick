@@ -197,6 +197,7 @@ function show(s) {
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));
   if (s.waits?.length) d.append(el('p', 'sub', `Stands still for a while in Play, its page live, as the mechanism is worked out afresh: ${s.waits.map(([n, w]) => `fn ${n} for ${w} s`).join(', ')}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
+  if (s.firstPlays.length) d.append(el('p', 'sub', `Not counted against it for now, but to be mended: below 10 frames a second in the first play after the model is opened (the plays after it are the figure that counts): ${said(s.firstPlays)}.`));
   if (s.blocked.length) d.append(el('p', 'sub', `Not counted as a fault, but read at each gate: played after another row, a row's control is blocked by what the other row left in its way: ${s.blocked.join('; ')}.`));
   if (s.figures.length > 1) d.append(el('p', 'sub', `Its frame figures were taken at different times: ${s.figures.map(([date, commit, n]) => `${n} on ${date} (${commit})`).join(', ')}.`));
   if (s.joins.length) {
