@@ -722,21 +722,23 @@ interface ViewerRun {
   out: string;
 }
 
+// Writes a list of rows for the main machine into the run's folder, and gives the command that plays them.
+function listFor(o: ViewerRun, name: string, rows: Here[]): string {
+  const functions = new Map([...storedAt(o.checkout, o.commit, o.sets)].map(([set, file]) => [set, file.curated!.functions!.length]));
+  const only = join(o.out, `here-${name}.json`);
+  writeFileSync(only, JSON.stringify(onlyList(rows, functions)));
+  return commandHere(o.stage, rows, only, join(o.out, `here-${name}`));
+}
+
 // What the main machine is to play after a run on the runners (see viewer.ts): the report, and the lists for it.
 function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords }[], nothing: string[]): Proof {
   const { checkout, commit, stage, out } = o;
-  const all = storedAt(checkout, commit, o.sets);
-  const sets = [...all.keys()];
+  const sets = [...storedAt(checkout, commit, o.sets).keys()];
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
   const first = knownHere(stage, sets, stored, o.slow);
   const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() })) });
-  const functions = new Map([...all].map(([set, file]) => [set, file.curated!.functions!.length]));
-  const command = (name: string, rows: Here[]) => {
-    writeFileSync(join(out, `here-${name}.json`), JSON.stringify(onlyList(rows, functions)));
-    return commandHere(stage, rows, join(out, `here-${name}.json`), join(out, `here-${name}`));
-  };
   writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then }, null, 2));
-  const commands = { first: command('first', first), then: command('then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
+  const commands = { first: listFor(o, 'first', first), then: listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
   return { text: `${viewerReport(stage, compared, first, commands)}\n\n${base}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
 }
@@ -749,6 +751,9 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
   const older = olderRecordsAt(checkout, commit, stage, all);
   if (older) say(older); // at once: the run can still be stopped
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
+  // The rows known beforehand need not wait for the runners: this machine can start on them at once.
+  const first = knownHere(stage, all, stored, o.slow);
+  if (first.length) say(`this machine can play ${first.length} rows meanwhile, which it plays whatever the runners find:\n${listFor(o, 'first', first)}`);
   // A set takes about as long, against the others, as its last sweep did.
   const swept = stage === 'sweep' ? stored : storedRecords(checkout, commit, STAGES.sweep.records);
   const before = machines.map((m) => (o.base ? keptRecords(join(o.kept, m.name, o.base, stage)) : new Map()));

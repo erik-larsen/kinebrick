@@ -621,6 +621,17 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(status).toBe(0);
   });
 
+  it.concurrent('give the main machine its list of the rows known beforehand when they start, not only when they are done', () => {
+    const w = viewerWorld();
+    const file = join(w.checkout, 'data/panel/1-1.json');
+    writeFileSync(file, readFileSync(file, 'utf-8').replace('"worst":60', '"worst":12'));
+    git(w.checkout, 'commit', '-qam', 'a slow row');
+    const { stdout } = start(w, 'viewer', git(w.checkout, 'rev-parse', 'HEAD'), 'play', '1-1');
+    expect(stdout.split('second: done in')[0]).toContain('here-first.json');
+    expect(stdout).toMatch(/this machine can play 1 rows meanwhile/);
+    expect(JSON.parse(readFileSync(join(w.out, 'here-first.json'), 'utf-8'))).toEqual(['1-1 1']);
+  });
+
   it.concurrent('name a set whose run broke off, and one with no stored record', () => {
     const w = viewerWorld();
     writeFileSync(join(w.runner.folder, 'breaks'), '1-1');

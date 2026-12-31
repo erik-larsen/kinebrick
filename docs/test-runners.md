@@ -161,7 +161,7 @@ The records in `data/` come from the main machine alone. So after a run the repo
 - in the sweep, the eight rows that its clock decides: 42055 function 3, 42082 functions 4 and 6, 42109 function 3, 42113 functions 3, 4 and 5, and 42124 function 1. The sweep stops a motor after 10 seconds, and a slower machine gets less far in that time. So a runner's reading of them says nothing, until the sweep waits for a motor that still turns;
 - a tenth of the rows that the runners found the same, drawn by chance each time, as an audit. `--audit 0.3` draws three tenths.
 
-The report gives three commands: one for the rows known beforehand, which can start at once beside the runners (the list is in `here-first.json` in the run's folder), one for those that the results call for, and one that takes both into the records:
+The report gives three commands: one for the rows known beforehand, which can start at once beside the runners (it is printed when the run starts; the list is in `here-first.json` in the run's folder), one for those that the results call for, and one that takes both into the records:
 
 ```bash
 npx tsx scripts/runner/dispatch.ts take ~/.cache/kinebrick/runs/2026-12-30T01-00-00
