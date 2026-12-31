@@ -851,9 +851,6 @@ async function start() {
   // letGoOwnSlides in slide.ts, which lets its spring go), and a row stopped by Reset puts it back only
   // at the next frame, so such a mechanism used again could be found changed.
   const keptReadings = new KeptReadings();
-  // The model's first reading, made as it opened, and its key: the first Reset made it a second time, in the click's own
-  // frame, and the page stood still for it (3.3 s on a slow machine, the 42083). Kept beside the others: none pushes it out.
-  let firstReading: { key: string; mech: Mechanism } | null = null;
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
     else params.delete('free');
@@ -1356,8 +1353,8 @@ async function start() {
     const free = readFree();
     const given = keptForFree();
     const key = keyOfReading(parts, free, given);
-    if (known && placed === startParts) firstReading = { key, mech: known };
-    mech = known ?? keptReadings.mechanism(key, () => (firstReading?.key === key ? firstReading.mech : inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting)));
+    if (known && placed === startParts) keptReadings.keepFirst(key, known);
+    mech = known ?? keptReadings.mechanism(key, () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
     rowsAhead = null;
