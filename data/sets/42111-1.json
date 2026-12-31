@@ -206,13 +206,13 @@
     ]
   },
   "generated": {
-    "commit": "17d75e8f2",
+    "commit": "d0aa686f7",
     "freeParts": "wheels",
-    "date": "2026-12-30",
-    "seconds": 38,
+    "date": "2026-12-31",
+    "seconds": 26,
     "counts": {
-      "works": 9,
-      "partly": 1
+      "works": 8,
+      "partly": 2
     },
     "loose": [
       "p54 90370",
@@ -341,8 +341,8 @@
             0.66
           ]
         ],
-        "seconds": 3,
-        "peak": 1259
+        "seconds": 2,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -516,8 +516,8 @@
             "p443 18946"
           ]
         ],
-        "seconds": 11.4,
-        "peak": 1259
+        "seconds": 7.5,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -559,8 +559,8 @@
             ]
           ]
         ],
-        "seconds": 1.2,
-        "peak": 1259
+        "seconds": 0.8,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -712,8 +712,8 @@
             0.05
           ]
         ],
-        "seconds": 2.2,
-        "peak": 1259
+        "seconds": 1.6,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -760,89 +760,96 @@
             "limit"
           ]
         ],
-        "seconds": 1.1,
-        "peak": 1259
+        "seconds": 0.8,
+        "peak": 1034
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.08,
-            -0.08
-          ]
-        ],
-        "rates": [
-          {
-            "p471 56908": [
-              2.03,
-              350
-            ],
-            "p473 56908": [
-              2.03,
-              35.5
-            ],
-            "p8 62821": [
-              2.03,
-              157
-            ],
-            "p136 18575": [
+        "result": "partly",
+        "hold": {
+          "reason": "By Play at a visitor's speed (15 turns a minute) the row stops with \"it's jammed\": in 3 plays of 3 on the iMac after about 3 s, and in 1 play of 3 on the Mac mini after 10 s; at the Play test's 60 turns a minute it plays 3 of 3, so the test passes it (first worker, 31 December 2026). Held until it plays 10 of 10 for 20 s at a visitor's speed. Orchestrator (decision 424), 31 December 2026.",
+          "date": "2026-12-31"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.08,
+              -0.08
+            ]
+          ],
+          "rates": [
+            {
+              "p471 56908": [
+                2.03,
+                350
+              ],
+              "p473 56908": [
+                2.03,
+                35.5
+              ],
+              "p8 62821": [
+                2.03,
+                157
+              ],
+              "p136 18575": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.02,
+                0.03
+              ],
+              [
+                0,
+                0.02
+              ]
+            ]
+          ],
+          "homeOpen": [
+            [
               0,
               0
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "torn": [
             [
-              0.02,
-              0.03
-            ],
-            [
-              0,
-              0.02
+              [
+                0.02,
+                0.03
+              ],
+              [
+                0,
+                0.02
+              ]
             ]
-          ]
-        ],
-        "homeOpen": [
-          [
-            0,
-            0
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "stop": [
             [
-              0.02,
-              0.03
-            ],
-            [
-              0,
-              0.02
+              "limit",
+              "limit"
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "freed": 2,
-        "freedFor": [
-          {
-            "pin": "p93 6558",
-            "for": "p0 92910"
-          },
-          {
-            "pin": "p96 6558",
-            "for": "p0 92910"
-          }
-        ],
-        "seconds": 2.9,
-        "peak": 1259
+          ],
+          "pushed": [
+            true
+          ],
+          "freed": 2,
+          "freedFor": [
+            {
+              "pin": "p93 6558",
+              "for": "p0 92910"
+            },
+            {
+              "pin": "p96 6558",
+              "for": "p0 92910"
+            }
+          ],
+          "seconds": 1.9,
+          "peak": 1034
+        }
       },
       {
         "result": "partly",
@@ -899,8 +906,8 @@
         ],
         "cause": "shock-on-play",
         "detail": "p102 4254 against p101 4255",
-        "seconds": 0.7,
-        "peak": 1259
+        "seconds": 0.5,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -962,8 +969,8 @@
             0.06
           ]
         ],
-        "seconds": 0.8,
-        "peak": 1259
+        "seconds": 0.5,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -1036,8 +1043,8 @@
             0.01
           ]
         ],
-        "seconds": 1.7,
-        "peak": 1259
+        "seconds": 1.2,
+        "peak": 1034
       },
       {
         "result": "works",
@@ -1130,14 +1137,14 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 2.4,
-        "peak": 1259
+        "seconds": 1.6,
+        "peak": 1034
       }
     ],
     "replay": {
-      "code": "00472ce541af8a9a5b8f32300223459efe2f1897b67e7ea86425d7a516cfbdb0",
+      "code": "dd832372d21fa1d1c5a4caf472a7d6786f1284498de3c58d0d8b93d5e35ac573",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "8b5cb3dd4c6314a9e211c6f0d86d589b8425407bd4535775b1416c009c7bdf64",
       "plan": "functions",
       "readings": "d0200a113edd7b47b7e07eb8eb9ec23180d3640f8582608e6ec5b4a6556ac7e3"
     }
