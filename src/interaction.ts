@@ -46,7 +46,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_SLIDE_STEP, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, goesAsBefore, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
@@ -1977,7 +1977,7 @@ export function setUpInteraction(s: InteractionSetup) {
     let ways: Vector3[] = [];
     const goes = () => {
       directions = slide >= 0 ? pushDirections(s.kin, body, g) : sparingDirections(s.kin, body, g);
-      wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
+      wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(s.kin, body, () => g, directions));
       speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
       ways = onFrame ? waysOnFrame(s.kin, body, g) : [];
       return directions > 0 && speeds.some((v) => v.length() >= 1e-9);
