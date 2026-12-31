@@ -51,6 +51,11 @@ export function findSliders(parts: PlacedPart[], mech: Mechanism, table: Connect
   return sliders;
 }
 
+// The slides a model says it has, given in its file's coordinates, where its parts are read tipped by `asRead` (see readFrom).
+export function slidesReadAs(slides: ModelSlide[] | undefined, asRead: Matrix4): ModelSlide[] {
+  return (slides ?? []).map((s) => ({ ...s, at: s.at.clone().applyMatrix4(asRead), dir: s.dir.clone().transformDirection(asRead) }));
+}
+
 // The direction a slider slides, in model coordinates.
 export function slideDirection(parts: PlacedPart[], table: ConnectionTable, slider: Slider): Vector3 {
   if (slider.dir) return slider.dir.clone();
