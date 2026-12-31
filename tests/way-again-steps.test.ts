@@ -32,3 +32,34 @@ it.skipIf(!existsSync(LOGGING_TRUCK))('the way there is not turned again in the 
   expect((kin as any).wayAgain(joint, -0.5, () => kin.jointAngles[joint] > back - 0.27, LEAST_TURN_STEP)).toBeGreaterThan(-0.3);
   expect([kin.triesLeft, kin.triesEndedAt]).toEqual([0, LEAST_TURN_STEP]);
 }, 60_000);
+
+// Closing on a contact by halves, the question whether a held part stops it was asked at each half, and the way so far taken
+// again each time: four times in one frame of the 42032's function 1 (31 December 2026).
+it.skipIf(!existsSync(LOGGING_TRUCK))('asked in vain for two parts that meet, it is not asked again a hair further on, but is for another two (9397)', async () => {
+  const { mech, kin } = await loadModel(LOGGING_TRUCK, true);
+  const body = mech.bodyOf[125];
+  const { joint } = kin.parentLink(body)!;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  for (let i = 0; i < 10; i++) kin.turnJoint(joint, 0.12, () => true);
+  let again = 0;
+  const way = (kin as any).wayAgain;
+  (kin as any).wayAgain = (...a: unknown[]) => (again++, way.apply(kin, a));
+  let met: [number, number] | null = null;
+  kin.met = () => met;
+  let end = kin.jointAngles[joint];
+  const on = (by: number, pair: [number, number]) => {
+    end += by;
+    kin.turnJoint(joint, 0.03, () => {
+      met = kin.jointAngles[joint] <= end ? null : pair;
+      return met === null;
+    });
+    return again;
+  };
+  expect(on(0, [1, 2])).toBe(1);
+  expect(on(0.004, [1, 2])).toBe(1);
+  expect(on(0.004, [1, 2])).toBe(1);
+  expect(on(0.004, [1, 3])).toBe(2);
+  for (let i = 0; i < 2; i++) kin.turnJoint(joint, 0.05, () => true);
+  end = kin.jointAngles[joint];
+  expect(on(0, [1, 3])).toBe(3); // the same two, more than a step on
+}, 60_000);
