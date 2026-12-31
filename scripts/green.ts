@@ -81,7 +81,11 @@ export const blockedBy = (controls: Blocked[]): string =>
 // `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure;
 // `once`: those that failed the first of `tries` and not the last, which is none either (see failedOnce).
 // Records from before 31 December 2026 may lack the last two: they can't tell whether a pair was so.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; once?: { from: number; to: number; why: string; load: number; tries: number }[]; error?: string }[] };
+// `back` marks a steering row worked by a motor that was left at its other end after a round or more, not at its first (see
+// pairsOf in scripts/drags/pair-rule.ts).
+export type PairOfRows = { from: number; to: number; back?: true };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; error?: string }[] };
+export const pairWords = ({ from, to, back }: PairOfRows) => `function ${to} after function ${from}${back ? ' (turned back)' : ''}`;
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -135,7 +139,7 @@ export function playFaults(record: SetRecord, panel: Played | null, springsCount
 export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs | null, untestedCounts = UNTESTED_PAIRS_COUNT_GREEN): string[] | null {
   const playing = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays') && record.generated?.functions?.[f.function - 1]?.result === 'works').map((f) => f.function);
   if (!pairs) return untestedCounts || playing.length < 2 ? null : ['pairs of rows not tested'];
-  const faults = pairs.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.fails.map((f) => `function ${f.to} after function ${f.from}: ${f.why}`)]);
+  const faults = pairs.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.fails.map((f) => `${pairWords(f)}: ${f.why}`)]);
   const tested = new Set(pairs.models.flatMap((m) => m.rows));
   faults.push(...playing.filter((n) => !tested.has(n)).map((n) => `function ${n} not in the test of the pairs`));
   return faults.length ? faults : null;
@@ -145,13 +149,13 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
 // line each: held against no set, but shown on the status page and listed at each gate
 // (scripts/gate-close.ts), as a part put back inside another would look the same.
 export const blockedPairs = (pairs: Pairs | null): string[] =>
-  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`));
+  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `${pairWords(b)}: ${b.controls.map(blockedWords).join('; ')}`));
 
 // The pairs of rows that failed at first and not when played again, a line each: held against no set, but counted and
 // listed at each gate (scripts/gate-close.ts). A pair that fails three tries in four gets past a gate nearly every other
 // time, as the 42124's rows after its steering did in one of two runs on the same code (30 December 2026).
 export const failedOnce = (pairs: Pairs | null): string[] =>
-  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
+  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `${pairWords(f)}: failed 1 of ${f.tries} tries: ${f.why}`));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
