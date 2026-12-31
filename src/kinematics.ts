@@ -11456,16 +11456,34 @@ export class Kinematics {
   private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
   private lastStart: any = null;
   asToday = false; // TRIAL, KINEBRICK_SPARSE_AGAIN: pushes go by today's choice (see pushStep in push.ts)
-  todayFor = new Set<number>(); // TRIAL: the bodies pushed by today's choice, until the model is put back
-  pushedSoFar = new WeakMap<object, { from: unknown; steps: { dir: Vector3; step: number }[]; tried: number }>(); // TRIAL: each push's start and first steps
-  pushState = () => ({ step: this.stepState(), ws: this.ws, kept: new Map(this.keptSets), trail: this.trail });
-  // Back to where a push stood; `afresh`, for a push of the other choice, without the working sets made since.
+  todayFor = new Map<number, { drag: object; home: number }>(); // TRIAL: the bodies pushed by today's choice, until the pushed joint is back where that push began
+  pushedSoFar = new WeakMap<object, { from: unknown; home: number; steps: { dir: Vector3; went: number }[]; tried: number; ownWay: Set<number> | null }>(); // TRIAL: each push's start and its steps
+  // All that a push changes and a push taken again from here has to find as it was.
+  pushState = () => ({ step: this.stepState(), drag: this.drag.copy(), ws: this.ws, kept: new Map(this.keptSets), trail: this.trail && { ...this.trail, poses: [...this.trail.poses] }, turns: new Set(this.pushTurns), pushed: this.pushed, closeBy: this.closeBy });
+  // Back to where a push stood; afresh, for a push by the other choice, without the working sets made since.
   backToPushState(s: any, afresh: boolean) {
     this.restoreStepState(s.step);
-    this.trail = s.trail;
+    Object.assign(this.drag, s.drag.copy());
+    this.trail = s.trail && { ...s.trail, poses: [...s.trail.poses] };
+    this.pushTurns = new Set(s.turns);
     this.ws = afresh ? null : s.ws;
+    this.pushed = afresh ? null : s.pushed;
+    this.closeBy = afresh ? null : s.closeBy;
     this.keptSets.clear();
     if (!afresh) for (const [k, v] of s.kept) this.keptSets.set(k, v);
+  }
+  // The tree's joints on the way from one body to another.
+  jointsBetween(a: number, b: number): number[] {
+    const up = (x: number) => {
+      const out: number[] = [];
+      for (let j = this.parentJoint[x]; j >= 0; j = this.parentJoint[x]) {
+        out.push(j);
+        x = this.mech.joints[j].bodyA === x ? this.mech.joints[j].bodyB : this.mech.joints[j].bodyA;
+      }
+      return out;
+    };
+    const [ja, jb] = [up(a), up(b)];
+    return [...ja.filter((j) => !jb.includes(j)), ...jb.filter((j) => !ja.includes(j))];
   }
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
   private pushedFrom: 'today' | 'equal' | null = null; // TRIAL: the start of the last push, until a joint is turned: the springs go home by it

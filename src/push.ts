@@ -405,40 +405,7 @@ export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
 // has nowhere to go, or only well off `dir`; and 'blocked', with the step undone, if `allowed`
 // says no to where the step left the model (it ran into something, or past the end of a slide).
 // A step whose sums meet a value that is not finite is undone, and 'stuck' (see Kinematics.refuseNotFinite).
-// TRIAL, KINEBRICK_SPARSE_AGAIN=<n>: a push by the least sum that runs into something within its first n steps is taken
-// again from its start by today's choice; where that goes on, the body is pushed so from then on, there and back.
 export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
-  const most = typeof process !== 'undefined' ? Number(process.env?.KINEBRICK_SPARSE_AGAIN ?? 0) : 0;
-  if (!most) return pushStepOnce(kin, body, grab, dir, step, allowed);
-  const byToday = (way: Vector3, far: number) => {
-    kin.asToday = true;
-    try {
-      return pushStepOnce(kin, body, grab, way, far, allowed);
-    } finally {
-      kin.asToday = false;
-    }
-  };
-  if (kin.todayFor.has(body)) return byToday(dir, step);
-  let so = kin.pushedSoFar.get(kin.drag);
-  if (!so) kin.pushedSoFar.set(kin.drag, (so = { from: kin.pushState(), steps: [], tried: -1 }));
-  const asked = { dir: dir.clone(), step };
-  const how = pushStepOnce(kin, body, grab, dir, step, allowed);
-  if (how === 'moved') so.steps.push(asked);
-  if (how !== 'blocked' || so.steps.length > most || so.tried === so.steps.length) return how;
-  so.tried = so.steps.length;
-  const [left, wayLeft] = [kin.pushState(), dir.clone()];
-  kin.backToPushState(so.from, true);
-  dir.copy(asked.dir);
-  if (so.steps.every((s) => byToday(s.dir.clone(), s.step) === 'moved') && byToday(dir, step) === 'moved') {
-    kin.todayFor.add(body);
-    return 'moved';
-  }
-  kin.backToPushState(left, false);
-  dir.copy(wayLeft);
-  return how;
-}
-
-function pushStepOnce(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
   // The free-parts rule's classification (see Kinematics.classifyDrag), at the push's first step:
   // against the grabbed point's speed along the push.
   const at = () => grab.clone().applyMatrix4(kin.poses[body]);
@@ -705,6 +672,74 @@ export function stepToEnd(share: number, take: (share: number) => number | null)
 // (the 8002's back leg by 0.15 rad).
 // Returns how far the point was pushed, and how it ended: 'moved' where the next step may go on.
 export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+  const joint = kin.drag.turning?.joint;
+  if (typeof process === 'undefined' || process.env?.KINEBRICK_SPARSE_AGAIN !== 'met' || joint === undefined || !kin.pushesByTiers(body)) return asFarAs(kin, body, grab, dir, step, allowed);
+  // TRIAL, KINEBRICK_SPARSE_AGAIN=met: a push by the least sum lets ride along what need not turn. Where a part that rides
+  // along so meets another, and a joint between those two that it left still turns by today's choice, that joint has to
+  // turn, from the push's start: the push is taken again from there by today's choice, and goes on so, until the
+  // joint is back where the push began. The end of the pushed part's own travel has no such joint.
+  const byToday = <T>(go: () => T): T => {
+    kin.asToday = true;
+    try {
+      return go();
+    } finally {
+      kin.asToday = false;
+    }
+  };
+  const today = kin.todayFor.get(body);
+  if (today && today.drag !== kin.drag && Math.abs(kin.jointAngles[joint] - today.home) < 1e-6) kin.todayFor.delete(body);
+  else if (today) return byToday(() => asFarAs(kin, body, grab, dir, step, allowed));
+  let so = kin.pushedSoFar.get(kin.drag);
+  if (!so) kin.pushedSoFar.set(kin.drag, (so = { from: kin.pushState(), home: kin.jointAngles[joint], steps: [], tried: -1, ownWay: null }));
+  const asked = dir.clone();
+  let met: [number, number] | null = null;
+  const seen = () => {
+    if (allowed()) return true;
+    if (kin.atLimit() === null) met ??= kin.met?.() ?? null;
+    return false;
+  };
+  const out = asFarAs(kin, body, grab, dir, step, seen);
+  if (out.went > 0) so.steps.push({ dir: asked, went: out.went });
+  if (out.how !== 'blocked' || !met || met[0] === met[1] || so.tried === so.steps.length) return out;
+  so.tried = so.steps.length;
+  const [left, wayLeft] = [kin.pushState(), dir.clone()];
+  const start = performance.now();
+  // The joints each choice turns in the push's first step, for each radian (or LDU) of the pushed one.
+  const first = so.steps[0] ?? { dir: asked, went: step };
+  const rates = () => {
+    kin.backToPushState(so!.from, true);
+    const was = [...kin.jointAngles];
+    if (pushStep(kin, body, grab, first.dir.clone(), first.went, () => true) !== 'moved') return null;
+    const own = kin.jointAngles[joint] - was[joint];
+    return kin.jointAngles.map((x, j) => (x - was[j]) / own);
+  };
+  if (!so.ownWay) {
+    const [now, then] = [rates(), byToday(rates)];
+    so.ownWay = new Set(now && then ? then.flatMap((r, j) => (j !== joint && Math.abs(r) > STILL_BESIDE && Math.abs(now[j]) < STILL_BESIDE * Math.abs(r) ? [j] : [])) : []);
+  }
+  const between = kin.jointsBetween(kin.mech.bodyOf[met[0]], kin.mech.bodyOf[met[1]]).filter((j) => so!.ownWay!.has(j));
+  const log = (what: string) => {
+    if (process.env.KINEBRICK_AGAIN_LOG) (process as any).getBuiltinModule('node:fs').appendFileSync(process.env.KINEBRICK_AGAIN_LOG, JSON.stringify({ what, body, part: kin.mech.bodies[body].parts[0], met, own: [...so!.ownWay!], between, steps: so!.steps.length, way: so!.steps.reduce((s, x) => s + x.went, 0), ms: Math.round(performance.now() - start) }) + '\n');
+  };
+  if (between.length) {
+    kin.backToPushState(so.from, true);
+    dir.copy(asked);
+    const again = byToday(() => (so!.steps.slice(0, out.went > 0 ? -1 : undefined).every((s) => pushStep(kin, body, grab, s.dir.clone(), s.went, allowed) === 'moved') ? asFarAs(kin, body, grab, dir, step, allowed) : null));
+    if (again && again.went > out.went + 1e-6) {
+      kin.todayFor.set(body, { drag: kin.drag, home: so.home });
+      log('taken');
+      return again;
+    }
+  }
+  kin.backToPushState(left, false);
+  dir.copy(wayLeft);
+  log(between.length ? 'no further' : 'its own end');
+  return out;
+}
+// How little of what it turns by the one choice a joint turns by the other, to count as left still by it.
+const STILL_BESIDE = 0.01;
+
+function asFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
   const before = beforeStep(kin);
   // The share of the step refused last that brings a slide to its end, a shock absorber's or another's.
   let toEnd = 0;
