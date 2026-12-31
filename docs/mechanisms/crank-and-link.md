@@ -230,7 +230,7 @@ Each detail by the set it first appears in.
 
 - *motor switch:* The upper of the two grey levers on the fuel tank on the right side, turned up, switches the motor on: a linkage runs forward to the battery box's switch under the bonnet. (skipped)
 
-**2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
+**2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
 - *dump body:* The 12 tooth gear on the mine truck's side, used as a knob, tips the dump body up and lowers it. (works)
 

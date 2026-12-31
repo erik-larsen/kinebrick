@@ -25,7 +25,7 @@ Each detail by the set it first appears in.
 | PF | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 5 |
 | PF servo | 2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) | 1 |
 | PF L | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 4 |
-| XL | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 3 |
+| XL | 2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator) | 3 |
 | M | 2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer) | 3 |
 | Control+ XL | 2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) | 3 |
 | Control+ L | 2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) | 3 |
@@ -117,7 +117,7 @@ Each detail by the set it first appears in.
 
 - *PF M:* The Power Functions M motor at the front, under the bonnet, runs all the time it is switched on and drives a long shaft under the tractor to the crane at the back, and a pair of 16 tooth gears turning opposite ways under the cab; the levers choose what it moves and which way. (works)
 
-**2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
+**2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
 - *XL:* The orange switch on the battery box, at the back end of the counterweight boom, switches the Power Functions XL motor on, one way. (skipped)
 - *XL:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (works)
