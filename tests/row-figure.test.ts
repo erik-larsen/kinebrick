@@ -62,14 +62,20 @@ describe("a row's first play", () => {
   const swept = { date: '2027-01-01', commit: 'x', roll: null, functions: [1, 2].map((n) => ({ function: n, verdict: 'shown', fps: f(60) })) };
   const panel = { functions: [{ function: 1, verdict: 'plays', fps: f(12), firstPlay: f(0) }, { function: 2, verdict: 'plays', fps: f(12), firstPlay: f(30) }] };
 
-  it('is shown under the bar, and counts for nothing', () => {
+  it('holds its set back where it is under the bar (decision 788)', () => {
     const s = statusOf(record, swept, panel);
-    expect(s).toMatchObject({ bucket: 4, firstPlays: [['fn 1', 0, 5]], slow: { below: [], loaded: [] } });
+    expect(s).toMatchObject({ bucket: 3, firstPlays: [['fn 1', 0, 5]], firstPlaysMissing: [] });
+    expect(s.slow).toMatchObject({ below: [['fn 1 in its first play', 0, 5]], loaded: [] });
   });
 
-  it('would hold the set back if it counted', () => {
-    const s = statusOf(record, swept, panel, undefined, undefined, undefined, undefined, true);
-    expect(s.bucket).toBe(3);
-    expect(s.slow.below).toEqual([['fn 1 in its first play', 0, 5]]);
+  it('is listed as not yet measured, and holds nothing back, where its record has none or one that is no proof', () => {
+    const [one, two] = panel.functions;
+    const none = statusOf(record, swept, { functions: [{ ...one, firstPlay: undefined }, two] });
+    expect(none).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    const busy = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(0), load: 20 } }, two] });
+    expect(busy).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    // At the bar or over it, it is proof at any load; and a row that does not play has no first play to measure.
+    const over = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(10), load: 20 } }, { ...two, verdict: 'does not play', firstPlay: undefined }] });
+    expect(over).toMatchObject({ firstPlays: [], firstPlaysMissing: [] });
   });
 });

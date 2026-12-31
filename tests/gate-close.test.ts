@@ -165,13 +165,14 @@ describe("the gate's report", () => {
     const r = records({
       'sets/6-1.json': set('6-1', [works, works]),
       'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
-      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: { ...fps(12), plays: { of: 3, under: 0 } }, firstPlay: { ...fps(0), longestMs: 1383 } }, { function: 2, verdict: 'plays', load: 3, fps: { ...fps(26), plays: { of: 9, under: 1 } }, firstPlay: { ...fps(26), longestMs: 183 } }] },
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: { ...fps(12), plays: { of: 3, under: 0 } }, firstPlay: { ...fps(0), longestMs: 1383 }, waits: [{ play: 'first', s: [2.6, 2.1] }, { play: 'second', s: [0.4] }] }, { function: 2, verdict: 'plays', load: 3, fps: { ...fps(26), plays: { of: 9, under: 1 } }, firstPlay: { ...fps(26), longestMs: 183 } }] },
       'menu/6-1.json': menu('6-1'),
     });
     const lines = framesSection(r, then);
-    expect(under(lines, 'Rows under 10 in their first play (shown, and counted against no set)')).toEqual(['6-1 fn 1: 0, longest frame 1383 ms; its figure 12']);
+    expect(under(lines, 'Rows under 10 in their first play (counted against their set, but where it is no proof)')).toEqual(['6-1 fn 1: 0, longest frame 1383 ms; waited 2.6 and 2.1 s; its figure 12']);
+    expect(lines).toContain('Rows whose first play is not yet measured (counted against no set): 0 of 2, in 0 sets.');
     expect(under(lines, 'Rows with plays on both sides of the bar')).toEqual(['6-1 fn 2: 1 of 9 plays under 10; its figure 26']);
-    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], again: [] });
   });
 
   it('has such a row played again only where it decides green', () => {
