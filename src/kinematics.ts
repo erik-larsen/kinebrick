@@ -1353,6 +1353,7 @@ export class Kinematics {
   // left it while it stood back where it was built (the 8049's fn6 after its lever functions).
   reset() {
     this.pushedFrom = null;
+    this.todayFor.clear();
     this.jointAngles = this.mech.joints.map(() => 0);
     this.treadTravel = this.mech.treads.map(() => 0);
     this.treadScrub = this.mech.treads.map(() => 0);
@@ -10379,7 +10380,7 @@ export class Kinematics {
           for (const j of this.mech.joints) for (const b of [j.bodyA, j.bodyB]) jointsOf[b]++;
           const standing = jointsOf.indexOf(Math.max(...jointsOf));
           const stands: Tier = { cost: (z: number[]) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * standing + k], z) * (k < 3 ? 30 : 1)) };
-          const holds = process.env.KINEBRICK_STAND_STILL === '1' && (this.options.lifted || !this.contactTreads.length);
+          const holds = !this.asToday && process.env.KINEBRICK_STAND_STILL === '1' && (this.options.lifted || !this.contactTreads.length);
           const tiers = [...(holds ? [stands] : []), sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
           const plain = this.chooseMotion(joint, usual, along, size, tiers);
           const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
@@ -10418,7 +10419,8 @@ export class Kinematics {
           (process as any).getBuiltinModule('node:fs').appendFileSync(process.env.KINEBRICK_SPARSE_SUMS, JSON.stringify(line) + '\n');
         }
         let z: number[] | null = null;
-        if (process.env.KINEBRICK_SPARSE === '2') {
+        if (this.asToday) this.pushedFrom = null;
+        if (process.env.KINEBRICK_SPARSE === '2' && !this.asToday) {
           const kept = this.startOf.get(this.drag);
           this.leastSum = { start: kept, rounds: kept ? 6 : 20, margin: 0.95, known: [], took: new Map() };
           this.closeBy = null;
@@ -11453,6 +11455,18 @@ export class Kinematics {
   // further on.)
   private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
   private lastStart: any = null;
+  asToday = false; // TRIAL, KINEBRICK_SPARSE_AGAIN: pushes go by today's choice (see pushStep in push.ts)
+  todayFor = new Set<number>(); // TRIAL: the bodies pushed by today's choice, until the model is put back
+  pushedSoFar = new WeakMap<object, { from: unknown; steps: { dir: Vector3; step: number }[]; tried: number }>(); // TRIAL: each push's start and first steps
+  pushState = () => ({ step: this.stepState(), ws: this.ws, kept: new Map(this.keptSets), trail: this.trail });
+  // Back to where a push stood; `afresh`, for a push of the other choice, without the working sets made since.
+  backToPushState(s: any, afresh: boolean) {
+    this.restoreStepState(s.step);
+    this.trail = s.trail;
+    this.ws = afresh ? null : s.ws;
+    this.keptSets.clear();
+    if (!afresh) for (const [k, v] of s.kept) this.keptSets.set(k, v);
+  }
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
   private pushedFrom: 'today' | 'equal' | null = null; // TRIAL: the start of the last push, until a joint is turned: the springs go home by it
   lastPick = '';

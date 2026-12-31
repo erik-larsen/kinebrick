@@ -405,7 +405,40 @@ export function aimJoint(kin: Kinematics, body: number, g: Vector3): number {
 // has nowhere to go, or only well off `dir`; and 'blocked', with the step undone, if `allowed`
 // says no to where the step left the model (it ran into something, or past the end of a slide).
 // A step whose sums meet a value that is not finite is undone, and 'stuck' (see Kinematics.refuseNotFinite).
+// TRIAL, KINEBRICK_SPARSE_AGAIN=<n>: a push by the least sum that runs into something within its first n steps is taken
+// again from its start by today's choice; where that goes on, the body is pushed so from then on, there and back.
 export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+  const most = typeof process !== 'undefined' ? Number(process.env?.KINEBRICK_SPARSE_AGAIN ?? 0) : 0;
+  if (!most) return pushStepOnce(kin, body, grab, dir, step, allowed);
+  const byToday = (way: Vector3, far: number) => {
+    kin.asToday = true;
+    try {
+      return pushStepOnce(kin, body, grab, way, far, allowed);
+    } finally {
+      kin.asToday = false;
+    }
+  };
+  if (kin.todayFor.has(body)) return byToday(dir, step);
+  let so = kin.pushedSoFar.get(kin.drag);
+  if (!so) kin.pushedSoFar.set(kin.drag, (so = { from: kin.pushState(), steps: [], tried: -1 }));
+  const asked = { dir: dir.clone(), step };
+  const how = pushStepOnce(kin, body, grab, dir, step, allowed);
+  if (how === 'moved') so.steps.push(asked);
+  if (how !== 'blocked' || so.steps.length > most || so.tried === so.steps.length) return how;
+  so.tried = so.steps.length;
+  const [left, wayLeft] = [kin.pushState(), dir.clone()];
+  kin.backToPushState(so.from, true);
+  dir.copy(asked.dir);
+  if (so.steps.every((s) => byToday(s.dir.clone(), s.step) === 'moved') && byToday(dir, step) === 'moved') {
+    kin.todayFor.add(body);
+    return 'moved';
+  }
+  kin.backToPushState(left, false);
+  dir.copy(wayLeft);
+  return how;
+}
+
+function pushStepOnce(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
   // The free-parts rule's classification (see Kinematics.classifyDrag), at the push's first step:
   // against the grabbed point's speed along the push.
   const at = () => grab.clone().applyMatrix4(kin.poses[body]);
