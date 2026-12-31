@@ -25,6 +25,9 @@ describe("which switches between two rows the pairs' run plays", () => {
   // (None with air rows until their pairs have been played by the rule of 31 December 2026, which has them.)
   it.each(['8275-1', '8258-1', '42070-1'])('%s: the report counts as many as the run played', (set) => {
     const record = read(`data/sets/${set}.json`);
+    // A row held since the run is not on the card any more, but the run played it: it counts as the check found it
+    // (the 8275's function 5, held at join 765's close, 31 December 2026).
+    record.generated.functions = record.generated.functions.map((f: { hold?: object; found?: object }) => (f.hold && f.found ? f.found : f));
     const shown = { functions: record.curated.functions.map((_: unknown, i: number) => ({ function: i + 1, verdict: 'shown' })) };
     const cards = [...panelsOf(set, record, shown, [], read('data/mechanisms.json').kinds, 'all')];
     for (const { model, rows, pairs } of read(`data/pairs/${set}.json`).models) {
