@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, notePlayed, offPlace, placesOf, type Played, SPRING_PRESSED, springsOut, type Stop, turnedHome, wentHome } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, leftInWay, lists, lockedBy, middleFrame, moved, notePlayed, offPlace, placesOf, type Played, SPRING_PRESSED, springsOut, type Stop, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -269,11 +269,13 @@ describe('what the earlier row left in the way', () => {
   it('is noted of the control that was on its way, counted as built, and afresh each time', () => {
     const at = [0, 0.1];
     let bar: [number, number] | null = null;
-    let draw = () => {};
+    let time = 0;
+    let look = (_: number) => {};
+    const draw = () => look((time += 20));
     const k: any = { mech: {}, kin: { poses: [new Matrix4()] }, setup: { blockedBy: () => bar }, matrices: () => at.map((x) => new Matrix4().makeTranslation(x * 10, 0, 0)) };
     k.firstSteps = { stepOffset: (_: unknown, p: number) => at[p], fromAsBuilt: (_: unknown, p: number, x: number) => (p ? -x : x) };
     const w: any = { kinebrick: k };
-    const note = () => new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1], [1, -1]], 'window.steps')}`)(w, (look: () => void) => (draw = look));
+    const note = () => new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1], [1, -1]], 'window.steps')}`)(w, (next: typeof look) => (look = next));
     const step = (p: number, to: number, met: typeof bar = null) => {
       const was = at[p];
       [at[p], bar] = [to, met];
@@ -292,14 +294,17 @@ describe('what the earlier row left in the way', () => {
     const first = w.asPlayed;
     expect(first.went.map((x: number) => x.toFixed(6))).toEqual(['1.000000', '2.000000']);
     expect({ ends: first.ends, met: first.met }).toEqual({ ends: [[0, 0.1], [-0.3, -0.1]], met: [{ pair: [7, 8], at: [[0.2, 0.2], null] }, { pair: [7, 9], at: [null, [-0.4, -0.4]] }] });
-    const old = draw;
+    // Five frames drawn, 20 ms apart.
+    expect(w.frameTimes).toEqual([20, 40, 60, 80, 100]);
+    const old = look;
     note();
     expect(w.asPlayed).toEqual({ went: [0, 0], ends: [[0.1, 0.1], [-0.3, -0.3]], met: [] });
     at[0] = 0.5;
-    old(); // The look of the note before ends with it.
+    old(120); // The look of the note before ends with it.
     expect(first.ends[0]).toEqual([0, 0.1]);
+    expect(w.frameTimes).toEqual([]);
     // Another part, no control of the row: how far it went, and nothing else.
-    new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1]], 'false', [[1, -1]])}`)(w, (look: () => void) => (draw = look));
+    new Function('window', 'requestAnimationFrame', `return ${notePlayed([[0, -1]], 'false', [[1, -1]])}`)(w, (next: typeof look) => (look = next));
     at[1] = 0.8;
     draw();
     expect(w.asPlayed.went.map((x: number) => x.toFixed(6))).toEqual(['0.000000', '5.000000']);
@@ -313,5 +318,11 @@ describe('what the earlier row left in the way', () => {
     step(0, 0.75);
     expect(w.asPlayed.went[0]).toBeCloseTo(0.5, 6);
     expect([w.asPlayed.ends[0], w.asPlayed.met]).toEqual([[0.7, 0.75], []]);
+    expect(w.frameTimes).toHaveLength(1);
+  });
+
+  it('comes with the middle length of a frame, which one long frame does not change', () => {
+    expect(middleFrame([0, 17, 34, 134, 151])).toBe(17);
+    expect(middleFrame([5])).toBeNaN();
   });
 });

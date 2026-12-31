@@ -15,7 +15,7 @@
 // frame, where it cannot move, so if such a row goes on after the switch, this test does not see it. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. A switch that fails is played once more, after the model's
 // others, and counts where it fails twice. Prints a line a switch, with how far each control of the new row went of how
-// far it goes alone, and a sum; with --pairs it also writes
+// far it goes alone and the middle length of a frame in both, and a sum; with --pairs it also writes
 // each set's record, which the green rule reads (see below).
 // And, since Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's
 // report of 18 December 2026 on the 8258, whose turntable went back as loaded when the boom was
@@ -66,7 +66,7 @@ import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
-import { carrierOf, leastWays, leftInWay, lists, lockedBy, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
+import { carrierOf, leastWays, leftInWay, lists, lockedBy, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -129,6 +129,7 @@ const ready = async (page: Page, i: number) => void (await page.waitForFunction(
 
 const stillWaits = async (page: Page, i: number) => (await page.evaluate(waitingRow(i))) as boolean;
 const asPlayed = async (page: Page) => (await page.evaluate('window.asPlayed')) as Played;
+const frameLength = async (page: Page) => middleFrame((await page.evaluate('window.frameTimes')) as number[]);
 
 // How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against", and
 // each control it works (`controls`, measured as `seen`, see controlsOf), from when its first steps are done; and what
@@ -137,7 +138,7 @@ const asPlayed = async (page: Page) => (await page.evaluate('window.asPlayed')) 
 // then, and what rides on it seemed to stray once it moved after another row (the front wheels p438 of the 8880 and
 // p1296 of the 42039, 30 December 2026). The parts too are measured at every frame. How far the `controls` went is as of
 // WATCH_MS all the same: that is what the row is asked for after another, and one that comes later may not come in time then.
-type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[]; played: Played };
+type Alone = { parts: Map<string, number>; controls: number[]; seen: Seen[]; played: Played; frame: number };
 async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
   stage(`fn${rows[to].n} alone`);
   const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
@@ -164,9 +165,9 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
     if (Date.now() - t0 >= WATCH_MS) inTime ??= went;
     if (Date.now() - Math.max(t0, begun) >= WATCH_MS || Date.now() - t0 >= WAIT_MS) break;
   }
-  const played = await asPlayed(page);
+  const [played, frame] = [await asPlayed(page), await frameLength(page)];
   const byFrame = played.went.slice(controls.length);
-  return { parts: new Map(parts.map((p, k) => [String(p), Math.max(most[k], byFrame[k])])), controls: inTime ?? played.went.slice(0, controls.length), seen: controls, played };
+  return { parts: new Map(parts.map((p, k) => [String(p), Math.max(most[k], byFrame[k])])), controls: inTime ?? played.went.slice(0, controls.length), seen: controls, played, frame };
 }
 
 // The row playing left as far over as it goes: until its control, having turned, turns back.
@@ -275,7 +276,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await page.waitForTimeout(300);
   }
   // The same parts as alone: asked again, a motor's may be another, further from its axis, as the model was read afresh.
-  const { controls: alone, seen: controls, played: playedAlone } = alones.get(to)!;
+  const { controls: alone, seen: controls, played: playedAlone, frame: frameAlone } = alones.get(to)!;
   const least = leastWays(alone);
   stage(`fn${rows[to].n} after it`);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
@@ -307,7 +308,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
   // What the earlier row left where it stood, and what it had set, once the new row plays.
-  const played = await asPlayed(page);
+  const [played, frame] = [await asPlayed(page), await frameLength(page)];
   const settles = rows[to].spring === true && out >= SPRING_PRESSED;
   const endedAt = (await page.evaluate(placesOf(watched))) as number[][];
   const turned = (await page.evaluate(turnedHome)) as number[];
@@ -362,7 +363,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay : [];
   const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked.length && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') };
+  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
 }
 
 const started = Date.now();
