@@ -330,9 +330,9 @@ const QUIET_LEAST = 1e-4;
 // closeQuietly), and how much further than the usual closing that may leave them.
 const QUIET_CLOSE = 1000;
 // A loop's joint counts as standing open before a drag from this far apart, in LDU (its turn out of line counted
-// at a stud away), to DEAD_POINT_GAP, the most a drag's step may leave without play (see standingGap): below it
-// is what closing leaves of rounding. And it stands while its axis has moved on the frame no more than
-// STANDING_STILL LDU.
+// at a stud away), to its own play (see loopBudgets), or DEAD_POINT_GAP, the most a drag's step may leave without play,
+// where that is more (see standingGap): below it is what closing leaves of rounding. And it stands while its axis has
+// moved on the frame, on either of its two bodies, no more than STANDING_STILL LDU.
 const STANDING_LEAST = 1e-6;
 const STANDING_STILL = 1e-3;
 const QUIET_GAP = 1.5;
@@ -805,6 +805,10 @@ const GRAZE_STEP = 0.01;
 // half as deep again as GRAZE_DEEP (0.1), as the motion alone is not quite where the step would take them.
 const PLAINLY_DEEP = 0.15;
 
+// The loops' joints that stand open (see Kinematics.standingGap), by their number: how far apart, how far out of line, and
+// where the joint's axis was (see axisOnFrame), all against the frame.
+type StandingGaps = Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }>;
+
 // A drag's state: what it holds still and what it has found out, made when the drag starts
 // (holdWhatTheDragDoesntNeed) and dropped when it ends (letGoAfterDrag). Between drags the solver
 // has an empty one, which holds nothing.
@@ -847,9 +851,10 @@ export class Drag {
   // of the joints they hold (see turnJointGivingWay): not asked again at an end it comes to again.
   noneFreer = new Map<number, number>();
   gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
-  // The loops' joints that stood a hair open before the drag's first step (see standingGap): how far apart, how
-  // far out of line, and where the joint's axis was (see axisOnFrame), all against the frame. Null until then.
-  standing: Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> | null = null;
+  // The loops' joints that stood open before the drag's first step (see standingGap). Null until then.
+  standing: StandingGaps | null = null;
+  // The same of the drag let go before this one, for the springs' way home, whose steps belong to no drag.
+  stoodBefore: StandingGaps | null = null;
   quietBack = 0; // the furthest closing as usual had turned a joint where closing the loops again was put back (see closeQuietly)
   quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
@@ -1089,7 +1094,7 @@ export class Kinematics {
   // (see Collisions.obstacles). Only a test against something outside the model needs it: the parts of the
   // model meet each other there as anywhere, and the ground is as high. To be read at each question, never kept.
   movedBy: Vector3 | null = null;
-  private closingStands: Set<number> | null = null; // while a drag's step closes the loops: the joints that stood open before the drag and still stand (see standingGap)
+  private closingStands: StandingGaps | null = null; // while a step closes the loops: the joints that stood open before the drag and still stand (see standingGap)
   private closingQuietly = false; // the loops are closed again with the bodies a step left still held (see closeQuietly)
   private closingStill: number[] = []; // least motion: the bodies a step left still, kept so as the loops close (see advance)
   private closingFollowers = new Set<number>(); // resting bodies whose support moves in the step: they follow it as the loops close (see advance)
@@ -4934,7 +4939,9 @@ export class Kinematics {
     // of the same control (see lastFreeChoice).
     if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
     this.noteSteeringHome();
+    const stood = this.drag.standing ?? this.drag.stoodBefore;
     this.drag = new Drag();
+    this.drag.stoodBefore = stood;
     this.syncHeldColumns();
   }
 
@@ -6020,35 +6027,45 @@ export class Kinematics {
   // before the drag, while the drag leaves it where it is on the frame. A drag may leave its own linkage a hair
   // open, where that nearly locks (the 8880 Super Car's rear arm p113, 0.0003 LDU). Dragging a front arm next,
   // whose loops the rear arm has no part in, closing shut that gap as well, which only the rear arm's moving can
-  // do: by 0.7 LDU, and its half shaft by 1.6. Measured from before the drag, not from each step, so that what
+  // do: by 0.7 LDU, and its half shaft by 1.6. Or it leaves it open on play: the 42124 Off-Road Buggy's steering, over
+  // to one side, stands up to 0.8 LDU open. The first step of its drive closed that, which turned the steering back by
+  // 0.2 rad; that is no way for parts the step was to leave still, so the step was refused, however small, and Play
+  // stopped, "it's jammed" (pushing the front springs: "no push of these parts moves anything"). And the springs, on
+  // their way home after a push, put the steering straight. Measured from before the drag, not from each step, so that what
   // closing leaves doesn't add up; and a drag that moves the joint closes it as any other. Which stand is
   // settled where the step left them, for the whole closing: so near its lock, the first round's rounding alone
   // moved an arm by 0.001 LDU and more, and the next round, taking it for moved, closed its gap by 0.3.
   standingGap(index: number): { gap: Vector3; twist: Vector3 } | null {
-    const stood = this.closingStands?.has(index) ? this.drag.standing?.get(index) : undefined;
+    const stood = this.closingStands?.get(index);
     if (!stood) return null;
     const turned = (v: Vector3) => v.clone().applyMatrix4(new Matrix4().extractRotation(this.poses[0]));
     return { gap: turned(stood.gap), twist: turned(stood.twist) };
   }
 
-  // The joints that stood open before the drag and are still where they stood (see standingGap).
-  private stillStanding(): Set<number> {
-    return new Set([...(this.drag.standing ?? [])].filter(([j, stood]) => this.axisOnFrame(j).every((p, i) => p.distanceTo(stood.at[i]) <= STANDING_STILL)).map(([j]) => j));
+  // Those of the joints that stood open that are still where they stood (see standingGap).
+  private stillStanding(standing: StandingGaps): StandingGaps {
+    return new Map([...standing].filter(([j, stood]) => this.axisOnFrame(j).every((p, i) => p.distanceTo(stood.at[i]) <= STANDING_STILL)));
   }
 
-  // Two points of a joint's axis a stud apart, as its first body carries it, against the frame; a ball's centre.
+  // Two points of a joint's axis a stud apart, or a ball's centre, against the frame: as its first body carries it, then as
+  // its second does. Either may be the frame itself, and the other move: the 42124's steered beam slides on the
+  // frame, and by the frame's side alone its gap stood all the way back to the middle.
   private axisOnFrame(index: number): Vector3[] {
     const j = this.mech.joints[index];
-    const at = this.poses[0].clone().invert().multiply(this.poses[j.bodyA]);
-    const points = j.kind === 'ball' ? [j.from.clone()] : [j.from.clone(), j.from.clone().addScaledVector(axisOf(j.from, j.to), STUD)];
-    return points.map((p) => p.applyMatrix4(at));
+    const onFrame = this.poses[0].clone().invert();
+    const carried = (body: number, from: Vector3) => {
+      const at = onFrame.clone().multiply(this.poses[body]);
+      const points = j.kind === 'ball' ? [from.clone()] : [from.clone(), from.clone().addScaledVector(axisOf(j.from, j.to), STUD)];
+      return points.map((p) => p.applyMatrix4(at));
+    };
+    return [...carried(j.bodyA, j.from), ...carried(j.bodyB, pointOnB(j))];
   }
 
-  // The loops' joints that stand a hair open where the model is now (see standingGap): none where one stands open
-  // by more, as a drag on play leaves them. The others' gaps are then that play spread over the loops, and go as it
-  // does: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
-  private standingOpen(): Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> {
-    const open = new Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }>();
+  // The loops' joints that stand open where the model is now, within their play (see standingGap): none where this same
+  // control left them so, on play, in its last step. Its gaps are that play spread over its own loops, and go as it goes
+  // back: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
+  private standingOpen(): StandingGaps {
+    const open: StandingGaps = new Map();
     const back = new Matrix4().extractRotation(this.poses[0]).transpose();
     let most = 0;
     this.mech.joints.forEach((j, index) => {
@@ -6062,10 +6079,10 @@ export class Kinematics {
       const twist = misalignment(this, j);
       const apart = gap.length() + twist.length() * STUD;
       most = Math.max(most, apart);
-      if (apart < STANDING_LEAST || apart > DEAD_POINT_GAP) return;
+      if (apart < STANDING_LEAST || apart > Math.max(DEAD_POINT_GAP, this.loopBudgets().get(index) ?? 0)) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
-    if (most > DEAD_POINT_GAP) open.clear();
+    if (most > DEAD_POINT_GAP && this.lastStep?.played && this.lastStep.joint === this.drag.turning?.joint) open.clear();
     return open;
   }
 
@@ -11911,7 +11928,9 @@ export class Kinematics {
         let gap: number;
         try {
           const moved = this.options.loopPlay && this.closingStill.length ? this.snapshot() : null;
-          if (this.drag.turning?.joint === keep) this.closingStands = this.stillStanding();
+          // (In a step of no drag, the springs on their way home, what stood open before the drag that pressed them.)
+          const standing = this.drag.turning === null ? this.drag.stoodBefore : this.drag.turning.joint === keep ? this.drag.standing : null;
+          if (standing) this.closingStands = this.stillStanding(standing);
           gap = this.closeLoops(keep);
           if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
         } finally {
