@@ -47,9 +47,10 @@ export function playSpeed(rates: number[], slides: number[]): number {
 
 // How far a control may go one way and still be taken not to go that way, in radians (LDU for a slide), where it
 // goes at least PLAY_SHARE times as far the other way: it is built at that end of its travel, and what is left is
-// the play between its parts. The check finds an end to the least step (gate 764), and the 42078's container doors,
+// the play between its parts. The check finds an end to the least step (join 764), and the 42078's container doors,
 // built shut, go 0.02 further in: worked that way too, a door stood there as the next row put its lock bar home, the
-// bar then stood in the trailer, and no row could move.
+// bar then stood in the trailer, and no row could move. Of the 78 controls that had one way until then and lost it so,
+// 73 go 0.01 to 0.03 the other way, some a ninth as far as their own; from 0.04 on, most went both ways before too.
 const PLAY = 0.03;
 const PLAY_SHARE = 4;
 

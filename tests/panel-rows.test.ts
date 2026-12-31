@@ -265,8 +265,13 @@ describe('the Mechanisms panel rows', () => {
     const record: SetRecord = read('data/sets/42078-1.json');
     const doors = record.curated.functions.findIndex((fn) => partOf([fn.control].flat()[0]!) === 2631);
     record.generated!.functions![doors].turned = [[0.02, -0.22], [0.22, -0.02]];
-    const row = [...panelsOf('42078-1', record, viewerOf('42078-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === doors + 1)!;
-    expect(row.controls!.map((c) => [c.part, c.way, ...c.reach])).toEqual([[2631, -1, -0.22, 0], [2665, 1, 0, 0.22]]);
+    const row = () => [...panelsOf('42078-1', record, viewerOf('42078-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === doors + 1)!;
+    expect(row().way).toBe(-1);
+    expect(row().controls!.map((c) => [c.part, c.way, ...c.reach])).toEqual([[2631, -1, -0.22, 0], [2665, 1, 0, 0.22]]);
+    // Doors that did go both ways would have no one way.
+    record.generated!.functions![doors].turned = [[0.1, -0.22], [0.22, -0.1]];
+    expect(row().way).toBeUndefined();
+    expect(row().controls!.map((c) => [c.part, c.way, ...c.reach])).toEqual([[2631, undefined, -0.22, 0.1], [2665, undefined, -0.1, 0.22]]);
   });
 
   it('makes the modules the page loads: an index of models and a small module for each set', async () => {
