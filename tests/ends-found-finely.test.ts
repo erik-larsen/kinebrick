@@ -131,7 +131,8 @@ describe("a push's step refused", () => {
 
   // Play's frames have a few milliseconds each, and a first arrival at an end up to ten tries (see Arrival).
   it('comes to the same end closed on over many frames as in one', () => {
-    for (const stop of [0.01, 0.3, 0.77]) {
+    // (`hint`: none, where it ended before, and one that is wrong now.)
+    for (const [stop, hint] of [0.01, 0.3, 0.77].flatMap((x) => [undefined, Math.floor(x / LEAST_SLIDE_STEP) * LEAST_SLIDE_STEP, 0.5].map((h) => [x, h] as const))) {
       const close = (each: number) => {
         const kin = new Kinematics(lever());
         let far = 0;
@@ -139,9 +140,9 @@ describe("a push's step refused", () => {
         const closing: Arrival = { at: null, more: () => true };
         for (let frames = 1; frames < 20; frames++) {
           let tries = 0;
-          closing.more = () => tries++ < each;
+          closing.more = () => ++tries < each;
           let asked = 0;
-          const { how, went } = pushAsFarAs(kin, 1, new Vector3(20, 0, 0), new Vector3(0, 1, 0), 1, () => (asked++, Math.abs(kin.jointAngles[0]) * 20 <= stop), undefined, closing);
+          const { how, went } = pushAsFarAs(kin, 1, new Vector3(20, 0, 0), new Vector3(0, 1, 0), 1, () => (asked++, Math.abs(kin.jointAngles[0]) * 20 <= stop), hint, closing);
           far += went;
           most = Math.max(most, asked);
           if (how === 'blocked') return { far, angle: kin.jointAngles[0], frames, most };
@@ -152,7 +153,7 @@ describe("a push's step refused", () => {
       const whole = close(Infinity);
       const spread = close(1);
       expect(whole.frames).toBe(1);
-      expect(spread.frames).toBeGreaterThan(4);
+      expect(spread.frames).toBeGreaterThanOrEqual(hint === undefined ? 5 : 2);
       expect(spread.most).toBeLessThanOrEqual(2);
       expect(spread.far).toBeCloseTo(whole.far, 9);
       expect(spread.angle).toBeCloseTo(whole.angle, 9);

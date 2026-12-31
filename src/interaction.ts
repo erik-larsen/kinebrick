@@ -2731,17 +2731,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
-    // Its first arrival at an end is closed on over as many frames as that takes, at least one try in each (see Arrival).
+    // Its first arrival at an end takes as many frames as its tries need, at least one try in each (see Arrival).
     if (motorHeldIn !== s.kin) push.closing = null;
-    let tried = !push.closing;
-    const closing: Arrival = {
-      at: push.closing ?? null,
-      more: () => {
-        const goesOn = !tried || performance.now() - started < PUSH_FRAME_BUDGET;
-        tried = true;
-        return goesOn;
-      },
-    };
+    const closing: Arrival = { at: push.closing ?? null, more: () => performance.now() - started < PUSH_FRAME_BUDGET };
     for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
