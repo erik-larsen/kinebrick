@@ -23,6 +23,16 @@ export interface Aside {
 
 export const NONE_ASIDE: Aside = { turns: new Map(), dragged: -1, way: [] };
 
+// The parts that gave way in this drag, as its joint `dragged` turned `way` (1, -1), by their joints: each rests on what it
+// met. `held`: the joints the free-parts rule held when that was found (see Drag.heldJoints). Replaced, never changed.
+export interface Rested {
+  drag: object;
+  dragged: number;
+  way: number;
+  held: Set<number>;
+  joints: Set<number>;
+}
+
 // The way kept is this long at most: a motor that turns on and on has no way back.
 const LONGEST = 2000;
 
@@ -39,7 +49,13 @@ const LONGEST = 2000;
 //   on its other side, and coming back the drag would push it round the wrong way (the 8848's lever,
 //   0.76 rad out when the drag was back where it began).
 //
-// Nothing gives way with `gives` false: a turn first tries what it had before this rule, the holds of
+// - A part that gave way rests on what it met: a step on, it is carried along at the angle where it stood, and nothing else is
+//   asked where that is clear. The solver holds a part that hangs level, so each step turned it into what it rests on again,
+//   and each time the holds were asked whether they are in the way, in vain, with up to 1.5 radians of the drag taken again
+//   (the 8275's blade, up to 42 frames of 110 to 200 ms). Forgotten where the drag turns round, and asked once more
+//   where other joints are held than when it came to rest.
+//
+// Else nothing gives way with `gives` false: a turn first tries what it had before this rule, the holds of
 // free parts let go (see turnJointGivingWay), so that a part only held too fast is not pushed aside (the
 // 956's gear lever, met by its own engine where it was held on the shaft it hangs on).
 //
@@ -47,9 +63,13 @@ const LONGEST = 2000;
 export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number, gives = true, own = dragged): boolean {
   if (!kin.hangingParts().size) return allowed();
   const at = kin.jointAngles[dragged] ?? 0;
+  const way = Math.sign(at - from);
+  if (kin.rested && (kin.rested.drag !== kin.drag || kin.rested.dragged !== dragged || (way !== 0 && way !== kin.rested.way))) kin.rested = null;
   if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
-  const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, own);
+  let gave: number[] | null = null;
+  const stands = allowed() ? comeBack(kin, allowed) : (gave = gives ? giveWay(kin, allowed, own) : atRest(kin, allowed, own)) !== null;
   if (stands) {
+    if (gives && gave && way !== 0) kin.rested = { drag: kin.drag, dragged, way, held: new Set(kin.drag.heldJoints), joints: new Set([...(sameHeld(kin) ? kin.rested!.joints : []), ...gave]) };
     // What has weight is brought down by that (Kinematics.weightStep), so it isn't kept as standing aside: both would bring it back.
     if (kin.weights.size) kin.aside = { ...kin.aside, turns: new Map([...kin.aside.turns].filter(([joint]) => ![...kin.weightBodies()].some((b) => kin.hangingParts().get(b) === joint))) };
     note(kin, dragged, from, at);
@@ -184,41 +204,54 @@ const TOGETHER = 4;
 
 // The step met something: if either part of it only hangs, that part is turned the least that clears it:
 // carried along at the angle it had before the step, or else aside, the way it stands aside already
-// first. Where that brings up a contact of another part that only hangs, that one gives way too. False,
-// and nothing turned, if that can't be. `own`: see mayStand; `gave`: the joints that gave way in this step already.
-function giveWay(kin: Kinematics, allowed: () => boolean, own: number, gave: number[] = []): boolean {
+// first. Where that brings up a contact of another part that only hangs, that one gives way too. The joints that gave way;
+// null, and nothing turned, if that can't be. `own`: see mayStand; `rested`: only these, and only carried along (see atRest);
+// `gave`: the joints that gave way in this step already.
+function giveWay(kin: Kinematics, allowed: () => boolean, own: number, rested: Set<number> | null = null, gave: number[] = []): number[] | null {
   const met = kin.met?.();
-  if (!met || gave.length === TOGETHER) return false;
+  if (!met || gave.length === TOGETHER) return null;
   // A pawl on a pin wheel's lobe is what steps the wheel (see pawlStrike in steps.ts): the pull ends there.
-  if (met.some((part) => (kin.mech.pinWheels ?? []).some((w) => w.lobeBodies.includes(kin.mech.bodyOf[part])))) return false;
+  if (met.some((part) => (kin.mech.pinWheels ?? []).some((w) => w.lobeBodies.includes(kin.mech.bodyOf[part])))) return null;
   const was = kin.aside.turns;
   // (A part that meets the ground is given twice, and searched for once: the 8859's cultivator, three tines deep, asked 532
   // times where 114 tell the same, twice as its lever met its stop, and the page stood for a quarter of a second.)
   for (const part of new Set(met)) {
     const body = kin.mech.bodyOf[part];
     const joint = kin.hangingParts().get(body);
-    if (joint === undefined || joint === own || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
+    if (joint === undefined || (rested && !rested.has(joint)) || joint === own || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
     const already = was.get(joint) ?? 0;
     const first = already < 0 ? -1 : 1;
     const tries = [];
     const carried = kin.stood ? kin.stood[joint] - kin.jointAngles[joint] : 0;
     if (Math.abs(carried) > 1e-12 && Math.abs(carried) < MOST) tries.push(carried);
-    for (const turn of TURNS) tries.push(first * turn, -first * turn);
+    if (!rested) for (const turn of TURNS) tries.push(first * turn, -first * turn);
     let next = true; // whether another contact may still be gone on to: once, or the tries multiply
     for (const turn of tries) {
       setAside(kin, new Map(was).set(joint, already + turn));
       if (allowed()) {
         kin.stopsGivenWay++;
-        return true;
+        return [...gave, joint];
       }
       const other = kin.met?.();
       if (!next || !other || other.some((p) => kin.mech.bodyOf[p] === body)) continue;
       next = false;
-      if (giveWay(kin, allowed, own, [...gave, joint])) return true;
+      const all = giveWay(kin, allowed, own, rested, [...gave, joint]);
+      if (all) return all;
     }
     setAside(kin, was);
   }
-  return false;
+  return null;
+}
+
+// The parts at rest (see mayStand) carried along where they are what is met.
+function atRest(kin: Kinematics, allowed: () => boolean, own: number): number[] | null {
+  return sameHeld(kin) ? giveWay(kin, allowed, own, kin.rested!.joints) : null;
+}
+
+// Whether there are parts at rest, and the joints held are those that were held when they came to rest.
+function sameHeld(kin: Kinematics): boolean {
+  const [then, now] = [kin.rested?.held, kin.drag.heldJoints];
+  return !!then && then.size === now.size && [...now].every((j) => then.has(j));
 }
 
 // Adds where the parts stand now to the way they came, begun at the place before the first gave way.
