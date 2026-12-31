@@ -1004,7 +1004,11 @@ export function turnsFromHere() {
 // for good there (stuck both ways), no longer running. Either is an end, and the motor is paused
 // at it (window.sweepEnded): watched for `asked` alone, the 42109's function 3 ran to its end,
 // turned back, and was paused at `asked` on the other side, the reading of the wrong travel.
-export function watchMotor({ asked }: { asked: number }) {
+// `stands`: a motor whose output came no further, in this many of its turns, than it had been is at an end too, whatever
+// the viewer says of it. window.sweepFurthest is how far the output came at the most (radians). Counted in turns and
+// not by a clock: a slower machine makes fewer of them in a second (the 42113's motor came 265 degrees on the main
+// machine in 10 s, 191 on a runner).
+export function watchMotor({ asked, stands = Infinity }: { asked: number; stands?: number }) {
   const w = window as any;
   const k = w.kinebrick;
   const { onMoved, onMotorChanged } = k.setup;
@@ -1021,16 +1025,26 @@ export function watchMotor({ asked }: { asked: number }) {
     if (part >= 0) w.sweepOutput = part;
     return Math.abs(w.sweepTurned(w.sweepOutput) ?? 0);
   };
+  w.sweepFurthest = 0;
+  let still = 0;
+  let ran = false;
   k.setup.onMoved = () => {
     onMoved();
-    if (turned() >= asked) k.interaction.pauseMotor(true);
+    const now = turned();
+    still = now > w.sweepFurthest + 1e-4 ? 0 : still + 1;
+    w.sweepFurthest = Math.max(w.sweepFurthest, now);
+    if (still >= stands) w.sweepEnded = true;
+    if (now >= asked || w.sweepEnded) k.interaction.pauseMotor(true);
   };
   k.setup.onMotorChanged = () => {
     onMotorChanged();
-    // Not the motor's start (nothing turned yet), nor the pause above.
-    if (w.sweepEnded || k.interaction.motorPaused() || turned() === 0) return;
+    const running = k.interaction.motorRunning();
+    ran ||= running;
+    // Not the motor's start (nothing turned yet), nor the pause above. One that ran and stopped without a turn is at an
+    // end, too: jammed.
+    if (w.sweepEnded || k.interaction.motorPaused() || (turned() === 0 && (running || !ran))) return;
     w.sweepEnded = true;
-    if (k.interaction.motorRunning()) k.interaction.pauseMotor(true);
+    if (running) k.interaction.pauseMotor(true);
   };
 }
 

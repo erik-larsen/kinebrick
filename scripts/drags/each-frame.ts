@@ -9,8 +9,9 @@
 //   watch(pairs): from the start of the next motor (or air, or spring) on, at each frame drawn, how far each
 //     part of `pairs` is from where it stood at that start, against the other part of its pair (the
 //     frame of the model if -1). Where every part stood is kept in window.placesAtStart.
+//   begin(): starts now, for a motor started otherwise than by the page's own Play (the sweep's Ctrl-click).
 //   stop(): no more; gives for each pair the largest figure (LDU or degrees, as motionOf in drag.ts) and in
-//     how many frames it was 1 or more; null if no motor started.
+//     how many frames it was 1 or more, then the largest of each (LDU, degrees); null if no motor started.
 // `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
 //   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
 // `watch(pairs, controls, pushed)`: where each pushed control turns back too, for ends() to give at any time, after
@@ -104,7 +105,9 @@ export const EACH_FRAME = `(() => {
       const turn = before.clone().invert().multiply(against(at, part, ref)).elements;
       const degrees = (Math.acos(Math.max(-1, Math.min(1, (turn[0] + turn[5] + turn[10] - 1) / 2))) * 180) / Math.PI;
       const [now, kept] = [at.get(part).elements, at.get(ref).clone().multiply(before).elements];
-      const went = Math.max(degrees, Math.hypot(now[12] - kept[12], now[13] - kept[13], now[14] - kept[14]));
+      const ldu = Math.hypot(now[12] - kept[12], now[13] - kept[13], now[14] - kept[14]);
+      const went = Math.max(degrees, ldu);
+      [watched[i].ldu, watched[i].degrees] = [Math.max(watched[i].ldu, ldu), Math.max(watched[i].degrees, degrees)];
       watched[i].most = Math.max(watched[i].most, went);
       if (went >= 1) watched[i].frames++;
     });
@@ -117,7 +120,7 @@ export const EACH_FRAME = `(() => {
     pairs = pairs.map(([part, ref]) => [part, ref === frame && k.mech.bodyOf[ref] !== 0 ? first : ref]);
     w.placesAtStart = k.matrices();
     const at = places(w.placesAtStart);
-    watched = pairs.map(([part, ref]) => ({ before: against(at, part, ref), most: 0, frames: 0 }));
+    watched = pairs.map(([part, ref]) => ({ before: against(at, part, ref), most: 0, ldu: 0, degrees: 0, frames: 0 }));
     lookAtTurns();
     w.kbFrames.onFrame = look;
   };
@@ -137,9 +140,10 @@ export const EACH_FRAME = `(() => {
       pairs = list.map(([part, ref]) => [part, ref < 0 ? frame : ref]);
       [waiting, watched, reading, w.placesAtStart, w.kbFrames.onFrame] = [true, null, null, null, null];
     },
+    begin: started,
     stop: () => {
       if (watched) look();
-      const out = watched && watched.map((x) => [x.most, x.frames]);
+      const out = watched && watched.map((x) => [x.most, x.frames, x.ldu, x.degrees]);
       [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtEnds : null];
       return out;
     },

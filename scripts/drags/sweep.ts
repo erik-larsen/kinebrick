@@ -10,8 +10,9 @@
 //      stay, and the time per solver step (the turn's time over its steps of MAX_STEP).
 //   B, the hand: the pointer aimed at the control (reach, aim), pressed (with Shift first where the
 //      check freed pins) and pushed four ways, as 42082-fn9.ts does; a motor Ctrl-clicked and left
-//      running, as 8110-crane.ts does. Recorded: whether the control could be seen and taken, and
-//      which listed parts then moved.
+//      running, as 8110-crane.ts does, until it has turned as far as the check's record or is at an
+//      end. Recorded: whether the control could be seen and taken, and which listed parts then moved
+//      (with a motor: the furthest that each came while it ran).
 // The verdict per function: shown (A moves every listed part, in some way of some control, and none
 // listed to stay; and B moves a listed part), else not shown, with which of A or B failed and how.
 // No threshold for slow: the ms per step is reported beside it.
@@ -90,12 +91,13 @@ import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
+import { EACH_FRAME } from './each-frame.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
 const MAX_STEP = 0.035; // radians: the solver's largest turn step (MAX_TURN_STEP in kinematics.ts)
 const MOTOR_MOST_MS = 60_000;
-const B_MOTOR_MS = 10_000; // the most part B leaves a motor running (see isMotor below)
+const MOTOR_STANDS = 60; // turns of a motor in which its output came no further: it stands at an end (see watchMotor)
 // The roll (see rollMeasure): pixels, in ms, and the most it waits for the viewer to catch up.
 const ROLL_PX = 200;
 const ROLL_MS = 2000;
@@ -1157,32 +1159,41 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         note(m.ref, r.ldu, r.degrees);
       }
     };
+    let motorGuard = false;
     if (isMotor) {
       const before = await v.where(watch);
+      // Left running until its output has turned as far as the check turned this control (as part A's runMotor runs it),
+      // or is at an end: the motor turned back or stopped there, or it came no further. The clock is a last guard only,
+      // and the record says where it ended the run (motorGuard). It decided the run before, after 10 s: the 42113's motor
+      // came 265 degrees on the main machine then, and 191 on a runner, where a part of its function 5 had not moved yet.
+      const askedB = Math.max(...(g.turned?.[controls.indexOf(ref)] ?? [1.5]).map((x: number) => Math.abs(x))) || 1.5;
+      const listedParts = [...moves, ...stays];
       await v.page.evaluate(turnsFromHere);
+      await v.page.evaluate(watchMotor, { asked: askedB, stands: MOTOR_STANDS });
+      // How far each listed part goes at the most, in any frame: one that swings may be back by the end of the run.
+      await v.page.evaluate(EACH_FRAME);
+      await v.page.evaluate(`window.kbEach.watch(${JSON.stringify(listedParts.map((m) => [m.part, m.against]))}); window.kbEach.begin()`);
       await v.page.keyboard.down('Control');
       // The motor's run is the frame window, from the Ctrl-click to the pause.
       await v.framesOpen();
       await v.page.mouse.down();
       await v.page.mouse.up();
       await v.page.keyboard.up('Control');
-      // Left running until its output has turned as far as the check turned this control (as part
-      // A's runMotor runs it), or B_MOTOR_MS has gone: it ran 10 s whatever it turned.
+      const over = 'window.sweepEnded || window.kinebrick.interaction.motorPaused()';
+      motorGuard = !(await v.page.waitForFunction(over, null, { timeout: MOTOR_MOST_MS }).then(() => true, () => false));
       // The motor's output, as part A's runMotor measures it: its body never moves, but the part
       // it drives turns on its joint (the 42113's motor, which read 0 so).
-      const outputNow = (pause: boolean) => v.page.evaluate((pause) => {
-        const k = (window as any).kinebrick;
-        const turned = Math.abs((window as any).sweepTurned(k.interaction.motorPart()) ?? 0);
-        if (pause) k.interaction.pauseMotor(true);
-        return turned;
-      }, pause);
-      const askedB = Math.max(...(g.turned?.[controls.indexOf(ref)] ?? [1.5]).map((x: number) => Math.abs(x))) || 1.5;
-      const tMotor = Date.now();
-      while (Date.now() - tMotor < B_MOTOR_MS && (await outputNow(false)) < askedB) await v.page.waitForTimeout(SETTLE_POLL);
-      const output = ((await outputNow(true)) * 180) / Math.PI;
+      const output = await v.page.evaluate(() => {
+        const w = window as any;
+        w.kinebrick.interaction.pauseMotor(true);
+        w.sweepUnwatch();
+        return w.sweepFurthest as number;
+      });
       await v.framesClose();
       await measure(before);
-      note(ref, 0, output);
+      const furthest = (await v.page.evaluate('window.kbEach.stop()')) as [number, number, number, number][] | null;
+      furthest?.forEach(([, , ldu, degrees], i) => note(listedParts[i].ref, ldu, degrees));
+      note(ref, 0, (output * 180) / Math.PI);
     } else {
       // Where Shift would free no pins and the check freed some for this control, no Shift: a press
       // that finds none asks the part to slide on its axle, and the drag then pulled the 42078's
@@ -1320,7 +1331,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // Drawn from close by, where few people look from: the figures say so, here and as the function's.
     const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
     const letGo = letGoFigures(windows);
-    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
+    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(motorGuard ? { motorGuard: `still turning after ${MOTOR_MOST_MS / 1000} s` } : {}), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000;
     await v.close();
   }

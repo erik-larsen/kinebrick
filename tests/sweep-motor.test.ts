@@ -104,6 +104,29 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     expect((globalThis as any).window.sweepEnded).toBe(false);
   });
 
+  it('ends a motor whose output comes no further, after so many of its turns, and keeps how far it came', () => {
+    const { page, run } = viewer();
+    watchMotor({ asked: 0.41, stands: 5 });
+    run([0.1, 0.2, 0.2, 0.2, 0.2, 0.3, ...Array.from({ length: 9 }, () => 0.3)]);
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+    expect(page.frames).toBe(11); // three turns without a gain do not end it, five do
+    expect((globalThis as any).window.sweepFurthest).toBe(0.3);
+  });
+
+  it('ends a motor that stops for good without a turn, jammed', () => {
+    const { page, k } = viewer();
+    watchMotor({ asked: 0.41 });
+    page.running = false;
+    k.setup.onMotorChanged(); // not started yet
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+    page.running = true;
+    k.setup.onMotorChanged();
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+    page.running = false;
+    k.setup.onMotorChanged();
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+  });
+
   it('does not take its start, or its own pause, for an end', () => {
     const { page, k, run } = viewer();
     watchMotor({ asked: 0.4 });

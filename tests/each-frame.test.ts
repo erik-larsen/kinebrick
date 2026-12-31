@@ -56,6 +56,26 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect(w.kbFrames.onFrame).toBe(null);
   });
 
+  it('begins at once where it is asked to, and keeps the furthest in LDU and in degrees apart', () => {
+    const { w, pose, frame } = page();
+    w.kbEach.watch([[1, -1]]);
+    w.kbEach.begin();
+    const before = w.placesAtStart.map((m: Matrix4) => m.toArray());
+    let furthest = { ldu: 0, degrees: 0 };
+    for (const degrees of [2, 7, -4, 0]) {
+      pose(1, turned(degrees));
+      frame();
+      const now = w.kinebrick.matrices().map((m: Matrix4) => m.toArray());
+      const at = motionOf(before[0], before[1], now[0], now[1]);
+      furthest = { ldu: Math.max(furthest.ldu, at.ldu), degrees: Math.max(furthest.degrees, at.degrees) };
+    }
+    const [[most, , ldu, degrees]] = w.kbEach.stop();
+    expect(degrees).toBeCloseTo(7, 6);
+    expect(degrees).toBeCloseTo(furthest.degrees, 6);
+    expect(ldu).toBeCloseTo(furthest.ldu, 6);
+    expect(most).toBe(Math.max(ldu, degrees));
+  });
+
   it('measures against the part named, and on through a new reading of the mechanism', () => {
     const { w, pose, readAgain, frame } = page();
     w.kbEach.watch([[1, 2], [1, -1]]);
