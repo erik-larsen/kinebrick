@@ -298,7 +298,9 @@ export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Goin
 // stuck on the way home, and said that it was jammed; at 15 turns a minute within seconds. Told by the joint's motion at the
 // step's end, which the next step asks for in any case: where that is another than the one it went by, the step is taken
 // half as long again, past the crossing. Where that ends on another motion too, the way itself has changed, and the step
-// stays as it was.
+// stays as it was. No stop is jumped by it: the shorter step's end may stand, so the longer one goes on by half a step from a
+// place that was tested, and is tested at its own end; refused there, it closes on the stop as any step does (see
+// pushAsFarAs), and the push ends at it.
 function pushPastCrossing(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number) {
   const by = going.motion;
   const [before, dir] = [kin.snapshot(), going.dir.clone()];
@@ -313,7 +315,7 @@ function pushPastCrossing(kin: Kinematics, body: number, grab: Vector3, going: G
   kin.restore(before);
   going.dir.copy(dir);
   const longer = pushAsFarAs(kin, body, grab, going.dir, 1.5 * step, allowed);
-  if (longer.how === 'moved' && same()) return longer;
+  if (longer.went > 0 && same()) return longer;
   kin.restore(there);
   going.dir.copy(turned);
   return pushed;

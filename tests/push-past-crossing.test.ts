@@ -22,7 +22,7 @@ async function pushed(file: string, part: number, freed: number[] = []) {
   holdForPush(kin, body, grab, true);
   const going: Going = { dir };
   const angle = () => kin.jointAngles[kin.parentLink(body)!.joint];
-  const push = (step: number) => pushOn(kin, body, grab, going, step, () => kin.atLimit() === null);
+  const push = (step: number, stands = () => true) => pushOn(kin, body, grab, going, step, () => kin.atLimit() === null && stands());
   return { kin, going, angle, push };
 }
 
@@ -48,6 +48,37 @@ describe('a push goes on wherever its steps end', () => {
       expect(steps).toEqual(['moved', 'moved', 'moved']);
       expect(way * angle()).toBeLessThan(-0.015);
       expect(kin.loopOpening().most).toBeLessThan(1e-6);
+    }
+  }, 120_000);
+
+  // A stop just past it holds: the longer step that gets past the crossing is tested as any other.
+  it.skipIf(!existsSync(CHARGER))('but not past a stop that lies just beyond (the 42111)', async () => {
+    const { kin, going, angle, push } = await pushed(CHARGER, 0, [93, 96]);
+    for (let i = 0; i < 4; i++) push(0.25);
+    const way = Math.sign(angle());
+    going.dir.negate();
+    going.motion = undefined;
+    for (let i = 0; i < 3; i++) push(0.25);
+    const [there, dir] = [kin.snapshot(), going.dir.clone()];
+    const from = angle();
+    push(0.05);
+    const whole = (0.05 * from) / (from - angle());
+    for (const stop of [0.0002, 0.001, 0.004, 0.01]) {
+      const stands = () => way * angle() > -stop;
+      for (let k = -10; k <= 10; k++) {
+        kin.restore(there);
+        going.dir.copy(dir);
+        going.motion = undefined;
+        push(whole + Math.sign(k) * 0.1 * 2.5 ** (Math.abs(k) - 10), stands);
+        for (let i = 0; i < 3 && push(0.25, stands).how === 'moved'; i++);
+        expect(way * angle()).toBeGreaterThan(-stop); // never past it
+        expect(way * angle()).toBeLessThan(-stop + 0.0015); // and up to it
+        // And home again.
+        going.dir.negate();
+        going.motion = undefined;
+        for (let i = 0; i < 3; i++) expect(push(0.25, stands).how).toBe('moved');
+        expect(way * angle()).toBeGreaterThan(0.02);
+      }
     }
   }, 120_000);
 
