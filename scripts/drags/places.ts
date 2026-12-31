@@ -170,6 +170,18 @@ export const turnedHome = '[...(window.kinebrick.turnedHome ?? [])]';
 export const lists = (row: Pick<PanelRow, 'control' | 'moves' | 'controls'>, part: number) =>
   row.control === part || row.moves.some(([p]) => p === part) || !!row.controls?.some((c) => c.part === part || c.shows.some(([p]) => p === part));
 
+// The parts that must stand where the earlier row of a switch left them: up to four of those it lists to move, its
+// control, what a first step of either row sets and what the new row lists left out. After an air row too: Play on
+// another row turns its valve's lever home before that row's motor starts (noteLever in src/row-settings.ts), so the
+// next row's pump no longer works its cylinder. They are measured from that moment, and the switch is made while a
+// cylinder is going (see switchTo and airWorks in switch.ts). Until 31 December 2026 air rows were left out here, for
+// the 8851's stick, which went on moving after its valve's row: that was the fault itself.
+type Shown = Pick<PanelRow, 'control' | 'moves' | 'controls' | 'first'>;
+export const leftStanding = (from: Shown, to: Shown): Seen[] => {
+  const set = (row: Shown, part: number) => (row.first ?? []).some((f) => f.control === part);
+  return from.moves.filter(([p]) => p !== from.control && !set(from, p) && !set(to, p) && !lists(to, p)).slice(0, 4);
+};
+
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved
 // may be reached through that part (see Kinematics.parentLink), and has then not left its place on the frame.
