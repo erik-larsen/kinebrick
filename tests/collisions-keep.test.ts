@@ -157,6 +157,16 @@ describe("a control at its stop, as the mechanism is read afresh where it stands
     c.watch([0, 1], new Set(), stop, undefined, null, new Set());
     expect(c.check(into)).toEqual([0, 1]);
   });
+  it('also where the two lie flush, as the stop lets them; but not where they stand in each other', () => {
+    // 0.0005 LDU into each other: clear to the check, which goes by 0.001.
+    for (const [x, stopped] of [[15.5005, true], [15.502, false]] as const) {
+      const c = make();
+      const there = [at(x), at(35)];
+      expect(c.check(there)).toEqual(stopped ? null : [0, 1]);
+      c.watch([0, 1], new Set(), there, undefined, null, new Set());
+      expect(c.check(into)).toEqual(stopped ? [0, 1] : null);
+    }
+  });
   it('but not by a part the shift slid, nor one it was on a body with, joined to or already in', () => {
     const slid = make();
     slid.watch([0, 1], new Set(), stop, undefined, null, new Set([1]));
