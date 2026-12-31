@@ -149,6 +149,18 @@ describe("the gate's report", () => {
     expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
   });
 
+  it('names the plays that stood still for a second or more, and holds them against no set', () => {
+    const r = records({
+      'sets/6-1.json': set('6-1', [works, works]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: fps(60), waits: [{ play: 'first', s: [1.4, 0.3, 1] }, { play: 'second', s: [0.9] }] }, { function: 2, verdict: 'plays', load: 3, fps: fps(60) }] },
+      'menu/6-1.json': menu('6-1'),
+    });
+    const lines = framesSection(r, then);
+    expect(under(lines, 'Plays that stood still for 1 s or more, their page live, while the mechanism was read afresh (held against no set)')).toEqual(['6-1 fn 1, first play: 1.4 and 1 s']);
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+  });
+
   it('has such a row played again only where it decides green', () => {
     const section = (second: object, more: Record<string, unknown>, first = fps(60)) => playSection(records({
       'sets/6-1.json': set('6-1', [works, second]),

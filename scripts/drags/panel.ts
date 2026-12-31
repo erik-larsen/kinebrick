@@ -73,6 +73,7 @@ import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts'
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
+import type { Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { progress } from '../progress.ts';
 
@@ -182,7 +183,8 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `rounds`: a pushed row's rounds (see push-rounds.ts): where each control turned back, in radians, against how far
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
-type RunResult = { rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+// `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
+type RunResult = { waits?: number[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 
@@ -228,6 +230,15 @@ async function playRounds(v: Viewer, i: number, first: number, pushed: PushedCon
     why: played.map((c) => whyRoundsFail(c, endsOf(c))).find((why) => why) ?? null,
   };
 }
+
+// How long the row last played has waited each time for a reading (see shiftReads in main.ts), in seconds: a page that
+// waits stays live, so its frames do not show it.
+const waitsOf = async (v: Viewer): Promise<number[]> => {
+  const { waited, waiting } = (await timed(v.page.evaluate('window.kinebrick.shiftWaits()'))) as { waited: number[]; waiting: number };
+  return [...waited, ...(waiting ? [waiting] : [])].map((ms) => Math.round(ms / 100) / 10);
+};
+// The plays of a row that waited so, for its record: which play, and each wait.
+const waitsIn = (runs: RunResult[]): Waited[] => runs.flatMap((r, k) => (r.waits?.length ? [{ play: r.after !== undefined ? `after fn ${r.after}` : k === 0 ? 'first' : 'second', s: r.waits }] : []));
 
 // `before`: a row played first for a moment, with no Reset between (decision 716: Play on another
 // row puts back what a stage 2 row set, and only that; the row is then measured from where the
@@ -334,7 +345,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
       if (more && Date.now() - started < TURNS_MS) continue;
     }
     if (!row.air) {
-      if (t + 1 >= (PLAY_S * 1000) / SAMPLE_MS) break;
+      // While it waits for a reading nothing of it moves: that time is played on top.
+      if (t + 1 >= (PLAY_S * 1000) / SAMPLE_MS && (t + 1) * SAMPLE_MS >= PLAY_S * 1000 + (await waitsOf(v)).reduce((sum, w) => sum + w * 1000, 0)) break;
       continue;
     }
     // An air row: till both its waits for the air are done, it stops, or AIR_PLAY_MS.
@@ -355,6 +367,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     c.moved = Math.max(c.moved, c.own ? own : Math.max(...c.showed));
   }
   const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
+  const waits = await waitsOf(v);
   const rounds = pushed.length ? await playRounds(v, i, row.control, pushed, started) : null;
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -395,6 +408,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
     ...(rounds ? { rounds } : {}),
+    ...(waits.length ? { waits } : {}),
     ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
@@ -414,7 +428,7 @@ const writeRecord = (set: string) => {
     date: new Date().toISOString(),
     mode: MODE,
     stalls: STALLS_NOT_JUDGED,
-    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs })),
+    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r.runs).length ? { waits: waitsIn(r.runs) } : {}), verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs })),
   };
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
@@ -530,5 +544,9 @@ const swung = results.flatMap((r) => {
   const parts = r.runs.flatMap((x) => (x.eachFrame ?? []).filter(([, most]) => most >= MOVED).map(([p, most, frames]) => `p${p} by ${most} in ${frames} frames`));
   return r.plays && parts.length ? [`  ${r.set} function ${r.n}: ${parts.join(', ')}`] : [];
 });
+// The rows that stood still for a while, their page live, as the mechanism was read afresh (see waitsOf).
+const waiting = results.flatMap((r) => waitsIn(r.runs).map(({ play, s }) => `  ${r.set} function ${r.n}, ${play} play: ${s.join(', ')} s`));
+console.log(`plays that waited for a reading of the mechanism (a report only): ${waiting.length}`);
+for (const line of waiting) console.log(line);
 console.log(`rows that play, with a part listed to stay that went ${MOVED} or more in some frame (a report only): ${swung.length}`);
 for (const line of swung) console.log(line);

@@ -6,7 +6,8 @@
 //
 // Worked out from the catches' shape alone: each step of a row turns its control as far as the list says, and Play turns
 // it there and back; the catch on the control's own body turns with it, one linked to it at the rate it has as loaded.
-// What this misses, or has not read by the time it is needed, the page reads itself, as before.
+// Not followed: a paddle, which clicks its catch's wheel on a step at a time (the 42083's function 2). For what this
+// misses, or what is not read by the time it is needed, the motor waits (see shiftReads in main.ts).
 import { Matrix4 } from 'three';
 import type { ConnectionTable } from './connections.ts';
 import { Kinematics } from './kinematics.ts';

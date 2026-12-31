@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { blockedPairs, bucketOf, framesOf, type Locomotion, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
+import { blockedPairs, bucketOf, framesOf, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -90,6 +90,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Its rows that stood still while the mechanism was read afresh, each as [function, the longest wait in seconds].
+    waits: [...new Set(longWaits(panel).map((w) => w.function))].map((n) => [n, Math.max(...longWaits(panel).filter((w) => w.function === n).flatMap((w) => w.s))]),
     // Where its frame figures were taken, as [date, commit, how many] (see figuresFrom in green.ts).
     figures: status.figures,
     // Its spring functions, by number, while they don't count towards green (see green.ts).

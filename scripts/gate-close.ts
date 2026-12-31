@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { BAR, type Blocked, blockedBy, failedOnce, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, failedOnce, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -209,6 +209,7 @@ export function framesSection(now: Records, then: Records): string[] {
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
     ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
     `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
+    ...listed(`Plays that stood still for ${LONG_WAIT} s or more, their page live, while the mechanism was read afresh (held against no set)`, [...now.panel].flatMap(([set, panel]) => longWaits(panel).map((w) => `${set} fn ${w.function}, ${w.play} play: ${w.s.join(' and ')} s`))),
   ];
 }
 

@@ -54,7 +54,7 @@ export type Swept = { functions: { function: number; msOneCall?: number; msPerSt
 // `fps`, which is the better of two plays from Reset; in records from gate 762 on.
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -152,6 +152,15 @@ export const blockedPairs = (pairs: Pairs | null): string[] =>
 // time, as the 42124's rows after its steering did in one of two runs on the same code (30 December 2026).
 export const failedOnce = (pairs: Pairs | null): string[] =>
   (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
+
+// The plays of a card row in which its motor, or a first step, waited for the mechanism to be read afresh beside the page
+// (see shiftReads in main.ts): which play, and each wait in seconds. The page stays live, so no frame figure shows it.
+export type Waited = { play: string; s: number[] };
+// A wait this long is listed at each gate and on the status page, in seconds. It is held against no set: whether it
+// counts against the bar is Erik's to say.
+export const LONG_WAIT = 1;
+export const longWaits = (panel: Played | null): { function: number; play: string; s: number[] }[] =>
+  (panel?.functions ?? []).flatMap((f) => (f.waits ?? []).map((w) => ({ function: f.function, play: w.play, s: w.s.filter((s) => s >= LONG_WAIT) })).filter((w) => w.s.length));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A

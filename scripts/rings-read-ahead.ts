@@ -94,6 +94,7 @@ export async function ringsReadAhead(set: string, file: string) {
       if (step.slide || step.place !== undefined || sliders.some((s) => s.part === step.control)) why = 'a first step slides a part or sets a ring';
       else if (!why) turn(step.control, step.by ?? 0, false);
     }
+    if (row.paddle) why = 'a paddle clicks the wheel of its catch on';
     // Only a control that can shift a ring is played: the rest take long and read nothing.
     const plays = catches0.some((c) => mech.bodyOf[c.part] === mech.bodyOf[motorRunPart(mech, row.control)] || row.moves.some(([p]) => p === c.part || p === c.ring.part));
     if (!why && !row.shift?.length && plays) {
