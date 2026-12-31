@@ -25,8 +25,12 @@ export function* turnInPieces(kin: Kinematics, joint: number, angle: number, all
     turned += went;
     if (Math.abs(angle - turned) < 1e-12) return turned;
     // A piece that fell short (it met something): the rest in one call, which goes on past it where
-    // a whole turn would (giving way, see turnJointGivingWay), or not.
-    if (Math.abs(went - piece) > 1e-12) return turned + kin.turnJoint(joint, angle - turned, allowed);
+    // a whole turn would (giving way, see turnJointGivingWay), or not. A pause before it: each try against
+    // what it met costs as much as many pieces (0.6 to 1 s on a slow machine, for a lever at its catch).
+    if (Math.abs(went - piece) > 1e-12) {
+      yield;
+      return turned + kin.turnJoint(joint, angle - turned, allowed);
+    }
     yield;
   }
 }

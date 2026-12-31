@@ -2605,7 +2605,8 @@ async function start() {
           await glide(seen, STEP_GLIDE_MS);
           return cardSet.undone === undone;
         }
-        if (performance.now() - since < FIRST_STEP_SLICE_MS) continue;
+        // While it waits for a reading (see shiftReads) it asks once a frame, and not over and over.
+        if (!shiftWait && performance.now() - since < FIRST_STEP_SLICE_MS) continue;
         await glide(seen, STEP_GLIDE_MS);
         if (cardSet.undone === undone) seen = placedNow();
         await nextFrame();
