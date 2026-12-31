@@ -1044,14 +1044,17 @@ async function start() {
   };
   // A shift's reading being made beside the page, which a motor or a first step waits for (see shiftReads): its key, and
   // since when. `shiftWaited`: how long each took since a row was last played, in ms, for the Play test.
-  let shiftWait: { key: string; since: number; motor: boolean } | null = null; // `motor`: a motor waits, not a first step
+  // `motor`: a motor waits, not a first step nor a row's start; `then`: what goes on once it is over (see pinsReads).
+  let shiftWait: { key: string; since: number; motor: boolean; then?: () => void } | null = null;
   let shiftWaited: number[] = [];
   let rowSays: (text: string | null) => void = () => {}; // the row last played, its line: null, what it said before
   const endShiftWait = () => {
     if (!shiftWait) return;
-    shiftWaited.push(performance.now() - shiftWait.since);
+    const { since, then } = shiftWait;
+    shiftWaited.push(performance.now() - since);
     shiftWait = null;
     rowSays(null);
+    then?.();
   };
   // Whether the shift that is now due must wait for its reading: asked for here, if it is neither kept nor on its way.
   // Not where the reading would ask for a slide too (see next-slide.ts), nor before the helper runs: the page reads then.
@@ -1069,6 +1072,20 @@ async function start() {
     shiftWait = { key, since: performance.now(), motor: interaction.motorRunning() };
     rowSays(SHIFT_WAITS);
     return true;
+  };
+  // The same for the pins that a row frees before it plays: where the reading that needs is asked for here or still on its
+  // way, the row starts once it is there. Read in the click's own frame, the page stood still for it: 3 to 7 s on a slow
+  // machine, in the row played first after the model opened (the 42083's function 9). Null: nothing to wait for.
+  const pinsReads = (pins: number[]): Promise<void> | null => {
+    if (!pins.length || !helperMayStart || !pinWorker || nextSlide.asksNow()) return null;
+    const { key } = readAhead(pins);
+    if (!aside.has(key)) return null;
+    endShiftWait();
+    return new Promise((resolve) => {
+      const wait = (shiftWait = { key, since: performance.now(), motor: false, then: resolve });
+      rowSays(SHIFT_WAITS);
+      setTimeout(() => shiftWait === wait && endShiftWait(), SHIFT_WAITS_MOST);
+    });
   };
   let slipReading = ''; // the key of the one a slip clutch waits for, among them
   // The readings that Play on the card's rows will need, made ahead by the helper one after another, so that
@@ -2967,17 +2984,43 @@ async function start() {
         const ask = interaction.askMotor();
         // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
         // freed first, after any first steps, as a user presses Shift on it.
+        const shiftPins = () => (row.shift ?? []).filter((pin) => !freed.has(pin));
         const shift = () => {
-          const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
+          const pins = shiftPins();
           if (pins.length) freePins(pins, row.n);
         };
-        if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
-        if (row.shift) shift();
+        // Once their reading is there, where it is still being made (see pinsReads); false where the row was stopped meanwhile.
+        const shiftSoon = async (): Promise<boolean> => {
+          await pinsReads(shiftPins());
+          if (!interaction.stillAsked(ask)) {
+            tell('');
+            return false;
+          }
+          shift();
+          return true;
+        };
+        if (steps) return later(row.shift ? steps.then((ready): unknown => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shiftSoon())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
+        const wait = pinsReads(shiftPins());
+        if (!wait) shift();
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        if (!asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part))) return go();
-        return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
+        const asks = () => asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part));
+        const freeHeld = () => pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n)));
+        if (wait) {
+          return later(wait.then((): unknown => {
+            if (!interaction.stillAsked(ask)) {
+              tell('');
+              return false;
+            }
+            shift();
+            if (!asks()) return true;
+            tell('Finding the pins that hold it…', true);
+            return freeHeld();
+          }), SHIFT_WAITS);
+        }
+        if (!asks()) return go();
+        return later(freeHeld(), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),
