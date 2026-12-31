@@ -9,7 +9,8 @@
 //       asked about
 //   { ready: true }  time to build it with every friction pin free, once, which on a big model takes
 //       seconds: the page sends it once the readings its card's rows need are made (see readRowsAhead
-//       in main.ts). A question about pins that comes first builds it then
+//       in main.ts). A question about pins that comes first builds it then. The answer is { ready: true }, so that
+//       the page sends nothing behind it that would keep a row's own reading waiting
 //   { ask: number, part: number, freed: number[], shift: true }  which pins a press with Shift
 //       frees (see pinsForShift): the answer is { ask, pins, why }
 //   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held?, worm? }  which pins to free so
@@ -119,6 +120,7 @@ function answer(message: any) {
     if (message.model.shapes) shapes.tell(message.model.shapes);
   } else if (message.ready) {
     withAllFree();
+    if (!missing.size) self.postMessage({ ready: true });
   } else if (message.rings) {
     // As for a reading: an error costs only this.
     let ringPlaces: ReturnType<typeof ringsAhead> = [];

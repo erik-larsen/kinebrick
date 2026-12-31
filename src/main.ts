@@ -895,6 +895,11 @@ async function start() {
         setTimeout(readRowsAhead, 0);
         return;
       }
+      if (e.data.ready) {
+        aside.delete(READY_ASKED);
+        setTimeout(readRowsAhead, 0);
+        return;
+      }
       if (e.data.ringPlaces) {
         aside.delete(RINGS_ASKED);
         ringPlaces = (e.data.ringPlaces as RingPlace[]).slice(0, RINGS_AHEAD);
@@ -1075,6 +1080,7 @@ async function start() {
   // the row last played, which may be waiting for one; the others once the helper is ready for questions.
   let ringPlaces: RingPlace[] | null = null; // worked out once, by the helper, of the model as loaded
   const RINGS_ASKED = 'rings'; // stands in `aside` till that answer comes
+  const READY_ASKED = 'ready'; // and this till the helper is ready for questions
   let loadedSliders: Slider[] = [];
   let ringsLeft: RingPlace[] = []; // those still to ask for
   let rowPressed = -1; // the card's row last played
@@ -1121,6 +1127,9 @@ async function start() {
     if (pinWorker && !helperReady) {
       pinWorker.postMessage({ ready: true });
       helperReady = true;
+      // Nothing is sent behind it: a row played meanwhile would wait for that too.
+      aside.add(READY_ASKED);
+      return;
     }
     if (forRings) askRings();
   }
