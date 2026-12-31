@@ -62,4 +62,21 @@ describe.skipIf(!existsSync('ldraw/parts') || !existsSync('omr'))('a steering st
       expect(open).toBeLessThan(1e-3);
     }
   }, 120_000);
+  // Let go at every step, the next pull begins where the last one left the loops, open by half an LDU or more where that one passed
+  // the dead point on play. Told it began with its loops closed, it stood there for good: 2.695 radians, where it goes on and closes them.
+  it.each([['the 42035 Mining Truck', 'omr/42035-1 Mining Truck.mpd', 81, -1], ['the 8049 Tractor with Log Loader', 'omr/8049-1 Tractor with Log Loader.mpd', 73, 1]] as const)("nor is it left with its loops open: %s's, let go at every step", async (_, file, part, way) => {
+    const { mech, kin: read } = await loadModel(file, true);
+    const kin = new Kinematics(mech, {});
+    kin.scrub = read.scrub;
+    const body = mech.bodyOf[part];
+    const { joint } = kin.parentLink(body)!;
+    for (let n = 0; n < 86; n++) {
+      kin.letGoAfterDrag();
+      kin.drag.turning = { joint, grabbed: body };
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      kin.turnJoint(joint, way * STEP, () => true);
+    }
+    expect(Math.abs(kin.jointAngles[joint])).toBeGreaterThan(2.9);
+    expect(kin.loopOpening().most).toBeLessThan(1e-3);
+  }, 60_000);
 });

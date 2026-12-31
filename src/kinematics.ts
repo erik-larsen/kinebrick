@@ -9555,7 +9555,10 @@ export class Kinematics {
         const ownTurnLost = checked(this.mech.joints[joint]) && (this.jointAngles[joint] - before.jointAngles[joint]) * Math.sign(step) < Math.abs(step) / 2;
         // The last step counts only where it ended where this one starts: a drag before this one,
         // ended on play, says nothing of the loops here.
-        const fromPlay = this.options.loopPlay && (played || (last?.played === true && last.angles.every((x, k) => x === before.jointAngles[k])));
+        // (So where another drag left them: the 42035 Mining Truck's steering, let go at every step, passed its dead point on play
+        // and stood there, its loops 0.5 LDU open.)
+        const left = this.lastStep;
+        const fromPlay = this.options.loopPlay && (played || (left?.played === true && left.angles.every((x, k) => x === before.jointAngles[k])));
         // But not a joint left more than PLAY_STRAY off its way: a linkage flipped, not play.
         const flipped = strayed.some((k) => Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > PLAY_STRAY);
         const refused = (this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length > 0 && !(fromPlay && !ownTurnLost && !flipped));
