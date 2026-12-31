@@ -1,5 +1,5 @@
 // The report for a gate's close: what the stored records of this tree say against those of a commit,
-// in seven sections, each with its counts first. It reads records only, opens no model and no
+// in eight sections, each with its counts first. It reads records only, opens no model and no
 // viewer, and changes nothing.
 //
 //   npx --no-install tsx scripts/gate-close.ts origin/preview
@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { BAR, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, failedOnce, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -392,6 +392,7 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
     ...listed('Sets tested at the ref that have no record now', untested),
     ...(pairs === null ? ['Pairs of rows: name the log of scripts/drags/switch.ts with --pairs <log> to have it here too.'] : [`Pairs of rows, by the log given: ${sum(pairs)}`, ...listed('Pairs that fail now', failed(pairs))]),
     ...(pairsBefore === null ? [] : [`Pairs of rows, by the earlier log: ${sum(pairsBefore)}`, ...listed('Pairs that failed then', failed(pairsBefore))]),
+    ...listed('Pairs that failed once and not when played again, by the records (a report only: no failure)', [...now.pairs].flatMap(([set, record]) => failedOnce(record).map((l) => `${set}: ${short(l, 260)}`))),
   ];
 }
 
@@ -481,6 +482,30 @@ export function greenSection(now: Records, then: Records): string[] {
   ];
 }
 
+// A control of a blocked pair as section 8 tells it (blockedWords in green.ts is shorter, for the status page and the
+// test's log): each stop with the rigid pieces that the two parts belong to, and why it stops there.
+const WHY = { left: 'left', own: 'its own stop', unseen: 'alone it does not come so far that way' };
+const stoppedBy = ({ control, went, alone, stops }: Blocked) =>
+  `${control} goes ${went.toFixed(1)} of ${alone.toFixed(1)} LDU: ${stops.map(({ met: [a, b = 'the ground'], of, why }) => (a ? `${a} meets ${b} (rigid piece${of.length > 1 ? 's' : ''} ${of.join(' and ')}): ${WHY[why]}` : 'it goes as far as alone')).join(', and the other way ')}`;
+
+// 8. The pairs of rows that the test calls blocked, by their records. To be read one by one, the new ones first: no fault
+// where a motor left the model so, but one where the two parts should never touch (one put back inside another). New
+// is one with a control that it did not have at the ref, or with another two rigid pieces that meet, or that the earlier
+// row now left so; how far the control went is no part of that, nor which parts of the two pieces are named.
+export function blockedSection(now: Records, then: Records): string[] {
+  const pairs = (r: Records) => new Map([...r.pairs].flatMap(([set, record]) => (record as Pairs).models.flatMap((m) => (m.blocked ?? []).map((b): [string, string] => {
+    const same = JSON.stringify([m.model, b.from, b.to, b.controls.map((c) => [c.control, c.stops.map((s) => `${[...s.of].sort().join(' ')}${s.why === 'left' ? ' left' : ''}`).sort()])]);
+    return [same, `${set}: function ${b.to} after function ${b.from}: ${b.controls.map(stoppedBy).join('; ')}`];
+  }))));
+  const [is, was] = [pairs(now), pairs(then)];
+  const only = (a: typeof is, keep: (key: string) => boolean) => [...a].filter(([key]) => keep(key)).map(([, line]) => line);
+  return [
+    ...listed('New since the ref', only(is, (key) => !was.has(key))),
+    ...listed('As at the ref', only(is, (key) => was.has(key))),
+    ...listed('Blocked at the ref, and no longer so', only(was, (key) => !is.has(key))),
+  ];
+}
+
 // The worse lines, as the ratchet prints them: it is run as it stands in this tree, so that its rule
 // has one place.
 function ratchet(ref: string): string[] {
@@ -510,6 +535,7 @@ function main(args: string[]) {
   section('5. PLAY ROWS', playSection(now, then, kinds));
   section('6. THE MENU TEST AND THE PAIRS OF ROWS', menuSection(now, then, pairs, pairsBefore));
   section('7. GREEN SETS', greenSection(now, then));
+  section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

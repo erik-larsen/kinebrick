@@ -70,7 +70,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { furthest, goAlone, screwWay } from './glide.ts';
-import { driveOf, leaveSteps, ownStep, RowWait, toPutBack, type StepDone } from './row-settings.ts';
+import { driveOf, leaveSteps, noteLever, ownStep, RowWait, type StepDone, toPutBack } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { hungOn, waysAsBuilt } from './way-as-built.ts';
@@ -120,6 +120,7 @@ const NAMED_MODELS: [string, string][] = [
   ['gearbox', 'Two-speed gearbox'],
   ['single-piston-engine', 'Single-cylinder engine'],
   ['four-bar', 'Four-bar linkage'],
+  ['gear-linkage-wall', 'Geared linkage'],
   ['rack-and-pinion', 'Rack and pinion'],
   ['linear-actuator', 'Linear actuator'],
 ];
@@ -138,6 +139,7 @@ const OPENINGS: Record<string, string> = {
   'gearbox': 'autospin=13',
   'single-piston-engine': 'autospin=7,cw&rpm=200',
   'four-bar': 'turn=3,-8.7&autospin=3',
+  'gear-linkage-wall': 'autospin=7',
   'rack-and-pinion': 'autospin=11&rpm=42',
   'linear-actuator': 'autospin=12&rpm=160',
   '852-Helicopter': 'rpm=135&autospin=143',
@@ -2546,6 +2548,8 @@ async function start() {
         const home = await goesHome(firstSteps.goesHomeSteps(viewerApi, done.control, own ? [] : (done.worked ?? []), done.held ?? [], FIRST_STEP_SLICE));
         if (cardSet.undone !== undone) return false;
         if (!home && !own) return cannot();
+        // Noted as turned home by the page (see turnedHome), as the test of the pairs of rows would take it for a fault.
+        if (home && done.lever) viewerApi.turnedHome.add(done.control);
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
@@ -2814,7 +2818,9 @@ async function start() {
           if (row.controls) return playInTurn(row, row.controls, together.length > 1 ? together : [], tell, next);
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
-          return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
+          if (!valve) return 'No valve found that this control works';
+          noteLever(cardSet.steps, row.control);
+          return interaction.startAir(row.control, valve);
         };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
@@ -2917,6 +2923,9 @@ async function modelFile(url: string, waits = [500, 1500]): Promise<string> {
 // (or under the model, if nothing touches the ground).
 // Returns the grid.
 function frameCamera(model: Object3D, groundY: number | null, aim = true): GridHelper {
+  // The scene's world matrices are only brought up to date as a frame is drawn, and none may have been
+  // yet (a page loading in a hidden tab): without this the model would be measured upside down.
+  model.updateWorldMatrix(true, true);
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3()).length();
