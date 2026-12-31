@@ -114,13 +114,14 @@
     ]
   },
   "generated": {
-    "commit": "17d75e8f2",
+    "commit": "e5a0c8716",
     "freeParts": "wheels",
-    "date": "2026-12-30",
-    "seconds": 8,
+    "date": "2026-12-31",
+    "seconds": 6,
     "counts": {
-      "works": 6,
-      "pivoted": 1
+      "works": 5,
+      "pivoted": 1,
+      "partly": 1
     },
     "loose": [],
     "standing": [
@@ -232,8 +233,8 @@
           "rise": 1.59,
           "tyre": "p209 2857"
         },
-        "seconds": 0.5,
-        "peak": 625
+        "seconds": 0.3,
+        "peak": 594
       },
       {
         "result": "works",
@@ -297,86 +298,93 @@
             ]
           ]
         ],
-        "seconds": 1,
-        "peak": 625
+        "seconds": 0.7,
+        "peak": 594
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.24,
-            -0.35
-          ]
-        ],
-        "rates": [
-          {
-            "p210 4266 against p0 3703": [
-              1,
-              79.8
-            ],
-            "p213 4266 against p0 3703": [
-              0.859,
-              79.8
-            ],
-            "p200 4255 against p0 3703": [
-              0.718,
-              80
-            ],
-            "p202 4255 against p0 3703": [
-              0.718,
-              80
-            ],
-            "p206 4266 against p0 3703": [
-              0,
-              0
-            ],
-            "p208 4266 against p0 3703": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "By Play at a visitor's speed (15 turns a minute) the row stops with \"it's jammed\": in 1 play of 3 on the Mac mini after 18.1 s, and in 3 of 3 in the solver run alone after 3.0, 8.8 and 19.6 s; at the Play test's 60 turns a minute it plays 3 of 3 on the page (first worker and solver owner, 31 December 2026). The same fault as the 42111's function 6 and the 8838's function 3. Held until it plays 10 of 10 for 20 s at a visitor's speed. Orchestrator (decision 424), 31 December 2026.",
+          "date": "2026-12-31"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.24,
+              -0.35
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p210 4266 against p0 3703": [
+                1,
+                79.8
+              ],
+              "p213 4266 against p0 3703": [
+                0.859,
+                79.8
+              ],
+              "p200 4255 against p0 3703": [
+                0.718,
+                80
+              ],
+              "p202 4255 against p0 3703": [
+                0.718,
+                80
+              ],
+              "p206 4266 against p0 3703": [
+                0,
+                0
+              ],
+              "p208 4266 against p0 3703": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "homeOpen": [
-          [
-            0,
-            0
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
+          ],
+          "homeOpen": [
             [
               0,
               0
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "seconds": 0.5,
-        "peak": 625
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "seconds": 0.3,
+          "peak": 594
+        }
       },
       {
         "result": "works",
@@ -410,8 +418,8 @@
             ]
           ]
         ],
-        "seconds": 0.2,
-        "peak": 625
+        "seconds": 0.1,
+        "peak": 594
       },
       {
         "result": "works",
@@ -529,19 +537,19 @@
           [],
           []
         ],
-        "seconds": 3.1,
-        "peak": 625
+        "seconds": 2.3,
+        "peak": 594
       },
       {
         "result": "works",
         "seconds": 0.1,
-        "peak": 625
+        "peak": 594
       }
     ],
     "replay": {
-      "code": "00472ce541af8a9a5b8f32300223459efe2f1897b67e7ea86425d7a516cfbdb0",
+      "code": "dd832372d21fa1d1c5a4caf472a7d6786f1284498de3c58d0d8b93d5e35ac573",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "322f2c3e038e58cddb19ac28b98c2c0284c68614128072de389b913f1d70ffeb",
       "plan": "functions",
       "readings": "500cf85c2266287cb9f268a687a707e3dc2dae7e1b5f8cfd82e96bc3826f0a6e"
     }
