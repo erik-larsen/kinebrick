@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { carrierOf, leastWays, leftInWay, lists, lockedBy, middleFrame, moved, notePlayed, offPlace, placesOf, type Played, SPRING_PRESSED, springsOut, type Stop, turnedHome, wentHome } from '../scripts/drags/places.ts';
+import { carrierOf, leastWays, leftInWay, leftStanding, lists, lockedBy, middleFrame, moved, notePlayed, offPlace, placesOf, type Played, SPRING_PRESSED, springsOut, type Stop, turnedHome, wentHome } from '../scripts/drags/places.ts';
 import { firstStepsViewer } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -324,5 +324,19 @@ describe('what the earlier row left in the way', () => {
   it('comes with the middle length of a frame, which one long frame does not change', () => {
     expect(middleFrame([0, 17, 34, 134, 151])).toBe(17);
     expect(middleFrame([5])).toBeNaN();
+  });
+});
+
+describe('what must stand where the earlier row left it', () => {
+  // The 8851's valves: the boom's, and the bucket's.
+  const boom = { control: 1116, moves: [[1038, -1], [261, -1], [1034, -1]] as [number, number][], air: true as const };
+  const bucket = { control: 1118, moves: [[1070, 1034], [1058, 1034], [1062, 1034]] as [number, number][], air: true as const };
+
+  it("is what an air row moved too, as Play turns its valve's lever home", () => {
+    expect(leftStanding(bucket, boom)).toEqual([[1070, 1034], [1058, 1034], [1062, 1034]]);
+    expect(leftStanding(boom, bucket)).toEqual([[1038, -1], [261, -1], [1034, -1]]);
+  });
+  it('is not what the new row lists or sets, nor what the earlier row sets, nor its control', () => {
+    expect(leftStanding({ control: 1, moves: [[1, -1], [2, -1], [3, -1], [4, -1], [5, -1]], first: [{ control: 2, by: 1 }] }, { control: 4, moves: [[6, -1]], first: [{ control: 3, by: 1 }] })).toEqual([[5, -1]]);
   });
 });
