@@ -173,7 +173,7 @@ const DEAD_POINT_GAP = 1e-3;
 // TRIAL (never merged). A step whose closing of the loops turned a joint that it was to leave still is taken again with
 // what it leaves still held meanwhile (see Kinematics.advance). 0: never. 1: where it began with its loops open, as an
 // earlier drag left them. 2: wherever it began, and then without the rule for a motor's frame that holds such parts (814ac5087).
-const STILL_HELD = Number((typeof process !== 'undefined' ? process.env?.KINEBRICK_STILL_HELD : undefined) ?? 1);
+const STILL_HELD = Number((typeof process !== 'undefined' ? process.env?.KINEBRICK_STILL_HELD : undefined) ?? 2);
 // How much a column on the chains of all of a row's bodies may change the row, as a share of its
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
