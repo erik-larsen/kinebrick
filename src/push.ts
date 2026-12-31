@@ -270,10 +270,10 @@ const PAST_NO_LEVER = 0.035;
 // cusp at -0.96 radians, went past or jammed there by where its steps happened to fall.
 // Not where the push ran into something; and the turn's step is refused like any other where the parts may not
 // stand after it, so no push goes past a stop by it.
-export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number, hint?: number): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   goOnJoint(kin, body, now(), going, aim);
-  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed);
+  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed, hint);
   if (pushed.how !== 'stuck' || pushed.went > 0) return pushed;
   const joint = aim ?? kin.parentLink(body)?.joint;
   if (joint === undefined || !going.motion || kin.mech.joints[joint].kind !== 'revolute') return pushed;
@@ -670,8 +670,13 @@ export function stepToEnd(share: number, take: (share: number) => number | null)
 // too; refused otherwise, closed on by halves, each half the last whether it stood or not, so that the point never goes
 // past the step that was refused. Halved and then gone on with in small steps, a push went on past its stop another way
 // (the 8002's back leg by 0.15 rad).
+// `hint`: how far into this step such a push ended before, where it was stopped there (a part that Play pushes to and
+// fro stops at the same place each round). It is tried first, and is the end again where it may stand there and no least
+// step further, or not there but a least step short of it: two tries in place of seven halves. The 42110 Land Rover
+// Defender's latch comes to an end every quarter of a second, and its halves took 0.1 to 0.2 s each time, for the
+// same two contacts: 8 frames a second (gate 764). Else the halves look for the end as they did.
 // Returns how far the point was pushed, and how it ended: 'moved' where the next step may go on.
-export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean, hint?: number): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
   const before = beforeStep(kin);
   // The share of the step refused last that brings a slide to its end, a shock absorber's or another's.
   let toEnd = 0;
@@ -694,6 +699,14 @@ export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: V
     return null;
   });
   if (there) return { how: atSpring ? 'blocked' : 'moved', went };
-  for (let half = step / 2; 2 * half > LEAST_SLIDE_STEP * (1 + 1e-6); half /= 2) if (take(half) === 'moved') went += half;
+  if (hint !== undefined && hint > -LEAST_SLIDE_STEP && hint < step) {
+    const least = LEAST_SLIDE_STEP;
+    if (hint < least || take(hint) === 'moved') {
+      went = hint < least ? 0 : hint;
+      if (take(least) !== 'moved') return { how, went };
+      went += least;
+    } else if (hint < 2 * least || take(hint - least) === 'moved') return { how, went: hint < 2 * least ? 0 : hint - least };
+  }
+  for (let half = step / 2; 2 * half > LEAST_SLIDE_STEP * (1 + 1e-6); half /= 2) if (went + half < step && take(half) === 'moved') went += half;
   return { how, went };
 }

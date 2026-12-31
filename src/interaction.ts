@@ -711,8 +711,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second; in a
   // round, how far its joint went for each LDU of its last step. `row`: a card row whose check pushed its
   // control, which may be grabbed elsewhere once (see grabAgain). `alongSlide`: it goes along its own
-  // slide, a spring's or not, so no spring is held still for it (see ownSlide).
-  let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number } | null = null;
+  // slide, a spring's or not, so no spring is held still for it (see ownSlide). `goes`: the way its joint
+  // last went; `ends`: where that stood as it last ran into something, by that way, the first place asked as it comes there again (see pushAsFarAs).
+  let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number; goes?: number; ends?: Map<number, number> } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2735,17 +2736,21 @@ export function setUpInteraction(s: InteractionSetup) {
         const [jointWas, facedWas] = [jointAt(), facing()];
         const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
         const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
+        const end = push.ends?.get(push.goes ?? 0);
+        const hint = end !== undefined && push.jointEach ? ((end - jointWas) * push.goes!) / push.jointEach : undefined;
         const { how, went } = pushOn(s.kin, body, push.grabStart, push, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
           if (pair) noteLobe((met = pair));
           return !pair;
-        }, aim);
+        }, aim, hint);
         moved += went;
+        if (went > 0) push.goes = Math.sign(jointAt() - jointWas);
         if (how !== 'moved') {
           stuck = true;
           if (how === 'blocked') {
             ranInto = true;
+            if (push.goes) (push.ends ??= new Map()).set(push.goes, jointAt());
             attempt = 2; // ran into something: fresh holds won't help
           }
           break;

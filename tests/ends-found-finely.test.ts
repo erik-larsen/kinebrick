@@ -104,6 +104,31 @@ describe("a push's step refused", () => {
     }
   });
 
+  // Pushed to and fro by Play, a part ends where it ended the round before: that place is asked first, in two tries for
+  // seven (the 42110's latch, 0.1 to 0.2 s at each end, four times a second).
+  it('is asked first where it ended before, and ends there again or where the stop now is', () => {
+    for (const stop of [0.01, 0.3, 0.77]) {
+      const count = (hint?: number) => {
+        const kin = new Kinematics(lever());
+        let asked = 0;
+        const { how, went } = pushAsFarAs(kin, 1, new Vector3(20, 0, 0), new Vector3(0, 1, 0), 1, () => (asked++, Math.abs(kin.jointAngles[0]) * 20 <= stop), hint);
+        expect(how).toBe('blocked');
+        expect(went).toBeLessThanOrEqual(stop + 1e-3);
+        expect(went).toBeGreaterThan(stop - LEAST_SLIDE_STEP - 1e-3);
+        return { asked, went };
+      };
+      const first = count();
+      expect(first.asked).toBeGreaterThanOrEqual(7);
+      const again = count(first.went);
+      expect(again.asked).toBeLessThanOrEqual(3);
+      expect(again.went).toBeCloseTo(first.went, 9);
+      // A hair past the stop, as rounding may leave it.
+      expect(count(Math.floor(stop / LEAST_SLIDE_STEP) * LEAST_SLIDE_STEP + LEAST_SLIDE_STEP).asked).toBeLessThanOrEqual(3);
+      // The stop elsewhere now, and one that is none of this step's.
+      for (const wrong of [0, 0.15, 0.5, 0.95, 3, -1]) count(wrong);
+    }
+  });
+
   it('says that nothing went where it stands against it already', () => {
     expect(push(0, 1)).toMatchObject({ how: 'blocked', length: 0, turned: 0 });
   });
