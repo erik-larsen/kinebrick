@@ -171,8 +171,17 @@ async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alo
   return { parts: new Map(parts.map((p, k) => [String(p), Math.max(most[k], byFrame[k])])), controls: inTime ?? played.went.slice(0, controls.length), seen: controls, played, frame };
 }
 
-// The row playing left as far over as it goes: until its control, having turned, turns back.
-async function playFar(page: Page, control: number) {
+// The part that a row's motor turns, where its control is one: the housing itself stands still. Else the control.
+async function turnedPart(page: Page, control: number): Promise<number> {
+  const turned = (await page.evaluate(`(() => { const k = window.kinebrick; return k.mech.roles[${control}] === 'motor' ? k.mech.bodies[k.firstSteps.stepBody(k, ${control})].parts[0] : -1; })()`)) as number;
+  return turned >= 0 ? turned : control;
+}
+
+// The row playing left as far over as it goes: until its control, having turned, turns back. A motor's by what it
+// turns: by its housing, which has no joint, the 42124's steering played its whole STEER_MS and was left anywhere, so
+// that its pairs failed at one run and passed at the next (31 December 2026).
+async function playFar(page: Page, row: PanelRow) {
+  const control = await turnedPart(page, row.control);
   const angle = () => page.evaluate(`(() => { const k = window.kinebrick; const l = k.kin.parentLink(k.mech.bodyOf[${control}]); return l ? k.kin.jointAngles[l.joint] : 0; })()`) as Promise<number>;
   const from = await angle();
   let most = 0;
@@ -205,8 +214,8 @@ const controlParts = (row: PanelRow): number[] => [...new Set([row.control, ...(
 async function controlsOf(page: Page, row: PanelRow): Promise<Seen[]> {
   const of: Seen[] = [];
   for (const part of controlParts(row)) {
-    const turned = (await page.evaluate(`(() => { const k = window.kinebrick; return k.mech.roles[${part}] === 'motor' ? k.mech.bodies[k.firstSteps.stepBody(k, ${part})].parts[0] : -1; })()`)) as number;
-    of.push(turned >= 0 ? [turned, -1] : [part, await measuredAgainst(page, row, part)]);
+    const turned = await turnedPart(page, part);
+    of.push(turned !== part ? [turned, -1] : [part, await measuredAgainst(page, row, part)]);
   }
   return of;
 }
@@ -270,7 +279,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   stage(`fn${rows[from].n}`);
   await click(page, from);
   await ready(page, from);
-  if (far) await playFar(page, rows[from].control);
+  if (far) await playFar(page, rows[from]);
   else await page.waitForTimeout(PLAY_MS);
   if (pause) {
     await click(page, from);
