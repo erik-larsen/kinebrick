@@ -68,7 +68,7 @@
 // line for each run and a table at the end.
 // KB_PANEL_OPENED=1: another run, for the first play alone (decision 788: it counts against the bar). Each row that plays
 // by its record is played once, as a visitor meets it: in the model opened afresh, right after that is ready, with no Reset
-// before. Only its `firstPlay` goes into its record, marked `opened` with the commit and the time, and the rest stays as
+// before; and where that is slow, twice more so (see openedPlays in row-figure.ts). Only its `firstPlay` goes into its record, marked `opened` with the commit and the time, and the rest stays as
 // it is. A row that this commit has measured so already is left out, so that a run cut short goes on where it was.
 // KB_PANEL_ONLY=<file.json>: only these rows, a list of "<set> <function>" as the sweep's KB_SWEEP_ONLY;
 // a set's record is then not whole, so it needs KB_PANEL_OUT.
@@ -79,9 +79,9 @@ import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts'
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
-import type { FirstPlay, Waited } from '../green.ts';
+import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
-import { playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
+import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
@@ -458,8 +458,9 @@ const writeRecord = (set: string) => {
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
 };
 
-// A row's first play in the model opened for it, put into its stored record (see KB_PANEL_OPENED above).
-const openedPlays: { row: string; worst: number | null }[] = [];
+// A row's first play in the model opened for it, put into its stored record (see KB_PANEL_OPENED above): of one play, or the
+// middle one of three where it is slow (see openedPlays in row-figure.ts), whose figures all stay in the record.
+const firstPlays: { row: string; worst: number | null }[] = [];
 async function playOpened(set: string, model: string, panel: Panel, i: number, ready: () => Promise<Viewer>) {
   const row = panel.rows[i];
   const file = `${outDir}/${set}.json`;
@@ -467,26 +468,42 @@ async function playOpened(set: string, model: string, panel: Panel, i: number, r
   const record = existsSync(from) ? read(from) : null;
   const f = record?.functions.find((x: any) => x.function === row.n && x.model === model);
   if (!f?.verdict.startsWith('plays') || f.firstPlay?.opened?.commit === commit) return;
-  progress(`${set} fn${row.n} ${row.name}, opened for its first play`);
-  const [name, began] = [`${set} fn${row.n} ${row.name}`, Date.now()];
-  let v: Viewer | null = null;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const name = `${set} fn${row.n} ${row.name}`;
+  const once = async () => {
+    const began = Date.now();
+    let v: Viewer | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      v = await ready();
+      const [viewer, took] = [v, Math.round((Date.now() - began) / 1000)];
+      const r = await Promise.race([run(viewer, panel, i, undefined, true, true), new Promise<null>((done) => { timer = setTimeout(() => done(null), ROW_LIMIT_S * 1000); })]);
+      if (!r?.fps || r.reason) throw new Error(r ? (r.reason ?? 'no frames') : `not done in ${ROW_LIMIT_S} s`);
+      console.log(`${name}: first play ${r.fps.worst} in its worst second, middle ${r.fps.median}, longest frame ${r.fps.longestMs} ms, press ${r.fps.pressMs} ms, load ${r.fps.load}${r.waits ? `, waited ${r.waits.join(' and ')} s` : ''}; open in ${took} s, done in ${Math.round((Date.now() - began) / 1000)} s`);
+      return { ...r.fps, ...(r.waits ? { waited: r.waits } : {}) };
+    } finally {
+      clearTimeout(timer);
+      await v?.close().catch(() => {});
+    }
+  };
   try {
-    v = await ready();
-    const [viewer, took] = [v, Math.round((Date.now() - began) / 1000)];
-    const r = await Promise.race([run(viewer, panel, i, undefined, true, true), new Promise<null>((done) => { timer = setTimeout(() => done(null), ROW_LIMIT_S * 1000); })]);
-    if (!r?.fps || r.reason) throw new Error(r ? (r.reason ?? 'no frames') : `not done in ${ROW_LIMIT_S} s`);
-    f.firstPlay = { ...r.fps, ...(r.waits ? { waited: r.waits } : {}), opened: { commit, date: new Date().toISOString() } };
+    const plays: Awaited<ReturnType<typeof once>>[] = [];
+    let counted: typeof plays | null = null;
+    while (!counted) {
+      if (plays.length === OPENED_MOST) throw new Error(`the machine was too busy in ${plays.filter((x) => x.load > MOST_LOAD).length} of ${plays.length} plays`);
+      progress(`${set} fn${row.n} ${row.name}, opened for its first play, ${plays.length + 1}`);
+      plays.push(await once());
+      counted = openedPlays(plays);
+    }
+    const figure = rowFigure(counted)!;
+    const each = counted.map(({ worst, median, longestMs, pressMs, load, waited }) => ({ worst, median, longestMs, pressMs, load, ...(waited ? { waited } : {}) }));
+    f.firstPlay = { ...figure, opened: { commit, date: new Date().toISOString(), each } };
     mkdirSync(outDir, { recursive: true });
     writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
-    openedPlays.push({ row: name, worst: r.fps.worst });
-    console.log(`${name}: first play ${r.fps.worst} in its worst second, middle ${r.fps.median}, longest frame ${r.fps.longestMs} ms, press ${r.fps.pressMs} ms, load ${r.fps.load}${r.waits ? `, waited ${r.waits.join(' and ')} s` : ''}; open in ${took} s, done in ${Math.round((Date.now() - began) / 1000)} s`);
+    firstPlays.push({ row: name, worst: figure.worst });
+    if (counted.length > 1) console.log(`${name}: the middle one of ${counted.length} counts: ${figure.worst}`);
   } catch (e) {
-    openedPlays.push({ row: name, worst: null });
+    firstPlays.push({ row: name, worst: null });
     console.log(`${name}: no first play kept: ${(e as Error).message.split('\n')[0]}`);
-  } finally {
-    clearTimeout(timer);
-    await v?.close().catch(() => {});
   }
 }
 
@@ -601,9 +618,9 @@ for (const [set, model, panel] of models) {
   }
 }
 if (opened) {
-  const under = openedPlays.filter((x) => x.worst !== null && x.worst < BAR_FPS);
-  const none = openedPlays.filter((x) => x.worst === null);
-  console.log(`\nfirst plays ${openedPlays.length}; under ${BAR_FPS}: ${under.length}; none kept: ${none.length}`);
+  const under = firstPlays.filter((x) => x.worst !== null && x.worst < BAR_FPS);
+  const none = firstPlays.filter((x) => x.worst === null);
+  console.log(`\nfirst plays ${firstPlays.length}; under ${BAR_FPS}: ${under.length}; none kept: ${none.length}`);
   for (const x of [...under, ...none]) console.log(`  ${x.row}: ${x.worst ?? 'none kept'}`);
   process.exit(0);
 }
