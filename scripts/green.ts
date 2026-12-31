@@ -27,9 +27,10 @@ export const MOST_LOAD = 12;
 // Nor is one of a row played after another row (`after`: see Played) under BAR, until it was played twice on a
 // quiet machine (`twice`; the orchestrator, 27 December 2026): under BAR in both, the row is under the bar.
 export const noProof = (f: { worst: number; load: number; after?: number; twice?: true }) => f.worst < BAR && (f.load > MOST_LOAD || (f.after !== undefined && !f.twice));
-// Whether a row's first play counts against the bar. It does not (the orchestrator, 31 December 2026): it is shown
-// beside the row's figure, by the status page and the gate's report, and its long frames are to be mended as a fault of their
-// own. Up to join 765 it counted for nothing and was not shown, as the better of two plays was the row's figure.
+// Whether a row's first play counts against the bar. Erik is asked (31 December 2026): the bar counts the press's freeze,
+// and a visitor always meets the first play. Until the answer it is as it was up to join 765, where the better of two
+// plays was the row's figure: it does not count. But it is shown now, by the status page and the gate's report. True
+// makes it count, with nothing else to change.
 export const FIRST_PLAY_COUNTS = false;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
