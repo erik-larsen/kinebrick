@@ -6,7 +6,9 @@ import type { Viewer } from './drag.ts';
 //
 // At the start of a control's first stroke, once the pointer has gone HAND pixels from the press and the point it took hold
 // of POINT pixels, the two ways on the screen are compared: `along` is the cosine between them, 1 with the hand and -1
-// against it. Null where the point never went so far. Nothing is asked of the solver: the poses it holds are read, one
+// against it. Null where the point never went so far. A knob's point is seen about its own axle: a wheel on the ground rolls
+// the model as it turns, so a point held low on it goes the other way across the screen though the wheel goes with the hand
+// (11 of the 68 looked so when they were swept after the mend, 31 December 2026). Nothing is asked of the solver: the poses it holds are read, one
 // body's a frame, so that no frame figure feels it.
 export const HAND = 8;
 export const POINT = 2;
@@ -33,9 +35,17 @@ export const watchHand = (v: Viewer, knob: boolean, edgeOn: number): Promise<voi
     }
     const own = hit.point.clone().applyMatrix4(kin.poses[body].clone().invert());
     const r = setup.renderer.domElement.getBoundingClientRect();
-    const onScreen = () => {
-      const q = own.clone().applyMatrix4(kin.poses[body]).applyMatrix4(setup.ldrawSpace.matrixWorld).project(setup.camera);
+    const pixels = (p: any) => {
+      const q = p.applyMatrix4(setup.ldrawSpace.matrixWorld).project(setup.camera);
       return [((q.x + 1) / 2) * r.width, ((1 - q.y) / 2) * r.height];
+    };
+    const onScreen = () => {
+      const held = own.clone().applyMatrix4(kin.poses[body]);
+      const at = pixels(held.clone());
+      if (!knob || !link) return at;
+      const { point, dir } = kin.jointAxisNow(link.joint);
+      const hub = pixels(point.addScaledVector(dir, held.sub(point).dot(dir)));
+      return [at[0] - hub[0], at[1] - hub[1]];
     };
     const from = onScreen();
     let hand = [0, 0];
