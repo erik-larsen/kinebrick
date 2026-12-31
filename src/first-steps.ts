@@ -517,6 +517,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const short = by !== 0 && went < STEP_LEAST * Math.abs(by);
   if (short) yield; // one more try against what it met: in a frame of its own (see turnInPieces)
   const why = short ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
+  if (short) yield; // and what the step's end does, in the next
   yield* shiftRead(k, slice);
   k.setup.onDragEnded(true);
   return { done, went, asked: Math.abs(by), ...why };
