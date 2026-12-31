@@ -134,7 +134,7 @@ export async function ringsFromHelper(set: string, file: string, load = loadAfre
   helper.send({ model: { text, ...primitivesAndPieces(text, roles), table, roles, carriers: json('data/carriers.json')[set] ?? null, joins, proposed: false, touches: [], shapes: tellShapes(own.noted(), own, shapes) } });
   const viewer = existsSync(`data/viewer/${set}.json`) ? json(`data/viewer/${set}.json`) : null;
   const rows = [...panelsOf(set, json(`data/sets/${set}.json`), viewer, json('data/holds.json'), json('data/mechanisms.json').kinds, 'all')].filter(([m]) => m === file).flatMap(([, p]) => p.rows);
-  helper.send({ rings: rows, reading: readingAsked(parts, paths, new Set(), new Set(), given), slides });
+  helper.send({ rings: rows, read: { mech, paths }, slides });
   const places = answered.ringPlaces as RingPlace[];
   const same: boolean[] = [];
   for (const { rings } of places.slice(0, most)) {

@@ -1071,8 +1071,8 @@ async function start() {
   // afresh at each reading of the parts as loaded, as each row's differs with the pins free by then. Asked
   // for one at a time, and none while a question about pins waits, as the helper answers in turn.
   let rowsAhead: number[][] | null = null; // the pins of each still to ask for; null: not planned yet
-  // Once those are made and the helper is ready for questions, the readings that the rows' driving rings will need as
-  // their catches shift them (see rings-ahead.ts), those of the row last played first.
+  // And the readings that the rows' driving rings will need as their catches shift them (see rings-ahead.ts): first those of
+  // the row last played, which may be waiting for one; the others once the helper is ready for questions.
   let ringPlaces: RingPlace[] | null = null; // worked out once, by the helper, of the model as loaded
   const RINGS_ASKED = 'rings'; // stands in `aside` till that answer comes
   let loadedSliders: Slider[] = [];
@@ -1084,6 +1084,31 @@ async function start() {
   };
   function readRowsAhead() {
     if (!helperMayStart || aside.size || answers.size) return;
+    // Rings only as Play on a row reads them: with no pin freed, nothing slid, and the parts' meshes and paths as loaded.
+    const forRings = mechanisms !== null && pinWorker !== null && !freed.size && !holding.size && !slid.size && lasting === builtMeshes;
+    if (forRings && !ringPlaces && isLoaded(parts)) {
+      loadedSliders = sliders;
+      const rows: RingRow[] = catches.length ? playable(mechanisms!, OPTIONS.includes('paneltest')).map(({ n, control, controls, way, first, moves, shift }) => ({ n, control, controls, way, first, moves, shift })) : [];
+      if (!rows.length) ringPlaces = [];
+      else {
+        // The mechanism as read here: some 10 ms to send, where a reading of its own took the helper 2 to 3 s.
+        try {
+          pinWorker!.postMessage({ rings: rows, read: { mech, paths }, slides: modelSettings(modelText).slides });
+          aside.add(RINGS_ASKED);
+          return;
+        } catch (error) {
+          console.warn('The mechanism could not be sent for the places of its rings', error);
+          ringPlaces = [];
+        }
+      }
+    }
+    // Asks for the next of them; false where none is left. One known already: the next, in a task of its own.
+    const askRings = () => {
+      const next = ringsLeft.shift();
+      if (next && !askReading(withRings({ parts: startParts, table, sliders: loadedSliders }, next.rings), readFree(), loadedPivots.get('') ?? null).asked) setTimeout(readRowsAhead, 0);
+      return next !== undefined;
+    };
+    if (forRings && ringsLeft[0]?.rows.includes(rowPressed) && askRings()) return;
     if (mechanisms && !slid.size && isLoaded(parts)) {
       rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
       const pins = rowsAhead.shift();
@@ -1097,19 +1122,7 @@ async function start() {
       pinWorker.postMessage({ ready: true });
       helperReady = true;
     }
-    // Only as Play on a row reads them: with no pin freed, nothing slid, and the parts' meshes and paths as loaded.
-    if (!mechanisms || !pinWorker || freed.size || holding.size || slid.size || lasting !== builtMeshes) return;
-    if (!ringPlaces) {
-      if (!isLoaded(parts)) return;
-      loadedSliders = sliders;
-      const rows: RingRow[] = catches.length ? playable(mechanisms, OPTIONS.includes('paneltest')).map(({ n, control, controls, way, first, moves, shift }) => ({ n, control, controls, way, first, moves, shift })) : [];
-      if (!rows.length) return void (ringPlaces = []);
-      aside.add(RINGS_ASKED);
-      pinWorker.postMessage({ rings: rows, reading: readingAsked(startParts, paths, freed, slid, keptForFree(), lasting), slides: modelSettings(modelText).slides });
-      return;
-    }
-    const next = ringsLeft.shift();
-    if (next && !askReading(withRings({ parts: startParts, table, sliders: loadedSliders }, next.rings), readFree(), loadedPivots.get('') ?? null).asked) setTimeout(readRowsAhead, 0);
+    if (forRings) askRings();
   }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
