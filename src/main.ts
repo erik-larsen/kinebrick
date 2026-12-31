@@ -54,6 +54,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
+import { type RingPlace, type RingRow, withRings } from './rings-ahead.ts';
 import { ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -248,9 +249,12 @@ const PLAY_NOW = 'Ready to play: drag a part';
 // How long one slice of building the collision test's search trees in idle time takes at most, in
 // ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
 const PREPARE_SLICE = 8;
-// How many of the card's rows have their reading made ahead at a time (see readRowsAhead): half of what is kept
-// (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than four such rows.
+// How many of the card's rows have their reading made ahead at a time (see readRowsAhead). With RINGS_AHEAD
+// fewer than are kept (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than
+// four such rows.
 const ROWS_AHEAD = 6;
+// And how many places of the driving rings (see rings-ahead.ts), in the rows' order.
+const RINGS_AHEAD = 12;
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -884,6 +888,14 @@ async function start() {
         setTimeout(readRowsAhead, 0);
         return;
       }
+      if (e.data.ringPlaces) {
+        aside.delete(RINGS_ASKED);
+        ringPlaces = (e.data.ringPlaces as RingPlace[]).slice(0, RINGS_AHEAD);
+        ringsLeft = ringPlaces.slice();
+        ringsOfRowFirst(rowPressed);
+        setTimeout(readRowsAhead, 0);
+        return;
+      }
       answers.get(e.data.ask)?.(e.data.pins, e.data.why);
       answers.delete(e.data.ask);
       setTimeout(readRowsAhead, 0);
@@ -1006,15 +1018,14 @@ async function start() {
   // too with the pins that Play on a row of the card will free (see readRowsAhead). The reading's key, and
   // whether it was asked for now: not if it is kept or on its way already.
   const aside = new Set<string>(); // the keys of the readings asked for that haven't come
-  const readAhead = (more: number[]): { key: string; asked: boolean } => {
-    const free = readFree(more);
-    const given = keptForFree(more);
-    const key = keyOfReading(parts, free, given);
+  const readAhead = (more: number[]): { key: string; asked: boolean } => askReading(parts, readFree(more), keptForFree(more));
+  const askReading = (placed: PlacedPart[], free: Set<number>, given: number[] | Pivots | null): { key: string; asked: boolean } => {
+    const key = keyOfReading(placed, free, given);
     if (keptReadings.has(key) || aside.has(key)) return { key, asked: false };
     startPinWorker();
     if (!pinWorker) return { key, asked: false };
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, given, lasting), key });
+    pinWorker.postMessage({ reading: readingAsked(placed, paths, free, slid, given, lasting), key });
     return { key, asked: true };
   };
   let slipReading = ''; // the key of the one a slip clutch waits for, among them
@@ -1023,6 +1034,17 @@ async function start() {
   // afresh at each reading of the parts as loaded, as each row's differs with the pins free by then. Asked
   // for one at a time, and none while a question about pins waits, as the helper answers in turn.
   let rowsAhead: number[][] | null = null; // the pins of each still to ask for; null: not planned yet
+  // Once those are made and the helper is ready for questions, the readings that the rows' driving rings will need as
+  // their catches shift them (see rings-ahead.ts), those of the row last played first.
+  let ringPlaces: RingPlace[] | null = null; // worked out once, by the helper, of the model as loaded
+  const RINGS_ASKED = 'rings'; // stands in `aside` till that answer comes
+  let loadedSliders: Slider[] = [];
+  let ringsLeft: RingPlace[] = []; // those still to ask for
+  let rowPressed = -1; // the card's row last played
+  const ringsOfRowFirst = (row: number) => {
+    rowPressed = row;
+    ringsLeft = [...ringsLeft.filter((r) => r.rows.includes(row)), ...ringsLeft.filter((r) => !r.rows.includes(row))];
+  };
   function readRowsAhead() {
     if (!helperMayStart || aside.size || answers.size) return;
     if (mechanisms && !slid.size && isLoaded(parts)) {
@@ -1038,6 +1060,19 @@ async function start() {
       pinWorker.postMessage({ ready: true });
       helperReady = true;
     }
+    // Only as Play on a row reads them: with no pin freed, nothing slid, and the parts' meshes and paths as loaded.
+    if (!mechanisms || !pinWorker || freed.size || holding.size || slid.size || lasting !== builtMeshes) return;
+    if (!ringPlaces) {
+      if (!isLoaded(parts)) return;
+      loadedSliders = sliders;
+      const rows: RingRow[] = catches.length ? playable(mechanisms, OPTIONS.includes('paneltest')).map(({ n, control, controls, way, first, moves, shift }) => ({ n, control, controls, way, first, moves, shift })) : [];
+      if (!rows.length) return void (ringPlaces = []);
+      aside.add(RINGS_ASKED);
+      pinWorker.postMessage({ rings: rows, reading: readingAsked(startParts, paths, freed, slid, keptForFree(), lasting), slides: modelSettings(modelText).slides });
+      return;
+    }
+    const next = ringsLeft.shift();
+    if (next && !askReading(withRings({ parts: startParts, table, sliders: loadedSliders }, next.rings), readFree(), loadedPivots.get('') ?? null).asked) setTimeout(readRowsAhead, 0);
   }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
@@ -1259,6 +1294,11 @@ async function start() {
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
     rowsAhead = null;
+    // Back as loaded, what was dropped or pushed out since is asked for again.
+    if (asLoaded && ringPlaces) {
+      ringsLeft = ringPlaces.slice();
+      ringsOfRowFirst(rowPressed);
+    }
     setTimeout(readRowsAhead, 0);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -2787,6 +2827,7 @@ async function start() {
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell, next) => {
         playing = null;
+        ringsOfRowFirst(row.n);
         // The row's held parts are frozen again first, where freeing pins let them go (see startHeld).
         const go = () => {
           const why = firstSteps.startHeld(viewerApi, row.held ?? [], cardSet.frozen, begin);
