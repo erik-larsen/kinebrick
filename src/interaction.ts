@@ -324,6 +324,7 @@ export interface InteractionSetup {
   // A paddle has clicked a pin wheel a step on (see endStrike in steps.ts).
   onClicked?: () => void;
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
+  shiftReads?: () => boolean; // whether that shift's reading of the mechanism is still being made beside the page: a motor waits for it
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
   scrubLimit: number; // the most the Tyre scrub option allows, in percent
@@ -2228,6 +2229,9 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     // A shift left from the frame before (see MOTOR_FRAME_DEADLINE): this frame does only that.
     if (motorShiftWaits) {
+      // Its reading is still being made beside the page: the motor waits, and the page stays live. Read in this frame,
+      // it held the whole page for as long (1.4 s on the 42055's lever).
+      if (s.shiftReads?.()) return;
       motorOwed += seconds;
       motorShiftWaits = false;
       if (s.shiftDue?.()) s.onDragEnded();
@@ -2591,7 +2595,7 @@ export function setUpInteraction(s: InteractionSetup) {
     let shifted = false;
     if (Math.abs(turned) > 1e-9 && s.shiftDue?.()) {
       shifted = true;
-      if (performance.now() - begun > MOTOR_FRAME_DEADLINE) motorShiftWaits = true;
+      if (performance.now() - begun > MOTOR_FRAME_DEADLINE || s.shiftReads?.()) motorShiftWaits = true;
       else s.onDragEnded();
     }
     if (!motorInPieces || done) s.onMoved();
