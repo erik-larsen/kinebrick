@@ -79,7 +79,7 @@ import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts'
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
-import type { Waited } from '../green.ts';
+import type { FirstPlay, Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
@@ -215,7 +215,7 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : null;
 
 // The set's record as it is stored, whatever folder this run writes to.
-const stored = (set: string) => (existsSync(`data/panel/${set}.json`) ? read(`data/panel/${set}.json`) : null) as { functions: { function: number; fps?: Partial<RowFigure> & { worst: number } }[] } | null;
+const stored = (set: string) => (existsSync(`data/panel/${set}.json`) ? read(`data/panel/${set}.json`) : null) as { functions: { function: number; fps?: Partial<RowFigure> & { worst: number }; firstPlay?: FirstPlay }[] } | null;
 
 // How far the check turned each control of a function, from the set's record.
 const turnedByCheck = (set: string, n: number) => read(`data/sets/${set}.json`).generated?.functions?.[n - 1]?.turned as [number, number][] | undefined;
@@ -442,13 +442,17 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
 const writeRecord = (set: string) => {
   const rows = results.filter((r) => r.set === set);
   if (!rows.length) return;
+  // A first play measured in the model opened afresh (KB_PANEL_OPENED) is the one that counts, and stays till it is measured
+  // so again: this run's own first play came after other rows.
+  const before = stored(set)?.functions ?? [];
+  const openedBefore = (r: RowResult) => { const was = before.find((f) => f.function === r.n)?.firstPlay; return was?.opened ? { firstPlay: was } : null; };
   const record: PanelRecord & { stalls: string } = {
     set,
     commit,
     date: new Date().toISOString(),
     mode: MODE,
     stalls: STALLS_NOT_JUDGED,
-    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r).length ? { waits: waitsIn(r) } : {}), verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(r.firstPlay ? { firstPlay: r.firstPlay } : {}), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs, ...(r.further.length ? { further: r.further } : {}) })),
+    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r).length ? { waits: waitsIn(r) } : {}), verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(openedBefore(r) ?? (r.firstPlay ? { firstPlay: r.firstPlay } : {})), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs, ...(r.further.length ? { further: r.further } : {}) })),
   };
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
