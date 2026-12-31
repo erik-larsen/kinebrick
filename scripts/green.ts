@@ -28,6 +28,11 @@ export const MOST_LOAD = 12;
 // Nor is one of a row played after another row (`after`: see Played) under BAR, until it was played twice on a
 // quiet machine (`twice`; the orchestrator, 27 December 2026): under BAR in both, the row is under the bar.
 export const noProof = (f: { worst: number; load: number; after?: number; twice?: true }) => f.worst < BAR && (f.load > MOST_LOAD || (f.after !== undefined && !f.twice));
+// Whether a row's first play counts against the bar. Erik is asked (31 December 2026): the bar counts the press's freeze,
+// and a visitor always meets the first play. Until the answer it is as it was up to join 765, where the better of two
+// plays was the row's figure: it does not count. But it is shown now, by the status page and the gate's report. True
+// makes it count, with nothing else to change.
+export const FIRST_PLAY_COUNTS = false;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
 export const UNMEASURED_COUNTS_GREEN = false;
@@ -52,10 +57,12 @@ export type From = { commit: string; date: string; machine: string };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: MotorMark }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
-// `fps`, which is the better of two plays from Reset; in records from gate 762 on.
+// `fps`, which is from its plays from Reset after the first (scripts/drags/row-figure.ts; the better of two up to join 765);
+// in records from gate 762 on.
+// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on.
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: Frames; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -154,6 +161,15 @@ export const blockedPairs = (pairs: Pairs | null): string[] =>
 export const failedOnce = (pairs: Pairs | null): string[] =>
   (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
 
+// The plays of a card row in which its motor, or a first step, waited for the mechanism to be read afresh beside the page
+// (see shiftReads in main.ts): which play, and each wait in seconds. The page stays live, so no frame figure shows it.
+export type Waited = { play: string; s: number[] };
+// A wait this long is listed at each gate and on the status page, in seconds. It is held against no set: whether it
+// counts against the bar is Erik's to say.
+export const LONG_WAIT = 1;
+export const longWaits = (panel: Played | null): { function: number; play: string; s: number[] }[] =>
+  (panel?.functions ?? []).flatMap((f) => (f.waits ?? []).map((w) => ({ function: f.function, play: w.play, s: w.s.filter((s) => s >= LONG_WAIT) })).filter((w) => w.s.length));
+
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
 // measure under the bar that counts goes before a slower one that is no proof.
@@ -225,6 +241,8 @@ export type Status = {
   // The functions (by number, "fn 5 after fn 2" for one played after another row, and "roll" for the model pushed along the ground) below the bar, near
   // it, and `loaded`: below it at a load that makes it no proof; each as [what, worst second, press ms].
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
+  // The rows below the bar in their first play (see FIRST_PLAY_COUNTS), as in `slow`.
+  firstPlays: [string, number, number | null][];
   // Whether anything of it has frame figures.
   measured: boolean;
   // Where its frame figures were taken (see figuresFrom).
@@ -248,7 +266,7 @@ export type Status = {
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
 // the test of the pairs of rows, which asks a packed model too.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -267,6 +285,9 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
     const x = f.verdict?.startsWith('plays') ? f.afterAnother : undefined;
     if (x) all.push([`fn ${f.function} after fn ${x.after}`, x.worst, x.median, x.pressMs, noProof(x)]);
   }
+  // And in its first play, shown apart (see FIRST_PLAY_COUNTS).
+  const firstPlays = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays') && f.firstPlay && f.firstPlay.worst < BAR).map((f) => [f.function, f.firstPlay!] as const);
+  if (firstPlayCounts) for (const [n, x] of firstPlays) all.push([`fn ${n} in its first play`, x.worst, x.median, x.pressMs, noProof(x)]);
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
   const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
@@ -287,7 +308,7 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const playWhy = playFaults(record, panel, springsCount);
   const heldBack = unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);

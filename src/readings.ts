@@ -13,8 +13,9 @@ import type { ConnectionTable } from './connections.ts';
 import { inferMechanism, type Mechanism, type Pivots } from './mechanism.ts';
 import type { PathPoint, PlacedPart, PlacedPath } from './ldr.ts';
 
-// How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model.
-export const KEPT_READINGS = 12;
+// How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model. Room for those
+// made ahead (ROWS_AHEAD and RINGS_AHEAD in main.ts) and as many of a play's own as before these were.
+export const KEPT_READINGS = 24;
 
 // Places and paths are compared to this many decimals (LDU, and the matrices' turning parts): a
 // ring shifted out and back is a hair off where it was (each shift moves the place it was read at
