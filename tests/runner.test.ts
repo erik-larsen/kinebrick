@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeRows, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeReport, takeRows, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -862,6 +862,70 @@ describe("what this machine plays after the runners", () => {
     expect(toLookAt).toBe(true);
     expect(JSON.parse(readFileSync(join(top, 'data/panel/1-1.json'), 'utf-8')).functions.map((f: { verdict: string }) => f.verdict)).toEqual(['plays', 'does not play', 'plays']);
     expect(JSON.parse(readFileSync(join(top, 'data/panel/2-1.json'), 'utf-8'))).toEqual(stored.get('2-1'));
+  });
+});
+
+describe('a run that is a report only', () => {
+  const row = (n: number, verdict = 'shown') => ({ function: n, verdict, fps: { worst: 5 } });
+  const madeOn = "a runner: its verdicts count, its frame figures are that machine's";
+
+  it('gives the main machine nothing to play, and compares the functions it played alone', () => {
+    const stored = new Map([['1-1', { functions: [row(1), row(2), row(3)] }]]) as ViewerRecords; // played by floor-all
+    // Slow rows, a chip row and another verdict: any other run has this machine play them.
+    expect(knownHere('floor', ['1-1', '8859-1'], new Map([...stored, ['8859-1', { functions: [row(4)] }]]) as ViewerRecords)).toEqual([]);
+    const there = new Map([['1-1', { functions: [row(1), row(3, 'not shown')] }], ['2-1', { functions: [row(1)] }]]) as ViewerRecords;
+    const c = compareRecords({ stage: 'floor', sets: ['1-1', '2-1', '3-1'], stored, found: [{ machine: 'a runner', records: there, before: new Map() }], nothing: ['3-1'], first: [], audit: 1 });
+    expect(c.then).toEqual([]);
+    expect(c).toMatchObject({ same: 1, fresh: ['2-1'], missing: [], differ: [{ set: '1-1', what: 'function 3', stored: 'shown', there: 'not shown', machine: 'a runner' }] });
+    const report = viewerReport('floor', c, [], { first: '', then: '', take: 'the command that takes them' });
+    expect(report).toMatch(/A report only:\*\* this machine plays none of it/);
+    expect(report).toContain('```bash\nthe command that takes them\n```');
+    expect(report).not.toMatch(/This machine plays \d/);
+  });
+
+  it('puts the records of the runners into data/, each with its machine, and says which functions it takes away', () => {
+    const top = mkdtempSync(join(tmpdir(), 'runners-report-'));
+    folders.push(top);
+    const write = (path: string, what: object) => {
+      mkdirSync(join(top, path, '..'), { recursive: true });
+      writeFileSync(join(top, path), JSON.stringify(what));
+      return join(top, path);
+    };
+    const now = { madeOn, commit: 'new', functions: [row(1)] };
+    write('data/viewer-floor/1-1.json', { madeOn, commit: 'old', functions: [row(1), row(2), row(3)] });
+    const files = { '1-1': write('kept/1-1.json', now), '2-1': write('kept/2-1.json', now), '3-1': write('kept/3-1.json', { functions: [row(1)] }), '4-1': join(top, 'kept/4-1.json') };
+    const { text, toLookAt } = takeReport({ checkout: top, stage: 'floor', files });
+    expect(text).toMatch(/floor: 2 records put into .*data\/viewer-floor, made on a runner\./);
+    expect(text).toContain('- 1-1: function 2, 3');
+    expect(text).toContain('- 3-1: it does not say which machine made it');
+    expect(text).toMatch(/- 4-1: there is no /);
+    expect(toLookAt).toBe(true);
+    expect(readdirSync(join(top, 'data/viewer-floor')).sort()).toEqual(['1-1.json', '2-1.json']);
+    for (const set of ['1-1', '2-1']) expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor', `${set}.json`), 'utf-8'))).toEqual(now);
+  });
+
+  it.concurrent('is played, reported and taken by the commands', () => {
+    const w = world();
+    const out = join(w.runner.folder, '..', 'out');
+    w.runner.uses.push('viewer');
+    mkdirSync(join(w.checkout, 'scripts/drags'));
+    writeFileSync(join(w.checkout, 'scripts/drags/drawn-by.ts'), '');
+    // It plays a function of the 2-1 alone, where it is asked for the floor.
+    writeFileSync(join(w.checkout, 'scripts/drags/sweep.ts'), `import { writeFileSync } from 'node:fs';
+const set = process.argv[process.argv.indexOf('--one') + 1];
+if (set === '2-1') writeFileSync(process.env.KB_SWEEP_OUT + '/2-1.json', JSON.stringify({ commit: 'now', mode: { floor: process.argv.includes('--floor') }, functions: [{ function: 1, verdict: 'not shown' }] }));
+`);
+    const vite = join(w.runner.folder, 'kinebrick/node_modules/vite/bin/vite.js');
+    mkdirSync(join(vite, '..'), { recursive: true });
+    writeFileSync(vite, "import { createServer } from 'node:http';\ncreateServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv[process.argv.indexOf('--port') + 1]), '127.0.0.1');\n");
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a sweep on the floor');
+    const { stdout } = start(w, 'viewer', git(w.checkout, 'rev-parse', 'HEAD'), 'floor');
+    expect(stdout).toMatch(/A report only/);
+    expect(stdout).toContain(`npx tsx scripts/runner/dispatch.ts take "${out}"`);
+    expect(readdirSync(out).filter((name) => name.startsWith('here-'))).toEqual([]);
+    expect(start(w, 'take', out).stdout).toMatch(/floor: 1 records put into .*, made on second\./);
+    expect(JSON.parse(readFileSync(join(w.checkout, 'data/viewer-floor/2-1.json'), 'utf-8'))).toMatchObject({ madeOn: expect.stringMatching(/^second: /), mode: { floor: true } });
   });
 });
 

@@ -30,7 +30,7 @@
 //       runs a script of that commit's once for each set (default: all in data/sets), and brings what it prints
 //       --processes <n>   so many at a time (default: the runner's own number)
 //       --with KINEBRICK_A=1   with these settings
-//   npx tsx scripts/runner/dispatch.ts viewer <branch or commit> sweep|play|menu|pairs|locomotion [set …]
+//   npx tsx scripts/runner/dispatch.ts viewer <branch or commit> sweep|floor|floor-all|play|menu|pairs|locomotion [set …]
 //       one of the gate's runs in the viewer (default: all sets), shared by the runners that may do it, and every
 //       verdict that is not the one the commit stores: see viewer.ts. Nothing is stored in the checkout.
 //       --processes <n>   so many pages at once on each (default: the runner's own number)
@@ -77,7 +77,7 @@ import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, st
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, pagesIn, readList, type Runner, transportOf } from './transport.ts';
-import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, type Slow, storedRecords, take, type ViewerRecords, viewerReport } from './viewer.ts';
+import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, REPORT_ONLY, type Slow, storedRecords, take, takeReport, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -737,10 +737,12 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
   const first = knownHere(stage, sets, stored, o.slow);
   const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() })) });
-  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then }, null, 2));
-  const commands = { first: listFor(o, 'first', first), then: listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
+  // Of a run that is a report only, the runners' own records are taken (see takeReport): where each lies.
+  const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(found.flatMap(({ machine, records }) => [...records.keys()].map((set) => [set, join(o.kept, machine, commit, stage, `${set}.json`)]))) : undefined;
+  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then, files }, null, 2));
+  const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
-  return { text: `${viewerReport(stage, compared, first, commands)}\n\n${base}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
+  return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
 }
 
 // One of the viewer's runs at a commit, its sets split over the machines. With a base, a set goes to the machine that
@@ -789,7 +791,8 @@ export function shareAgain(o: ViewerRun, runners: string[]): Proof {
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
 function takeRun(checkout: string, run: string): Proof {
-  const { commit, stage, sets, first, then }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[] } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  const { commit, stage, sets, first, then, files }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[]; files?: Record<string, string> } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  if (files) return takeReport({ checkout, stage, files });
   return take({ checkout, commit, sets, stage, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
 }
 

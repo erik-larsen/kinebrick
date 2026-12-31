@@ -7,10 +7,11 @@
 // - every row whose frames on a runner fell by FELL or more against the same runner's at the gate before;
 // - every row whose figures differ by chip (CHIP_ROWS), and in the sweep those read by its clock (CLOCK_ROWS);
 // - a tenth of the rows that the runners found the same, drawn by chance each time: an audit.
-// A runner's own records are never stored in data/: only rows played here are put in there (see takeRows).
+// A runner's own records are never stored in data/: only rows played here are put in there (see takeRows). The one
+// exception is a run that is a report only (REPORT_ONLY), whose records go in as they came (see takeReport).
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
 import { pairsOf, steers } from '../drags/pair-rule.ts';
@@ -35,6 +36,10 @@ const CLOCK_ROWS = ['42055-1 3', '42082-1 4', '42082-1 6', '42113-1 3', '42113-1
 // The runs whose records have a row for each function, so that single rows can be played. In the others a set is
 // played whole.
 const BY_ROW = ['sweep', 'play'];
+// The runs that are a report only (the orchestrator, 30 December 2026): this machine plays none of them itself, and a
+// runner's records of them may go into data/, each with the name of its machine, as no verdict and no figure is read from
+// them. What they find is a lead, played on this machine's page before anyone acts on it.
+export const REPORT_ONLY = ['floor', 'floor-all'];
 
 type Figures = { worst?: number };
 // Where a stored row was played, if not with the whole of its record.
@@ -277,6 +282,7 @@ const keyOf = (h: { set: string; row: string | null }) => `${h.set} ${h.row ?? '
 
 // The rows that the main machine plays whatever the runners find, so that it can start with them at once.
 export function knownHere(stage: string, sets: string[], stored: ViewerRecords, slow: Slow = 'all'): Here[] {
+  if (REPORT_ONLY.includes(stage)) return [];
   const found = new Map<string, Here>();
   const add = (set: string, row: string, why: string) => {
     const h: Here = { set, row: BY_ROW.includes(stage) ? row : null, why };
@@ -318,6 +324,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
   const result: Compared = { differ: [], same: 0, untold: [], once: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
+    if (REPORT_ONLY.includes(stage)) return;
     if (taken.has(keyOf(h)) || taken.has(keyOf({ set: h.set, row: null }))) return;
     taken.add(keyOf(h));
     result.then.push(h);
@@ -325,7 +332,9 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
   const alike: Here[] = [];
   for (const { machine, records, before } of o.found) {
     for (const [set, record] of records) {
-      const was = stored.get(set);
+      let was = stored.get(set);
+      // The two runs on the floor share their records, and one plays fewer functions: those it did not play are left out.
+      if (was && REPORT_ONLY.includes(stage)) was = { ...was, functions: (was.functions ?? []).filter((f) => record.functions?.some((g) => g.function === f.function)) };
       if (!was) {
         result.fresh.push(set);
         add({ set, row: null, why: 'no stored record' });
@@ -396,6 +405,11 @@ export function viewerReport(stage: string, c: Compared, first: Here[], commands
   table(`**Failed once and passed when played again, there or in the stored record (${c.once.length}):** a report only, for which nothing is played here.`, c.once);
   if (c.fresh.length) lines.push('', `**No stored record to compare with, for ${c.fresh.length} sets:** ${c.fresh.join(', ')}`);
   if (c.missing.length) lines.push('', `**No record came back for ${c.missing.length} sets:** ${c.missing.join(', ')}`);
+  if (REPORT_ONLY.includes(stage)) {
+    lines.push('', '**A report only:** this machine plays none of it. What a runner found is a lead: play it on this machine\'s page before anyone acts on it.');
+    lines.push('', `Its records go into data/${STAGES[stage].records}, each with the name of its machine:`, '', '```bash', commands.take, '```');
+    return lines.join('\n');
+  }
   const what = BY_ROW.includes(stage) ? 'rows' : 'sets';
   const counts = new Map<string, number>();
   for (const h of [...first, ...c.then]) {
@@ -427,6 +441,36 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
   functions.sort((a, b) => a.function - b.function);
   const roll = rows.includes('roll') && played.roll ? { ...played.roll, from: from(played) } : stored.roll ? { ...stored.roll, from: stored.roll.from ?? from(stored) } : stored.roll;
   return { ...stored, functions, ...(roll === undefined ? {} : { roll }) };
+}
+
+// Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name.
+export function takeReport(o: { checkout: string; stage: string; files: Record<string, string> }): { text: string; toLookAt: boolean } {
+  const folder = join(o.checkout, 'data', STAGES[o.stage].records);
+  const taken: string[] = [];
+  const problems: string[] = [];
+  const gone: string[] = [];
+  for (const [set, from] of Object.entries(o.files)) {
+    const text = existsSync(from) ? readFileSync(from, 'utf-8') : null;
+    const record: ViewerRecord & { madeOn?: string } = text ? JSON.parse(text) : {};
+    if (!text || !record.madeOn) {
+      problems.push(`${set}: ${text ? 'it does not say which machine made it' : `there is no ${from}`}`);
+      continue;
+    }
+    const file = join(folder, `${set}.json`);
+    const before: ViewerRecord = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
+    const lost = (before.functions ?? []).map((f) => f.function).filter((n) => !record.functions?.some((f) => f.function === n));
+    if (lost.length) gone.push(`${set}: function ${lost.join(', ')}`);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(file, text);
+    taken.push(record.madeOn.split(':')[0]);
+  }
+  const lines = [`${o.stage}: ${taken.length} records put into ${folder}, made on ${[...new Set(taken)].sort().join(' and ') || 'no machine'}.`];
+  const list = (words: string, items: string[]) => {
+    if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
+  };
+  list('In the record before and not in the new one, as this run does not play them:', gone);
+  list('Not taken:', problems);
+  return { text: lines.join('\n'), toLookAt: problems.length > 0 };
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against

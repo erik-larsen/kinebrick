@@ -106,11 +106,13 @@ npx tsx scripts/runner/dispatch.ts script claude/some-count scripts/count-someth
 
 ## Play the viewer's runs
 
-A gate plays every set in the viewer five times over. A runner can do any of these runs for a share of the sets:
+A gate plays every set in the viewer five times over, and some functions once more on the floor. A runner can do any of these runs for a share of the sets:
 
 | Run | Script in `scripts/drags/` | Its records |
 | --- | --- | --- |
 | `sweep` | `sweep.ts`, with `--shift --listed` | `data/viewer/` |
+| `floor` | `sweep.ts`, with `--shift --listed --floor`: the steerings that a list plays lifted, with the model on the floor. A report only | `data/viewer-floor/` |
+| `floor-all` | the same with `--all-lifted`: every function that a list plays lifted, but wheels without an end | `data/viewer-floor/` |
 | `play` | `panel.ts` | `data/panel/` |
 | `menu` | `menu.ts` | `data/menu/` |
 | `pairs` | `switch.ts --pairs` | `data/pairs/` |
@@ -127,11 +129,27 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 - **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Two more tables for the pairs.** A pair that is blocked by what the earlier row left has a verdict of its own, "blocked", and it differs too where something else blocks it now. Records from before 31 December 2026 may not list such pairs. Where the stored record could not tell, the pair stands in a table of its own and does not count as a difference. A pair that failed once and passed when played again is only reported: it passes.
-- **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
+- **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's. The [two runs on the floor](#the-runs-on-the-floor) are the one exception.
 - **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
 - **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. `stages` in the entry gives another number for a single run: more pages are quicker, but in Play the frames get slower and less steady with them. A set is stopped after 60 minutes, or after `--limit`.
 - **No software drawing.** Before it plays, the runner opens the viewer once and asks which graphics card draws it. Without a card, or without the browser, it plays nothing and says why.
 - **Nothing is left running.** When the job ends or is stopped, the runner ends its viewer and every browser. Where the runner's script itself is killed, the next job of any kind does so before it begins.
+
+### The runs on the floor
+
+`floor` and `floor-all` are a report only. `floor` plays few functions and is made at each gate. `floor-all` plays many more and is made only when it is asked for. The main machine plays none of either, so they have no list for it, no audit and no rows for slow frames. Their records may be a runner's, which no other record in `data/` is:
+
+```bash
+npx tsx scripts/runner/dispatch.ts take ~/.cache/kinebrick/runs/2026-12-30T01-00-00
+```
+
+This puts them into `data/viewer-floor/` as they came. Three things hold for them:
+
+- Each record names its machine, in the line `madeOn`. One without it is not taken.
+- No verdict, no frame figure and no green set is read from that folder.
+- The report of a gate's close says on which machine each finding was made. A finding is a lead: it is played on the main machine's page before anyone acts on it.
+
+Both runs write to the same folder. Where a record has fewer functions than the one it replaces, `take` names those that are gone.
 
 ### The order in a gate
 
