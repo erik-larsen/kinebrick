@@ -77,7 +77,7 @@ import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, st
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, pagesIn, readList, type Runner, transportOf } from './transport.ts';
-import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, REPORT_ONLY, type Slow, storedRecords, take, takeReport, type ViewerRecords, viewerReport } from './viewer.ts';
+import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, REPORT_ONLY, type Slow, speedsOf, storedRecords, take, takeReport, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -736,13 +736,16 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const sets = [...storedAt(checkout, commit, o.sets).keys()];
   const stored = storedRecords(checkout, commit, STAGES[stage].records);
   const first = knownHere(stage, sets, stored, o.slow);
-  const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() })) });
+  const withBefore = found.map((f) => ({ ...f, before: o.base ? keptRecords(join(o.kept, f.machine, o.base, stage)) : new Map() }));
+  const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: withBefore });
+  const speeds = stage === 'play' && o.base ? speedsOf(withBefore) : null;
+  if (speeds) writeFileSync(join(out, 'speeds.md'), speeds.table);
   // Of a run that is a report only, the runners' own records are taken (see takeReport): where each lies.
   const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(found.flatMap(({ machine, records }) => [...records.keys()].map((set) => [set, join(o.kept, machine, commit, stage, `${set}.json`)]))) : undefined;
   writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then, files }, null, 2));
   const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
-  return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
+  return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
 }
 
 // One of the viewer's runs at a commit, its sets split over the machines. With a base, a set goes to the machine that

@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeReport, takeRows, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeReport, takeRows, speedsOf, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -797,6 +797,29 @@ describe("what this machine plays after the runners", () => {
       ['function 2', 'its frames on m fell from 50 to 30'],
       ['function 3', 'its frames on m fell from 60 to 35'],
     ]);
+  });
+
+  it("names the rows of Play that are slower than in the machine's last round, and how far each push went", () => {
+    const fps = (n: number, median: number, worst: number, gaps200: number, more = {}) => ({ function: n, verdict: 'plays', fps: { median, worst, gaps200 }, ...more });
+    const before = records({ '1-1': [fps(1, 40, 20, 0), fps(2, 40, 20, 0), fps(3, 40, 20, 1), fps(4, 40, 10, 0), fps(5, 12, 8, 0)] });
+    const now = records({ '1-1': [fps(1, 31, 10, 2), fps(2, 30, 20, 0), fps(3, 40, 20, 4), fps(4, 40, 9, 0), fps(5, 12, 7, 0), fps(6, 5, 1, 9, { runs: [{ reached: 1 }, { reached: 0.8 }] })] });
+    const { lines, table } = speedsOf([{ machine: 'm', records: now, before }]);
+    expect(lines).toEqual([
+      '**Speed against the last round on the same machine:** 5 rows compared, 3 slower; 1 rows have no figures of that machine to compare with. Every row is in speeds.md.',
+      '',
+      '- 1-1 function 2 (m): middle value from 40 to 30',
+      '- 1-1 function 3 (m): gaps from 1 to 4',
+      '- 1-1 function 4 (m): worst second from 10 to 9',
+      '',
+      "**How far each pushed row's push went, by run (1: as far as asked), 1 rows:**",
+      '',
+      '- 1-1 function 6: 1, 0.8',
+    ]);
+    expect(table.trim().split('\n')).toHaveLength(2 + 6);
+    // A machine that was busier in one round than in the other tells nothing of the code.
+    const at = (load: number) => records({ '1-1': [{ function: 1, verdict: 'plays', fps: { median: 40, worst: 20, gaps200: 0, load } }] });
+    expect(speedsOf([{ machine: 'm', records: at(8.7), before: at(2.9) }]).lines[2]).toBe('- m: load 2.9 then, 8.7 now. **Not alike: these rows say nothing about the code**');
+    expect(speedsOf([{ machine: 'm', records: at(3.2), before: at(2.9) }]).lines[2]).toBe('- m: load 2.9 then, 3.2 now');
   });
 
   it('goes on with what differs, what lost a third of its frames, what is missing, and an audit', () => {

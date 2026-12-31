@@ -195,6 +195,10 @@ npx tsx scripts/runner/dispatch.ts share claude/some-join play --base 6845be051 
 
 From the second shared gate on, the runners have frames of their own to compare with. Then `--slow moved`, together with `--base`, takes fewer of the rows stored under 20 frames a second: only those stored at 8 to 12, right at the bar, and those whose frames moved by a tenth or more, either way, on the runner that played them. The others keep this machine's stored figures. The status page shows when and at which commit each figure was taken.
 
+After Play with `--base`, the report also compares each row's speed with the same machine's round at that commit: the middle value of its frames, its worst second, and its gaps over 200 ms. It names a row if its middle value fell by a quarter, if it has three gaps more, or if its worst second fell below 10. It is a report only: nothing is played for it. All rows are in `speeds.md` in the run's folder. For a row that Play pushes it also says how far the push went.
+
+Two rounds can only be compared if the machine was about as busy in both, so play with the same number of processes. The report gives the machine's load in each round, and says so where one is more than half as high again as the other. On the PC on 31 December 2026, a round with a load of 8.7 had 104 of 786 rows a quarter slower than a round with 2.9; one with 3.2 had 3.
+
 ### What a runner needs for it
 
 Beyond the rest:

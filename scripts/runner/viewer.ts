@@ -41,7 +41,7 @@ const BY_ROW = ['sweep', 'play'];
 // them. What they find is a lead, played on this machine's page before anyone acts on it.
 export const REPORT_ONLY = ['floor', 'floor-all'];
 
-type Figures = { worst?: number };
+type Figures = { worst?: number; median?: number; gaps200?: number; load?: number };
 // Where a stored row was played, if not with the whole of its record.
 interface From {
   commit: string;
@@ -55,6 +55,7 @@ interface Row {
   reason?: string;
   fps?: Figures;
   afterAnother?: Figures;
+  runs?: { reached?: number }[]; // Play: how far a pushed row's push went, for each run (1: as far as asked)
   from?: From;
 }
 type PairLists = Pairs['models'][number];
@@ -379,6 +380,63 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
   const random = o.random ?? Math.random;
   for (let n = Math.ceil(pool.length * o.audit); n > 0; n--) add(pool.splice(Math.floor(random() * pool.length), 1)[0]);
   return result;
+}
+
+// ---------------------------------------------------------------------------
+// How each row's speed compares with the last Play round on the same machine (decision 787). A report only: no verdict
+// reads it, and nothing is played for it.
+
+const SLOWER = 0.75; // a row is named if its middle value is this share of the one before, or less
+const GAPS = 3; // or if it has so many more gaps of over 200 ms
+const LOW = 10; // or if its worst second falls below this
+// The two rounds can only be compared if the machine was about as busy in both: on the PC, a round with a load of 8.7
+// had 104 of 786 rows a quarter slower than one with 2.9 (31 December 2026), and one with 3.2 had 3.
+const BUSIER = 1.5;
+
+export interface Speeds {
+  lines: string[]; // for the report
+  table: string; // every row, for a file of its own
+}
+
+export function speedsOf(found: Found[]): Speeds {
+  const table = ['| Set | Function | Machine | Middle value, before | now | Worst second, before | now | Gaps over 200 ms, before | now | How far the push went |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'];
+  const named: string[] = [];
+  const pushed: string[] = [];
+  const busy: string[] = [];
+  let compared = 0;
+  let alone = 0;
+  const middle = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  for (const { machine, records, before } of found) {
+    const loads: [number, number][] = [];
+    for (const [set, record] of records) {
+      for (const f of record.functions ?? []) {
+        if (!f.fps) continue;
+        const was = before.get(set)?.functions?.find((g) => g.function === f.function)?.fps;
+        const now = f.fps;
+        if (was) compared++;
+        else alone++;
+        const reached = (f.runs ?? []).flatMap((r) => (r.reached === undefined ? [] : [r.reached]));
+        if (reached.length) pushed.push(`${set} function ${f.function}: ${reached.join(', ')}`);
+        table.push(`| ${[set, f.function, machine, was?.median ?? '', now.median ?? '', was?.worst ?? '', now.worst ?? '', was?.gaps200 ?? '', now.gaps200 ?? '', reached.join(', ')].join(' | ')} |`);
+        if (!was) continue;
+        if (was.load !== undefined && now.load !== undefined) loads.push([was.load, now.load]);
+        const why: string[] = [];
+        if (was.median && now.median !== undefined && now.median <= was.median * SLOWER) why.push(`middle value from ${was.median} to ${now.median}`);
+        if (was.gaps200 !== undefined && now.gaps200 !== undefined && now.gaps200 >= was.gaps200 + GAPS) why.push(`gaps from ${was.gaps200} to ${now.gaps200}`);
+        if (was.worst !== undefined && now.worst !== undefined && was.worst >= LOW && now.worst < LOW) why.push(`worst second from ${was.worst} to ${now.worst}`);
+        if (why.length) named.push(`${set} function ${f.function} (${machine}): ${why.join('; ')}`);
+      }
+    }
+    if (!loads.length) continue;
+    const [then, now] = [middle(loads.map((l) => l[0])), middle(loads.map((l) => l[1]))];
+    const apart = Math.max(then, now) > Math.min(then, now) * BUSIER;
+    busy.push(`${machine}: load ${then} then, ${now} now${apart ? '. **Not alike: these rows say nothing about the code**' : ''}`);
+  }
+  const lines = [`**Speed against the last round on the same machine:** ${compared} rows compared, ${named.length} slower${alone ? `; ${alone} rows have no figures of that machine to compare with` : ''}. Every row is in speeds.md.`];
+  if (busy.length) lines.push('', ...busy.map((b) => `- ${b}`));
+  if (named.length) lines.push('', ...named.map((n) => `- ${n}`));
+  if (pushed.length) lines.push('', `**How far each pushed row's push went, by run (1: as far as asked), ${pushed.length} rows:**`, '', ...pushed.map((n) => `- ${n}`));
+  return { lines, table: `${table.join('\n')}\n` };
 }
 
 // The list for KB_SWEEP_ONLY and KB_PANEL_ONLY. A whole set is every function it has, and its roll.
