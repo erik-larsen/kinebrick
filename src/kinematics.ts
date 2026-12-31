@@ -6047,6 +6047,14 @@ export class Kinematics {
     return new Map([...standing].filter(([j, stood]) => this.axisOnFrame(j).every((p, i) => p.distanceTo(stood.at[i]) <= STANDING_STILL)));
   }
 
+  // How far the drag has opened the loops (see loopOpening): those that stood open before it and stand so still are not
+  // its doing. Counted in, the 8865 Test Car's front wheels, which go by a coarser cut alone (see passLock), had no way
+  // to go, "it's jammed", where the row before was stopped as its springs came home, 0.003 to 0.008 LDU open.
+  private openedMost(): number {
+    const { standing } = this.drag;
+    return this.loopOpening(standing ? new Set(this.stillStanding(standing).keys()) : undefined).most;
+  }
+
   // Two points of a joint's axis a stud apart, or a ball's centre, against the frame: as its first body carries it, then as
   // its second does. Either may be the frame itself, and the other move: the 42124's steered beam slides on the
   // frame, and by the frame's side alone its gap stood all the way back to the middle.
@@ -8212,8 +8220,8 @@ export class Kinematics {
   // A turn (see turnJointGivingWay) that ends short with nothing refusing it, tried again with a coarser
   // cut for the free motions (LOCKED_CUTS): doubled links read a hair off true tie a part a little way
   // into its travel. A rear arm of the 8880 Super Car, dragged on the ground, stopped after 0.02 radian,
-  // where its front arms go 0.72. The turn so tried counts only if every loop in the model then closes to
-  // DEAD_POINT_GAP, which no truly locked mechanism does; the cut that lets it go stays for the rest of
+  // where its front arms go 0.72. The turn so tried counts only if it leaves every loop closed to
+  // DEAD_POINT_GAP (see openedMost), which no truly locked mechanism does; the cut that lets it go stays for the rest of
   // the drag.
   private turnJointPastLock(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
@@ -8246,7 +8254,7 @@ export class Kinematics {
         continue;
       }
       const more = this.turnJointGivingWay(joint, angle - turned, asked, maxStep);
-      if (way * more > 1e-9 && this.loopOpening().most <= DEAD_POINT_GAP) turned += more;
+      if (way * more > 1e-9 && this.openedMost() <= DEAD_POINT_GAP) turned += more;
       else {
         // The cut first: it clears what was found, and the dead point the turn ended at is put back.
         recut(was);
@@ -8291,10 +8299,10 @@ export class Kinematics {
   }
 
   // Whether a step of a push that goes by a coarser cut (see passLock) is not to be taken, also where it goes
-  // on play or began open: its loops stand open by more than any exact step may leave them. What is kept still
+  // on play or began open: it has opened its loops by more than any exact step may. What is kept still
   // no motion moves, however coarse the cut (see freeMotionsOf).
   openPastLock(): boolean {
-    return this.drag.pushCut && this.loopOpening().most > DEAD_POINT_GAP;
+    return this.drag.pushCut && this.openedMost() > DEAD_POINT_GAP;
   }
 
   // The drag begun again, its holds to be chosen afresh: what it held and found before is dropped, but for
@@ -11200,11 +11208,13 @@ export class Kinematics {
   // joint has opened: how far apart its two halves are at its point (a slide's across its axis,
   // and along it how far an actuator's rod stands off its thread), and how far it's turned out of line, counted at a stud away.
   // How far the loops are open now, against their play (see withinPlay): of the joints that close a
-  // loop, the most any is apart (LDU, its turn out of line counted at a stud away), and which; -1 if none.
-  loopOpening(): { most: number; joint: number } {
+  // loop, but for those in `but`, the most any is apart (LDU, its turn out of line counted at a stud away), and which; -1
+  // if none.
+  loopOpening(but?: Set<number>): { most: number; joint: number } {
     let most = 0;
     let joint = -1;
     for (const [j] of this.loopBudgets()) {
+      if (but?.has(j)) continue;
       const jt = this.mech.joints[j];
       const pA = jt.from.clone().applyMatrix4(this.poses[jt.bodyA]);
       const apart = pointOnB(jt).clone().applyMatrix4(this.poses[jt.bodyB]).sub(pA);
