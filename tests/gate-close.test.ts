@@ -174,12 +174,20 @@ describe("the gate's report", () => {
   });
 
   it("reads the menu's records, and the pairs of rows from their log", () => {
-    const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice; 30 s\n';
+    const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice, 0 once and not again; 30 s\n';
     const lines = menuSection(now, then, log, null);
     expect(under(lines, 'Menu rows and models that fail now')).toEqual(['2-1: 2-1: Crank: nothing moved (not at the ref)']);
     expect(under(lines, 'Pairs that fail now')).toHaveLength(1);
-    expect(lines).toContain('Pairs of rows, by the log given: 2 switches on 2 models, 1 failing twice; 30 s');
+    expect(lines).toContain('Pairs of rows, by the log given: 2 switches on 2 models, 1 failing twice, 0 once and not again; 30 s');
     expect(menuSection(now, then, 'the run broke off', null).join()).toContain('the run did not end');
+  });
+
+  it('counts and lists the pairs of rows that failed once and not when played again, by the records', () => {
+    const line = 'Pairs that failed once and not when played again, by the records (a report only: no failure)';
+    const once = { ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2], pairs: 2, fails: [], once: [{ from: 1, to: 2, why: 'the new row did not start', load: 3, tries: 2 }] }] }]]) };
+    const lines = menuSection(once, then, null, null);
+    expect(lines.slice(lines.indexOf(`${line}: 1`))).toEqual([`${line}: 1`, '  1-1: function 2 after function 1: failed 1 of 2 tries: the new row did not start']);
+    expect(menuSection(now, then, null, null)).toContain(`${line}: 0`);
   });
 
   it('lists the pairs of rows that are blocked, the new ones first, with the parts that meet, their rigid pieces, why, and how far the control went', () => {

@@ -71,8 +71,9 @@ export const blockedWords = ({ control, went, alone, stops }: Blocked): string =
 // The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
 // after another that leaves something standing. `rows`: the rows its card listed then, by function number;
 // `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second;
-// `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; error?: string }[] };
+// `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure;
+// `once`: those that failed the first of `tries` and not the last, which is none either (see failedOnce).
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; once?: { from: number; to: number; why: string; load: number; tries: number }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -137,6 +138,12 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
 // (scripts/gate-close.ts), as a part put back inside another would look the same.
 export const blockedPairs = (pairs: Pairs | null): string[] =>
   (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`));
+
+// The pairs of rows that failed at first and not when played again, a line each: held against no set, but counted and
+// listed at each gate (scripts/gate-close.ts). A pair that fails three tries in four gets past a gate nearly every other
+// time, as the 42124's rows after its steering did in one of two runs on the same code (30 December 2026).
+export const failedOnce = (pairs: Pairs | null): string[] =>
+  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A

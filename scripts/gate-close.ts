@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { BAR, type Blocked, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, failedOnce, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -392,6 +392,7 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
     ...listed('Sets tested at the ref that have no record now', untested),
     ...(pairs === null ? ['Pairs of rows: name the log of scripts/drags/switch.ts with --pairs <log> to have it here too.'] : [`Pairs of rows, by the log given: ${sum(pairs)}`, ...listed('Pairs that fail now', failed(pairs))]),
     ...(pairsBefore === null ? [] : [`Pairs of rows, by the earlier log: ${sum(pairsBefore)}`, ...listed('Pairs that failed then', failed(pairsBefore))]),
+    ...listed('Pairs that failed once and not when played again, by the records (a report only: no failure)', [...now.pairs].flatMap(([set, record]) => failedOnce(record).map((l) => `${set}: ${short(l, 260)}`))),
   ];
 }
 

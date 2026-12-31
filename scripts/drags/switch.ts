@@ -53,7 +53,7 @@
 // 568 pairs over the 76 packed models take 16 to 18 minutes with --jobs 5 (22 December 2026).
 // The record of a set, once every packed model of it was tested, goes to KB_PAIRS_OUT (a folder) or
 // data/pairs (never written by hand): the rows its card listed, how many pairs were played, and those
-// that failed twice (see pairFaults in scripts/green.ts). None with KB_SWITCH_PAIRS, which plays some only.
+// that failed twice (see pairFaults in scripts/green.ts), or at first only (see failedOnce there). None with KB_SWITCH_PAIRS, which plays some only.
 // Rows that turn one control in one way are left out (PanelRow.group): one motor plays them all, and Play on
 // another of them pauses it.
 // --jobs: how many models at once (1 unless given), each in its own browser.
@@ -373,6 +373,7 @@ function stage(what: string) {
 }
 let pairs = 0;
 let failed = 0;
+let failedOnce = 0; // and not when played again
 async function playModel(m: (typeof models)[number]) {
   const of: Pairs['models'][number] = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [] };
   found.set(m.set, [...(found.get(m.set) ?? []), of]);
@@ -411,15 +412,22 @@ async function playModel(m: (typeof models)[number]) {
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
       if (!why && blocked.length) (of.blocked ??= []).push({ from: rows[from].n, to: rows[to].n, controls: blocked });
       if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
-      return why === null;
+      return why;
     };
-    const once: Pair[] = [];
+    const once: { pair: Pair; why: string; load: number }[] = [];
     for (const pair of named ?? (allPairs ? pairsOf() : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
       pairs++;
       of.pairs++;
-      if (!(await play(pair, false))) once.push(pair);
+      const why = await play(pair, false);
+      if (why) once.push({ pair, why, load: Math.round(loadavg()[0] * 10) / 10 });
     }
-    for (const pair of once) if (!(await play(pair, true))) failed++;
+    for (const { pair, why, load } of once) {
+      if (await play(pair, true)) failed++;
+      else {
+        failedOnce++;
+        (of.once ??= []).push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
+      }
+    }
   } catch (e) {
     failed++;
     of.error = String(e).split('\n')[0];
@@ -442,5 +450,5 @@ if (allPairs && !process.env.KB_SWITCH_PAIRS) {
     writeFileSync(join(out, `${set}.json`), JSON.stringify({ set, commit, date: new Date().toISOString(), models: all.sort((a, b) => a.model.localeCompare(b.model)) }, null, 2) + '\n');
   }
 }
-console.log(`${pairs} switches on ${models.length} models, ${failed} failing twice; ${Math.round((Date.now() - started) / 1000)} s`);
+console.log(`${pairs} switches on ${models.length} models, ${failed} failing twice, ${failedOnce} once and not again; ${Math.round((Date.now() - started) / 1000)} s`);
 process.exit(failed ? 1 : 0);
