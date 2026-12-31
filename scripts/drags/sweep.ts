@@ -57,7 +57,7 @@
 //   … --back   part B's stroke back after each way, kept as `back` (decision 502; off by default).
 //   … --no-settle  part B's strokes without the wait after each pointer move (decision 506; the
 //      wait is on by default, and part of the mode).
-//   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>"; KB_SWEEP_OUT=<dir>
+//   KB_SWEEP_ONLY=<file.json>  only these functions: a list of "<set> <function>" (or "<set> roll"); KB_SWEEP_OUT=<dir>
 //      writes the records there, not in data/viewer (a sorting run beside part A's records).
 //   KB_VIEWER_SETTINGS=<settings>  put on every viewer address (e.g. freeparts=off), and stored in the record's mode as `viewer` (in the mode guard). Never with records in data/viewer: give KB_SWEEP_OUT too.
 // The frame measure (the orchestrator's ruling of 2026-12-10, Erik's bar of 10 frames a second, the
@@ -72,6 +72,11 @@
 //   What the page does as the pointer lets go is measured apart (letGoFigures in drag.ts): `letGo`, of
 //   each control and of the function (its control with the longest gap then), printed beside the row's
 //   worst second and longest gap. For one gate it counts for nothing (the orchestrator, 2026-12-26).
+// How far a hand moved the parts is read just before the pointer lets go and as the let-go's own event ends, the larger
+//   kept: what the hand did, and what the viewer does at the let-go to finish it (a ring slid, a stepper put on its step),
+//   not what springs, the ground or gravity do afterwards (keepAtRelease in drag.ts). Records of code before 457c234bf
+//   (2026-12-29) were read after the let-go only, when the springs had begun to settle: their distances of sprung parts read shorter for the same
+//   motion, so where a newer record's reads further, that by itself is no change of the model.
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -79,7 +84,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
@@ -436,8 +441,9 @@ async function sweepSet(set: string) {
     if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, ${letGo.limited} let-gos cut off by the next stroke or the end of the wait (the page may have been idle: no sign of slow work)` : ''}; load ${fps?.load ?? '-'}`);
   }
   for (const v of viewers.values()) await v.close();
-  // The roll (see rollMeasure), for a whole sweep of the set: not with --a, the quiet pass, or KB_SWEEP_ONLY.
-  if (!aOnly && !quiet && !only) {
+  // The roll (see rollMeasure), for a whole sweep of the set: not with --a or the quiet pass, and with KB_SWEEP_ONLY
+  // only where that names it ("<set> roll").
+  if (!aOnly && !quiet && (!only || only.has(`${set} roll`))) {
     progress(`${set} roll`);
     out.roll = await rollMeasure(model).catch((e) => ({ error: String(e).slice(0, 200) }));
     for (const viewer of fnViewers) await viewer.close().catch(() => {});
@@ -535,8 +541,8 @@ async function rollMeasure(file: string): Promise<Record<string, unknown> | null
     while (Date.now() < until && !(caughtUp = !(await v.page.evaluate(() => (window as any).kinebrick.interaction.dragBusy())))) await v.page.waitForTimeout(SETTLE_POLL);
     await v.framesClose();
     const ms = Date.now() - t0;
+    const now = await v.where([grab.part]); // before the let-go, from which on the springs settle
     await v.page.mouse.up();
-    const now = await v.where([grab.part]);
     const moved = round(Math.hypot(now[0][12] - before[0][12], now[0][13] - before[0][13], now[0][14] - before[0][14]));
     const fps = frameFigures(await v.takeFrames(), v.calibMs);
     return { part: grab.part, name: grab.name, way: [round(dx), round(dy)], ...fps, moved, caughtUp, ms };
@@ -1154,11 +1160,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; back?: [number, number] | null; movesLimited?: number; wayOff?: number | null }[] = [];
     // One drag's measure: the control against the frame, each listed part against what the list
     // measures it against.
-    const measure = async (before: number[][]) => {
-      const [c] = standingPart >= 0 ? await v.moved([control, standingPart], await pick(v, before, watch, [control, standingPart]), standingPart) : await v.moved([control], [before[0], before[before.length - 1]]);
+    const measure = async (before: number[][], at: false | HandReading = false) => {
+      const [c] = standingPart >= 0 ? await v.moved([control, standingPart], await pick(v, before, watch, [control, standingPart]), standingPart, at) : await v.moved([control], [before[0], before[before.length - 1]], -1, at);
       note(ref, c.ldu, c.degrees);
       for (const m of [...moves, ...stays]) {
-        const [r] = await v.moved([m.part, ...(m.against >= 0 ? [m.against] : [])], await pick(v, before, watch, [m.part, ...(m.against >= 0 ? [m.against] : [])]), m.against);
+        const [r] = await v.moved([m.part, ...(m.against >= 0 ? [m.against] : [])], await pick(v, before, watch, [m.part, ...(m.against >= 0 ? [m.against] : [])]), m.against, at);
         note(m.ref, r.ldu, r.degrees);
       }
     };
@@ -1218,18 +1224,22 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // Read by the joint that tells the control's motion (whichTells): its own, or where that one hardly turned,
       // as a loose pin's that turns with the part (the 42065's body), one further up. By a joint that stands
       // still the second of those stops never came.
-      const jointsNow = () => v.page.evaluate((control) => {
+      // `released`: as they stood just before the last stroke's pointer let go (see endStroke), where the mechanism
+      // has not been read afresh since.
+      const jointsNow = (released = false) => v.page.evaluate(([control, released]) => {
         const { kin, mech } = (window as any).kinebrick;
+        const kept = (window as any).atRelease;
+        const angles: number[] = released && kept?.mech === mech ? kept.jointAngles : kin.jointAngles;
         const up: [number, number][] = [];
-        for (let link = kin.parentLink(mech.bodyOf[control]); link; link = kin.parentLink(link.parent)) up.push([link.joint, kin.jointAngles[link.joint]]);
+        for (let link = kin.parentLink(mech.bodyOf[control]); link; link = kin.parentLink(link.parent)) up.push([link.joint, angles[link.joint]]);
         // Hinges only, and where its own joint is a slide that one alone: a slide's angle is always 0, and a
         // hinge further up says nothing of how far the control slid (as in src/heldBack.ts).
         const isHinge = ([joint]: [number, number]) => mech.joints[joint].kind === 'revolute';
         return up.length && isHinge(up[0]) ? up.filter(isHinge) : up.slice(0, 1);
-      }, control);
+      }, [control, released] as const);
       // How far the control has turned by that joint since `start` was read; null where it turns on none.
       const turnedSince = async (start: [number, number][]) => {
-        const now = new Map(await jointsNow());
+        const now = new Map(await jointsNow(true));
         const by = new Map(start.map(([joint, angle]) => [joint, (now.get(joint) ?? NaN) - angle]));
         const tells = whichTells([...by.keys()], (joint) => Math.abs(by.get(joint)!));
         return tells < 0 ? null : by.get(tells)!;
@@ -1281,8 +1291,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (w.kind === 'round') await v.turn(control, w.amount);
           else await v.push(dx, dy);
           strokes++;
-          await measure(before);
-          const [stroke] = await v.moved([control], strokeFrom);
+          await measureStroke((at) => measure(before, at));
+          const [stroke] = await v.moved([control], strokeFrom, -1, 'release');
           const went = await turnedSince(start);
           const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(went!) < limit;
@@ -1298,7 +1308,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           await v.press();
           if (w.kind === 'round') await v.turn(control, -w.amount);
           else await v.push(-dx, -dy);
-          const [b] = await v.moved([control], bStart);
+          const [b] = await v.moved([control], bStart, -1, 'release');
           back = [b.ldu, b.degrees];
         }
         drags.push({ kind: w.kind, amount: w.kind === 'round' ? w.amount : Math.sign(w.amount), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(strokeBack ? { back } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}) });

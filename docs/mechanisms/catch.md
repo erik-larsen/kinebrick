@@ -4,7 +4,7 @@ A latch, lock or detent holds a part in place until it's released. (Holding.)
 
 First appears in 1998, in [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1): Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target.
 
-Used in 12 of the 186 surveyed sets, by 17 functions. Kinebrick: 9 works, 2 partly, 2 no, 4 skipped.
+Used in 12 of the 186 surveyed sets, by 17 functions. Kinebrick: 9 works, 4 partly, 4 skipped.
 
 ## By decade
 
@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | trapdoor | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | tailgate | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 2 |
 | outriggers | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 1 |
-| discharge belt | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
+| discharge belt | 2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator) | 1 |
 | twist locks | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 1 |
 | pin | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 1 |
 
@@ -36,9 +36,9 @@ Each detail by the set it first appears in.
 
 **1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1)**
 
-- *seat:* The purple striker's seat sits on a lever pivoted at the top of its handle: a black cage with purple hoses that holds the driver. The seat flips forward and throws the driver off. Pushed back down, it clicks into the catch at the top of the target lever. (no)
+- *seat:* The purple striker's seat sits on a lever pivoted at the top of its handle: a black cage with purple hoses that holds the driver. The seat flips forward and throws the driver off. Pushed back down, it clicks into the catch at the top of the target lever. (partly)
 - *target lever:* Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target. (works)
-- *seat:* The teal striker's seat is a cage of grey angle connectors and axles round the driver, with a screen tile, on a lever pivoted at the top of its handle. It flips forward and throws the driver off. Pushed back down, it clicks into the catch at the top of the target lever. (no)
+- *seat:* The teal striker's seat is a cage of grey angle connectors and axles round the driver, with a screen tile, on a lever pivoted at the top of its handle. It flips forward and throws the driver off. Pushed back down, it clicks into the catch at the top of the target lever. (partly)
 - *target lever:* Hitting the teal striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that teal lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. (works)
 
 **1999, [8448 Super Street Sensation](https://erik-larsen.github.io/kinebrick/?model=8448-Super%20Car-V8%20engine)**
@@ -71,7 +71,7 @@ Each detail by the set it first appears in.
 
 - *legs:* The crane's two legs fold down from its base to stand on the ground, and lock there. (works)
 
-**2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
+**2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
 - *discharge belt:* The red lever at the back, pushed down (lock), slides a driving ring that ties the discharge belt's turntable to the crawler base, so when the upper works slews the discharge belt stays aimed where it was, over the truck. (works)
 

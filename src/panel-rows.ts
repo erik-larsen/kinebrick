@@ -45,6 +45,21 @@ export function playSpeed(rates: number[], slides: number[]): number {
   return Math.round(Math.min(PLAY_MOST, Math.max(USUAL_RPM, (radians * 60) / (2 * Math.PI))));
 }
 
+// How far a control may go one way and still be taken not to go that way, in radians (LDU for a slide), where it
+// goes at least PLAY_SHARE times as far the other way: it is built at that end of its travel, and what is left is
+// the play between its parts. The check finds an end to the least step (join 764), and the 42078's container doors,
+// built shut, go 0.02 further in: worked that way too, a door stood there as the next row put its lock bar home, the
+// bar then stood in the trailer, and no row could move. Of the 78 controls that had one way until then and lost it so,
+// 73 go 0.01 to 0.03 the other way, some a ninth as far as their own; from 0.04 on, most went both ways before too.
+const PLAY = 0.03;
+const PLAY_SHARE = 4;
+
+// How far the check turned a control each way, with such a way taken for none.
+export function withoutPlay(turned: number[]): number[] {
+  const most = Math.max(...turned.map(Math.abs));
+  return turned.map((t) => (Math.abs(t) <= PLAY + 1e-9 && PLAY_SHARE * Math.abs(t) <= most ? 0 : t));
+}
+
 // One control of a row whose function lists several, worked one at a time.
 export type RowControl = {
   part: number;
@@ -260,8 +275,12 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // card at all, and has no record in data/panel; one that doesn't work or isn't shown is greyed
     // with its reason, as any other function.
     if (laterStage(fn, controls)) return;
+    const turnedOf = (k: number) => {
+      const turned = results[i]?.turned?.[k];
+      return turned && withoutPlay(turned);
+    };
     const wayOf = (k: number) => {
-      const [a, b] = results[i]?.turned?.[k] ?? [0, 0];
+      const [a, b] = turnedOf(k) ?? [0, 0];
       return Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
     };
     const way = wayOf(0);
@@ -318,7 +337,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (Array.isArray(fn.control) && controls.length > 1 && !fn.together && !fn.air && !fn.springBack) {
       const refs = fn.control;
       row.controls = controls.map((part, k) => {
-        const turned = results[i]?.turned?.[k] ?? [-REACH, REACH];
+        const turned = turnedOf(k) ?? [-REACH, REACH];
         const moves = fn.moves?.length ? (results[i]?.movedBy?.[k] ?? fn.moves).map(measured) : [[part, -1] as [number, number]];
         const holds = heldFor(fn, k);
         const stopped = (way: number) => turned.some((t, w) => Math.sign(t) === way && results[i]?.stop?.[k]?.[w]) || (results[i]?.collisionStops ?? []).some((stop) => stop[0] === k && stop[1] === way);

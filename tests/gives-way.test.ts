@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
-import { pushMayStand } from '../src/givesWay.ts';
-import { Kinematics } from '../src/kinematics.ts';
+import { mayStand, pushMayStand } from '../src/givesWay.ts';
+import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
 import { parseLdr } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { holdForPush, pushStep } from '../src/push.ts';
@@ -222,6 +222,17 @@ describe('a part that only hangs gives way where it is met', () => {
     expect(turned).toBeLessThan(0.5);
   });
 
+  it('is tried once where it meets the ground, which names it twice', () => {
+    const asks = (pair: [number, number]) => {
+      const kin = new Kinematics(onPin);
+      kin.met = () => pair;
+      let asked = 0;
+      expect(mayStand(kin, () => (asked++, false), kin.parentLink(onPin.bodyOf[ARM])!.joint, 0)).toBe(false);
+      return asked;
+    };
+    expect(asks([HANGS, HANGS])).toBe(asks([HANGS, 0]));
+  });
+
   it('does not give way where it is itself what is dragged', () => {
     const { kin, hanging } = setUp([]);
     const straight = () => Math.abs(kin.jointAngles[hanging]) < 0.1;
@@ -263,5 +274,20 @@ describe('a part that only hangs gives way where it is met', () => {
     kin.restore(built);
     expect(aside()).toBeLessThan(1e-9);
     expect(kin.aside.turns.size).toBe(0);
+  });
+
+  // A step that meets it was asked only whole whether the beam could give way, so how far the arm went before the
+  // beam was caught between two posts hung on where its steps fell (the 42079's function 2: 0.10 or 0.13 radian).
+  it('ends where it can give way no further, to the least step, whatever the steps', () => {
+    const posts = () => [post(1, 24, 118), post(-1, 24, 118), post(1, 45, 80)];
+    const ends = [0.0313, 0.035, 0.05, 0.1].map((piece) => {
+      const { kin, joint, allowed } = setUp(posts());
+      let turned = 0;
+      for (let step = piece; step > piece - 1e-9 && turned < 1.5; turned += step) step = kin.turnJoint(joint, piece, allowed);
+      return turned;
+    });
+    expect(ends[0]).toBeGreaterThan(0.05);
+    expect(ends[0]).toBeLessThan(1);
+    expect(Math.max(...ends) - Math.min(...ends)).toBeLessThan(2 * LEAST_TURN_STEP);
   });
 });

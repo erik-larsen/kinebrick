@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, statusOfTrain, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, statusOfTrain, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -270,5 +270,14 @@ describe('the Working sets menu', () => {
       expect(existsSync(`packed/${packedFileName(modelName(file))}.mpd`)).toBe(true);
       expect(existsSync(`packed/omr/${packedFileName(modelName(file))}.mpd`)).toBe(true);
     }
+  });
+
+  it('says where each frame figure was taken, a row that a later gate played apart from its record', () => {
+    const fps = { median: 60, worst: 50, pressMs: 5, load: 2 };
+    const from = { commit: 'new', date: '2026-12-30T01:00:00Z', machine: 'darwin arm64' };
+    const sweep = { commit: 'old', date: '2026-12-28T01:00:00Z', functions: [{ function: 1, verdict: 'shown', fps }, { function: 2, verdict: 'shown', fps, from }, { function: 3, verdict: 'shown' }], roll: { ...fps, part: 1, moved: 9 } };
+    const panel = { commit: 'old', date: '2026-12-28T09:00:00Z', functions: [{ function: 1, verdict: 'plays', fps, from }, { function: 2, verdict: 'does not play', fps }] };
+    expect(figuresFrom(sweep, panel)).toEqual([['2026-12-30', 'new', 2], ['2026-12-28', 'old', 2]]);
+    expect(figuresFrom(null, null)).toEqual([]);
   });
 });

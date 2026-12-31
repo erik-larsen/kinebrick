@@ -2,7 +2,7 @@
 
 The drive spins a working tool: a bucket wheel, drill, saw, auger, brush or mixer drum. (Moving and lifting.)
 
-First appears in 2016, in [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1): The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back.
+First appears in 2016, in [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator): The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back.
 
 Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 3 works.
 
@@ -19,12 +19,12 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| bucket wheel | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
+| bucket wheel | 2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator) | 1 |
 | mixer drum | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
 
 ## Sets
 
-**2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
+**2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
 - *bucket wheel:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (works)
 

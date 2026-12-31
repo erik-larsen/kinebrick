@@ -4,8 +4,12 @@
 // with them free.
 //
 // The page sends two kinds of message:
-//   { model: { text, primitives, pieces, table, roles } }  the model as the page read it: this
-//       builds it with every friction pin free, once, which on a big model takes seconds
+//   { model: { text, primitives, pieces, table, roles, touches, shapes } }  the model as the page read
+//       it, with what its parts touch where that is known already, and the shapes the page's own reading
+//       asked about
+//   { ready: true }  time to build it with every friction pin free, once, which on a big model takes
+//       seconds: the page sends it once the readings its card's rows need are made (see readRowsAhead
+//       in main.ts). A question about pins that comes first builds it then
 //   { ask: number, part: number, freed: number[], shift: true }  which pins a press with Shift
 //       frees (see pinsForShift): the answer is { ask, pins, why }
 //   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held?, worm? }  which pins to free so
@@ -26,7 +30,9 @@
 // has told it, and where a build asks about a loose part it hasn't been told of, it drops what it
 // worked out and asks the page: { need: number[], retry: message }. The page answers
 // { touches: [part, touched[]][], retry: message }, and the message is handled again, the others
-// waiting meanwhile. So no build here goes by any other rule than the page's.
+// waiting meanwhile. So no build here goes by any other rule than the page's. A reading for the page
+// asks it so for the shapes of the parts a rope lies on too ({ shapes: ShapesAsked } in the question,
+// { shapes: ShapesAnswer } in the answer; see shapes-told.ts). The pin searches read no such rope, as before.
 
 import { parseModel } from './ldr.ts';
 import { applyCarriers } from './carriers.ts';
@@ -36,7 +42,8 @@ import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
 import { pinsBehindWorm, pinsForDrag, pinsForShift } from './pinSearch.ts';
 import { readAside } from './readings.ts';
-import { Vector3 } from 'three';
+import { type ShapesAsked, ShapesTold } from './shapes-told.ts';
+import { type Matrix4, Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
 
 let allFree: Mechanism | null = null;
@@ -54,6 +61,10 @@ const touching: Touching = (_matrices, which) =>
       return [i, told.get(i) ?? []];
     }),
   );
+// The same, with the parts' shapes as the page told them, for a reading made for it.
+const shapes = new ShapesTold();
+const touchingWithShapes: Touching = Object.assign((matrices: Matrix4[], which: number[]) => touching(matrices, which), { shapes });
+let shapesAsked: ShapesAsked | null = null;
 // Messages that came while the page was asked (see above), in order.
 const waiting: unknown[] = [];
 let asking = false;
@@ -62,6 +73,7 @@ self.onmessage = (event: MessageEvent) => {
   const message = event.data;
   if (message.touches) {
     for (const [part, touched] of message.touches as [number, number[]][]) told.set(part, touched);
+    if (message.shapes) shapes.tell(message.shapes);
     asking = false;
     handle(message.retry);
     while (!asking && waiting.length) handle(waiting.shift());
@@ -71,12 +83,22 @@ self.onmessage = (event: MessageEvent) => {
 
 function handle(message: any) {
   missing.clear();
+  shapesAsked = null;
   answer(message);
-  if (missing.size) {
+  if (missing.size || shapesAsked) {
     asking = true;
-    if (message.model) allFree = null;
-    self.postMessage({ need: [...missing], retry: message });
+    self.postMessage({ need: [...missing], shapes: shapesAsked, retry: message });
   }
+}
+
+// The model with every friction pin free, for the questions about pins. Null too where the page has to be
+// asked first (see missing).
+function withAllFree(): Mechanism | null {
+  if (!allFree && model) {
+    const built = inferMechanism(model.parts, model.table, model.roles, model.paths, new Set(), true, null, new Set(), touching);
+    if (!missing.size) allFree = built;
+  }
+  return allFree;
 }
 
 function answer(message: any) {
@@ -87,13 +109,26 @@ function answer(message: any) {
     // As the page reads them (see carriers.ts and joins.ts).
     applyCarriers(parts, carriers);
     applyJoins(parts, joins, proposed);
-    allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
+    for (const [part, touched] of message.model.touches ?? []) told.set(part, touched);
+    if (message.model.shapes) shapes.tell(message.model.shapes);
+  } else if (message.ready) {
+    withAllFree();
   } else if (message.reading) {
-    const read = model && readAside(message.reading, model, touching);
-    if (!missing.size) self.postMessage({ key: message.key, answer: read });
+    // An error here must cost no more than this reading, which the page then makes itself: it would end the
+    // helper, and with it the questions about pins that wait.
+    let read = null;
+    try {
+      read = model && readAside(message.reading, model, touchingWithShapes);
+    } catch (error) {
+      console.warn('A reading made ahead failed', error);
+    }
+    shapesAsked = shapes.asked();
+    if (!missing.size && !shapesAsked) self.postMessage({ key: message.key, answer: read });
   } else if (message.ask !== undefined) {
     const m = model;
+    const allFree = withAllFree();
+    if (missing.size) return;
     if (message.shift) {
       const found = allFree && m ? pinsForShift(inferMechanism(m.parts, m.table, m.roles, m.paths, new Set<number>(message.freed ?? []), false, null, new Set(), touching), allFree, message.part) : { pins: [], why: 'more' };
       if (!missing.size) self.postMessage({ ask: message.ask, ...found });

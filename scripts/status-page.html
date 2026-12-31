@@ -73,8 +73,9 @@ h1 { font-family: var(--display); font-size: 30px; font-weight: 700; line-height
 #times .scroll { overflow: auto; max-height: 70vh; }
 #times table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
 #times th, #times td { padding: 5px 14px 5px 0; text-align: right; vertical-align: top; white-space: nowrap; border-bottom: 1px solid var(--line); }
-#times th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; }
-#times th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#times th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; white-space: normal; vertical-align: bottom; }
+#times td:last-child { white-space: pre; }
+#times th button { font: inherit; text-align: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 #times th[aria-sort] button { color: var(--fg); }
 #times th:nth-child(-n+2), #times td:nth-child(-n+2) { text-align: left; }
 #times td:nth-child(2) { white-space: normal; min-width: 260px; max-width: 520px; }
@@ -203,6 +204,7 @@ function show(s) {
   if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
+  if (s.figures.length > 1) d.append(el('p', 'sub', `Its frame figures were taken at different times: ${s.figures.map(([date, commit, n]) => `${n} on ${date} (${commit})`).join(', ')}.`));
   if (s.joins.length) {
     d.append(el('p', 'sub', `Joined by hand: ${s.joins.length}`));
     for (const j of s.joins) d.append(el('p', 'sub', `${j.part} and ${j.on}: ${{ slide: 'one slides on the other', fixed: 'the two move as one', mesh: 'the two gears mesh' }[j.kind]}, ${j.reason}; for fn ${j.functions.join(', fn ')}. ${j.page}`));
@@ -249,7 +251,7 @@ function draw() {
 let timesBy = 4, timesDown = false;
 function times() {
   const rows = [];
-  for (const s of sets) s.functions.forEach((f, i) => { if (f[4]) rows.push({ s, n: i + 1, does: f[0], one: f[4][0], step: f[4][1], verdict: f[4][2], worst: f[4][3] ? f[4][3][0] : null, loaded: f[4][3] ? f[4][3][3] : false }); });
+  for (const s of sets) s.functions.forEach((f, i) => { if (f[4]) rows.push({ s, n: i + 1, does: f[0], one: f[4][0], step: f[4][1], verdict: f[4][2], worst: f[4][3] ? f[4][3][0] : null, loaded: f[4][3] ? f[4][3][3] : false, taken: f[4][4] }); });
   if (!rows.length) return;
   document.getElementById('times').hidden = false;
   const timedSets = new Set(rows.map((r) => r.s.set)).size;
@@ -264,7 +266,7 @@ function times() {
     + `Frames a second is the function's worst second, the lower of the sweep's own drag and Play on its card row; ${share(under, rows.length)} are under the bar of 10 frames a second, and the table starts with the slowest.`
     + (busy ? ` ${busy.toLocaleString('en')} were measured on a busy computer and prove nothing either way; they are marked.` : '')
     + (noOne ? ` ${noOne} were timed before the sweep measured one small turn.` : '')
-    + ' The last column says whether the turn moved what the function list says it moves. A set opens in the viewer from its number.';
+    + ' The turn moves it: whether it moved what the function list says it moves. Frames taken: the day and the commit, as a gate may leave a function\'s earlier figures standing. A set opens in the viewer from its number.';
   const cols = [
     ['Set', (r) => r.s.set.replace(/-1$/, '').padStart(6, '0') + String(r.n).padStart(3, '0')],
     ['Function', (r) => r.does],
@@ -273,6 +275,7 @@ function times() {
     ['Frames a second, worst second', (r) => r.worst ?? Infinity],
     ['Pieces', (r) => r.s.pieces],
     ['The turn moves it', (r) => r.verdict],
+    ['Frames taken', (r) => (r.taken ? r.taken.join(' ') : '')],
   ];
   const key = cols[timesBy][1];
   rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (timesDown ? -1 : 1); });
@@ -298,7 +301,7 @@ function times() {
     set.append(a, ` fn ${r.n}`);
     const one = el('td', r.one === null ? 'none' : '', ms(r.one));
     const fps = el('td', r.worst === null ? 'none' : '', r.worst === null ? '–' : String(r.worst) + (r.loaded ? ' (busy computer, no proof)' : ''));
-    tr.append(set, el('td', '', r.does), one, el('td', r.step === null ? 'none' : '', ms(r.step)), fps, el('td', '', r.s.pieces.toLocaleString('en')), el('td', '', said[r.verdict] ?? r.verdict));
+    tr.append(set, el('td', '', r.does), one, el('td', r.step === null ? 'none' : '', ms(r.step)), fps, el('td', '', r.s.pieces.toLocaleString('en')), el('td', '', said[r.verdict] ?? r.verdict), el('td', r.taken ? '' : 'none', r.taken ? r.taken.join('\n') : '–'));
     table.append(tr);
   }
 }

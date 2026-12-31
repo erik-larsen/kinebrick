@@ -148,8 +148,10 @@ export function camAt(degrees: number): number {
 //
 // A catch slid across, along the axle it turns on (see slidesAsked), to where it stands at another
 // ring takes that one: the 42082's gate knob, whose catch serves the rings of three columns 40 LDU
-// apart. Its fork is the same place on it. Until it stands at another it keeps the ring it has; not
-// finding one afresh never drops it, as a ring the catch has shifted is often no longer found so.
+// apart. Its fork is the same place on it. Where it stands at none, it holds none: the 42042's sticks stand
+// midway between two rings as loaded, and slid home they kept the ring they had come from, past Reset too, so that a
+// row which sets that ring worked a stick that was not at it. Beside its ring it keeps it, though a fresh look finds
+// it no more: a ring the catch has shifted is often no longer found so.
 export function findCatches(parts: PlacedPart[], sliders: Slider[], roles: string[], known: Catch[] = []): Catch[] {
   const catches: Catch[] = [];
   parts.forEach((p, i) => {
@@ -178,9 +180,8 @@ export function findCatches(parts: PlacedPart[], sliders: Slider[], roles: strin
       // How far a ring stands from the fork along the axle the catch turns on, its own x axis.
       const inverse = p.matrix.clone().invert();
       const across = (s: Slider) => Math.abs(new Vector3().setFromMatrixPosition(parts[s.part].matrix).applyMatrix4(inverse).x - kept.fork.x);
-      if (across(ring) >= STANDS_AT) ring = sliders.find((s) => inReach(s) && across(s) < STANDS_AT) ?? ring;
-    }
-    ring ??= sliders.find(inReach);
+      if (across(ring) >= STANDS_AT) ring = sliders.find((s) => inReach(s) && across(s) < STANDS_AT);
+    } else ring = sliders.find(inReach);
     if (!ring) return;
     const fork = kept && had ? kept.fork.clone() : new Vector3().setFromMatrixPosition(parts[ring.part].matrix).applyMatrix4(p.matrix.clone().invert());
     catches.push({ part: i, ring, fork });

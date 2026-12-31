@@ -60,10 +60,13 @@ export type Viewer = {
   // Where the parts are now, to compare with later (see moved).
   // Where parts are now; or, with `atStart`, where they were as the last row's motor started, where the
   // page has kept that (see keepStart in panel.ts).
-  where(parts: number[], atStart?: boolean): Promise<number[][]>;
+  // With 'release', where they were just before the last stroke's pointer let go, with 'letGo' as that event ended (see
+  // endStroke, keepAtRelease): what springs, the ground or gravity do once nothing holds the control is not the hand's.
+  // Where they are now, if nothing was kept.
+  where(parts: number[], at?: boolean | HandReading): Promise<number[][]>;
   // How far each part went, in LDU, and turned, in degrees, against `against` (a part of the
-  // frame if -1; else one of `parts`), since `before` (from where(parts)).
-  moved(parts: number[], before: number[][], against?: number): Promise<{ part: number; ldu: number; degrees: number; moved: boolean }[]>;
+  // frame if -1; else one of `parts`), since `before` (from where(parts)). `at` as in where().
+  moved(parts: number[], before: number[][], against?: number, at?: boolean | HandReading): Promise<{ part: number; ldu: number; degrees: number; moved: boolean }[]>;
   // The pairs of parts whose collision stopped a motion since the last call.
   stops(): Promise<string[]>;
   // Puts the pointer on `part`, turning the camera round the model first if it can't be seen, as a
@@ -169,13 +172,15 @@ export const STILL_FRAMES = 2;
 // `caught`: whether the last move was worked off; where it was not, no frames are waited for.
 // What the page does as the pointer lets go (above all reading the mechanism afresh) is measured in a
 // window of its own, where the lever is no valve's: from the settle's still second until the page
-// closes it (see Viewer, FRAME_HOOK and letGoFigures). Opened only: how far the parts went is measured first, as the
-// pointer lets go, since in the frames waited for the springs settle and a sprung control goes back.
+// closes it (see Viewer, FRAME_HOOK and letGoFigures). Opened only: how far the parts went is measured first. Where
+// they stand is kept just before the pointer lets go and as its event ends (`keep`, see keepAtRelease): from then on the springs
+// settle and a sprung control goes back, some of the way before a reading asked for after it is made. Not for a
+// valve's lever, whose cylinders go on moving after the let-go.
 // Not with moveSettle null, where there is no still second.
 export async function endStroke(
   v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void>; letGoOpen: () => Promise<void> },
   page: Parameters<typeof waitAirDrive>[0],
-  does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; letGo: () => Promise<void> },
+  does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; keep: () => Promise<void>; letGo: () => Promise<void> },
   caught: boolean,
 ): Promise<void> {
   if (caught) await does.caughtUp(STILL_FRAMES);
@@ -187,11 +192,37 @@ export async function endStroke(
   await does.settle();
   await does.caughtUp();
   if (!v.airWait && !alone) await v.framesClose(true);
+  if (!v.airWait) await does.keep();
   await does.letGo();
   if (!v.airWait) return;
   await waitAirDrive(page, v.airWait);
   await does.caughtUp(STILL_FRAMES);
   await v.framesClose(true);
+}
+
+// Run in the page just before the pointer lets go: keeps where the parts stand (`release`), and has the let-go's own
+// event keep it once more as it ends (`letGo`), heard on the window, after the viewer's own listeners. What the viewer
+// does to finish the hand's move is done inside that event: endDrag in interaction.ts puts a stepper on its nearest
+// step, and onDragEnded slides a driving ring that a catch shifts (meshAfresh in main.ts). The springs, the weight of
+// what hangs and the ground move the parts only from the next frame on (settleOn, weighFrame).
+export const keepAtRelease = () => {
+  const w = window as any;
+  const k = w.kinebrick;
+  const release = k.matrices();
+  // Until that event comes, and where it never does (the pointer already up), the first reading stands for both: the
+  // places at the moment of asking would count what fell since.
+  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice() };
+  w.atRelease = kept;
+  w.addEventListener('pointerup', () => { kept.places.letGo = k.matrices(); }, { once: true });
+};
+export type HandReading = 'release' | 'letGo';
+
+// How far a stroke moved the parts, by both readings that keepAtRelease keeps; `measure` keeps the larger. The first
+// alone missed the rings and steppers (the 42055's function 6 and the 42083's 2, 2026-12-30); the second alone, a
+// control that the let-go puts back (a pawl's).
+export async function measureStroke(measure: (at: HandReading) => Promise<void>): Promise<void> {
+  await measure('release');
+  await measure('letGo');
 }
 
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
@@ -204,10 +235,12 @@ export async function frames(page: Page) {
 // (SwiftShader), and the viewer draws every frame: one browser took 3 to 4 of the Mac's cores to
 // draw, idle or not, and a drag of the 9397's steering did 15 steps in 20 s against 59 with the
 // graphics card (decision 273, 2026-11-21). On a Mac it draws with Metal: 0.2 of a core.
-// KINEBRICK_SOFTWARE_GL=1 keeps the software drawing.
+// KINEBRICK_SOFTWARE_GL=1 keeps the software drawing. KINEBRICK_ANGLE names another way to the card, for a
+// machine that is no Mac (a test runner on Linux: vulkan or gl-egl); without it such a machine draws in software.
+const angle = process.env.KINEBRICK_ANGLE ?? (process.platform === 'darwin' ? 'metal' : '');
 export const LAUNCH = {
   headless: true,
-  args: process.platform === 'darwin' && !process.env.KINEBRICK_SOFTWARE_GL ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [],
+  args: angle && !process.env.KINEBRICK_SOFTWARE_GL ? [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'] : [],
 };
 
 export async function open(file: string, settings = ''): Promise<Viewer> {
@@ -333,6 +366,9 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     const done = (await page.evaluate(workedOff(viewer.moveSettle, frames))) as boolean;
     if (!done) viewer.movesLimited++;
     return done;
+  };
+  const keep = async () => {
+    await page.evaluate(keepAtRelease);
   };
   const letGo = async () => {
     if (down) await page.mouse.up();
@@ -491,6 +527,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       await page.mouse.move(at[0], at[1]);
       // A press that a stroke follows opens a frame window, which the stroke closes.
       if (!release) await viewer.framesOpen();
+      await page.evaluate(() => { (window as any).atRelease = null; });
       await page.mouse.down();
       down = true;
       if (shift) await page.keyboard.up('Shift');
@@ -518,7 +555,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
         caught = await caughtUp();
       }
-      await endStroke(viewer, page, { caughtUp, settle, letGo }, caught);
+      await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
     },
     async turn(part, turn) {
       // Round where the viewer turns the part about (turnCentre: its axle level with the point
@@ -534,26 +571,26 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
         caught = await caughtUp();
       }
-      await endStroke(viewer, page, { caughtUp, settle, letGo }, caught);
+      await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
     },
-    async where(parts, atStart = false) {
+    async where(parts, at = false) {
       const all = [...parts, framePart];
-      const m = await page.evaluate(([ps, start]) => {
+      const m = await page.evaluate(([ps, when]) => {
         const { mech, matrices } = (window as any).kinebrick;
-        const every = (start && (window as any).placesAtStart) || matrices();
+        const every = (typeof when === 'string' ? (window as any).atRelease?.places[when] : when && (window as any).placesAtStart) || matrices();
         const places = (ps as number[]).map((p) => every[p].elements.slice());
         // framePart's place as the frame carries it, where it is no longer in the frame (see kbFrame).
         const ref = (ps as number[])[ps.length - 1];
         const kept = mech.bodyOf[ref] === 0 ? undefined : (window as any).kbFrame.find((f: { part: number }) => mech.bodyOf[f.part] === 0);
         if (kept) places[places.length - 1] = every[kept.part].clone().multiply(kept.at.clone().invert()).elements.slice();
         return places;
-      }, [all, atStart] as const);
+      }, [all, at] as const);
       return m;
     },
-    async moved(parts, before, against = -1) {
+    async moved(parts, before, against = -1, at = false) {
       // `before` is from where(parts): the parts, then a part of the frame.
       const ref = against >= 0 ? against : framePart;
-      const now = await viewer.where([...parts, ref]);
+      const now = await viewer.where([...parts, ref], at);
       const refBefore = against >= 0 ? (await viewerBefore(before, parts, against)) : before[before.length - 1];
       // (where() puts a part of the frame last: the reference is the one after `parts`.)
       const refNow = against >= 0 ? now[parts.length] : now[now.length - 1];

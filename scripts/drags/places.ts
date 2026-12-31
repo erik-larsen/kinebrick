@@ -16,10 +16,28 @@ export const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => M
 // Play on another row leaves it where the motor brought it (see row-settings.ts), so a control of the row's first
 // steps that hangs on it is back at its place once it is back on that part, not on the frame: the 42031's knob p139
 // sits on the boom that its row slews, and stood 133 LDU off at gate 762 with its joint back at 0.
-export const carrierOf = (row: Pick<PanelRow, 'control' | 'controls' | 'moves' | 'first'>, part: number) => {
-  const own = [row.control, ...(row.controls ?? []).map((c) => c.part), ...row.moves.map(([p]) => p)].filter((p) => !(row.first ?? []).some((f) => f.control === p));
+//
+// With `against`, the parts that the row's list measures its parts against count too, for the row played next: what
+// turns under the frame carries it as well. The 8270's frame is its upper works, under which row 1 turns the chassis,
+// with the four lock pins of row 5 back in it: 148 to 167 LDU off by the frame (gate 763, 5 then 1).
+export const carrierOf = (row: Pick<PanelRow, 'control' | 'controls' | 'moves' | 'first'>, part: number, against = false) => {
+  const own = [row.control, ...(row.controls ?? []).map((c) => c.part), ...row.moves.flatMap(([p, a]) => (against && a >= 0 ? [p, a] : [p]))].filter((p) => !(row.first ?? []).some((f) => f.control === p));
   return `(() => { const { kin, mech } = window.kinebrick; for (let l = kin.parentLink(mech.bodyOf[${part}]); l; l = kin.parentLink(l.parent)) { const p = ${JSON.stringify(own)}.find((q) => mech.bodyOf[q] === l.parent); if (p !== undefined) return p; } return -1; })()`;
 };
+
+// How far the model's springs stand from rest: the most of any one, in LDU. A row that works a spring lets all of them
+// settle (see runSpring in src/interaction.ts), so what an earlier row left pressed on one comes home as it plays,
+// and by right (the 42124's rows 5, 6 and 7, gate 763). Steering leaves them within 0.02, pressing one by half its
+// travel 0.7 or more.
+export const springsOut = `(() => { const { kin, mech } = window.kinebrick; return Math.max(0, ...mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(kin.slideOffset(i) - j.spring.rest) : 0))); })()`;
+export const SPRING_PRESSED = 0.1;
+
+// Which of `parts` a part that `row`'s first steps slide out goes through, asked of the model as loaded. Play on another
+// row may turn them back to their places as loaded before that part goes in again (see holesInLineSteps in
+// src/first-steps.ts): the 8270's legs, by its lock pins. Only those it goes through itself: the 42078's door, whose lock
+// bars go through other parts, is to stay open, and a part that goes home unforeseen fails, and is looked at.
+export const lockedBy = (row: Pick<PanelRow, 'first'>, parts: number[]) =>
+  `(() => { const { mech } = window.kinebrick; const locks = ${JSON.stringify((row.first ?? []).filter((f) => f.slide).map((f) => f.control))}; return ${JSON.stringify(parts)}.map((p) => mech.connections.some((c) => (c.female === p && locks.includes(c.male)) || (c.male === p && locks.includes(c.female)))); })()`;
 
 // How far a control is from its place as loaded: the least of its ways from its place on the frame and on what carries
 // it (its poses then and now, one against each). Either will do: a control held by the frame and by a part that moved
