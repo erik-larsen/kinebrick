@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endStroke, FRAME_HOOK, frameFigures, letGoFigures, longestStall, stallFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
+import { endStroke, FRAME_HOOK, frameFigures, keepAtRelease, letGoFigures, longestStall, measureStroke, stallFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
 
 // The sweep's frame window round a stroke (see endStroke): open until the page has drawn two frames
 // with nothing left to do, and for a valve's lever until its cylinders have stopped. On a made page
@@ -80,6 +80,7 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
     for (const until = now + ms; now < until; ) frame();
   };
   return {
+    window,
     evaluate,
     waitForTimeout,
     move: () => {
@@ -194,6 +195,38 @@ describe('the frame window round a stroke', () => {
     expect(kept!).toBeGreaterThan(released - 100);
     await stroke({ moves: 40, late: 0 }, 5000, true, (_, b, c) => ([released, kept] = [b, c])).catch(() => {});
     expect(kept).toBeNull();
+  });
+  // As the sweep measures a stroke: each part's distance from where it stood, by the readings that keepAtRelease keeps in
+  // the page. `atUp`: what the viewer does in the let-go's own event; `later`: what the frames after it do.
+  const strokeReads = async (held: Record<string, number>, atUp: (at: Record<string, number>) => void, later: (at: Record<string, number>) => void, up = true) => {
+    const page = madePage({ moves: 0, late: 0 });
+    const at = { ...held };
+    page.window.kinebrick.matrices = () => ({ ...at });
+    page.window.kinebrick.kin.jointAngles = [];
+    page.window.addEventListener('pointerup', () => atUp(at));
+    const none = async () => {};
+    const v = { moveSettle: 10_000, airWait: 0, framesClose: none, letGoOpen: none };
+    await endStroke(v, page, { caughtUp: async () => true, settle: none, keep: () => page.evaluate(keepAtRelease), letGo: up ? page.letGo : none }, true);
+    later(at); // before the readings are asked for, which takes frames
+    const most: Record<string, number> = {};
+    await measureStroke(async (when) => {
+      for (const [part, went] of Object.entries(page.window.atRelease.places[when] as Record<string, number>)) most[part] = Math.max(most[part] ?? 0, went);
+    });
+    return most;
+  };
+  it('reads a driving ring that the viewer slides as the drag ends', async () => {
+    expect(await strokeReads({ lever: 20, ring: 0 }, (at) => (at.ring = 10), () => {})).toEqual({ lever: 20, ring: 10 });
+  });
+  it('reads a stepper that goes onto its step at the let-go, and its control’s way, which goes back then', async () => {
+    expect(await strokeReads({ lever: 20, wheel: 0 }, (at) => Object.assign(at, { lever: 0, wheel: 90 }), () => {})).toEqual({ lever: 20, wheel: 90 });
+  });
+  it('reads a sprung part’s whole way, though it goes back after the let-go', async () => {
+    expect(await strokeReads({ lever: 20, spring: 12 }, () => {}, (at) => (at.spring = 3))).toEqual({ lever: 20, spring: 12 });
+  });
+  it('does not count a part that falls after the let-go', async () => {
+    expect(await strokeReads({ lever: 20, arm: 0 }, () => {}, (at) => (at.arm = 40))).toEqual({ lever: 20, arm: 0 });
+    // Nor where the page never hears the let-go: then the reading from before it stands for both.
+    expect(await strokeReads({ lever: 20, arm: 0 }, () => {}, (at) => (at.arm = 40), false)).toEqual({ lever: 20, arm: 0 });
   });
   it('closes the let-go’s window by itself, with nothing waiting for it', async () => {
     const page = madePage({ moves: 0, late: 0, atLetGo: 1500 });

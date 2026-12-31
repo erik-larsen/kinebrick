@@ -903,6 +903,12 @@ export class Drag {
     this.together = together;
   }
 
+  // Whether another drag holds what this one does.
+  holdsAs(other: Drag): boolean {
+    const same = <T>(a: Set<T>, b: Set<T>) => a.size === b.size && [...a].every((x) => b.has(x));
+    return same(this.held, other.held) && same(this.heldJoints, other.heldJoints) && same(this.wormJoints, other.wormJoints);
+  }
+
   // The same drag, its sets, maps and lists its own.
   copy(): Drag {
     const copy: any = Object.assign(new Drag(), this);
@@ -1086,7 +1092,7 @@ export class Kinematics {
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
-  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number; size: number; start: StepStart } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, how many before it running were exact too, how long it was, and what was found where it began
+  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number; size: number; start: StepStart; drag: Drag } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, how many before it running were exact too, how long it was, what was found where it began, and in which drag
   private loopJoints: Set<number> | null = null;
   private turningRows: Int32Array | null = null; // each body's three turning rows of the tree basis, in order (see turningIn) // the joints in closed loops of joints (see inLoop), once worked out
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
@@ -2837,6 +2843,7 @@ export class Kinematics {
     const found = this.stepState();
     this.drag = drag.copy();
     if (ws?.drag === drag) this.ws = { ...ws, drag: this.drag };
+    if (this.lastStep?.drag === drag) this.lastStep = { ...this.lastStep, drag: this.drag };
     try {
       return this.jointMotion(joint, true) !== null && (this.stepGoes(joint, 1) || (this.endReached && this.stepGoes(joint, -1)));
     } finally {
@@ -8318,6 +8325,7 @@ export class Kinematics {
     this.drag = new Drag(was.together);
     [this.drag.loosePins, this.drag.pinsLetGo] = [was.loosePins, was.pinsLetGo];
     if (was.pushCut) [this.drag.cut, this.drag.pushCut] = [was.cut, true];
+    if (this.lastStep?.drag === was) this.lastStep = { ...this.lastStep, drag: this.drag }; // the same pull goes on: a motor at its end chooses its holds afresh in each frame
   }
 
   // The free-parts rule's holds give way where they block (decision 319): a free part stays where it is
@@ -9602,7 +9610,11 @@ export class Kinematics {
       // Not where this step or the last is on play (with loopPlay): a play motion is the one that
       // opens the loops least, and its rates, which change as the loops open, tell nothing of a
       // dead point (the 42079 Heavy Duty Forklift's mast tilt, stopped after one step).
-      const last = this.lastStep;
+      // Nor against another drag's last step, in which other parts were held: pulled one way and back and let go, the 42022 Hot
+      // Rod's steering stood at a dead point the other way before it had moved.
+      // One that holds the same is held against it: let go and pulled anew just before its dead point, the 8283
+      // Telehandler's steering went a step past it.
+      const last = this.lastStep && (this.lastStep.drag === this.drag || this.lastStep.drag.holdsAs(this.drag)) ? this.lastStep : null;
       const onPlay = this.options.loopPlay && (this.played || last?.played === true);
       const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
@@ -9681,7 +9693,10 @@ export class Kinematics {
         const ownTurnLost = checked(this.mech.joints[joint]) && (this.jointAngles[joint] - before.jointAngles[joint]) * Math.sign(step) < Math.abs(step) / 2;
         // The last step counts only where it ended where this one starts: a drag before this one,
         // ended on play, says nothing of the loops here.
-        const fromPlay = this.options.loopPlay && (played || (last?.played === true && last.angles.every((x, k) => x === before.jointAngles[k])));
+        // (So where another drag left them: the 42035 Mining Truck's steering, let go at every step, passed its dead point on play
+        // and stood there, its loops 0.5 LDU open.)
+        const left = this.lastStep;
+        const fromPlay = this.options.loopPlay && (played || (left?.played === true && left.angles.every((x, k) => x === before.jointAngles[k])));
         // But not a joint left more than PLAY_STRAY off its way: a linkage flipped, not play.
         const flipped = strayed.some((k) => Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > PLAY_STRAY);
         const refused = (this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length > 0 && !(fromPlay && !ownTurnLost && !flipped));
@@ -9920,7 +9935,7 @@ export class Kinematics {
       const lastStep = this.lastStep;
       const ranOn = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep : null;
       const ran = ranOn ? ranOn.exact + 1 : 1;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)), size: Math.abs(step), start: { motion: asFound, rates: startRates, bend: ranOn && this.bendSince(ranOn, startRates, asFound, step), movedBy: this.movedBy } };
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)), size: Math.abs(step), start: { motion: asFound, rates: startRates, bend: ranOn && this.bendSince(ranOn, startRates, asFound, step), movedBy: this.movedBy }, drag: this.drag };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never

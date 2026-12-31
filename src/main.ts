@@ -2056,7 +2056,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
+  const viewerApi = { turnedHome: new Set<number>(), hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2314,6 +2314,9 @@ async function start() {
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
   const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0, asked: -1 };
+  // Ends the first steps, or the putting back, under way: at once, so that a way home tried unseen (see goesHomeSteps in
+  // first-steps.ts) does not put the model back to where it stood over what Reset or another row has done since.
+  let endSteps = () => {};
   // `asked`: the start the row's Play asked for (see askMotor), so its motor and not one a hand started.
   rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
   const rowWait = new RowWait(); // what the row last played still does before its motor
@@ -2353,6 +2356,8 @@ async function start() {
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
+      endSteps();
+      firstSteps.forgetTurnedHome(viewerApi);
       cardSet.undone++;
       nextSlide.takeBack();
       for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
@@ -2460,6 +2465,7 @@ async function start() {
     // by since the last frame; stopped, its holds let go, where Reset or Play on another row has
     // put the model back since the steps began (decision 716). Whether it ran to its end.
     const runInFrames = async (steps: Generator<void, unknown>): Promise<boolean> => {
+      endSteps = () => void steps.return(undefined);
       let since = performance.now();
       let seen = placedNow();
       for (;;) {
@@ -2481,13 +2487,18 @@ async function start() {
     // A part slid on its axle back where it was built: turned back to its angle as loaded first where
     // it can't go as it stands (see uprightSteps in first-steps.ts), and asked to slide again, where its
     // step had left it read where it stood (afterSlide). Whether it went.
-    // And the holes it goes back into stand in line first (see holesInLineSteps).
+    // And the holes it goes back into stand in line first (see holesInLineSteps). `keptBy`: what kept it, for the note.
+    let keptBy = '';
+    const goesHome = async (steps: Generator<void, string | null>): Promise<boolean> => {
+      let kept: string | null = '';
+      const all = (function* () { kept = yield* steps; })();
+      const ran = await runInFrames(all);
+      keptBy = kept ?? '';
+      return ran && kept === null;
+    };
     const unslide = async ({ control: part, by, worked, held }: StepDone): Promise<boolean> => {
       if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE, by === undefined ? by : -by)))) return false;
-      let inLine = false;
-      const line = firstSteps.holesInLineSteps(viewerApi, loadedMech, part, worked ?? [], held ?? [], FIRST_STEP_SLICE);
-      const all = (function* () { inLine = yield* line; })();
-      if (!(await runInFrames(all)) || !inLine) return false;
+      if (!(await goesHome(firstSteps.holesInLineSteps(viewerApi, loadedMech, part, worked ?? [], held ?? [], FIRST_STEP_SLICE)))) return false;
       return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:
@@ -2501,15 +2512,17 @@ async function start() {
       // what is left, so that the next Play, of any row, tries again.
       const cannot = () => {
         cardSet.row = -1;
-        return `p${done.control}, which the row played before had set, cannot go back to its place from here: Reset puts the model back`;
+        return `p${done.control}, which the row played before had set, cannot go back to its place from here${keptBy}: Reset puts the model back`;
       };
       if (done.slide) {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
-        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
         // One that this row works itself is played from where it stands: the 8289's gear p794, which raised the
         // ladder before it slewed, lowers it only as far as the ladder has room now.
-        if (!firstSteps.isBack(viewerApi, done.control) && !controls.includes(done.control)) return cannot();
+        const own = controls.includes(done.control);
+        const home = await goesHome(firstSteps.goesHomeSteps(viewerApi, done.control, own ? [] : (done.worked ?? []), done.held ?? [], FIRST_STEP_SLICE));
+        if (cardSet.undone !== undone) return false;
+        if (!home && !own) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
@@ -2534,7 +2547,7 @@ async function start() {
       if (f.slide && before?.slide) {
         const went = await unslide(before);
         if (cardSet.undone !== undone) return false;
-        if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
+        if (!went) return cannotSlide(f.control, `cannot go back to its place first${keptBy}`);
       }
       // The row's own control, which its motor turned on since: what the step did still stands (see toPutBack).
       const own = !f.slide && !setup.slideOf(f.control) && controls.includes(f.control);
@@ -2542,7 +2555,7 @@ async function start() {
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
       done.own = own;
       if (!before) cardSet.steps.push(done);
-      if (f.slide) [done.worked, done.held] = [[...controls, ...(row.controls ?? []).map((c) => c.part)], row.held ?? []];
+      [done.worked, done.held] = [[...controls, ...(row.controls ?? []).map((c) => c.part)], row.held ?? []];
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
       const turned = before !== undefined && before.by === undefined;
       delete done.by;
@@ -2632,6 +2645,7 @@ async function start() {
     return { angle: () => angleOf(found!.i), places: lever.places, ratio: found.ratio };
   };
   undoCardSettings = () => {
+    endSteps();
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
     if (cardSet.weight && settings.weight) {
       rowWeighs = true;
@@ -2647,6 +2661,7 @@ async function start() {
     cardSet.prepared.clear();
     cardSet.steps = [];
     stoodAt = null;
+    firstSteps.forgetTurnedHome(viewerApi);
     cardSet.undone++;
   };
   // A row of several controls (see row-controls.ts), each worked there and back, in turn: the row's note
