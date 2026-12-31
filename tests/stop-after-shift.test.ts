@@ -54,12 +54,12 @@ async function onThePage(model: string) {
     }
     return went;
   };
-  // Whether it was read afresh.
-  const letGo = () => {
+  // Whether it was read afresh: `anyway`, also where the page has no need to.
+  const letGo = (anyway = false) => {
     kin.letGoAfterDrag();
     const lasting = new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
     const geared = meshedOtherwise(mech, kin.poses, lasting);
-    if (!geared.length) return false;
+    if (!geared.length && !anyway) return false;
     const back = kin.poses[0].clone().invert();
     ({ mech, parts, kin } = loaded.read(placed().map((matrix, i) => ({ ...parts[i], matrix: back.clone().multiply(matrix) })), new Set(), new Set(), lasting));
     collisions.keepNearAsLoaded = true;
@@ -85,10 +85,12 @@ const BUGGY = 'models/8841-Dune Buggy.mpd';
 const missing = (model: string) => !existsSync(model) || !existsSync('ldraw/parts');
 
 describe('a control let go at its stop, and worked again', () => {
-  it.skipIf(missing(FORKLIFT))("is stopped there again: the 8416's steering knob p670", async () => {
+  // At their locks these two have their rack on another gear than as built, but on an equal one of the same shaft, for which
+  // the page reads nothing afresh (see meshedOtherwise). It may for something else.
+  it.skipIf(missing(FORKLIFT)).each([false, true])("is stopped there again: the 8416's steering knob p670, read afresh: %s", async (anyway) => {
     const { turn, letGo } = await onThePage(FORKLIFT);
     expect(turn(670, 2)).toBeCloseTo(1.43, 1);
-    expect(letGo()).toBe(true);
+    expect(letGo(anyway)).toBe(anyway);
     expect(turn(670, 0.5)).toBeLessThan(0.005);
     expect(turn(670, -0.3)).toBeCloseTo(-0.3, 2);
   }, 120_000);
@@ -103,12 +105,12 @@ describe('a control let go at its stop, and worked again', () => {
   }, 120_000);
 
   // The rack p646 stops against p670 and p671, and another gear is on its teeth at the lock than as built.
-  it.skipIf(missing(BUGGY))("is stopped where it was as built, on every way: the 8841's steering gear p683", async () => {
+  it.skipIf(missing(BUGGY)).each([false, true])("is stopped where it was as built, on every way: the 8841's steering gear p683, read afresh: %s", async (anyway) => {
     const { turn, letGo } = await onThePage(BUGGY);
     expect(turn(683, 5)).toBeCloseTo(3.215, 2);
-    expect(letGo()).toBe(true);
+    expect(letGo(anyway)).toBe(anyway);
     expect(turn(683, -8)).toBeCloseTo(-6.43, 2);
-    letGo();
+    letGo(anyway);
     expect(turn(683, 8)).toBeCloseTo(6.43, 2);
   }, 120_000);
 

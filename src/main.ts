@@ -38,7 +38,7 @@ import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
-import { alongTheGround } from './along-the-ground.ts';
+import { alongTheGround, readFrom } from './along-the-ground.ts';
 import { Collisions, connectedPairs, keptTouching, packedFileName, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushDirections, pushStep } from './push.ts';
@@ -65,7 +65,7 @@ import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
-import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
+import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slidesReadAs, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
@@ -1141,6 +1141,8 @@ async function start() {
   let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
   airPlay?.set(kin);
   let sliders: Slider[] = [];
+  // Where the parts were read last against the model file's own coordinates (see readFrom): its slides are given in those.
+  const asRead = new Matrix4();
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
   let placeLinks: (((travel: number) => Matrix4[]) | null)[] = [];
@@ -1310,7 +1312,8 @@ async function start() {
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
     airPlay?.set(kin);
-    sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
+    if (placed === startParts) asRead.identity();
+    sliders = findSliders(parts, mech, table, slidesReadAs(modelSettings(modelText).slides, asRead));
     sticks = findSticks(parts, roles, sliders);
     catches = findCatches(parts, sliders, mech.roles, catches);
     partObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
@@ -1607,15 +1610,19 @@ async function start() {
     // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
     showPoses();
     const [was, turns, places] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0)), kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose))];
+    const frame = kin.poses[0].clone();
+    // As the frame sees it, or where the frame has tipped since it settled, as it stands on the floor (see readFrom).
+    const { moved, stands } = readFrom(frame, kin.settlingOf(0), kin.groundY !== null);
+    const back = (stands ? moved : frame).clone().invert();
     // The point the camera follows (see followedNow), where it is before the reading: a body the
     // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
-    // point is found again on it after (the frame's own point carries over as it is).
-    const followed = followedBody() !== 0 ? followedNow(false) : null;
-    const frame = kin.poses[0].clone();
-    // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
-    // it's carried by how far it has moved since it settled, not by its settling over again.
-    const moved = frame.clone().multiply(kin.settlingOf(0).invert());
-    const back = frame.clone().invert();
+    // point is found again on it after (the frame's own point carries over as it is, but where the frame is read tipped).
+    const followed = stands || followedBody() !== 0 ? followedNow(false) : null;
+    if (stands) {
+      now = now.map((p) => ({ ...p, matrix: stands.clone().multiply(p.matrix) }));
+      for (const place of places) place.premultiply(stands);
+      asRead.premultiply(stands);
+    }
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     // (A bent hose's pieces as their bodies have them, not as they are drawn.)
     for (const piece of hoses.bent) partObjects[piece].matrix.copy(placeByBody(piece));
@@ -1628,7 +1635,7 @@ async function start() {
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
     collisions?.passWhereItOverlaps(partMatrices());
-    if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
+    if (followed && (stands || followedBody() !== 0)) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
   }
 
@@ -1776,6 +1783,13 @@ async function start() {
     if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()), geared);
   }
 
+  // A model's own slide in the coordinates of its file, where the parts were read tipped (see asRead).
+  function asBuilt(slider: Slider): Slider {
+    if (!slider.origin || !slider.dir) return slider;
+    const back = asRead.clone().invert();
+    return { ...slider, origin: slider.origin.clone().applyMatrix4(back), dir: slider.dir.clone().transformDirection(back) };
+  }
+
   // Where a sliding part is and how it slides, or null if it doesn't.
   function slideOf(part: number) {
     const slider = sliderOf(part);
@@ -1785,7 +1799,7 @@ async function start() {
       at: new Vector3().setFromMatrixPosition(now[slider.part].matrix).applyMatrix4(kin.poses[0]),
       dir: slideDirection(now, table, slider).transformDirection(kin.poses[0]),
       position: sliderPosition(now, table, slider),
-      built: sliderPosition(startParts, table, slider),
+      built: sliderPosition(startParts, table, asBuilt(slider)),
       positions: slider.positions,
     };
   }

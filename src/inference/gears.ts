@@ -95,7 +95,11 @@ export function meshesChanged(mech: Mechanism, poses: Matrix4[], built: Set<stri
 }
 
 // The meshes that have come or gone so, each as its two gears' parts, each with the parts of the other's body:
-// read afresh, the gear moves against those otherwise than before.
+// read afresh, the gear moves against those otherwise than before. None where all that changed is that a rack left or
+// reached one of two equal gears side by side on a shaft, and is on the other of them before and after: the shaft drives it
+// as it did. (The teeth of a flat rack face its gear in every mesh, see rackMesh, so it is on the same side of both. A
+// round rack may be on any side, and is read afresh.) As the 8845's rear arm was swung up, its steering rack went from the
+// one 8 tooth gear on its shaft to the other, and read afresh for that, the arm stayed where it was let go.
 export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<string> | null = null): [number, Set<number>][] {
   const moved = mech.gears.map((g) => {
     const pose = poses[g.body];
@@ -105,9 +109,20 @@ export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<st
   const meshes = satelliteMeshesKept(findMeshes(moved, built), moved, mech.joints, mech.roles, mech.bodyOf);
   const now = new Set(meshes.map(key));
   const before = new Set(mech.meshes.map(key));
-  const other = [...meshes.filter((m) => !before.has(key(m))), ...mech.meshes.filter((m) => !now.has(key(m)))];
+  const [come, gone] = [meshes.filter((m) => !before.has(key(m))), mech.meshes.filter((m) => !now.has(key(m)))];
+  const onAnEqual = (m: Mesh, others: Mesh[]) => m.kind === 'rack' && !mech.gears[m.gearB].radius
+    && others.some((o) => o.kind === 'rack' && o.gearB === m.gearB && equalOnShaft(mech.gears[m.gearA], mech.gears[o.gearA]));
+  if (come.every((m) => onAnEqual(m, mech.meshes)) && gone.every((m) => onAnEqual(m, meshes))) return [];
+  const other = [...come, ...gone];
   const partsOf = (gear: number) => new Set(mech.bodyOf.flatMap((body, part) => (body === mech.gears[gear].body ? [part] : [])));
   return other.flatMap((m): [number, Set<number>][] => [[mech.gears[m.gearA].part, partsOf(m.gearB)], [mech.gears[m.gearB].part, partsOf(m.gearA)]]);
+}
+
+// Whether two gears turn as one and drive a rack alike: on one body and one axis, of one size.
+function equalOnShaft(a: Gear, b: Gear): boolean {
+  const between = new Vector3().subVectors(b.center, a.center);
+  return a.body === b.body && a.teeth === b.teeth && Math.abs(a.radius - b.radius) < 0.01
+    && new Vector3().crossVectors(a.axis, b.axis).length() < 0.01 && new Vector3().crossVectors(between, a.axis).length() < 0.1;
 }
 
 // The meshes by their gears' parts, which every reading of a model has the same: each gear as its part and
