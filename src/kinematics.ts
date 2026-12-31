@@ -2354,14 +2354,14 @@ export class Kinematics {
   // round its circle once it had gone a few thousand LDU, and wandered off across the grid.
   // `work` gets functions that turn a motion worked out there into one where the model is, and
   // back. Within it, everything is near the origin, and calls within it work there too.
+  // What `work` leaves where it was is put back to the very numbers it had, not moved back by the sum: (x - d) + d is not
+  // always x, so that a question which moves nothing left a root 2e-15 off at one place in five, and who asked whether it had moved
+  // since was told that it had.
   private nearOrigin<T>(work: (toModel: (motion: number[]) => number[], fromModel: (motion: number[]) => number[]) => T): T {
     const at = new Vector3().setFromMatrixPosition(this.poses[0]).setY(0);
     if (this.nearOriginDepth > 0 || at.lengthSq() < EPSILON) return work((m) => m, (m) => m);
-    const moveBy = (by: Vector3) => {
-      const t = new Matrix4().makeTranslation(by.x, 0, by.z);
-      for (const pose of this.rootPoses.values()) pose.premultiply(t);
-      this.updatePoses();
-    };
+    const [there, back] = [-1, 1].map((sign) => new Matrix4().makeTranslation(sign * at.x, 0, sign * at.z));
+    const was = new Map<number, { before: Matrix4; moved: Matrix4 }>();
     // The velocity of the point at the origin, from that of the point `at`, there: v − w × at.
     const shifted = (motion: number[], sign: number) => {
       const out = motion.slice();
@@ -2374,7 +2374,11 @@ export class Kinematics {
       }
       return out;
     };
-    moveBy(at.clone().negate());
+    for (const [root, pose] of this.rootPoses) {
+      const before = pose.clone();
+      was.set(root, { before, moved: pose.premultiply(there).clone() });
+    }
+    this.updatePoses();
     this.movedBy = at.clone().negate();
     this.nearOriginDepth++;
     try {
@@ -2382,7 +2386,12 @@ export class Kinematics {
     } finally {
       this.nearOriginDepth--;
       this.movedBy = null;
-      moveBy(at);
+      for (const [root, pose] of this.rootPoses) {
+        const own = was.get(root);
+        if (own?.moved.equals(pose)) pose.copy(own.before);
+        else pose.premultiply(back);
+      }
+      this.updatePoses();
     }
   }
 
