@@ -247,7 +247,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:59:03.139Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -473,7 +478,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:59:03.139Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -733,68 +743,71 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:59:03.139Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
       "model": "models/8835-Forklift.mpd",
       "verdict": "plays",
-      "freezeMs": 43,
-      "load": 4.2,
+      "freezeMs": 103,
+      "load": 2.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 5,
+        "pressMs": 8,
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 0,
         "gaps200": 0,
-        "steps": 314,
-        "frames": 314,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 4.3,
+        "calib": 1.03,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T01:58:48.991Z",
-          "to": "2026-12-30T01:58:54.252Z",
+          "from": "2026-12-31T02:12:37.622Z",
+          "to": "2026-12-31T02:12:42.884Z",
           "load": [
-            4.4,
-            4.3
+            2.4,
+            2.4
           ],
           "jobs": [
-            "third worker: strokes counted by every piece of a frame",
-            "42131-1 7, step part 0.25, cut-off 0.001"
+            "first worker: the 42078's row 10 after row 12 on the page (scan)"
           ],
-          "othersSeconds": 16.9,
-          "othersCores": 3.2
+          "othersSeconds": 6,
+          "othersCores": 1.1
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 3,
+        "stallAt": 0,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-30T01:58:48.991Z",
-          "to": "2026-12-30T01:58:54.252Z",
+          "from": "2026-12-31T02:12:37.622Z",
+          "to": "2026-12-31T02:12:42.884Z",
           "load": [
-            4.4,
-            4.3
+            2.4,
+            2.4
           ],
           "jobs": [
-            "third worker: strokes counted by every piece of a frame",
-            "42131-1 7, step part 0.25, cut-off 0.001"
+            "first worker: the 42078's row 10 after row 12 on the page (scan)"
           ],
-          "othersSeconds": 16.9,
-          "othersCores": 3.2
+          "othersSeconds": 6,
+          "othersCores": 1.1
         }
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.2,
+          "controlMoved": 165.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -805,11 +818,11 @@
             "played": [
               {
                 "part": 231,
-                "moved": 179.4,
+                "moved": 179.5,
                 "shows": [
                   [
                     231,
-                    179.4
+                    179.5
                   ]
                 ]
               }
@@ -819,58 +832,57 @@
           "turned": [
             [
               231,
-              7.86
+              7.89
             ],
             [
               232,
-              7.86
+              7.89
             ],
             [
               14,
-              7.86
+              7.89
             ],
             [
               18,
-              7.86
+              7.89
             ]
           ],
-          "freezeMs": 36,
-          "load": 4.3,
+          "freezeMs": 103,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
+            "pressMs": 8,
             "stallMs": 17,
-            "stallAt": 3,
+            "stallAt": 0,
             "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.3,
+            "calib": 1.03,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T01:58:48.991Z",
-              "to": "2026-12-30T01:58:54.252Z",
+              "from": "2026-12-31T02:12:37.622Z",
+              "to": "2026-12-31T02:12:42.884Z",
               "load": [
-                4.4,
-                4.3
+                2.4,
+                2.4
               ],
               "jobs": [
-                "third worker: strokes counted by every piece of a frame",
-                "42131-1 7, step part 0.25, cut-off 0.001"
+                "first worker: the 42078's row 10 after row 12 on the page (scan)"
               ],
-              "othersSeconds": 16.9,
-              "othersCores": 3.2
+              "othersSeconds": 6,
+              "othersCores": 1.1
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
+          "controlMoved": 165.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -910,42 +922,46 @@
               7.87
             ]
           ],
-          "freezeMs": 43,
-          "load": 4.2,
+          "freezeMs": 47,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
+            "pressMs": 4,
             "stallMs": 17,
-            "stallAt": 3,
+            "stallAt": 0,
             "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.2,
+            "calib": 1.03,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T01:58:56.240Z",
-              "to": "2026-12-30T01:59:01.500Z",
+              "from": "2026-12-31T02:12:44.872Z",
+              "to": "2026-12-31T02:12:50.118Z",
               "load": [
-                4.3,
-                4.2
+                2.4,
+                2.3
               ],
               "jobs": [
-                "third worker: strokes counted by every piece of a frame",
-                "42131-1 7, step part 0.25, cut-off 0.001"
+                "first worker: the 42078's row 10 after row 12 on the page (scan)"
               ],
-              "othersSeconds": 16.6,
-              "othersCores": 3.2
+              "othersSeconds": 7.5,
+              "othersCores": 1.4
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "a0fadae55",
+        "date": "2026-12-31T02:12:51.747Z",
+        "machine": "darwin arm64"
+      }
     }
   ]
 }

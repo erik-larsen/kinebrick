@@ -414,7 +414,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -759,7 +764,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -971,7 +981,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -1193,70 +1208,71 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
       "model": "models/8865-Test Car.mpd",
       "verdict": "plays",
-      "freezeMs": 435,
-      "load": 5.6,
+      "freezeMs": 286,
+      "load": 3.1,
       "fps": {
-        "median": 58,
-        "worst": 33,
+        "median": 52,
+        "worst": 32,
         "longestMs": 100,
-        "pressMs": 52,
+        "pressMs": 53,
         "stallMs": 100,
-        "stallAt": 5,
+        "stallAt": 2,
         "gaps200": 0,
-        "steps": 357,
-        "frames": 297,
-        "seconds": 5.9,
+        "steps": 567,
+        "frames": 282,
+        "seconds": 6.1,
         "calib": 1.01,
-        "load": 5.5,
+        "load": 3.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T02:30:35.698Z",
-          "to": "2026-12-30T02:30:41.644Z",
+          "from": "2026-12-31T02:17:15.251Z",
+          "to": "2026-12-31T02:17:21.363Z",
           "load": [
-            5.5,
-            5.5
+            3.1,
+            3.4
           ],
           "jobs": [
-            "42131-1 7, step part 0.25, cut-off 0.003",
-            "third worker: motor's ends, 7b1d4b789 against the join, the card's speeds",
-            "short strokes in the tests' viewer"
+            "first worker: the Play test of the 42078's row 10 alone"
           ],
-          "othersSeconds": 25.9,
-          "othersCores": 4.4
+          "othersSeconds": 9.5,
+          "othersCores": 1.6
         }
       },
       "stall": {
-        "stallMs": 100,
-        "stallAt": 12,
+        "stallMs": 167,
+        "stallAt": 7,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-30T02:30:27.537Z",
-          "to": "2026-12-30T02:30:33.595Z",
+          "from": "2026-12-31T02:17:07.023Z",
+          "to": "2026-12-31T02:17:13.208Z",
           "load": [
-            5.6,
-            5.6
+            3.1,
+            3.1
           ],
           "jobs": [
-            "42131-1 7, step part 0.25, cut-off 0.003",
-            "third worker: motor's ends, 7b1d4b789 against the join, the card's speeds",
-            "short strokes in the tests' viewer"
+            "first worker: the Play test of the 42078's row 10 alone"
           ],
-          "othersSeconds": 26.7,
-          "othersCores": 4.4
+          "othersSeconds": 10.9,
+          "othersCores": 1.8
         }
       },
       "seconds": 17,
       "runs": [
         {
-          "controlMoved": 16.7,
+          "controlMoved": 25.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1269,23 +1285,23 @@
             "played": [
               {
                 "part": 37,
-                "moved": 24.6,
+                "moved": 25.2,
                 "offHome": 0,
                 "shows": [
                   [
                     37,
-                    24.6
+                    25.2
                   ]
                 ]
               },
               {
                 "part": 38,
-                "moved": 24.6,
+                "moved": 25.2,
                 "offHome": 0,
                 "shows": [
                   [
                     38,
-                    24.6
+                    25.2
                   ]
                 ]
               }
@@ -1299,31 +1315,36 @@
                 "part": 37,
                 "check": [
                   -0.02,
-                  0.43
+                  0.44
                 ],
                 "ends": [
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
-                  0
+                  -0.439,
+                  0.02,
+                  -0.439,
+                  0.02,
+                  -0.007
                 ]
               },
               {
                 "part": 38,
                 "check": [
-                  -0.43,
+                  -0.44,
                   0.02
                 ],
                 "ends": [
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
+                  0.02,
+                  -0.439,
                   0
                 ]
               }
@@ -1333,51 +1354,49 @@
           "turned": [
             [
               37,
-              0.43
+              0.44
             ],
             [
               38,
-              0.43
+              0.44
             ]
           ],
-          "freezeMs": 435,
-          "load": 5.6,
+          "freezeMs": 286,
+          "load": 3.1,
           "fps": {
-            "median": 57,
-            "worst": 31,
-            "longestMs": 100,
-            "pressMs": 57,
-            "stallMs": 100,
-            "stallAt": 12,
+            "median": 53,
+            "worst": 26,
+            "longestMs": 167,
+            "pressMs": 94,
+            "stallMs": 167,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 358,
-            "frames": 297,
-            "seconds": 6,
+            "steps": 561,
+            "frames": 281,
+            "seconds": 6.2,
             "calib": 1.01,
-            "load": 5.6,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T02:30:27.537Z",
-              "to": "2026-12-30T02:30:33.595Z",
+              "from": "2026-12-31T02:17:07.023Z",
+              "to": "2026-12-31T02:17:13.208Z",
               "load": [
-                5.6,
-                5.6
+                3.1,
+                3.1
               ],
               "jobs": [
-                "42131-1 7, step part 0.25, cut-off 0.003",
-                "third worker: motor's ends, 7b1d4b789 against the join, the card's speeds",
-                "short strokes in the tests' viewer"
+                "first worker: the Play test of the 42078's row 10 alone"
               ],
-              "othersSeconds": 26.7,
-              "othersCores": 4.4
+              "othersSeconds": 10.9,
+              "othersCores": 1.8
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 16.1,
+          "controlMoved": 25.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1390,23 +1409,23 @@
             "played": [
               {
                 "part": 37,
-                "moved": 24.6,
+                "moved": 25.2,
                 "offHome": 0,
                 "shows": [
                   [
                     37,
-                    24.6
+                    25.2
                   ]
                 ]
               },
               {
                 "part": 38,
-                "moved": 24.6,
+                "moved": 25.2,
                 "offHome": 0,
                 "shows": [
                   [
                     38,
-                    24.6
+                    25.2
                   ]
                 ]
               }
@@ -1414,37 +1433,42 @@
             "all": true
           },
           "rounds": {
-            "seconds": 6,
+            "seconds": 6.1,
             "ends": [
               {
                 "part": 37,
                 "check": [
                   -0.02,
-                  0.43
+                  0.44
                 ],
                 "ends": [
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
-                  0
+                  -0.439,
+                  0.02,
+                  -0.439,
+                  0.02,
+                  -0.112
                 ]
               },
               {
                 "part": 38,
                 "check": [
-                  -0.43,
+                  -0.44,
                   0.02
                 ],
                 "ends": [
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
                   0.02,
-                  -0.43,
+                  -0.439,
+                  0.02,
+                  -0.439,
                   0
                 ]
               }
@@ -1454,50 +1478,53 @@
           "turned": [
             [
               37,
-              0.43
+              0.44
             ],
             [
               38,
-              0.43
+              0.44
             ]
           ],
-          "freezeMs": 68,
-          "load": 5.5,
+          "freezeMs": 74,
+          "load": 3.3,
           "fps": {
-            "median": 58,
-            "worst": 33,
+            "median": 52,
+            "worst": 32,
             "longestMs": 100,
-            "pressMs": 52,
+            "pressMs": 53,
             "stallMs": 100,
-            "stallAt": 5,
+            "stallAt": 2,
             "gaps200": 0,
-            "steps": 357,
-            "frames": 297,
-            "seconds": 5.9,
+            "steps": 567,
+            "frames": 282,
+            "seconds": 6.1,
             "calib": 1.01,
-            "load": 5.5,
+            "load": 3.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T02:30:35.698Z",
-              "to": "2026-12-30T02:30:41.644Z",
+              "from": "2026-12-31T02:17:15.251Z",
+              "to": "2026-12-31T02:17:21.363Z",
               "load": [
-                5.5,
-                5.5
+                3.1,
+                3.4
               ],
               "jobs": [
-                "42131-1 7, step part 0.25, cut-off 0.003",
-                "third worker: motor's ends, 7b1d4b789 against the join, the card's speeds",
-                "short strokes in the tests' viewer"
+                "first worker: the Play test of the 42078's row 10 alone"
               ],
-              "othersSeconds": 25.9,
-              "othersCores": 4.4
+              "othersSeconds": 9.5,
+              "othersCores": 1.6
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "a0fadae55",
+        "date": "2026-12-31T02:17:23.037Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 6,
@@ -1867,7 +1894,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 7,
@@ -2095,7 +2127,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 8,
@@ -2441,7 +2478,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 9,
@@ -2756,7 +2798,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 10,
@@ -3176,7 +3223,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:32:26.951Z",
+        "machine": "darwin arm64"
+      }
     }
   ]
 }
