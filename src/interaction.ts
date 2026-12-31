@@ -1689,6 +1689,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorShiftWaits = false;
     motorOwed = 0;
     motorAir = null;
+    const pushesSpring = !!motorSpring?.push;
     motorSpring = null;
     if (motorOnCard && s.mech.steppers?.length) s.kin.stepHeld = new Set();
     motorRound = null;
@@ -1698,7 +1699,8 @@ export function setUpInteraction(s: InteractionSetup) {
     motorCarriesPawl = null;
     motorClick = null;
     if (part >= 0) lastAir = null;
-    if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
+    // (A springs row's push too, which keeps its holds in the drag alone: stopped in one, it left them to the next row.)
+    if (motorHeldIn === s.kin || pushesSpring) s.kin.letGoAfterDrag();
     motorHeldIn = null;
     // Started again on the same part too: held still, what a clutch drives stood the other way as well (the 42129).
     endSlip();
