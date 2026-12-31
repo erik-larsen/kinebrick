@@ -197,6 +197,8 @@ const USUAL_TURN_STEP = 0.035;
 const MAX_TURN_STEP = USUAL_TURN_STEP * STEP_PART;
 // The smallest step a turn is cut down to, a step at a time, to leave a jam ahead (see turnJoint).
 export const LEAST_TURN_STEP = MAX_TURN_STEP / 16;
+// Within this of the place where a hold gave way, in radians, a drag of the same control begins as at it (see Kinematics.lastFreeChoice).
+const GAVE_WAY_HERE = 1e-3;
 // The air's drive (see Kinematics.driveSlides): how far a driven slide goes in one step at most,
 // in LDU, as a push step goes at its grabbed point; and the least step a refused step is halved
 // down to before a slide is dropped from the drive.
@@ -845,9 +847,8 @@ export class Drag {
   // Those of the joints held that were let go since, each with the way the control was turning and where it stood as it was: held again
   // as the control comes back to there (see Kinematics.holdAgainOnWayBack).
   gaveWay = new Map<number, { way: number; at: number }>();
-  // All that gave way in the drag, held again since or not: the next drag of the same control begins with none of them held
-  // (see Kinematics.lastFreeChoice), wherever this one ended, a hair short of its start or past it.
-  everGaveWay = new Set<number>();
+  // All that gave way in the drag, held again since or not, for the next drag of the same control (see Kinematics.lastFreeChoice).
+  everGaveWay = new Map<number, { way: number; at: number }>();
   takenFrom: number | null = null; // where the control stood at the start of what was last taken again (see takeAgainOnce)
   later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
@@ -4939,7 +4940,7 @@ export class Kinematics {
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
-    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set([...this.drag.heldJoints].filter((j) => !this.drag.everGaveWay.has(j))) };
+    if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set([...this.drag.heldJoints].filter((j) => !this.drag.everGaveWay.has(j))), given: this.drag.everGaveWay };
     this.noteSteeringHome();
     this.drag = new Drag();
     this.syncHeldColumns();
@@ -7799,6 +7800,7 @@ export class Kinematics {
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     if (this.drag.turning?.joint !== joint || angle === 0) return this.turnJointOnWay(joint, angle, allowed, maxStep);
+    if (!this.drag.free && this.lastFreeChoice?.joint === joint) this.takeOverGivenWay(this.lastFreeChoice.given, joint, Math.sign(angle));
     let turned = 0;
     for (let next = this.holdAgainOnWayBack(joint, angle); next !== null; next = this.holdAgainOnWayBack(joint, angle - turned)) {
       const went = this.turnJointOnWay(joint, next, allowed, maxStep);
@@ -7843,6 +7845,17 @@ export class Kinematics {
     return ahead < Math.abs(angle) - 1e-9 ? way * ahead : null;
   }
 
+  // What gave way in the last drag of the same control, as this one begins to turn `way` (see lastFreeChoice).
+  private takeOverGivenWay(given: Map<number, { way: number; at: number }>, joint: number, way: number) {
+    const { gaveWay, everGaveWay } = this.drag;
+    if (everGaveWay.size) return;
+    for (const [j, was] of given) {
+      everGaveWay.set(j, { ...was });
+      const past = (this.jointAngles[joint] - was.at) * was.way;
+      if (past > GAVE_WAY_HERE || (past > -GAVE_WAY_HERE && way === was.way)) gaveWay.set(j, { ...was });
+    }
+  }
+
   // After a turn from `from`, begun with the joints `before` held: which of the holds gave way in it.
   private noteGivenWay(way: number, from: number, before: Set<number>) {
     const { gaveWay, heldJoints, firstHeld, takenFrom } = this.drag;
@@ -7850,9 +7863,9 @@ export class Kinematics {
     for (const j of [...before, ...firstHeld]) {
       if (heldJoints.has(j) || gaveWay.has(j)) continue;
       gaveWay.set(j, { way, at: from });
-      this.drag.everGaveWay.add(j);
     }
-    if (takenFrom !== null) for (const given of gaveWay.values()) if (given.way === way && (given.at - takenFrom) * way > 0) given.at = takenFrom;
+    if (takenFrom !== null) for (const [j, given] of gaveWay) if (given.way === way && (given.at - takenFrom) * way > 0) gaveWay.set(j, { way, at: takenFrom });
+    for (const [j, given] of gaveWay) this.drag.everGaveWay.set(j, given);
   }
 
   private turnJointOnWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
@@ -8174,7 +8187,10 @@ export class Kinematics {
   // 319), isn't made afresh between there and back either. Made afresh at the far end, the 8110
   // Unimog's wheel held again, on its way back, four joints that had given way on the way out; the turn
   // back then found another way through the drive train, and its shaft p11 came back 73 degrees round.
-  private lastFreeChoice: { joint: number; held: Set<number> } | null = null;
+  // `given`: those that gave way in it, and where. Where the next drag begins beyond that place, or at it, the joint is let go
+  // and holds again as the control comes back there; short of it, it is held. So a motor that waits (its drag ends) goes on
+  // as if it hadn't, and it does not matter that a hand stopped a hair past the place or short of it.
+  private lastFreeChoice: { joint: number; held: Set<number>; given: Map<number, { way: number; at: number }> } | null = null;
   // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
   // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
   stopsGivenWay = 0;
@@ -11009,7 +11025,7 @@ export class Kinematics {
       // step's motions those that hold them (the later steps' have their rows).
       if (this.freeRuleOn()) {
         const last = this.lastFreeChoice;
-        const chosen = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
+        const chosen = last && last.joint === joint ? [...last.held, ...[...last.given.keys()].filter((j) => !this.drag.gaveWay.has(j))].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
         const loose = this.looseOnTurning();
         const held = chosen.filter((j) => !loose.has(j));
         if (held.length) {
