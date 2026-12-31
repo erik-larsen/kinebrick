@@ -170,6 +170,10 @@ const DEAD_POINT_SAMPLE = (10 * Math.PI) / 180;
 // How far apart a joint may be left after closing the loops, in LDU, before the step counts as
 // past a dead point (see turnJoint). Models' rounded-off positions leave a hundred-thousandth.
 const DEAD_POINT_GAP = 1e-3;
+// TRIAL (never merged). A step whose closing of the loops turned a joint that it was to leave still is taken again with
+// what it leaves still held meanwhile (see Kinematics.advance). 0: never. 1: where it began with its loops open, as an
+// earlier drag left them. 2: wherever it began, and then without the rule for a motor's frame that holds such parts (814ac5087).
+const STILL_HELD = Number((typeof process !== 'undefined' ? process.env?.KINEBRICK_STILL_HELD : undefined) ?? 1);
 // How much a column on the chains of all of a row's bodies may change the row, as a share of its
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
@@ -2604,6 +2608,7 @@ export class Kinematics {
   onPlay = 0;
   // With loopPlay: each joint that closes a loop, and how far it may open (see loopBudgets).
   private budgets: Map<number, number> | null = null;
+  private holdsStill = false; // TRIAL: what a step's motion leaves still is held as its loops are closed (see advance)
 
   private notePivots(motion: number[]) {
     const joint = this.drag.turning?.joint;
@@ -9634,7 +9639,7 @@ export class Kinematics {
         // frame's one more try goes on anything else. The 9396's rotors, loose in their gears while its lever p253 tilts
         // the blades, were turned by up to 45 degrees in every step from some angles of the main rotor, both ways, and
         // Play stopped there, "it's jammed" (gate 764). A drag, with all the tries it takes, comes to that below.
-        if (this.triesLeft !== null && this.options.leastMotion && this.drag.turning?.joint === joint && !played && strayed.length && strayed.every((k) => Math.abs(predicted[k]) <= STRAY_STILL * largest)) {
+        if (STILL_HELD !== 2 && this.triesLeft !== null && this.options.leastMotion && this.drag.turning?.joint === joint && !played && strayed.length && strayed.every((k) => Math.abs(predicted[k]) <= STRAY_STILL * largest)) {
           const bodies = strays();
           for (const b of bodies) this.drag.held.add(b);
           if (bodies.length && this.jointMotion(joint, false)) {
@@ -11854,7 +11859,33 @@ export class Kinematics {
   // (without turning the joint `keep`, if given). Keep steps small (a few LDU, a few
   // degrees): the motion is only exact at the start of the step.
   // Returns how far apart the joints are left (see closeLoops).
+  // TRIAL (never merged): where closing the loops turned a joint that the step was to leave still, the step is taken again
+  // with what it leaves still on the frame held, and stands so if the loops are then within their play. The 42124's drive
+  // after its steering: the steering stands on play, its loops 0.5 LDU open, and closing them after the drive's step
+  // turned the steering back by 0.2 radian, so that every step was refused, "it's jammed".
   advance(motion: number[], amount: number, keep = -1): number {
+    if (!STILL_HELD || this.holdsStill || (STILL_HELD === 1 && !this.loopsOpen()) || !this.withinPlay()) return this.advanceOnce(motion, amount, keep);
+    const from = this.stepState();
+    const was = [...this.jointAngles];
+    const rates = this.mech.joints.map((j, k) => (j.kind === 'revolute' ? Math.abs(this.jointRate(motion, k) * amount) : Infinity));
+    const largest = Math.max(0, ...rates.filter((x) => x < Infinity));
+    const gap = this.advanceOnce(motion, amount, keep);
+    if (!rates.some((x, k) => k !== keep && x <= STRAY_STILL * largest && Math.abs(this.jointAngles[k] - was[k]) > Math.max(DEAD_POINT * largest, NO_TURN))) return gap;
+    const usual = this.stepState();
+    this.restoreStepState(from);
+    this.holdsStill = true;
+    try {
+      const held = this.advanceOnce(motion, amount, keep);
+      if (TRACE) trace({ event: 'closed again, still parts held', joint: keep, within: this.withinPlay() });
+      if (this.withinPlay()) return held;
+    } finally {
+      this.holdsStill = false;
+    }
+    this.restoreStepState(usual);
+    return gap;
+  }
+
+  private advanceOnce(motion: number[], amount: number, keep = -1): number {
     this.notePivots(motion);
     // Least motion: a step that leaves the car where it is (steering it) keeps it there while the
     // loops are closed, and doesn't set it down again, as a car held still for a drag (see settle).
@@ -11892,6 +11923,12 @@ export class Kinematics {
         const resting = new Set((this.mech.rests ?? []).map((r) => r.body));
         const scale = Math.max(1, ...m.map(Math.abs));
         const mountsHeld = this.options.leastMotion && !this.options.oneProblem && this.drag.turning !== null ? [...this.mounts].filter(([b, on]) => !resting.has(b) && !this.drag.held.has(b) && b !== this.drag.turning!.grabbed && [0, 1, 2, 3, 4, 5].every((k) => Math.abs(m[6 * b + k] - m[6 * on + k]) <= 1e-9 * scale)).map(([b]) => b) : [];
+        if (this.holdsStill) {
+          const most = Math.max(...m.map(Math.abs));
+          for (let b = 1; b < this.bodyCount; b++) {
+            if (!this.drag.held.has(b) && !mountsHeld.includes(b) && b !== this.drag.turning?.grabbed && [0, 1, 2, 3, 4, 5].every((k) => Math.abs(m[6 * b + k] - m[k]) <= 1e-9 * most)) mountsHeld.push(b);
+          }
+        }
         for (const b of mountsHeld) this.drag.held.add(b);
         if (this.options.leastMotion && this.drag.turning?.joint === keep) this.drag.standing ??= this.standingOpen();
         const stood = keep >= 0 ? this.jointAngles[keep] : 0;
