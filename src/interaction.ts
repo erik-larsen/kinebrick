@@ -2566,7 +2566,7 @@ export function setUpInteraction(s: InteractionSetup) {
         remember();
         if (letGoPaddle(motorAt, true)) motorAt = 0;
         // What it held on its way into that end is no hold for the way back: chosen afresh.
-        if (!motorMoved) motorHeldIn = null;
+        if (!motorMoved || s.kin.drag.loosened) motorHeldIn = null; // TRIAL: fresh holds where some were let go
         motorDirection = -motorDirection;
         motorTurnedBack = motorMoved;
         motorMoved = false;
