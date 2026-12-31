@@ -34,20 +34,25 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 42122's gear ste
   }
 }, 120000);
 
-// Its shock absorber p198, turned the same way, has moved its springs by the time such a jump comes: taken on
-// by play, it stayed 4.80 LDU out once let go. It stops there instead, and comes home.
+// Its shock absorber p198, turned the same way, comes to such a jump at 0.16 radian, which is its dead point: taken on by
+// play, it moved its springs, and stayed 4.80 LDU out once let go. It stops there instead, however slowly it is dragged, its
+// springs hardly moved, and comes home. (What they had moved before then was the steps' own error, 0.12 LDU in steps of 0.02
+// radian and less the smaller they were: by the motion halfway through each step it is a third of that, and falls off faster.)
 it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 42122's shock absorber, dragged and let go, comes home", async () => {
   const { mech, kin: loaded } = await loadModel(FILE, true);
-  const kin = new Kinematics(mech, { lifted: false });
-  kin.scrub = loaded.scrub;
-  const body = mech.bodyOf[198];
-  const joint = kin.parentLink(body)!.joint;
-  const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
-  const out = () => Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
-  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-  for (let i = 0; i < 10; i++) if (!kin.turnJoint(joint, -0.02, () => kin.atLimit() === null)) break;
-  kin.letGoAfterDrag();
-  expect(out()).toBeGreaterThan(0.1);
-  for (let i = 0; i < 300; i++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
-  expect(out()).toBeLessThan(0.02);
+  for (const step of [0.02, 0.01, 0.005, 0.0025]) {
+    const kin = new Kinematics(mech, { lifted: false });
+    kin.scrub = loaded.scrub;
+    const body = mech.bodyOf[198];
+    const joint = kin.parentLink(body)!.joint;
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    const out = () => Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    for (let i = 0; i < Math.round(0.24 / step); i++) if (!kin.turnJoint(joint, -step, () => kin.atLimit() === null)) break;
+    expect(kin.jointAngles[joint], `in steps of ${step}`).toBeCloseTo(-0.16, 3);
+    kin.letGoAfterDrag();
+    expect(out(), `in steps of ${step}`).toBeLessThan(0.05);
+    for (let i = 0; i < 300; i++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
+    expect(out(), `in steps of ${step}`).toBeLessThan(0.02);
+  }
 }, 120000);

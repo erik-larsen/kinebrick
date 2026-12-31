@@ -49,6 +49,8 @@ describe('steering worked through links', () => {
         const seconds = random() < 0.9 ? 0.012 + 0.01 * random() : 0.022 + 0.03 * random();
         pace = rampSpeed(pace, 1, seconds, 1);
         const { angle, maxStep } = motorSteps(way * 2 * Math.PI * seconds * pace, null);
+        // The steering's own end, where p61 meets p202, lies at 0.3025 radian whatever the steps' length.
+        if (kin.jointAngles[joint] + angle > 0.29) break;
         const went = kin.turnJoint(joint, angle, () => collisions.check(parts.map((p, i) => p.matrix.clone().premultiply(kin.poses[mech.bodyOf[i]]))) === null, maxStep);
         if (Math.abs(went - angle) > 1e-9) {
           stalled.push(`start ${start}, frame ${frame}: ${went} of ${angle}`);

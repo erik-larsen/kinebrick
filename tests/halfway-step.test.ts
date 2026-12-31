@@ -72,6 +72,26 @@ it.skipIf(!existsSync('ldraw/parts') || !existsSync('omr')).each([0.01, 0.0267, 
   }
 }, 120_000);
 
+// Near straight ahead, how a steered wheel rolls on the ground changes fast, by 2.6 radians a radian within the 42081 Volvo Concept
+// Wheel Loader's first step. That is no other motion, and gone by the motion at its own start instead, the first step out and the last one back left
+// its wheels 5 degrees round.
+const loader = 'omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd';
+it.skipIf(!existsSync('ldraw/parts') || !existsSync(loader))("the 42081's wheels, steered a little and back, stand as they stood", async () => {
+  const { mech, kin: built } = await loadModel(loader, true);
+  const kin = new Kinematics(mech, { lifted: false, freeParts: 'wheels' });
+  kin.scrub = built.scrub;
+  const body = mech.bodyOf[559];
+  const { joint } = kin.parentLink(body)!;
+  kin.drag.turning = { joint, grabbed: body };
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const was = kin.jointAngles.slice();
+  const round = () => Math.max(...kin.jointAngles.map((a, k) => (mech.joints[k].kind === 'revolute' ? Math.abs(a - was[k]) * DEGREES : 0)));
+  for (let i = 0; i < 3; i++) kin.turnJoint(joint, 0.1);
+  expect(round()).toBeGreaterThan(20);
+  for (let i = 0; i < 3; i++) kin.turnJoint(joint, -0.1);
+  expect(round()).toBeLessThan(0.05);
+}, 120_000);
+
 // A model that drives in a curve comes back to where it began. Each call moves the model near the origin and tells its motion
 // there: compared as they were told, the motions of two calls differed, and the 8257 Cyber Strikers ended 0.51 LDU off, the 8275 Motorized
 // Bulldozer 0.11.
