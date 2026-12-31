@@ -183,8 +183,8 @@ async function turnedPart(page: Page, control: number): Promise<number> {
   return turned >= 0 ? turned : control;
 }
 
-// How far the spring furthest from its rest stands off it, in LDU.
-const SPRINGS_OFF = `(() => { const { kin, mech } = window.kinebrick; return Math.max(0, ...mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(kin.slideOffset(i) - j.spring.rest) : 0))); })()`;
+// How far each spring stands off its rest, in LDU.
+const SPRINGS_OFF = `(() => { const { kin, mech } = window.kinebrick; return mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [Math.abs(kin.slideOffset(i) - j.spring.rest)] : [])); })()`;
 
 // The row playing left as far over as it goes: until its control, having turned, turns back. A motor's by what it
 // turns: by its housing, which has no joint, the 42124's steering played its whole STEER_MS and was left anywhere, so
@@ -192,11 +192,12 @@ const SPRINGS_OFF = `(() => { const { kin, mech } = window.kinebrick; return Mat
 // `back`: left at its other end instead, at the first round that leaves a spring there further from its rest than it
 // was before the row, or else after ROUNDS. Which rounds do so hangs on the frames' lengths: the 42124's steering
 // squeezed its front springs in about every other one, and in some runs not before the sixth.
-async function playFar(page: Page, row: PanelRow, back: boolean) {
+// Tells where it had to leave the row elsewhere, as no turn back came within STEER_MS, or null.
+async function playFar(page: Page, row: PanelRow, back: boolean): Promise<string | null> {
   const control = await turnedPart(page, row.control);
   const angle = () => page.evaluate(`(() => { const k = window.kinebrick; const l = k.kin.parentLink(k.mech.bodyOf[${control}]); return l ? k.kin.jointAngles[l.joint] : 0; })()`) as Promise<number>;
-  const springs = () => page.evaluate(SPRINGS_OFF) as Promise<number>;
-  const springsAt = back ? await springs() : 0;
+  const springs = () => page.evaluate(SPRINGS_OFF) as Promise<number[]>;
+  const springsAt = back ? await springs() : [];
   let furthest = await angle(); // the way it goes now
   let way = 0;
   let ends = 0;
@@ -206,12 +207,14 @@ async function playFar(page: Page, row: PanelRow, back: boolean) {
     if (Math.abs(now - furthest) <= 0.02) continue;
     if (way) {
       ends++;
-      if (!back || ends === 2 * ROUNDS || (ends % 2 === 0 && (await springs()) - springsAt > SPRING_LEFT)) return;
+      if (!back || ends === 2 * ROUNDS) return null;
+      if (ends % 2 === 0 && (await springs()).some((off, i) => off - springsAt[i] > SPRING_LEFT)) return null;
       t0 = Date.now();
     }
     way = Math.sign(now - furthest);
     furthest = now;
   }
+  return `the steering was left where it stood after ${STEER_MS / 1000} s without a turn back (${ends} before)`;
 }
 
 // The part a row's control is measured against: the frame (-1), or, where the control is itself on the frame and so
@@ -313,7 +316,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   stage(`fn${rows[from].n}`);
   await click(page, from);
   await ready(page, from);
-  if (far) await playFar(page, rows[from], far === 'back');
+  let late: string | null = null;
+  if (far) late = await playFar(page, rows[from], far === 'back');
   else await page.waitForTimeout(PLAY_MS);
   if (rows[from].air) await airWorks(page, left);
   if (pause) {
@@ -419,7 +423,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay : [];
   const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked.length && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + (flowed >= MOVED ? `; the air went on by ${flowed.toFixed(1)} till its lever was home` : '') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
+  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + (flowed >= MOVED ? `; the air went on by ${flowed.toFixed(1)} till its lever was home` : '') + (late ? `; ${late}` : '') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
 }
 
 const started = Date.now();

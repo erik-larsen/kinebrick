@@ -25,13 +25,15 @@ export function motorWorks(record: SetRecord, n: number, roles: Record<string, s
 // moved on its way back show (the 42124's front springs, squeezed so, came home in the next row).
 export function pairsOf(rows: PanelRow[], steering: Set<number>, motored: Set<number>): [from: number, to: number, back: boolean][] {
   const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length || r.air) || steering.has(r.n);
+  // (Not one whose controls all turn on without end, as the tracks of the 42131: it has no other end.)
+  const ends = (r: PanelRow) => !r.controls?.every((c) => c.endless && c.open?.every((way) => way));
   const pairs: [number, number, boolean][] = [];
   rows.forEach((from, k) => {
     if (!leaves(from)) return;
     rows.forEach((to, j) => {
       if (j === k || from.group?.includes(to.n)) return;
       pairs.push([k, j, false]);
-      if (steering.has(from.n) && motored.has(from.n)) pairs.push([k, j, true]);
+      if (steering.has(from.n) && motored.has(from.n) && ends(from)) pairs.push([k, j, true]);
     });
   });
   return pairs;
