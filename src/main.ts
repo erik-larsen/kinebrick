@@ -2919,6 +2919,9 @@ async function modelFile(url: string, waits = [500, 1500]): Promise<string> {
 // (or under the model, if nothing touches the ground).
 // Returns the grid.
 function frameCamera(model: Object3D, groundY: number | null, aim = true): GridHelper {
+  // The scene's world matrices are only brought up to date as a frame is drawn, and none may have been
+  // yet (a page loading in a hidden tab): without this the model would be measured upside down.
+  model.updateWorldMatrix(true, true);
   const box = new Box3().setFromObject(model);
   const center = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3()).length();
