@@ -43,7 +43,7 @@ import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without, withoutDirections } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
-import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
+import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere, type Rested } from './givesWay.ts';
 import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
@@ -727,6 +727,7 @@ export interface KinematicsState {
   // they are.
   airHeld?: [number, number][];
   aside?: Aside; // the parts that gave way (see mayStand); absent, none
+  rested?: Rested | null; // those of them at rest
   openedBy?: number; // the joint whose turn opened the loops here (see Kinematics.openedBy); absent, none
 }
 
@@ -851,6 +852,8 @@ export class Drag {
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
   // of the joints they hold (see turnJointGivingWay): not asked again at an end it comes to again.
   noneFreer = new Map<number, number>();
+  // And the two parts that met there: where they still do, no more than a step further on, it is as before.
+  noneFreerMet = new Map<number, string>();
   gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
   // The loops' joints that stood open before the drag's first step (see standingGap). Null until then.
   standing: StandingGaps | null = null;
@@ -8193,6 +8196,7 @@ export class Kinematics {
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
   noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
+  rested: Rested | null = null; // the parts that gave way in this drag, and rest on what they met (see mayStand)
   stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
   private hangingKept: Map<number, number> | null = null;
   // The bodies that only hang: on one revolute joint that turns freely (not stiff, no places it clicks
@@ -8412,7 +8416,14 @@ export class Kinematics {
         // bodies, or the slide).
         const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
         let was = rel();
+        const q = new Quaternion();
+        const moved = (j: number) => {
+          const d = was[j].clone().invert().multiply(now[j]);
+          return this.mech.joints[j].kind === 'slide' ? new Vector3().setFromMatrixPosition(d).length() : 2 * Math.acos(Math.min(1, Math.abs(q.setFromRotationMatrix(d).w)));
+        };
+        const turnedWith = () => held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
         let tookAgain = 0; // how far the drag was taken again from where it began
+        let stopsFree = false; // whether it stopped there so too
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
         this.drag.gripsOnPlay = true;
@@ -8429,7 +8440,15 @@ export class Kinematics {
         // loader arms to their end 51.7 rad on, and taking all of that again, up to three times, froze the page for 4 seconds.
         const whole = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
         const far = Math.sign(whole) * Math.min(Math.abs(whole), FREER_REACH);
-        const asBefore = Math.abs(far) <= (this.drag.noneFreer.get(Math.sign(far)) ?? 0) + 1e-12;
+        // Nor again for the same two parts a hair further on: the halves that close on a contact asked it at each, four times
+        // in one frame (the 42032's function 1, 42062's 10).
+        const meets = stopped ? (this.met?.()?.join('-') ?? '') : '';
+        const none = this.drag.noneFreer.get(Math.sign(far)) ?? 0;
+        const asBefore = Math.abs(far) <= none + (none > 0 && meets && meets === this.drag.noneFreerMet.get(Math.sign(far)) ? MAX_TURN_STEP : 1e-12);
+        const inVain = (from: number, by: number) => {
+          this.drag.noneFreer.set(from, Math.max(this.drag.noneFreer.get(from) ?? 0, by));
+          this.drag.noneFreerMet.set(from, meets);
+        };
         if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12 && !asBefore) {
           tookAgain = far;
           this.restoreStepState(this.drag.begun);
@@ -8440,24 +8459,23 @@ export class Kinematics {
           was = rel();
           went = this.wayAgain(joint, far, undefined, maxStep);
           now = rel();
+          // Stopped there with nothing held at all: no part held is what stops it, and the way is not taken again with
+          // some of them let go. (The 8245's front wheel, whose tyre meets the frame: each way again takes 0.3 seconds.)
+          stopsFree = Math.abs(went - far) < 1e-9 && turnedWith().length > 0 && Math.abs(this.turnJointGuarded(joint, step, asked, maxStep)) < 1e-12;
           this.restoreStepState(state);
           this.drag.gripsOnPlay = grips;
           this.lastSearch = null;
           refused = false;
         }
-        if (Math.abs(went) < 1e-12) {
-          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no step without the holds`);
+        if (Math.abs(went) < 1e-12 || stopsFree) {
+          if (stopsFree) inVain(Math.sign(tookAgain), Math.abs(tookAgain));
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: ${stopsFree ? 'stopped with nothing held too' : 'no step without the holds'}`);
           holdAgain();
           break;
         }
-        const q = new Quaternion();
-        const moved = (j: number) => {
-          const d = was[j].clone().invert().multiply(now[j]);
-          return this.mech.joints[j].kind === 'slide' ? new Vector3().setFromMatrixPosition(d).length() : 2 * Math.acos(Math.min(1, Math.abs(q.setFromRotationMatrix(d).w)));
-        };
-        blocking = held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
+        blocking = turnedWith();
         if (!blocking.length) {
-          if (tookAgain) this.drag.noneFreer.set(Math.sign(tookAgain), Math.abs(tookAgain));
+          if (tookAgain) inVain(Math.sign(tookAgain), Math.abs(tookAgain));
           if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: the step without the holds moves no held joint (went ${went.toFixed(4)})`);
           holdAgain();
           break;
@@ -8483,6 +8501,14 @@ export class Kinematics {
       if (Math.abs(more) < 1e-12) {
         if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: nothing gained${retaken ? ' (taken again)' : ''}`);
         if (!retaken) holdAgain();
+        else {
+          // The way of the drag so far was taken again in vain: it is not taken yet again, without any of the holds, to
+          // ask which others it turned. The 8245's front wheel, rolled by Play until its tyre meets the frame at 2.84
+          // radians, took its last 1.32 radians so twice within one frame, 0.7 to 1.3 seconds.
+          const whole = this.jointAngles[joint] - this.drag.begun!.state.jointAngles[joint];
+          this.drag.noneFreer.set(Math.sign(whole), Math.max(this.drag.noneFreer.get(Math.sign(whole)) ?? 0, Math.min(Math.abs(whole), FREER_REACH)));
+          this.drag.noneFreerMet.set(Math.sign(whole), this.met?.()?.join('-') ?? '');
+        }
         break;
       }
       if (stopped) this.stopsGivenWay++;
@@ -10018,7 +10044,7 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside, openedBy: this.openedBy };
+    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside, openedBy: this.openedBy, rested: this.rested };
     Kinematics.madeBy.set(state, this);
     return state;
   }
@@ -10058,6 +10084,7 @@ export class Kinematics {
     if (state.airHeld) this.airHeld = new Map(state.airHeld);
     this.aside = state.aside ?? NONE_ASIDE;
     this.openedBy = state.openedBy ?? -1;
+    this.rested = state.rested ?? null;
     this.stood = state.jointAngles;
     this.updatePoses();
     this.onRestore?.();
