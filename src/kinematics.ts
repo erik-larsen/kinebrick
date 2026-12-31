@@ -853,6 +853,7 @@ export class Drag {
   // The loops' joints that stood a hair open before the drag's first step (see standingGap): how far apart, how
   // far out of line, and where the joint's axis was (see axisOnFrame), all against the frame. Null until then.
   standing: Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> | null = null;
+  stoodBefore: Drag['standing'] = null; // TRIAL, form 4: as `standing`, of the drag let go before this one, for the springs' way home
   quietBack = 0; // the furthest closing as usual had turned a joint where closing the loops again was put back (see closeQuietly)
   quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
@@ -4937,7 +4938,9 @@ export class Kinematics {
     // of the same control (see lastFreeChoice).
     if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
     this.noteSteeringHome();
+    const stood = this.drag.standing ?? this.drag.stoodBefore;
     this.drag = new Drag();
+    if (STANDING_ON_PLAY) this.drag.stoodBefore = stood;
     this.syncHeldColumns();
   }
 
@@ -11913,14 +11916,21 @@ export class Kinematics {
           this.closingStill = this.closingStill.filter((b) => !this.closingFollowers.has(b));
         }
         let gap: number;
+        const settling = this.drag.turning === null && this.drag.stoodBefore !== null;
         try {
           const moved = this.options.loopPlay && this.closingStill.length ? this.snapshot() : null;
           if (this.drag.turning?.joint === keep) this.closingStands = this.stillStanding();
+          // TRIAL, form 4: the springs' way home leaves open what stood open before the drag that pressed them.
+          else if (settling) {
+            this.drag.standing = this.drag.stoodBefore;
+            this.closingStands = this.stillStanding();
+          }
           gap = this.closeLoops(keep);
           if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
         } finally {
           this.closingTurn = 0;
           this.closingStands = null;
+          if (settling) this.drag.standing = null;
           this.closingStill = [];
           this.closingFollowers = new Set();
           for (const b of mountsHeld) this.drag.held.delete(b);
