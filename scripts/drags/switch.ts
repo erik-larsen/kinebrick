@@ -288,6 +288,17 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     return { at: ${placesOf([[rows[from].control, -1], ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
   const leftMoved = left.map(() => 0);
+  // TRIAL (never merged), KB_SWITCH_PRINT=1: where each part that the earlier row moved is from where it left it, and how
+  // far the loops stand open and at which joint, each time that one of them has changed.
+  let printed = '';
+  const printWhere = async (parts: typeof left, at: number[][], ms: number) => {
+    const now = await Promise.all(parts.map(([p, against]) => poseOf(page, p, against)));
+    const open = (await page.evaluate(`(() => { const k = window.kinebrick; const { most, joint } = k.kin.loopOpening(); const j = k.mech.joints[joint]; const of = (b) => 'p' + k.mech.bodies[b].parts.slice(0, 3).join('+p'); return most.toFixed(3) + (j ? ' at ' + j.kind + ' ' + of(j.bodyA) + '|' + of(j.bodyB) : ''); })()`)) as string;
+    const line = `${parts.map(([p], k) => `p${p} ${moved(at[k], now[k]).toFixed(2)}`).join(' ')}; open ${open}`;
+    if (line !== printed) console.log(`    ${ms} ms: ${line}`);
+    printed = line;
+  };
+  if (process.env.KB_SWITCH_PRINT) await printWhere(left, leftAt, 0);
   const asked = Date.now();
   let t0 = asked;
   let fromMoved = 0;
@@ -298,8 +309,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     const fromNow = await poseOf(page, rows[from].control);
     fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
     for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
+    if (process.env.KB_SWITCH_PRINT) await printWhere(left, leftAt, Date.now() - asked);
     if (!(await marked(page, to))) unmarked = true;
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(process.env.KB_SWITCH_PRINT ? 50 : 200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
     const waits = await stillWaits(page, to);
     toMoved = (await asPlayed(page)).went;
