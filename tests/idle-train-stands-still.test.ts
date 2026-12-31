@@ -38,7 +38,8 @@ describe('a motor whose steps turn a part that is to stand still, as the loops c
       const at = kin.snapshot();
       const tail = (): Matrix4 => k.matrices()[TAIL];
       const stood = tail().elements.slice();
-      for (const by of [0.00873, -0.00873]) {
+      // Two sizes of step, towards the two ends of those that turned the rotors (0.0016 to 0.0125).
+      for (const by of [0.00873, -0.00873, 0.0022, -0.0022]) {
         kin.restore(at);
         hold();
         kin.triesLeft = 1; // as in a motor's frame under way
