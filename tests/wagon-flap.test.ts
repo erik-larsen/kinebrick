@@ -34,8 +34,13 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/2873.dat'))("a cou
     const shapes = await partShapes(FILE, readFileSync(FILE, 'utf-8'), parts);
     const now = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
     const collisions = new Collisions(parts.map((p, i) => (p.path || p.flexible ? [] : shapes[i].shape)), mech.bodyOf, connectedPairs(mech), now());
+    // The last two parts that met: the turn closes on them by halves, and its last try may be one that stands.
     let met: unknown = null;
-    const went = kin.turnJoint(joint, -1.5, () => (met = collisions.check(now())) === null);
+    const went = kin.turnJoint(joint, -1.5, () => {
+      const pair = collisions.check(now());
+      met = pair ?? met;
+      return pair === null;
+    });
     expect(Math.abs(went)).toBeGreaterThan(0.45);
     expect(met).toEqual([201, 207]);
   }, 120_000);
