@@ -6043,11 +6043,14 @@ export class Kinematics {
   }
 
   // Two points of a joint's axis a stud apart, as its first body carries it, against the frame; a ball's centre.
+  // TRIAL: and as its other body carries it. A slide's first body may be the frame itself, and its other move: the
+  // 42124's steered beam, whose gap was then kept all the way back to the middle.
   private axisOnFrame(index: number): Vector3[] {
     const j = this.mech.joints[index];
-    const at = this.poses[0].clone().invert().multiply(this.poses[j.bodyA]);
-    const points = j.kind === 'ball' ? [j.from.clone()] : [j.from.clone(), j.from.clone().addScaledVector(axisOf(j.from, j.to), STUD)];
-    return points.map((p) => p.applyMatrix4(at));
+    const back = this.poses[0].clone().invert();
+    const along = (from: Vector3) => (j.kind === 'ball' ? [from.clone()] : [from.clone(), from.clone().addScaledVector(axisOf(j.from, j.to), STUD)]);
+    const carried = (body: number, from: Vector3) => along(from).map((p) => p.applyMatrix4(back.clone().multiply(this.poses[body])));
+    return STANDING_ON_PLAY ? [...carried(j.bodyA, j.from), ...carried(j.bodyB, pointOnB(j))] : carried(j.bodyA, j.from);
   }
 
   // The loops' joints that stand a hair open where the model is now (see standingGap): none where one stands open
