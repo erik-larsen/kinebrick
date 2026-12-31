@@ -8446,6 +8446,13 @@ export class Kinematics {
       if (Math.abs(more) < 1e-12) {
         if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: nothing gained${retaken ? ' (taken again)' : ''}`);
         if (!retaken) holdAgain();
+        else {
+          // The way of the drag so far was taken again in vain: it is not taken yet again, without any of the holds, to
+          // ask which others it turned. The 8245's front wheel, rolled by Play until its tyre meets the frame at 2.84
+          // radians, took its last 1.32 radians so twice within one frame, 0.7 to 1.3 seconds.
+          const whole = this.jointAngles[joint] - this.drag.begun!.state.jointAngles[joint];
+          this.drag.noneFreer.set(Math.sign(whole), Math.max(this.drag.noneFreer.get(Math.sign(whole)) ?? 0, Math.min(Math.abs(whole), FREER_REACH)));
+        }
         break;
       }
       if (stopped) this.stopsGivenWay++;
