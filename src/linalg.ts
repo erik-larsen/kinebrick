@@ -41,6 +41,14 @@ const TIER_TOLERANCE = 2 ** -34;
 // still parts, which its free motions moved by at most 3e-5 a unit, were spared 4e-10 a unit of rolling
 // the car, and it rolled 98 LDU to mend a gap of a millionth of an LDU.
 const NOISE = 1e-16;
+// How many times its own size what is to be mended (the offset) may be mended by moving along any one free direction.
+// Where that takes more, the direction hardly moves what the tier keeps still, and would undo a little of it by moving
+// itself a very long way; it is left out, and that little is left as it is. The 9396's lever tilts its blades, which
+// turns the two friction pins they swing on by 0.0007 radian, and the rotors, idle then, turn those pins by less than a
+// millionth of their own turn (from some angles, not from others): closing the loops turned the whole train, the tail rotor by
+// 1.5 radians, to undo it, 20,000 to 900,000 times as far as there was to mend, and the step was refused. Of the corrections
+// of seven sets' function checks none went over about 10 times.
+const MENDING_REACH = 1000;
 // How many rounds of reweighting a sparse tier gets (see leastTurning).
 const SPARSE_ROUNDS = 30;
 // A sparse tier's least sum of sizes is often not one point but many (two friction joints that
@@ -106,6 +114,8 @@ export interface Tier {
   joints?: boolean; // every joint's turning: what judges whether a motion turns the joint at all
 }
 
+const lengthOf = (v: number[]) => Math.sqrt(v.reduce((sum, x) => sum + x * x, 0));
+
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
 function applyCosts(costs: number[][], v: number[]): number[] {
   const c = costs[0].length;
@@ -146,6 +156,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   // what offset and mix move it by together. A mix that needn't turn the joint (a target of 0)
   // may be chosen from motions none of which turn it.
   const still = offset !== null && target === 0;
+  const farthest = offset ? MENDING_REACH * lengthOf(offset) : Infinity;
   if (!(scale > 0) || (rr < EPSILON * scale && !still)) return null;
   const want = target - (offset ? rate(offset) : 0);
   let a = rr < EPSILON * scale ? new Array(k).fill(0) : rates.map((r) => (r * want) / rr);
@@ -187,8 +198,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         const s = Math.sqrt(solved.values[e]);
         const v = columns.map((col) => dot(col, u) / s);
         const amount = -dot(u, b) / s;
-        for (let i = 0; i < m; i++) y[i] += amount * v[i];
         costly.push(v);
+        if (Math.abs(amount) > farthest) return;
+        for (let i = 0; i < m; i++) y[i] += amount * v[i];
       });
       a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + y[j] * f[i], 0));
       free = withoutDirections(free, orthonormalize(costly));
@@ -242,6 +254,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
           return;
         }
         const amount = -v.reduce((sum, vi, i) => sum + vi * g[i], 0) / values[e];
+        if (Math.abs(amount) > farthest) return;
         for (let i = 0; i < m; i++) y[i] += amount * v[i];
       });
       return { y, left };
@@ -376,6 +389,7 @@ export function preparedTurning(motions: number[][], rate: (m: number[]) => numb
   }
   return (offset: number[]) => {
     const want = 0 - rate(offset);
+    const farthest = MENDING_REACH * lengthOf(offset);
     let a = none ? new Array(k).fill(0) : rates.map((r) => (r * want) / rr);
     for (const step of steps) {
       const base = step.tier.cost(offset);
@@ -386,6 +400,7 @@ export function preparedTurning(motions: number[][], rate: (m: number[]) => numb
         base.forEach((x, j) => (b[j] += x));
         for (const { u, s, v } of step.outer) {
           const amount = -dot(u, b) / s;
+          if (Math.abs(amount) > farthest) continue;
           for (let i = 0; i < m; i++) y[i] += amount * v[i];
         }
       } else {
@@ -394,6 +409,7 @@ export function preparedTurning(motions: number[][], rate: (m: number[]) => numb
         step.free.forEach((f, i) => (g[i] += dot(f, h)));
         for (const { v, value } of step.kept) {
           const amount = -v.reduce((sum, vi, i) => sum + vi * g[i], 0) / value;
+          if (Math.abs(amount) > farthest) continue;
           for (let i = 0; i < m; i++) y[i] += amount * v[i];
         }
       }

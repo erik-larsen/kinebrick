@@ -271,3 +271,22 @@ describe('freeCut', () => {
     expect(freeCut([1, 1e-12, 1e-12 + 2 ** -33, 0.5], 1e-11, 1)).toBe(1e-11);
   });
 });
+
+// Closing the 9396 Helicopter's loops after a step of its lever turned its idle rotors by 1.5 radians, to undo 0.0007 radian
+// of two friction pins that they hardly turn (see MENDING_REACH in src/linalg.ts).
+describe('a mend that would move something far more than what it mends', () => {
+  // Two free motions: the first keeps the tier still at the cost of its own size, the second moves the tier by `little` a unit.
+  const mend = (little: number) => {
+    const tiers = [{ cost: (z: number[]) => [z[0] + little * z[1], 0, 0] }, { cost: (z: number[]) => z.slice(0, 2), joints: true }];
+    const [motions, offset] = [[[0, 1, 0]], [0.01, 0, 0.01]];
+    const prepared = preparedTurning(motions, () => 0, tiers)!(offset)!;
+    expect(leastTurning(motions, () => 0, tiers, offset, 0)).toEqual(prepared);
+    return prepared;
+  };
+  it('is made where it moves about as much', () => {
+    expect(mend(0.1)[1]).toBeCloseTo(-0.1, 9);
+  });
+  it('is left out where it moves thousands of times as much', () => {
+    expect(mend(1e-6)).toEqual([0.01, 0, 0.01]);
+  });
+});
