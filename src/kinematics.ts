@@ -842,6 +842,10 @@ export class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  // Those of the joints held that were let go since, each with the way the control was turning and where it stood as it was: held again
+  // as the control comes back to there (see Kinematics.holdAgainOnWayBack).
+  gaveWay = new Map<number, { way: number; at: number }>();
+  takenFrom: number | null = null; // where the control stood at the start of what was last taken again (see takeAgainOnce)
   later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
   // of the joints they hold (see turnJointGivingWay): not asked again at an end it comes to again.
@@ -7791,6 +7795,60 @@ export class Kinematics {
   // A turn whose sums meet a value that is not finite (see NotFinite) is refused: undone, with
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    if (this.drag.turning?.joint !== joint || angle === 0) return this.turnJointOnWay(joint, angle, allowed, maxStep);
+    let turned = 0;
+    for (let next = this.holdAgainOnWayBack(joint, angle); next !== null; next = this.holdAgainOnWayBack(joint, angle - turned)) {
+      const went = this.turnJointOnWay(joint, next, allowed, maxStep);
+      turned += went;
+      if (Math.abs(went - next) > 1e-9) return turned;
+    }
+    const [from, before] = [this.jointAngles[joint], new Set(this.drag.heldJoints)];
+    this.drag.takenFrom = null;
+    turned += this.turnJointOnWay(joint, angle - turned, allowed, maxStep);
+    this.noteGivenWay(Math.sign(angle), from, before);
+    return turned;
+  }
+
+  // The rule's holds that gave way as the control turned one way (see closeLoops and turnJointGivingWay) hold again as it
+  // comes back to where they did: up to there it went with them held. The 42124 Off-Road Buggy's motor steers with the
+  // front suspension held; at one end closing the loops lets two of its joints go, and the motor, whose drag goes on as it
+  // turns back, squeezed the front springs all the way to the other end, by up to 0.67 LDU. Where the way was taken again
+  // without them (see takeAgainLoosened), that is from where that began: the way back is then as the way there, as the
+  // 8110's wheel asks (see lastFreeChoice). Returns how far the control is to turn before the next is due, or null.
+  private holdAgainOnWayBack(joint: number, angle: number): number | null {
+    const { gaveWay, heldJoints } = this.drag;
+    if (!gaveWay.size) return null;
+    const way = Math.sign(angle);
+    const back = [...gaveWay].filter(([, given]) => given.way === -way);
+    if (!back.length) return null;
+    // Not taken again without them any more, as it would be on its way on.
+    this.drag.loosened = false;
+    const to = (at: number) => (at - this.jointAngles[joint]) * way;
+    const due = back.filter(([, { at }]) => to(at) <= 1e-9).map(([j]) => j);
+    for (const j of due) {
+      gaveWay.delete(j);
+      heldJoints.add(j);
+    }
+    if (due.length) {
+      this.lastSearch = null;
+      this.aheadKept = null;
+      this.deadPoint = null;
+      this.syncHeldColumns();
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${due.length} held again at ${this.jointAngles[joint].toFixed(4)}: ${due.join(' ')}`);
+    }
+    const ahead = Math.min(...back.filter(([j]) => gaveWay.has(j)).map(([, { at }]) => to(at)));
+    return ahead < Math.abs(angle) - 1e-9 ? way * ahead : null;
+  }
+
+  // After a turn from `from`, begun with the joints `before` held: which of the holds gave way in it.
+  private noteGivenWay(way: number, from: number, before: Set<number>) {
+    const { gaveWay, heldJoints, firstHeld, takenFrom } = this.drag;
+    for (const j of heldJoints) gaveWay.delete(j);
+    for (const j of [...before, ...firstHeld]) if (!heldJoints.has(j) && !gaveWay.has(j)) gaveWay.set(j, { way, at: from });
+    if (takenFrom !== null) for (const given of gaveWay.values()) if (given.way === way && (given.at - takenFrom) * way > 0) given.at = takenFrom;
+  }
+
+  private turnJointOnWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const back = this.turnBackOnTrail(joint, angle, allowed);
     // What rounding leaves of a turn back to the trail's start isn't worked out as a turn.
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
@@ -8549,6 +8607,7 @@ export class Kinematics {
     this.deadPoint = null;
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
     const got = Math.abs(far) < 1e-12 ? 0 : this.wayAgain(joint, far, allowed, maxStep);
+    if (Math.abs(got - far) <= 1e-9) this.drag.takenFrom = begun.state.jointAngles[joint];
     if (Math.abs(got - far) > 1e-9) {
       this.restoreStepState(now);
       this.drag.heldJoints = held;
