@@ -46,7 +46,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_SLIDE_STEP, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
+import { type Arrival, goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
@@ -717,7 +717,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control, which may be grabbed elsewhere once (see grabAgain). `alongSlide`: it goes along its own
   // slide, a spring's or not, so no spring is held still for it (see ownSlide). `goes`: the way its joint
   // last went; `ends`: where that stood as it last ran into something, by that way, the first place asked as it comes there again (see pushAsFarAs).
-  let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number; goes?: number; ends?: Map<number, number> } | null = null;
+  let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number; goes?: number; ends?: Map<number, number>; closing?: Arrival['at'] } | null = null;
   // How far a push was asked to go (LDU) and how far it went, in the frames that no end cut short, since last read (see
   // pushAccount): what the budget of its frames leaves of its speed.
   let pushed = { asked: 0, went: 0 };
@@ -2207,7 +2207,10 @@ export function setUpInteraction(s: InteractionSetup) {
   function reverseMotor() {
     endSlip();
     motorDirection = -motorDirection;
-    if (motorPush) turnRound(motorPush);
+    if (motorPush) {
+      turnRound(motorPush);
+      motorPush.closing = null;
+    }
     motorReversed = !motorReversed;
     s.onMotorChanged();
   }
@@ -2728,6 +2731,17 @@ export function setUpInteraction(s: InteractionSetup) {
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
+    // Its first arrival at an end is closed on over as many frames as that takes, at least one try in each (see Arrival).
+    if (motorHeldIn !== s.kin) push.closing = null;
+    let tried = !push.closing;
+    const closing: Arrival = {
+      at: push.closing ?? null,
+      more: () => {
+        const goesOn = !tried || performance.now() - started < PUSH_FRAME_BUDGET;
+        tried = true;
+        return goesOn;
+      },
+    };
     for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
@@ -2750,8 +2764,9 @@ export function setUpInteraction(s: InteractionSetup) {
           if (pair) s.appearance.flashBlocked(pair);
           if (pair) noteLobe((met = pair));
           return !pair;
-        }, aim, hint);
+        }, aim, hint, closing);
         moved += went;
+        push.closing = closing.at;
         if (went > 0) push.goes = Math.sign(jointAt() - jointWas);
         if (how !== 'moved') {
           stuck = true;
@@ -2762,6 +2777,11 @@ export function setUpInteraction(s: InteractionSetup) {
           }
           break;
         }
+        if (closing.at) {
+          if (went > 0) motorMoved = true;
+          attempt = 2; // the next frame goes on from here
+          break;
+        }
         motorMoved = true;
         push.triedBack = false;
         push.jointEach = Math.abs(jointAt() - jointWas) / went;
@@ -2770,7 +2790,7 @@ export function setUpInteraction(s: InteractionSetup) {
         if (legDone) break;
       }
     }
-    if (!stuck && !legDone) pushed = { asked: pushed.asked + distance, went: pushed.went + moved };
+    if (!stuck && !legDone && !closing.at) pushed = { asked: pushed.asked + distance, went: pushed.went + moved };
     // With no round to say so: one that has moved, or met something, is not grabbed elsewhere (see grabAgain).
     if (!motorRound && (moved > 0 || ranInto)) push.row = false;
     let done: (() => void) | null = null;

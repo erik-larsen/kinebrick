@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Kinematics, LEAST_SLIDE_STEP, LEAST_TURN_STEP } from '../src/kinematics.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
-import { pushAsFarAs } from '../src/push.ts';
+import { type Arrival, pushAsFarAs } from '../src/push.ts';
 
 // Where something stops a control is found to the least step there is, and does not hang on where its whole steps
 // happen to fall (step 2 of the stepping join, decision 772): a push's step refused is closed on by halves
@@ -126,6 +126,36 @@ describe("a push's step refused", () => {
       expect(count(Math.floor(stop / LEAST_SLIDE_STEP) * LEAST_SLIDE_STEP + LEAST_SLIDE_STEP).asked).toBeLessThanOrEqual(3);
       // The stop elsewhere now, and one that is none of this step's.
       for (const wrong of [0, 0.15, 0.5, 0.95, 3, -1]) count(wrong);
+    }
+  });
+
+  // Play's frames have a few milliseconds each, and a first arrival at an end up to ten tries (see Arrival).
+  it('comes to the same end closed on over many frames as in one', () => {
+    for (const stop of [0.01, 0.3, 0.77]) {
+      const close = (each: number) => {
+        const kin = new Kinematics(lever());
+        let far = 0;
+        let most = 0;
+        const closing: Arrival = { at: null, more: () => true };
+        for (let frames = 1; frames < 20; frames++) {
+          let tries = 0;
+          closing.more = () => tries++ < each;
+          let asked = 0;
+          const { how, went } = pushAsFarAs(kin, 1, new Vector3(20, 0, 0), new Vector3(0, 1, 0), 1, () => (asked++, Math.abs(kin.jointAngles[0]) * 20 <= stop), undefined, closing);
+          far += went;
+          most = Math.max(most, asked);
+          if (how === 'blocked') return { far, angle: kin.jointAngles[0], frames, most };
+          expect(closing.at).not.toBeNull();
+        }
+        throw new Error('no end');
+      };
+      const whole = close(Infinity);
+      const spread = close(1);
+      expect(whole.frames).toBe(1);
+      expect(spread.frames).toBeGreaterThan(4);
+      expect(spread.most).toBeLessThanOrEqual(2);
+      expect(spread.far).toBeCloseTo(whole.far, 9);
+      expect(spread.angle).toBeCloseTo(whole.angle, 9);
     }
   });
 
