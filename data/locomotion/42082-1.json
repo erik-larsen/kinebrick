@@ -1,11 +1,11 @@
 {
   "set": "42082-1",
-  "commit": "6845be051",
-  "date": "2026-12-29T15:38:38.026Z",
-  "load": 10.6,
+  "commit": "968a6756a",
+  "date": "2026-12-30T21:46:52.601Z",
+  "load": 5,
   "model": "42082-1 Rough Terrain Crane",
   "opened": "file",
-  "loadSeconds": 5.1,
+  "loadSeconds": 4.7,
   "ground": {
     "wheels": [
       2284,
@@ -24,16 +24,18 @@
     "strokeLdu": 1484.9,
     "straight": {
       "asked": 1868.2,
-      "went": 1206.2,
+      "went": 1202.2,
       "sideways": 0.1,
       "turned": 0,
       "steered": 0,
       "tracks": false
     },
     "caughtUp": true,
-    "travel": 1206.2,
+    "travel": 1202.2,
     "least": 742.4,
     "standingBody": 0,
+    "bar": 601.1,
+    "farthest": "p1241 2851.dat b237, 17.5 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -44,16 +46,18 @@
       "strokeLdu": 1484.9,
       "straight": {
         "asked": 1223,
-        "went": 346.8,
+        "went": 347.6,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 346.8,
+      "travel": 347.6,
       "least": 294.9,
       "standingBody": 0,
+      "bar": 173.8,
+      "farthest": "p1236 2851.dat b232, 15.4 off",
       "behind": [],
       "behindCount": 0,
       "passes": true,
@@ -63,17 +67,25 @@
         3967
       ],
       "stops": [
-        "p1456 64683.dat / p3967 64782.dat ×77"
+        "p1456 64683.dat / p3967 64782.dat ×83"
       ]
     }
   },
   "wheel": {
     "part": 2284,
-    "wheelTurned": 14.7,
+    "wheelTurned": 12.2,
+    "drove": 1436.5,
+    "wentRound": 0,
+    "mostAtAMove": 1.3,
+    "turnedBack": false,
+    "viewWent": 0,
+    "leastSeen": 0.77,
     "caughtUp": true,
-    "travel": 1737.1,
+    "travel": 1436.5,
     "least": 742.4,
     "standingBody": 0,
+    "bar": 718.2,
+    "farthest": "p1237 2851.dat b233, 17.6 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -82,22 +94,23 @@
   "motor": {
     "part": 2284,
     "started": true,
-    "seconds": 22.5,
+    "seconds": 21.8,
     "verdict": "passes",
     "tread": 2284,
-    "rolled": 809.6,
+    "rolled": 747,
     "turn": 742.4,
-    "travel": 809.6,
-    "least": 607.2,
+    "travel": 747,
+    "least": 560.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
+    "bar": 373.5,
+    "farthest": "p1239 2851.dat b235, 9.6 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
     "stops": [
-      "p1456 64683.dat / p3967 64782.dat ×13",
-      "p1422 32192.dat / p3993 32278.dat ×1"
+      "p1456 64683.dat / p3967 64782.dat ×15"
     ]
   },
   "rows": [
@@ -108,59 +121,60 @@
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 20.6,
+      "seconds": 20.2,
       "verdict": "passes",
-      "tread": 2290,
-      "rolled": 344.8,
+      "tread": 2288,
+      "rolled": 319.5,
       "halfTurn": 371.2,
-      "thereAndBack": 346.3,
-      "travel": 344.8,
-      "least": 258.6,
+      "thereAndBack": 341.2,
+      "travel": 319.5,
+      "least": 239.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
+      "bar": 159.8,
+      "farthest": "p1236 2851.dat b232, 2.2 off",
       "behind": [],
       "behindCount": 0,
       "stops": [
-        "p1456 64683.dat / p3967 64782.dat ×14",
-        "p856 92696.dat / p854 92693c01.dat ×4",
-        "p824 92696.dat / p822 92693c01.dat ×2"
+        "p1456 64683.dat / p3967 64782.dat ×13",
+        "p1422 32192.dat / p3996 32524.dat ×1"
       ],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Differential",
       "lifted": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Linear actuator: outriggers",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Turntable: superstructure",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Rack and pinion: boom extension",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Winch: hook",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     }
   ],
-  "seconds": 248.7,
+  "seconds": 269.5,
   "passes": true,
   "fails": []
 }

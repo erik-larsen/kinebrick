@@ -789,7 +789,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 78
+      "seconds": 78,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T17:37:08.417Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -942,85 +947,94 @@
           "stops": []
         }
       ],
-      "seconds": 9
+      "seconds": 9,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T17:37:08.417Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
       "does": "With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. The flaps on the wings' trailing edges swing with the nacelles.",
       "verdict": "shown",
       "fps": {
-        "median": 51,
-        "worst": 46,
-        "longestMs": 167,
-        "pressMs": 48,
-        "stallMs": 167,
-        "stallAt": 1521,
+        "median": 54,
+        "worst": 51,
+        "longestMs": 150,
+        "pressMs": 45,
+        "stallMs": 150,
+        "stallAt": 1554,
         "gaps200": 0,
-        "steps": 290,
-        "frames": 289,
-        "seconds": 5.4,
-        "calib": 1.01,
-        "load": 8.2,
+        "steps": 292,
+        "frames": 290,
+        "seconds": 5.2,
+        "calib": 1.04,
+        "load": 3,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T17:38:43.563Z",
-          "to": "2026-12-29T17:38:49.049Z",
+          "from": "2026-12-30T23:04:27.731Z",
+          "to": "2026-12-30T23:04:32.985Z",
           "load": [
-            8.4,
-            8.2
+            3.1,
+            3
           ],
           "jobs": [
-            "early and rows' readings, eight sets (train session)",
-            "sweep 42081-1",
-            "hands on parts by chance, 8110-1, least"
+            "sweep 42129-1"
           ],
-          "othersSeconds": 21.9,
-          "othersCores": 4
+          "othersSeconds": 5,
+          "othersCores": 1
         }
       },
       "decidedBy": [
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1249 32524 turned 0.72 degrees, 0.78 predicted (rate 0.00628, turn 2.16)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1271 32524 turned 0.72 degrees, 0.78 predicted (rate 0.0063, turn 2.16)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1249 32524 turned 0.77 degrees, 0.78 predicted (rate 0.00628, turn 2.16)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1271 32524 turned 0.77 degrees, 0.78 predicted (rate 0.0063, turn 2.16)"
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1249 32524 turned 0.77 degrees, 0.77 predicted (rate 0.00628, turn 2.15)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p1271 32524 turned 0.77 degrees, 0.78 predicted (rate 0.0063, turn 2.15)"
       ],
       "msOneCall": null,
       "msPerStep": 28,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 0,
         "A": 3,
-        "B": 6
+        "B": 5
       },
       "stop": {
         "control": "p769 22169",
         "way": 1,
-        "went": -2.158,
+        "went": -2.159,
         "asked": 2.8,
         "by": [
           "1096/1100",
-          "1130/1134"
+          "1130/1134",
+          "1098/1099",
+          "1132/1133"
         ]
       },
       "stops": [
         "1096/1100",
-        "1130/1134"
+        "1130/1134",
+        "1098/1099",
+        "1132/1133"
       ],
       "A": [
         {
           "control": "p769 22169",
           "way": 1,
           "asked": 2.8,
-          "went": -2.158,
-          "ms": 1718,
+          "went": -2.159,
+          "ms": 1714,
           "msOneCall": null,
           "stops": [
             "1096/1100",
-            "1130/1134"
+            "1130/1134",
+            "1098/1099",
+            "1132/1133"
           ],
           "moved": {
             "p1335 99010": [
@@ -1053,8 +1067,8 @@
           "control": "p769 22169",
           "way": -1,
           "asked": 2.14,
-          "went": 2.157,
-          "ms": 1580,
+          "went": 2.154,
+          "ms": 1575,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -1067,8 +1081,8 @@
               1.33
             ],
             "p1729 57585": [
-              3.78,
-              1.37
+              3.77,
+              1.36
             ],
             "p1763 57585": [
               3.76,
@@ -1092,42 +1106,40 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 51,
-            "worst": 46,
-            "longestMs": 167,
-            "pressMs": 48,
-            "stallMs": 167,
-            "stallAt": 1521,
+            "median": 54,
+            "worst": 51,
+            "longestMs": 150,
+            "pressMs": 45,
+            "stallMs": 150,
+            "stallAt": 1554,
             "gaps200": 0,
-            "steps": 290,
-            "frames": 289,
-            "seconds": 5.4,
-            "calib": 1.01,
-            "load": 8.2,
+            "steps": 292,
+            "frames": 290,
+            "seconds": 5.2,
+            "calib": 1.04,
+            "load": 3,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T17:38:43.563Z",
-              "to": "2026-12-29T17:38:49.049Z",
+              "from": "2026-12-30T23:04:27.731Z",
+              "to": "2026-12-30T23:04:32.985Z",
               "load": [
-                8.4,
-                8.2
+                3.1,
+                3
               ],
               "jobs": [
-                "early and rows' readings, eight sets (train session)",
-                "sweep 42081-1",
-                "hands on parts by chance, 8110-1, least"
+                "sweep 42129-1"
               ],
-              "othersSeconds": 21.9,
-              "othersCores": 4
+              "othersSeconds": 5,
+              "othersCores": 1
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            175.646
+            160.908
           ],
           "moved": [
             "p1335 99010",
@@ -1140,34 +1152,36 @@
           "went": {
             "p1335 99010": [
               0,
-              1.91
+              1.75
             ],
             "p1469 99010": [
               0,
-              1.9
+              1.74
             ],
             "p1729 57585": [
-              5.38,
-              1.95
+              4.93,
+              1.78
             ],
             "p1763 57585": [
-              5.36,
-              1.93
+              4.91,
+              1.77
             ],
             "p1249 32524": [
-              0.39,
-              1.11
+              0.35,
+              1.01
             ],
             "p1271 32524": [
-              0.39,
-              1.11
+              0.35,
+              1.01
             ]
           },
           "staysWent": {},
           "staysMoved": [],
           "stops": [
             "1096/1100",
-            "1130/1134"
+            "1130/1134",
+            "1098/1099",
+            "1132/1133"
           ]
         }
       ],
@@ -1175,14 +1189,19 @@
         {
           "control": "p769 22169",
           "judged": "stands",
-          "why": "stopped at +2.158 rad (1096/1100, 1130/1134); kinds electric-motor, function-selector, turntable: nacelles, hinge: flaps"
+          "why": "stopped at +2.159 rad (1096/1100, 1130/1134, 1098/1099, 1132/1133); kinds electric-motor, function-selector, turntable: nacelles, hinge: flaps"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 14
+      "seconds": 13,
+      "from": {
+        "commit": "c39fc35df",
+        "date": "2026-12-30T23:04:19.605Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -1190,46 +1209,44 @@
       "verdict": "shown",
       "fps": {
         "median": 60,
-        "worst": 55,
-        "longestMs": 83,
-        "pressMs": 46,
-        "stallMs": 83,
-        "stallAt": 8,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 38,
+        "stallMs": 67,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 612,
-        "frames": 612,
-        "seconds": 10.3,
-        "calib": 1.11,
-        "load": 7.9,
+        "steps": 604,
+        "frames": 604,
+        "seconds": 10.1,
+        "calib": 1.04,
+        "load": 3,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T17:39:09.912Z",
-          "to": "2026-12-29T17:39:20.240Z",
+          "from": "2026-12-30T23:04:53.598Z",
+          "to": "2026-12-30T23:05:03.773Z",
           "load": [
-            8,
-            7.9
+            3.2,
+            3
           ],
           "jobs": [
-            "early and rows' readings, eight sets (train session)",
-            "sweep 42081-1",
-            "hands on parts by chance, 8110-1, least"
+            "sweep 42129-1"
           ],
-          "othersSeconds": 45.1,
-          "othersCores": 4.4
+          "othersSeconds": 8.8,
+          "othersCores": 0.9
         }
       },
       "decidedBy": [
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.56)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.56)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.55)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.55)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)"
       ],
       "msOneCall": null,
       "msPerStep": 24,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 0,
@@ -1239,24 +1256,24 @@
       "stop": {
         "control": "p769 22169",
         "way": -1,
-        "went": 11.546,
+        "went": 11.55,
         "asked": 17.7,
         "by": [
-          "79/99",
-          "76/124"
+          "76/124",
+          "79/99"
         ]
       },
       "stops": [
-        "79/99",
-        "76/124"
+        "76/124",
+        "79/99"
       ],
       "A": [
         {
           "control": "p769 22169",
           "way": 1,
           "asked": 11.55,
-          "went": -11.56,
-          "ms": 7863,
+          "went": -11.554,
+          "ms": 7979,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -1282,12 +1299,12 @@
           "control": "p769 22169",
           "way": -1,
           "asked": 17.7,
-          "went": 11.546,
-          "ms": 7801,
+          "went": 11.55,
+          "ms": 7817,
           "msOneCall": null,
           "stops": [
-            "79/99",
-            "76/124"
+            "76/124",
+            "79/99"
           ],
           "moved": {
             "p884 92696": [
@@ -1317,41 +1334,39 @@
           "motor": true,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 83,
-            "pressMs": 46,
-            "stallMs": 83,
-            "stallAt": 8,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 38,
+            "stallMs": 67,
+            "stallAt": 12,
             "gaps200": 0,
-            "steps": 612,
-            "frames": 612,
-            "seconds": 10.3,
-            "calib": 1.11,
-            "load": 7.9,
+            "steps": 604,
+            "frames": 604,
+            "seconds": 10.1,
+            "calib": 1.04,
+            "load": 3,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T17:39:09.912Z",
-              "to": "2026-12-29T17:39:20.240Z",
+              "from": "2026-12-30T23:04:53.598Z",
+              "to": "2026-12-30T23:05:03.773Z",
               "load": [
-                8,
-                7.9
+                3.2,
+                3
               ],
               "jobs": [
-                "early and rows' readings, eight sets (train session)",
-                "sweep 42081-1",
-                "hands on parts by chance, 8110-1, least"
+                "sweep 42129-1"
               ],
-              "othersSeconds": 45.1,
-              "othersCores": 4.4
+              "othersSeconds": 8.8,
+              "othersCores": 0.9
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            879.201
+            868.009
           ],
           "moved": [
             "p884 92696",
@@ -1359,20 +1374,20 @@
           ],
           "went": {
             "p884 92696": [
-              4.67,
+              4.61,
               0.52
             ],
             "p95 41677": [
               0,
-              0.75
+              0.73
             ],
             "p120 41677": [
               0,
-              0.75
+              0.73
             ],
             "p343 41677": [
               0,
-              2.26
+              2.21
             ]
           },
           "staysWent": {},
@@ -1384,59 +1399,62 @@
         {
           "control": "p769 22169",
           "judged": "stands",
-          "why": "stopped at -11.546 rad (79/99, 76/124); kinds electric-motor, function-selector, linear-actuator: landing gear, crank-and-link: landing gear"
+          "why": "stopped at -11.55 rad (76/124, 79/99); kinds electric-motor, function-selector, linear-actuator: landing gear, crank-and-link: landing gear"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 31
+      "seconds": 31,
+      "from": {
+        "commit": "c39fc35df",
+        "date": "2026-12-30T23:04:19.605Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
       "does": "With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door.",
       "verdict": "shown",
       "fps": {
-        "median": 55,
-        "worst": 43,
+        "median": 60,
+        "worst": 49,
         "longestMs": 150,
-        "pressMs": 44,
+        "pressMs": 41,
         "stallMs": 150,
-        "stallAt": 3601,
+        "stallAt": 3582,
         "gaps200": 0,
-        "steps": 564,
-        "frames": 563,
-        "seconds": 10.4,
-        "calib": 1.01,
-        "load": 7.1,
+        "steps": 592,
+        "frames": 591,
+        "seconds": 10.2,
+        "calib": 1.04,
+        "load": 2.9,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T17:39:33.075Z",
-          "to": "2026-12-29T17:39:43.502Z",
+          "from": "2026-12-30T23:05:16.060Z",
+          "to": "2026-12-30T23:05:26.241Z",
           "load": [
-            7.7,
-            7.1
+            3,
+            2.9
           ],
           "jobs": [
-            "early and rows' readings, eight sets (train session)",
-            "sweep 42081-1",
-            "hands on parts by chance, 42006-1, least"
+            "sweep 42129-1"
           ],
-          "othersSeconds": 39.9,
-          "othersCores": 3.8
+          "othersSeconds": 9.9,
+          "othersCores": 1
         }
       },
       "decidedBy": [
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p244 32524 turned 0.83 degrees, 0.86 predicted (rate 0.00287, turn 5.23)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p244 32524 turned 0.83 degrees, 0.86 predicted (rate 0.00287, turn 5.22)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p244 32524 turned 0.86 degrees, 0.86 predicted (rate 0.00287, turn 5.22)"
       ],
       "msOneCall": null,
       "msPerStep": 25,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 0,
@@ -1463,7 +1481,7 @@
           "way": 1,
           "asked": 5.8,
           "went": -5.225,
-          "ms": 3722,
+          "ms": 3766,
           "msOneCall": null,
           "stops": [
             "176/235",
@@ -1488,8 +1506,8 @@
           "control": "p769 22169",
           "way": -1,
           "asked": 5.22,
-          "went": 5.222,
-          "ms": 3693,
+          "went": 5.22,
+          "ms": 3708,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -1515,42 +1533,40 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 55,
-            "worst": 43,
+            "median": 60,
+            "worst": 49,
             "longestMs": 150,
-            "pressMs": 44,
+            "pressMs": 41,
             "stallMs": 150,
-            "stallAt": 3601,
+            "stallAt": 3582,
             "gaps200": 0,
-            "steps": 564,
-            "frames": 563,
-            "seconds": 10.4,
-            "calib": 1.01,
-            "load": 7.1,
+            "steps": 592,
+            "frames": 591,
+            "seconds": 10.2,
+            "calib": 1.04,
+            "load": 2.9,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T17:39:33.075Z",
-              "to": "2026-12-29T17:39:43.502Z",
+              "from": "2026-12-30T23:05:16.060Z",
+              "to": "2026-12-30T23:05:26.241Z",
               "load": [
-                7.7,
-                7.1
+                3,
+                2.9
               ],
               "jobs": [
-                "early and rows' readings, eight sets (train session)",
-                "sweep 42081-1",
-                "hands on parts by chance, 42006-1, least"
+                "sweep 42129-1"
               ],
-              "othersSeconds": 39.9,
-              "othersCores": 3.8
+              "othersSeconds": 9.9,
+              "othersCores": 1
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            264.978
+            247.631
           ],
           "moved": [
             "p976 92696",
@@ -1558,16 +1574,16 @@
           ],
           "went": {
             "p976 92696": [
-              1.37,
-              0.11
+              1.28,
+              0.1
             ],
             "p223 64782": [
-              3.49,
-              2
+              3.27,
+              1.88
             ],
             "p244 32524": [
-              0.8,
-              0.76
+              0.75,
+              0.71
             ]
           },
           "staysWent": {},
@@ -1589,7 +1605,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 23
+      "seconds": 22,
+      "from": {
+        "commit": "c39fc35df",
+        "date": "2026-12-30T23:04:19.605Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 6,
@@ -2229,7 +2250,12 @@
           "stops": []
         }
       ],
-      "seconds": 108
+      "seconds": 108,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T17:37:08.417Z",
+        "machine": "darwin arm64"
+      }
     }
   ],
   "roll": {
@@ -2272,6 +2298,11 @@
     },
     "moved": 1169.761,
     "caughtUp": true,
-    "ms": 5158
+    "ms": 5158,
+    "from": {
+      "commit": "6845be051",
+      "date": "2026-12-29T17:37:08.417Z",
+      "machine": "darwin arm64"
+    }
   }
 }

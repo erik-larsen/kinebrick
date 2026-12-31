@@ -326,80 +326,163 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T22:37:42.140Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 164,
-      "load": 5,
+      "freezeMs": 348,
+      "load": 1.8,
       "fps": {
-        "median": 59,
+        "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 31,
+        "pressMs": 43,
         "stallMs": 67,
-        "stallAt": 6,
+        "stallAt": 5,
         "gaps200": 0,
-        "steps": 397,
-        "frames": 397,
-        "seconds": 6.7,
-        "calib": 1.05,
-        "load": 4.7,
+        "steps": 333,
+        "frames": 333,
+        "seconds": 5.6,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T22:36:37.701Z",
-          "to": "2026-12-29T22:36:44.523Z",
+          "from": "2026-12-31T04:46:25.882Z",
+          "to": "2026-12-31T04:46:31.524Z",
           "load": [
-            5,
-            4.7
+            1.8,
+            1.8
           ],
-          "jobs": [
-            "Play in Node, 42056-1 p757",
-            "third worker: motor's ends on two heads, the card's other turned rows"
-          ],
-          "othersSeconds": 20.9,
-          "othersCores": 3.1
+          "jobs": [],
+          "othersSeconds": 1.1,
+          "othersCores": 0.2
         }
       },
       "stall": {
-        "stallMs": 67,
-        "stallAt": 0,
+        "stallMs": 100,
+        "stallAt": 14,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T22:36:28.958Z",
-          "to": "2026-12-29T22:36:35.652Z",
+          "from": "2026-12-31T04:46:18.139Z",
+          "to": "2026-12-31T04:46:23.761Z",
           "load": [
-            4.8,
-            5
+            1.8,
+            1.8
           ],
-          "jobs": [
-            "Play in Node, 42056-1 p757",
-            "third worker: motor's ends on two heads, the card's other turned rows"
-          ],
-          "othersSeconds": 18.6,
-          "othersCores": 2.8
+          "jobs": [],
+          "othersSeconds": 1.1,
+          "othersCores": 0.2
         }
       },
-      "seconds": 18,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 178.6,
+          "controlMoved": 159,
           "moves": [
             [
               59,
-              174.5
+              159
             ],
             [
               139,
-              172.4
+              175.3
             ],
             [
               142,
-              18.3
+              18.2
+            ],
+            [
+              143,
+              17.6
+            ]
+          ],
+          "stays": [
+            [
+              838,
+              0
+            ],
+            [
+              561,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1076,
+              23.17
+            ]
+          ],
+          "eachFrame": [
+            [
+              838,
+              0,
+              0
+            ],
+            [
+              561,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 348,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 56,
+            "stallMs": 100,
+            "stallAt": 14,
+            "gaps200": 0,
+            "steps": 328,
+            "frames": 329,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T04:46:18.139Z",
+              "to": "2026-12-31T04:46:23.761Z",
+              "load": [
+                1.8,
+                1.8
+              ],
+              "jobs": [],
+              "othersSeconds": 1.1,
+              "othersCores": 0.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.7,
+          "moves": [
+            [
+              59,
+              174.7
+            ],
+            [
+              139,
+              166
+            ],
+            [
+              142,
+              18.4
             ],
             [
               143,
@@ -423,7 +506,7 @@
           "turned": [
             [
               1076,
-              27.75
+              23.46
             ]
           ],
           "eachFrame": [
@@ -438,129 +521,44 @@
               0
             ]
           ],
-          "freezeMs": 164,
-          "load": 5,
+          "freezeMs": 85,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 67,
-            "pressMs": 40,
-            "stallMs": 67,
-            "stallAt": 0,
-            "gaps200": 0,
-            "steps": 390,
-            "frames": 390,
-            "seconds": 6.6,
-            "calib": 1.05,
-            "load": 5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T22:36:28.958Z",
-              "to": "2026-12-29T22:36:35.652Z",
-              "load": [
-                4.8,
-                5
-              ],
-              "jobs": [
-                "Play in Node, 42056-1 p757",
-                "third worker: motor's ends on two heads, the card's other turned rows"
-              ],
-              "othersSeconds": 18.6,
-              "othersCores": 2.8
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 177.5,
-          "moves": [
-            [
-              59,
-              175.9
-            ],
-            [
-              139,
-              153.4
-            ],
-            [
-              142,
-              18.4
-            ],
-            [
-              143,
-              17.3
-            ]
-          ],
-          "stays": [
-            [
-              838,
-              0
-            ],
-            [
-              561,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              1076,
-              28.34
-            ]
-          ],
-          "eachFrame": [
-            [
-              838,
-              0,
-              0
-            ],
-            [
-              561,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 81,
-          "load": 4.7,
-          "fps": {
-            "median": 59,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 31,
+            "pressMs": 43,
             "stallMs": 67,
-            "stallAt": 6,
+            "stallAt": 5,
             "gaps200": 0,
-            "steps": 397,
-            "frames": 397,
-            "seconds": 6.7,
-            "calib": 1.05,
-            "load": 4.7,
+            "steps": 333,
+            "frames": 333,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:36:37.701Z",
-              "to": "2026-12-29T22:36:44.523Z",
+              "from": "2026-12-31T04:46:25.882Z",
+              "to": "2026-12-31T04:46:31.524Z",
               "load": [
-                5,
-                4.7
+                1.8,
+                1.8
               ],
-              "jobs": [
-                "Play in Node, 42056-1 p757",
-                "third worker: motor's ends on two heads, the card's other turned rows"
-              ],
-              "othersSeconds": 20.9,
-              "othersCores": 3.1
+              "jobs": [],
+              "othersSeconds": 1.1,
+              "othersCores": 0.2
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "a9839b4a3",
+        "date": "2026-12-31T04:46:33.216Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -780,76 +778,79 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T22:37:42.140Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
       "model": "omr/42077-1 Rally Car.mpd",
       "verdict": "plays",
-      "freezeMs": 154,
-      "load": 4.8,
+      "freezeMs": 368,
+      "load": 1.5,
       "fps": {
-        "median": 59,
-        "worst": 57,
+        "median": 60,
+        "worst": 58,
         "longestMs": 50,
         "pressMs": 28,
         "stallMs": 50,
-        "stallAt": 11,
+        "stallAt": 8,
         "gaps200": 0,
-        "steps": 311,
-        "frames": 317,
+        "steps": 474,
+        "frames": 323,
         "seconds": 5.4,
-        "calib": 1.05,
-        "load": 4.8,
+        "calib": 0.99,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T22:37:01.212Z",
-          "to": "2026-12-29T22:37:06.618Z",
+          "from": "2026-12-31T03:21:05.895Z",
+          "to": "2026-12-31T03:21:11.340Z",
           "load": [
-            5,
-            4.8
+            1.5,
+            1.5
           ],
           "jobs": [
-            "Play in Node, 42056-1 p757",
-            "third worker: motor's ends on two heads, the card's other turned rows"
+            "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
           ],
-          "othersSeconds": 16.7,
-          "othersCores": 3.1
+          "othersSeconds": 4.5,
+          "othersCores": 0.8
         }
       },
       "stall": {
-        "stallMs": 50,
-        "stallAt": 11,
+        "stallMs": 100,
+        "stallAt": 2,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T22:37:01.212Z",
-          "to": "2026-12-29T22:37:06.618Z",
+          "from": "2026-12-31T03:20:58.435Z",
+          "to": "2026-12-31T03:21:03.778Z",
           "load": [
-            5,
-            4.8
+            1.7,
+            1.7
           ],
           "jobs": [
-            "Play in Node, 42056-1 p757",
-            "third worker: motor's ends on two heads, the card's other turned rows"
+            "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
           ],
-          "othersSeconds": 16.7,
-          "othersCores": 3.1
+          "othersSeconds": 3.5,
+          "othersCores": 0.7
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 10.5,
+          "controlMoved": 8,
           "moves": [
             [
               1081,
-              18.3
+              13.9
             ],
             [
               579,
-              14.6
+              11.2
             ]
           ],
           "stays": [],
@@ -857,67 +858,67 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "1 of 4"
+            "2 of 4"
           ],
           "controls": {
             "played": [
               {
                 "part": 517,
-                "moved": 11.5,
+                "moved": 15.5,
                 "offHome": 0,
                 "shows": [
                   [
                     1081,
-                    20
+                    26.9
                   ],
                   [
                     579,
-                    16
+                    21.5
                   ]
                 ]
               },
               {
                 "part": 521,
-                "moved": 11.5,
+                "moved": 15.5,
                 "offHome": 0,
                 "shows": [
                   [
                     1077,
-                    20
+                    26.9
                   ],
                   [
                     578,
-                    16
+                    21.5
                   ]
                 ]
               },
               {
                 "part": 102,
-                "moved": 13.8,
+                "moved": 14.4,
                 "offHome": 0,
                 "shows": [
                   [
                     1080,
-                    27.5
+                    28.7
                   ],
                   [
                     104,
-                    22.9
+                    23.9
                   ]
                 ]
               },
               {
                 "part": 91,
-                "moved": 13.8,
+                "moved": 14.4,
                 "offHome": 0,
                 "shows": [
                   [
                     1076,
-                    27.5
+                    28.7
                   ],
                   [
                     93,
-                    23
+                    23.9
                   ]
                 ]
               }
@@ -925,40 +926,42 @@
             "all": true
           },
           "rounds": {
-            "seconds": 5.4,
+            "seconds": 5.3,
             "ends": [
               {
                 "part": 517,
                 "check": [
-                  -0.2,
+                  -0.27,
                   0
                 ],
                 "ends": [
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
-                  -0.058
+                  -0.27,
+                  0
                 ]
               },
               {
                 "part": 521,
                 "check": [
                   0,
-                  0.2
+                  0.27
                 ],
                 "ends": [
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
-                  0
+                  -0.27,
+                  0.016,
+                  -0.27,
+                  -0.113
                 ]
               }
             ],
@@ -967,66 +970,65 @@
           "turned": [
             [
               517,
-              0.2
+              0.27
             ],
             [
               521,
-              0.2
+              0.27
             ],
             [
               102,
-              0.23
+              0.24
             ],
             [
               91,
-              0.23
+              0.24
             ]
           ],
-          "freezeMs": 154,
-          "load": 4.8,
+          "freezeMs": 368,
+          "load": 1.5,
           "fps": {
-            "median": 59,
-            "worst": 57,
-            "longestMs": 50,
-            "pressMs": 28,
-            "stallMs": 50,
-            "stallAt": 11,
+            "median": 60,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 40,
+            "stallMs": 100,
+            "stallAt": 2,
             "gaps200": 0,
-            "steps": 311,
-            "frames": 317,
-            "seconds": 5.4,
-            "calib": 1.05,
-            "load": 4.8,
+            "steps": 460,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:37:01.212Z",
-              "to": "2026-12-29T22:37:06.618Z",
+              "from": "2026-12-31T03:20:58.435Z",
+              "to": "2026-12-31T03:21:03.778Z",
               "load": [
-                5,
-                4.8
+                1.7,
+                1.7
               ],
               "jobs": [
-                "Play in Node, 42056-1 p757",
-                "third worker: motor's ends on two heads, the card's other turned rows"
+                "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
               ],
-              "othersSeconds": 16.7,
-              "othersCores": 3.1
+              "othersSeconds": 3.5,
+              "othersCores": 0.7
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 11,
+          "controlMoved": 7.4,
           "moves": [
             [
               1081,
-              19.2
+              12.9
             ],
             [
               579,
-              15.3
+              10.3
             ]
           ],
           "stays": [],
@@ -1034,67 +1036,67 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "1 of 4"
+            "3 of 4"
           ],
           "controls": {
             "played": [
               {
                 "part": 517,
-                "moved": 11.5,
+                "moved": 15.5,
                 "offHome": 0,
                 "shows": [
                   [
                     1081,
-                    20
+                    26.9
                   ],
                   [
                     579,
-                    16
+                    21.5
                   ]
                 ]
               },
               {
                 "part": 521,
-                "moved": 11.5,
+                "moved": 15.5,
                 "offHome": 0,
                 "shows": [
                   [
                     1077,
-                    20
+                    26.9
                   ],
                   [
                     578,
-                    16
+                    21.5
                   ]
                 ]
               },
               {
                 "part": 102,
-                "moved": 13.8,
+                "moved": 14.4,
                 "offHome": 0,
                 "shows": [
                   [
                     1080,
-                    27.5
+                    28.7
                   ],
                   [
                     104,
-                    23
+                    23.9
                   ]
                 ]
               },
               {
                 "part": 91,
-                "moved": 13.8,
+                "moved": 14.4,
                 "offHome": 0,
                 "shows": [
                   [
                     1076,
-                    27.5
+                    28.7
                   ],
                   [
                     93,
-                    23
+                    23.9
                   ]
                 ]
               }
@@ -1107,34 +1109,36 @@
               {
                 "part": 517,
                 "check": [
-                  -0.2,
+                  -0.27,
                   0
                 ],
                 "ends": [
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
-                  -0.056
+                  -0.27,
+                  0
                 ]
               },
               {
                 "part": 521,
                 "check": [
                   0,
-                  0.2
+                  0.27
                 ],
                 "ends": [
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
                   0.016,
-                  -0.2,
+                  -0.27,
+                  0.016,
+                  -0.27,
                   0
                 ]
               }
@@ -1144,57 +1148,61 @@
           "turned": [
             [
               517,
-              0.2
+              0.27
             ],
             [
               521,
-              0.2
+              0.27
             ],
             [
               102,
-              0.23
+              0.24
             ],
             [
               91,
-              0.23
+              0.24
             ]
           ],
-          "freezeMs": 139,
-          "load": 5,
+          "freezeMs": 110,
+          "load": 1.5,
           "fps": {
-            "median": 59,
-            "worst": 56,
+            "median": 60,
+            "worst": 58,
             "longestMs": 50,
-            "pressMs": 29,
+            "pressMs": 28,
             "stallMs": 50,
-            "stallAt": 0,
+            "stallAt": 8,
             "gaps200": 0,
-            "steps": 311,
-            "frames": 317,
+            "steps": 474,
+            "frames": 323,
             "seconds": 5.4,
-            "calib": 1.05,
-            "load": 5,
+            "calib": 0.99,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:37:08.874Z",
-              "to": "2026-12-29T22:37:14.280Z",
+              "from": "2026-12-31T03:21:05.895Z",
+              "to": "2026-12-31T03:21:11.340Z",
               "load": [
-                4.8,
-                5
+                1.5,
+                1.5
               ],
               "jobs": [
-                "Play in Node, 42056-1 p757",
-                "third worker: motor's ends on two heads, the card's other turned rows"
+                "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
               ],
-              "othersSeconds": 16.1,
-              "othersCores": 3
+              "othersSeconds": 4.5,
+              "othersCores": 0.8
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "cfc92f331",
+        "date": "2026-12-31T03:21:13.033Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 7,
@@ -1534,7 +1542,12 @@
           "reason": null,
           "after": 3
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T22:37:42.140Z",
+        "machine": "darwin arm64"
+      }
     }
   ]
 }

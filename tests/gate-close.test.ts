@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
+import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -174,12 +174,38 @@ describe("the gate's report", () => {
   });
 
   it("reads the menu's records, and the pairs of rows from their log", () => {
-    const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice; 30 s\n';
+    const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice, 0 once and not again; 30 s\n';
     const lines = menuSection(now, then, log, null);
     expect(under(lines, 'Menu rows and models that fail now')).toEqual(['2-1: 2-1: Crank: nothing moved (not at the ref)']);
     expect(under(lines, 'Pairs that fail now')).toHaveLength(1);
-    expect(lines).toContain('Pairs of rows, by the log given: 2 switches on 2 models, 1 failing twice; 30 s');
+    expect(lines).toContain('Pairs of rows, by the log given: 2 switches on 2 models, 1 failing twice, 0 once and not again; 30 s');
     expect(menuSection(now, then, 'the run broke off', null).join()).toContain('the run did not end');
+  });
+
+  it('counts and lists the pairs of rows that failed once and not when played again, by the records', () => {
+    const line = 'Pairs that failed once and not when played again, by the records (a report only: no failure)';
+    const once = { ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2], pairs: 2, fails: [], once: [{ from: 1, to: 2, why: 'the new row did not start', load: 3, tries: 2 }] }] }]]) };
+    const lines = menuSection(once, then, null, null);
+    expect(lines.slice(lines.indexOf(`${line}: 1`))).toEqual([`${line}: 1`, '  1-1: function 2 after function 1: failed 1 of 2 tries: the new row did not start']);
+    expect(menuSection(now, then, null, null)).toContain(`${line}: 0`);
+  });
+
+  it('lists the pairs of rows that are blocked, the new ones first, with the parts that meet, their rigid pieces, why, and how far the control went', () => {
+    const control = { control: 'p5 3700', went: 1.3, alone: 213, stops: [{ met: ['p38 3004', 'p5 3700'], of: ['p36', 'p5'], why: 'left' }, { met: ['p6 3002'], of: ['p5'], why: 'own' }] };
+    const by = (...blocked: object[]) => ({ ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2, 3], pairs: 2, fails: [], blocked }] }]]) });
+    const old = { from: 1, to: 2, controls: [control] };
+    const words = 'p5 3700 goes 1.3 of 213.0 LDU: p38 3004 meets p5 3700 (rigid pieces p36 and p5): left, and the other way p6 3002 meets the ground (rigid piece p5): its own stop';
+    // The same, whichever part of the two pieces is named and which first, however far it went, and whether its own stop was seen alone.
+    const again = { ...old, controls: [{ ...control, went: 2, stops: [{ ...control.stops[1], why: 'unseen' }, { met: ['p5 3700', 'p37 2994'], of: ['p5', 'p36'], why: 'left' }] }] };
+    expect(blockedSection(by(old, { ...old, from: 3 }), by(again))).toEqual([
+      'New since the ref: 1', `  1-1: function 2 after function 3: ${words}`, 'As at the ref: 1', `  1-1: function 2 after function 1: ${words}`, 'Blocked at the ref, and no longer so: 0',
+    ]);
+    // Another contact is new, and the old one gone.
+    expect(blockedSection(by({ ...old, controls: [{ ...control, stops: [{ met: ['p5 3700', 'p7 3003'], of: ['p5', 'p7'], why: 'left' }, control.stops[1]] }] }), by(old)).filter((l) => /: 1$/.test(l))).toEqual(['New since the ref: 1', 'Blocked at the ref, and no longer so: 1']);
+    // A stop that it does not come to alone, and one that goes on that way as far as it does alone.
+    const other = { ...control, stops: [{ met: ['p6 3002', 'p5 3700'], of: ['p6', 'p5'], why: 'unseen' }, { met: [], of: [], why: 'own' }] };
+    expect(blockedSection(by({ ...old, controls: [other] }), then)[1]).toBe('  1-1: function 2 after function 1: p5 3700 goes 1.3 of 213.0 LDU: p6 3002 meets p5 3700 (rigid pieces p6 and p5): alone it does not come so far that way, and the other way it goes as far as alone');
+    expect(blockedSection(now, then)).toEqual(['New since the ref: 0', 'As at the ref: 0', 'Blocked at the ref, and no longer so: 0']);
   });
 
   it('says of a set which row fails after which, by the records of the pairs', () => {

@@ -1,11 +1,11 @@
 {
   "set": "42124-1",
-  "commit": "6845be051",
-  "date": "2026-12-29T15:50:17.761Z",
-  "load": 7.1,
+  "commit": "968a6756a",
+  "date": "2026-12-30T22:02:25.422Z",
+  "load": 2.3,
   "model": "42124-1 Off-Road Buggy",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       971,
@@ -34,6 +34,8 @@
     "travel": 2183.8,
     "least": 568.9,
     "standingBody": 0,
+    "bar": 1091.9,
+    "farthest": "p346 87083.dat b15, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -44,16 +46,18 @@
       "strokeLdu": 1137.7,
       "straight": {
         "asked": 759.3,
-        "went": 773.7,
+        "went": 775.3,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 773.7,
+      "travel": 774.3,
       "least": 568.9,
       "standingBody": 0,
+      "bar": 387.2,
+      "farthest": "p322 2739a.dat b8, 0 off",
       "behind": [],
       "behindCount": 0,
       "passes": true,
@@ -62,11 +66,19 @@
   },
   "wheel": {
     "part": 971,
-    "wheelTurned": 29.6,
+    "wheelTurned": 13.3,
+    "drove": 1248.4,
+    "wentRound": 0,
+    "mostAtAMove": 2.1,
+    "turnedBack": false,
+    "viewWent": 0,
+    "leastSeen": 0.3,
     "caughtUp": true,
-    "travel": 2780.1,
+    "travel": 1248.4,
     "least": 590.9,
     "standingBody": 0,
+    "bar": 624.2,
+    "farthest": "p345 15460.dat b14, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -77,14 +89,16 @@
     "started": true,
     "seconds": 4.5,
     "verdict": "passes",
-    "tread": 971,
-    "rolled": 624.8,
+    "tread": 973,
+    "rolled": 625.9,
     "turn": 590.9,
-    "travel": 624.8,
-    "least": 468.6,
+    "travel": 625.9,
+    "least": 469.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
+    "bar": 312.9,
+    "farthest": "p321 2739a.dat b7, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -92,65 +106,78 @@
   },
   "rows": [
     {
+      "name": "Linkage steering",
+      "steering": true
+    },
+    {
       "name": "Differential: driven by the motor",
       "drives": true,
-      "seconds": 1.6,
+      "seconds": 1.5,
       "verdict": "passes",
       "tread": 977,
-      "rolled": 308.8,
+      "rolled": 300.6,
       "halfTurn": 295.4,
-      "travel": 308.8,
-      "least": 231.6,
+      "travel": 300.6,
+      "least": 225.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
+      "bar": 150.3,
+      "farthest": "p892 2780.dat b33, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Differential: one wheel against the other",
       "lifted": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Double wishbone suspension",
       "lifted": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
+    },
+    {
+      "name": "Spring: front suspension",
+      "lifted": true,
+      "playedAt": "968a6756a"
     },
     {
       "name": "Swing arm suspension: rear unit",
       "lifted": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Spring: rear suspension",
       "lifted": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 1.7,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 975,
-      "rolled": 298.1,
+      "tread": 973,
+      "rolled": 316.9,
       "halfTurn": 295.4,
-      "travel": 298.1,
-      "least": 223.6,
+      "travel": 316.9,
+      "least": 237.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
+      "bar": 158.5,
+      "farthest": "p343 15460.dat b12, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     }
   ],
-  "seconds": 32,
+  "seconds": 61.4,
   "passes": true,
   "fails": []
 }

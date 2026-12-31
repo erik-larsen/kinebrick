@@ -254,7 +254,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 17
+      "seconds": 17,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -357,7 +362,12 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 3
+      "seconds": 3,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -639,7 +649,12 @@
           "stops": []
         }
       ],
-      "seconds": 25
+      "seconds": 25,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -1527,83 +1542,70 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 43
+      "seconds": 43,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
       "does": "The bonnet lifts up at its front edge, hinged at the windscreen, with the nose flap folding on its front edge.",
       "held": {
         "result": "partly",
-        "reason": "The booklet lifts the bonnet until it stands up at the windscreen (page 180), by eye about 1 rad. The check's 0.7 rad goes through the nose flap: with the stops kept the bonnet opens 0.10 rad, and 0.50 once the flap is first tipped 0.35 rad the other way (parts 780 and 790). In the viewer it stops at 0.197 rad (11.4 degrees by hand). The flap should give way. Held until the bonnet pushes it aside and stands up as the page shows."
+        "reason": "The booklet lifts the bonnet until it stands up at the windscreen (page 180), by eye about 1 rad. With the flap first tipped 0.35 rad away, the bonnet opens 0.50 rad (28.5 degrees) in the check, by hand and by Play, and stops at the flap (parts 780 and 790, 796 and 806). Held until the bonnet pushes the flap aside and stands up as the page shows."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 58,
-        "worst": 57.9,
-        "longestMs": 50,
+        "median": 58.9,
+        "worst": 58,
+        "longestMs": 34,
         "pressMs": 14,
-        "stallMs": 50,
-        "stallAt": 601,
+        "stallMs": 34,
+        "stallAt": 595,
         "gaps200": 0,
-        "steps": 18,
-        "frames": 263,
-        "seconds": 4.5,
-        "calib": 1.1,
-        "load": 5.4,
+        "steps": 44,
+        "frames": 259,
+        "seconds": 4.4,
+        "calib": 1.11,
+        "load": 3.7,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T18:31:57.302Z",
-          "to": "2026-12-29T18:32:07.171Z",
+          "from": "2026-12-30T23:45:18.994Z",
+          "to": "2026-12-30T23:45:28.756Z",
           "load": [
-            5.4,
-            5.4
+            4.1,
+            3.7
           ],
           "jobs": [
-            "sweep 42106-1",
-            "hand in pieces, 42056-1 p757",
-            "hand in pieces, 42037-1 p58"
+            "sweep 8289-1"
           ],
-          "othersSeconds": 31.4,
-          "othersCores": 3.2
+          "othersSeconds": 12.4,
+          "othersCores": 1.3
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 48
+        "ms": 49
       },
-      "why": "first step short: p813 18944 turned -0.06 of -0.35, stopped by p697 32525.dat against p813 18944.dat; not decided: p796 32525: a travel of 0.2 rad or less each way, stopped at +0 rad (697/813, 704/794); -0.092 rad (780/790, 796/806)",
-      "firstShort": true,
-      "msOneCall": 19,
-      "msNextCall": 17,
-      "msPerStep": 40,
+      "msOneCall": 11,
+      "msNextCall": 37,
+      "msPerStep": 84,
       "time": {
-        "open": 4,
+        "open": 3,
         "collisions": 0,
-        "first": 1,
-        "reach": 1,
+        "first": 0,
+        "reach": 0,
         "A": 3,
         "B": 11
       },
-      "stop": {
-        "control": "p796 32525",
-        "way": -1,
-        "went": -0.092,
-        "asked": 0.5,
-        "by": [
-          "780/790",
-          "796/806"
-        ]
-      },
-      "stops": [
-        "697/813",
-        "704/794",
-        "780/790",
-        "796/806"
-      ],
+      "stop": null,
+      "stops": [],
       "A": [
         {
           "control": "p796 32525",
@@ -1618,19 +1620,19 @@
               809
             ]
           },
-          "asked": 1.5,
-          "went": 0,
-          "ms": 30,
-          "msOneCall": 8,
-          "msNextCall": 17,
-          "stops": [
-            "697/813",
+          "asked": 0.01,
+          "went": 0.009,
+          "ms": 84,
+          "msOneCall": 11,
+          "msNextCall": 37,
+          "stops": [],
+          "passed": [
             "704/794"
           ],
           "moved": {
             "p808 18944": [
-              0,
-              0
+              1.05,
+              0.5
             ]
           }
         },
@@ -1648,18 +1650,19 @@
             ]
           },
           "asked": 0.5,
-          "went": -0.092,
-          "ms": 84,
-          "msOneCall": 19,
-          "msNextCall": 4,
-          "stops": [
+          "went": -0.498,
+          "ms": 145,
+          "msOneCall": 3,
+          "msNextCall": 3,
+          "stops": [],
+          "passed": [
             "780/790",
             "796/806"
           ],
           "moved": {
             "p808 18944": [
-              11.01,
-              5.25
+              62.2,
+              29.67
             ]
           }
         }
@@ -1672,41 +1675,39 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 58,
-            "worst": 57.9,
-            "longestMs": 50,
+            "median": 58.9,
+            "worst": 58,
+            "longestMs": 34,
             "pressMs": 14,
-            "stallMs": 50,
-            "stallAt": 601,
+            "stallMs": 34,
+            "stallAt": 595,
             "gaps200": 0,
-            "steps": 18,
-            "frames": 263,
-            "seconds": 4.5,
-            "calib": 1.1,
-            "load": 5.4,
+            "steps": 44,
+            "frames": 259,
+            "seconds": 4.4,
+            "calib": 1.11,
+            "load": 3.7,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T18:31:57.302Z",
-              "to": "2026-12-29T18:32:07.171Z",
+              "from": "2026-12-30T23:45:18.994Z",
+              "to": "2026-12-30T23:45:28.756Z",
               "load": [
-                5.4,
-                5.4
+                4.1,
+                3.7
               ],
               "jobs": [
-                "sweep 42106-1",
-                "hand in pieces, 42056-1 p757",
-                "hand in pieces, 42037-1 p58"
+                "sweep 8289-1"
               ],
-              "othersSeconds": 31.4,
-              "othersCores": 3.2
+              "othersSeconds": 12.4,
+              "othersCores": 1.3
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 48
+            "ms": 49
           },
           "shift": [
             "2 friction pins that held it can now turn: drag it again"
@@ -1732,41 +1733,33 @@
             }
           ],
           "controlWent": [
-            11.03,
-            5.26
+            59.3,
+            28.58
           ],
           "moved": [
             "p808 18944"
           ],
           "went": {
             "p808 18944": [
-              11.03,
-              5.26
+              59.3,
+              28.58
             ]
           },
           "staysWent": {},
           "staysMoved": [],
           "stops": [
-            "697/813",
             "780/790",
             "796/806",
             "704/794"
           ]
         }
       ],
-      "stopsJudged": [
-        {
-          "control": "p796 32525",
-          "judged": "to compare with the booklet",
-          "why": "a travel of 0.2 rad or less each way, stopped at +0 rad (697/813, 704/794); -0.092 rad (780/790, 796/806)"
-        }
-      ],
-      "stopVerdict": "not decided",
-      "moved": {
-        "verdict": "not shown",
-        "why": "first step short: p813 18944 turned -0.06 of -0.35, stopped by p697 32525.dat against p813 18944.dat"
-      },
-      "seconds": 19
+      "seconds": 18,
+      "from": {
+        "commit": "c39fc35df",
+        "date": "2026-12-30T23:45:10.848Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 6,
@@ -2252,7 +2245,12 @@
         "verdict": "shown"
       },
       "why": "a collision stops a control: p888 64682: a travel of 0.2 rad or less each way, stopped at -0.05 rad (448/891); p901 64392: a travel of 0.2 rad or less each way, stopped at +0.05 rad (437/904); -0.08 rad (511/901) (the doors swing open, far past 0.07 rad, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6261603.pdf#page=180)",
-      "seconds": 34
+      "seconds": 34,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 7,
@@ -2536,7 +2534,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 20
+      "seconds": 20,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T18:30:20.151Z",
+        "machine": "darwin arm64"
+      }
     }
   ],
   "roll": {
@@ -2577,6 +2580,11 @@
     },
     "moved": 452.901,
     "caughtUp": true,
-    "ms": 6149
+    "ms": 6149,
+    "from": {
+      "commit": "6845be051",
+      "date": "2026-12-29T18:30:20.151Z",
+      "machine": "darwin arm64"
+    }
   }
 }

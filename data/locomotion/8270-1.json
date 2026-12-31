@@ -1,11 +1,11 @@
 {
   "set": "8270-1",
-  "commit": "6845be051",
-  "date": "2026-12-29T15:59:32.653Z",
-  "load": 4.5,
+  "commit": "968a6756a",
+  "date": "2026-12-30T22:16:20.987Z",
+  "load": 2.2,
   "model": "8270-1 Rough Terrain Crane",
   "opened": "model",
-  "loadSeconds": 0.5,
+  "loadSeconds": 0.4,
   "ground": {
     "wheels": [
       97,
@@ -24,16 +24,18 @@
     "strokeLdu": 477.5,
     "straight": {
       "asked": 369.5,
-      "went": 368.6,
+      "went": 368.4,
       "sideways": 0,
       "turned": 0,
       "steered": 0,
       "tracks": false
     },
     "caughtUp": true,
-    "travel": 368.6,
+    "travel": 368.4,
     "least": 238.8,
     "standingBody": 8,
+    "bar": 184.2,
+    "farthest": "p50 6632.dat b6, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -44,16 +46,18 @@
       "strokeLdu": 477.5,
       "straight": {
         "asked": 653.1,
-        "went": 657.4,
+        "went": 639.5,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 657.4,
+      "travel": 639.5,
       "least": 238.8,
       "standingBody": 8,
+      "bar": 319.7,
+      "farthest": "p101 3702.dat b7, 0 off",
       "behind": [],
       "behindCount": 0,
       "passes": true,
@@ -62,11 +66,19 @@
   },
   "wheel": {
     "part": 97,
-    "wheelTurned": 18,
+    "wheelTurned": 15.1,
+    "drove": 575.7,
+    "wentRound": 0,
+    "mostAtAMove": 2.3,
+    "turnedBack": false,
+    "viewWent": 0,
+    "leastSeen": 0.42,
     "caughtUp": true,
-    "travel": 682.8,
+    "travel": 575.7,
     "least": 238.8,
     "standingBody": 8,
+    "bar": 287.8,
+    "farthest": "p101 3702.dat b7, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -77,14 +89,16 @@
     "started": true,
     "seconds": 4.5,
     "verdict": "passes",
-    "tread": 97,
-    "rolled": 250.9,
+    "tread": 98,
+    "rolled": 251.5,
     "turn": 238.8,
-    "travel": 250.9,
-    "least": 188.1,
+    "travel": 251.5,
+    "least": 188.7,
     "share": 1,
     "seen": true,
     "standingBody": 8,
+    "bar": 125.8,
+    "farthest": "p50 6632.dat b6, 0 off",
     "behind": [],
     "behindCount": 0,
     "passes": true,
@@ -92,36 +106,58 @@
   },
   "rows": [
     {
+      "name": "Turntable",
+      "drives": false,
+      "playedAt": "968a6756a"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "playedAt": "968a6756a"
+    },
+    {
       "name": "Winch: hook",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Slide: inner boom",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
+    },
+    {
+      "name": "Hinge: outrigger legs",
+      "drives": false,
+      "playedAt": "968a6756a"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 1.8,
       "verdict": "passes",
-      "tread": 97,
-      "rolled": 126.4,
+      "tread": 100,
+      "rolled": 127.3,
       "halfTurn": 119.4,
-      "travel": 126.4,
-      "least": 94.8,
+      "travel": 127.3,
+      "least": 95.5,
       "share": 1,
       "seen": true,
       "standingBody": 8,
+      "bar": 63.7,
+      "farthest": "p57 30395.dat b7, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
+    },
+    {
+      "name": "Hangs free: hook",
+      "drives": false,
+      "playedAt": "968a6756a"
     }
   ],
-  "seconds": 29.8,
+  "seconds": 75,
   "passes": true,
   "fails": []
 }

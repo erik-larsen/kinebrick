@@ -1,11 +1,11 @@
 {
   "set": "42062-1",
-  "commit": "6845be051",
-  "date": "2026-12-29T15:28:54.987Z",
-  "load": 9.1,
+  "commit": "968a6756a",
+  "date": "2026-12-30T21:33:39.673Z",
+  "load": 4,
   "model": "42062-1 Container Yard",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       178,
@@ -30,25 +30,27 @@
     "strokeLdu": 578.1,
     "straight": {
       "asked": 673.9,
-      "went": 28.8,
+      "went": 29.3,
       "sideways": 0.1,
-      "turned": 0.7,
+      "turned": 0.8,
       "steered": 0,
       "tracks": false
     },
     "caughtUp": true,
-    "travel": 28.2,
+    "travel": 28.7,
     "least": 0,
     "standingBody": 0,
+    "bar": 14.4,
+    "farthest": "p610 43093.dat b106, 28.7 off",
     "behind": [
-      "p610 43093.dat b106 went 0, 28.2 off",
-      "p611 43093.dat b107 went 0, 28.2 off",
-      "p612 43093.dat b108 went 0, 28.2 off",
-      "p613 43093.dat b109 went 0, 28.2 off",
-      "p624 64782.dat b110 went 0, 28.2 off",
-      "p625 64782.dat b111 went 0, 28.2 off",
-      "p627 43093.dat b112 went 0, 28.2 off",
-      "p628 43093.dat b113 went 0, 28.2 off"
+      "p610 43093.dat b106 went 0, 28.7 off",
+      "p611 43093.dat b107 went 0, 28.7 off",
+      "p612 43093.dat b108 went 0, 28.7 off",
+      "p613 43093.dat b109 went 0, 28.7 off",
+      "p624 64782.dat b110 went 0, 28.7 off",
+      "p625 64782.dat b111 went 0, 28.7 off",
+      "p627 43093.dat b112 went 0, 28.7 off",
+      "p628 43093.dat b113 went 0, 28.7 off"
     ],
     "behindCount": 10,
     "passes": false,
@@ -59,7 +61,9 @@
     ],
     "why": "its box overlaps the obstacle's from the start (-254.2 LDU): its free way can't be measured",
     "stops": [
-      "p309 2780.dat / p626 64179.dat ×119"
+      "p309 2780.dat / p626 64179.dat ×125",
+      "p315 64179.dat / p626 64179.dat ×2",
+      "p315 64179.dat / p623 2780.dat ×1"
     ],
     "back": {
       "part": 11,
@@ -77,6 +81,8 @@
       "travel": 484.8,
       "least": 0,
       "standingBody": 0,
+      "bar": 242.4,
+      "farthest": "p610 43093.dat b106, 484.8 off",
       "behind": [
         "p610 43093.dat b106 went 0, 484.8 off",
         "p611 43093.dat b107 went 0, 484.8 off",
@@ -98,19 +104,27 @@
   "wheel": {
     "part": 176,
     "wheelTurned": 0.8,
+    "drove": 29.1,
+    "wentRound": 0.8,
+    "mostAtAMove": 1.1,
+    "turnedBack": false,
+    "viewWent": -1,
+    "leastSeen": 0.76,
     "caughtUp": true,
-    "travel": 28.6,
+    "travel": 28.7,
     "least": 0,
     "standingBody": 0,
+    "bar": 14.5,
+    "farthest": "p610 43093.dat b106, 28.7 off",
     "behind": [
-      "p610 43093.dat b106 went 0, 28.6 off",
-      "p611 43093.dat b107 went 0, 28.6 off",
-      "p612 43093.dat b108 went 0, 28.6 off",
-      "p613 43093.dat b109 went 0, 28.6 off",
-      "p624 64782.dat b110 went 0, 28.6 off",
-      "p625 64782.dat b111 went 0, 28.6 off",
-      "p627 43093.dat b112 went 0, 28.6 off",
-      "p628 43093.dat b113 went 0, 28.6 off"
+      "p610 43093.dat b106 went 0, 28.7 off",
+      "p611 43093.dat b107 went 0, 28.7 off",
+      "p612 43093.dat b108 went 0, 28.7 off",
+      "p613 43093.dat b109 went 0, 28.7 off",
+      "p624 64782.dat b110 went 0, 28.7 off",
+      "p625 64782.dat b111 went 0, 28.7 off",
+      "p627 43093.dat b112 went 0, 28.7 off",
+      "p628 43093.dat b113 went 0, 28.7 off"
     ],
     "behindCount": 10,
     "passes": false,
@@ -121,32 +135,33 @@
     ],
     "why": "its box overlaps the obstacle's from the start (-254.2 LDU): its free way can't be measured",
     "stops": [
-      "p309 2780.dat / p626 64179.dat ×3",
-      "p315 64179.dat / p626 64179.dat ×2"
+      "p309 2780.dat / p626 64179.dat ×3"
     ]
   },
   "motor": {
     "part": 176,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "fails",
     "tread": 178,
-    "rolled": 254.4,
+    "rolled": 253.4,
     "turn": 238.8,
-    "travel": 254.5,
-    "least": 190.8,
+    "travel": 253.5,
+    "least": 190,
     "share": 1,
     "seen": true,
     "standingBody": 0,
+    "bar": 126.7,
+    "farthest": "p610 43093.dat b106, 250.2 off",
     "behind": [
-      "p610 43093.dat b106 went 0, 252.1 off",
-      "p611 43093.dat b107 went 0, 252.1 off",
-      "p612 43093.dat b108 went 0, 252.1 off",
-      "p613 43093.dat b109 went 0, 252.1 off",
-      "p624 64782.dat b110 went 0, 252.1 off",
-      "p625 64782.dat b111 went 0, 252.1 off",
-      "p627 43093.dat b112 went 0, 252.1 off",
-      "p628 43093.dat b113 went 0, 252.1 off"
+      "p610 43093.dat b106 went 0, 250.2 off",
+      "p611 43093.dat b107 went 0, 250.2 off",
+      "p612 43093.dat b108 went 0, 250.2 off",
+      "p613 43093.dat b109 went 0, 250.2 off",
+      "p624 64782.dat b110 went 0, 250.2 off",
+      "p625 64782.dat b111 went 0, 250.2 off",
+      "p627 43093.dat b112 went 0, 250.2 off",
+      "p628 43093.dat b113 went 0, 250.2 off"
     ],
     "behindCount": 10,
     "passes": false,
@@ -161,8 +176,8 @@
       "name": "Hinge: semi-trailer coupling",
       "drives": false,
       "turnsWheel": true,
-      "note": "carries a ground wheel, not held to rolling: p178 carried 0, rolled 0; p181 carried 0, rolled 0; p184 carried 0, rolled 0; p187 carried 0, rolled 0; p294 carried 12119.3, rolled 80.5; p297 carried 12119.5, rolled 80.6; p598 carried 0, rolled 0; p599 carried 0, rolled 0; p604 carried 0, rolled 0; p606 carried 0, rolled 0",
-      "playedAt": "6845be051"
+      "note": "carries a ground wheel, not held to rolling: p178 carried 0, rolled 0; p181 carried 0, rolled 0; p184 carried 0, rolled 0; p187 carried 0, rolled 0; p294 carried 12055.7, rolled 80.5; p297 carried 12055.9, rolled 80.6; p598 carried 0, rolled 0; p599 carried 0, rolled 0; p604 carried 0, rolled 0; p606 carried 0, rolled 0",
+      "playedAt": "968a6756a"
     },
     {
       "name": "Linkage steering: rear wheels",
@@ -171,39 +186,41 @@
     {
       "name": "Worm drive",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Rack and pinion: boom extension",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Hinge: spreader",
       "drives": false,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 606,
-      "rolled": 150.6,
+      "tread": 604,
+      "rolled": 150.2,
       "halfTurn": 144.5,
-      "travel": 150.6,
-      "least": 112.9,
+      "travel": 150.2,
+      "least": 112.6,
       "share": 1,
       "seen": true,
       "standingBody": 61,
+      "bar": 75.1,
+      "farthest": "p518 43093.dat b92, 0 off",
       "behind": [],
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "6845be051"
+      "playedAt": "968a6756a"
     }
   ],
-  "seconds": 57.5,
+  "seconds": 56.1,
   "passes": false,
   "fails": [
     "push",

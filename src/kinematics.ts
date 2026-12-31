@@ -152,6 +152,9 @@ const PARKED_REACH = 30;
 // fraction of the step's largest joint turn, before the step counts as past a dead point (see
 // turnJoint). Steps short of one need a few percent at most.
 const DEAD_POINT = 0.25;
+// How little of the step's largest joint turn a joint is to turn, in the step's own motion, to count as standing still
+// in it (see turnJoint): the 9396's idle rotors were to turn 0.002 of it, and what strays at a dead point 0.2 and more.
+const STRAY_STILL = 0.01;
 // A turn (rad) that is nothing but rounding: a push along a slide turns no joint, and what its joints turned by then,
 // 1e-15, is no way they strayed from (the 42036 Street Motorcycle's fork, stuck after 3.5 LDU in steps of 0.25).
 const NO_TURN = 1e-9;
@@ -9621,6 +9624,25 @@ export class Kinematics {
           if (Math.abs(done - step) > 1e-12) return turned;
           continue;
         }
+        // Each strayed joint in the tree is held by holding the body it carries.
+        const strays = () => {
+          const carried = (k: number) => (this.parentJoint[this.mech.joints[k].bodyB] === k ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA);
+          return strayed.filter((k) => k !== joint && this.inTree(k)).map(carried).filter((b) => !this.drag.held.has(b) && b !== this.drag.turning!.grabbed);
+        };
+        // In a motor's frame (see triesLeft), where every joint that strayed was to stand still, it was closing the
+        // loops that turned them, and a smaller step is refused for it too: they are held, for that as well, before the
+        // frame's one more try goes on anything else. The 9396's rotors, loose in their gears while its lever p253 tilts
+        // the blades, were turned by up to 45 degrees in every step from some angles of the main rotor, both ways, and
+        // Play stopped there, "it's jammed" (gate 764). A drag, with all the tries it takes, comes to that below.
+        if (this.triesLeft !== null && this.options.leastMotion && this.drag.turning?.joint === joint && !played && strayed.length && strayed.every((k) => Math.abs(predicted[k]) <= STRAY_STILL * largest)) {
+          const bodies = strays();
+          for (const b of bodies) this.drag.held.add(b);
+          if (bodies.length && this.jointMotion(joint, false)) {
+            strayHeld.push(...bodies);
+            continue;
+          }
+          for (const b of bodies) this.drag.held.delete(b);
+        }
         // Least motion: a step that kept the tyres from scrubbing (see chooseMotion) may have
         // held only to first order (the 42037 Formula Off-Roader's front tyre, neither rolling
         // nor scrubbing); the drag goes on without that preference.
@@ -9634,9 +9656,7 @@ export class Kinematics {
         // lies flat). Held for the rest of the drag, the drag may go on another way; if it
         // can't, they're let go, and it's a dead point after all.
         if (this.options.leastMotion && this.drag.turning?.joint === joint && !played && !(smaller && this.triesLeft !== null)) {
-          // Each strayed joint in the tree is held by holding the body it carries.
-          const carried = (k: number) => (this.parentJoint[this.mech.joints[k].bodyB] === k ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA);
-          const bodies = strayed.filter((k) => k !== joint && this.inTree(k)).map(carried).filter((b) => !this.drag.held.has(b) && b !== this.drag.turning!.grabbed);
+          const bodies = strays();
           for (const b of bodies) this.drag.held.add(b);
           // An exact motion only: else play took the turn on past the dead point (the 956 Auto
           // Chassis's steering, a step past where its linkage nearly locks, then couldn't come back).

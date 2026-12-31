@@ -245,7 +245,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:04:53.720Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -437,7 +442,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:04:53.720Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -649,72 +659,75 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:04:53.720Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
       "model": "omr/8260-1 Tractor.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 4.4,
+      "freezeMs": 43,
+      "load": 3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
+        "pressMs": 11,
         "stallMs": 17,
-        "stallAt": 13,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 312,
-        "frames": 312,
+        "steps": 313,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 4.6,
+        "calib": 1.12,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T01:04:39.651Z",
-          "to": "2026-12-30T01:04:44.878Z",
+          "from": "2026-12-31T02:05:37.995Z",
+          "to": "2026-12-31T02:05:43.241Z",
           "load": [
-            4.4,
-            4.6
+            2.8,
+            3
           ],
           "jobs": [
-            "42131-1 6, step part 0.25, cut-off 0.001",
-            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths"
+            "first worker: the Play test of the 42078's row 10 alone"
           ],
-          "othersSeconds": 17,
-          "othersCores": 3.3
+          "othersSeconds": 14.3,
+          "othersCores": 2.7
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 13,
+        "stallAt": 11,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-30T01:04:39.651Z",
-          "to": "2026-12-30T01:04:44.878Z",
+          "from": "2026-12-31T02:05:37.995Z",
+          "to": "2026-12-31T02:05:43.241Z",
           "load": [
-            4.4,
-            4.6
+            2.8,
+            3
           ],
           "jobs": [
-            "42131-1 6, step part 0.25, cut-off 0.001",
-            "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths"
+            "first worker: the Play test of the 42078's row 10 alone"
           ],
-          "othersSeconds": 17,
-          "othersCores": 3.3
+          "othersSeconds": 14.3,
+          "othersCores": 2.7
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 172.9,
+          "controlMoved": 167,
           "moves": [
             [
               63,
-              172.9
+              167
             ]
           ],
           "stays": [
@@ -734,7 +747,7 @@
           "turned": [
             [
               63,
-              30.75
+              30.85
             ]
           ],
           "eachFrame": [
@@ -749,117 +762,120 @@
               0
             ]
           ],
-          "freezeMs": 39,
-          "load": 4.6,
+          "freezeMs": 43,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.12,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T02:05:37.995Z",
+              "to": "2026-12-31T02:05:43.241Z",
+              "load": [
+                2.8,
+                3
+              ],
+              "jobs": [
+                "first worker: the Play test of the 42078's row 10 alone"
+              ],
+              "othersSeconds": 14.3,
+              "othersCores": 2.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173.1,
+          "moves": [
+            [
+              63,
+              173.1
+            ]
+          ],
+          "stays": [
+            [
+              96,
+              0
+            ],
+            [
+              97,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              63,
+              30.64
+            ]
+          ],
+          "eachFrame": [
+            [
+              96,
+              0,
+              0
+            ],
+            [
+              97,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 31,
+          "load": 2.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 13,
+            "stallAt": 15,
             "gaps200": 0,
-            "steps": 312,
-            "frames": 312,
+            "steps": 311,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4.6,
+            "calib": 1.12,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T01:04:39.651Z",
-              "to": "2026-12-30T01:04:44.878Z",
+              "from": "2026-12-31T02:05:45.209Z",
+              "to": "2026-12-31T02:05:50.435Z",
               "load": [
-                4.4,
-                4.6
+                3,
+                2.9
               ],
               "jobs": [
-                "42131-1 6, step part 0.25, cut-off 0.001",
-                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths"
+                "first worker: the Play test of the 42078's row 10 alone"
               ],
-              "othersSeconds": 17,
-              "othersCores": 3.3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 165.1,
-          "moves": [
-            [
-              63,
-              165.1
-            ]
-          ],
-          "stays": [
-            [
-              96,
-              0
-            ],
-            [
-              97,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              63,
-              30.76
-            ]
-          ],
-          "eachFrame": [
-            [
-              96,
-              0,
-              0
-            ],
-            [
-              97,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 40,
-          "load": 4.4,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 6,
-            "stallMs": 17,
-            "stallAt": 4,
-            "gaps200": 0,
-            "steps": 312,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 4.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-30T01:04:46.860Z",
-              "to": "2026-12-30T01:04:52.089Z",
-              "load": [
-                4.6,
-                4.5
-              ],
-              "jobs": [
-                "42131-1 6, step part 0.25, cut-off 0.001",
-                "third worker: motor's ends, 7b1d4b789 against 9c89517c4, five frame lengths"
-              ],
-              "othersSeconds": 16.8,
-              "othersCores": 3.2
+              "othersSeconds": 7.3,
+              "othersCores": 1.4
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "a0fadae55",
+        "date": "2026-12-31T02:05:52.064Z",
+        "machine": "darwin arm64"
+      }
     }
   ]
 }
