@@ -1,7 +1,7 @@
 {
   "set": "8245-1",
-  "commit": "8dd6aff5d",
-  "date": "2026-12-31T06:31:39.343Z",
+  "commit": "d48ec079d",
+  "date": "2026-12-31T12:23:07.630Z",
   "models": [
     {
       "model": "8245-1 Robot's Revenge",
@@ -15,7 +15,45 @@
         10
       ],
       "pairs": 6,
-      "fails": []
+      "fails": [],
+      "blocked": [
+        {
+          "from": 2,
+          "to": 8,
+          "controls": [
+            {
+              "control": "p242 32009",
+              "went": 2.7,
+              "alone": 213.5,
+              "stops": [
+                {
+                  "met": [
+                    "p37 2994",
+                    "p244 6553"
+                  ],
+                  "of": [
+                    "p36",
+                    "p242"
+                  ],
+                  "why": "left"
+                },
+                {
+                  "met": [
+                    "p244 6553",
+                    "p247 4519"
+                  ],
+                  "of": [
+                    "p242",
+                    "p246"
+                  ],
+                  "why": "unseen"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "once": []
     }
   ]
 }
