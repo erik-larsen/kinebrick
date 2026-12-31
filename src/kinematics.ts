@@ -323,6 +323,7 @@ const PAST_WIDER = 3;
 const PAST_TURN = 0.05;
 // Nor where it takes back more than this share of the dragged joint's turn in the step.
 const PAST_TAKES = 0.1;
+const ROUNDS = 12; // the most that closing the loops takes
 // How many times as far leaving them still may open the loops, but for QUIET_LEAST LDU for each radian.
 const QUIET_OPENS = 1.001;
 const QUIET_LEAST = 1e-4;
@@ -6180,6 +6181,11 @@ export class Kinematics {
     let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
     let nearest = Infinity; // and the nearest a round brought them
+    // Whether the basis was worked out just where the bodies are, and whether the last round's was where it began: that
+    // round, undone, would be the same again, step for step (see below). And whether the tiers' mix changed its step.
+    let basisHere = true;
+    let beforeHere = false;
+    let mixed = false;
     // Racks alone standing open (Options.quickRacks). A rack's gap is only what a step left by its second
     // order, and steps after one another leave the same one, so its answer, for a gap of 1, is kept for the
     // drag (Drag.rackAnswer) and only scaled; the next round measures what it left, and one that didn't close the
@@ -6191,7 +6197,7 @@ export class Kinematics {
     // sooner, as so small a difference tips where that play runs out.
     let racksAlone = false;
     let scaledFrom = 0; // the gap the kept answer was used on in the last round, or 0
-    for (let round = 0; round < 12; round++) {
+    for (let round = 0; round < ROUNDS; round++) {
       let gaps: number[] = [];
       let weights: number[] = [];
       const play: number[] = [];
@@ -6242,6 +6248,7 @@ export class Kinematics {
           past.state = before;
           past.gap = previous;
           basis = this.treeBasis();
+          basisHere = true;
           fresh = true;
           retrying = false;
           movedRetrying = false;
@@ -6250,8 +6257,22 @@ export class Kinematics {
           continue;
         }
         if (before && biggest > previous) {
+          const plainToo = mixedFresh && previous > DEAD_POINT_GAP && opened <= STUD * MAX_TURN_STEP;
+          // Its basis was worked out where it began: tried again from there, now or without a mix that changed nothing,
+          // the round would open them by the same amount and be undone again, to end there (the 42069 Extreme
+          // Adventure's roof at the end of its way: 0.026 LDU, 3.7, 0.026, 3.7, 0.026, 3.7, some 160 ms). So it ends
+          // at once. Not with racks alone open, whose kept answer it would take the second time, nor where the rounds
+          // would run out on the way.
+          const ends = beforeHere && !(plainToo && mixed) && !racksAlone && this.options.endRetried && round + (plainToo ? 4 : 2) < ROUNDS;
+          // In a motor's frame that gives up from the fourth round on (see above): the second time, this wide open.
+          if (ends && this.hurried() && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) {
+            this.gaveUp = true;
+            if (round === 1) return biggest;
+          }
           this.restore(before);
+          basisHere = beforeHere;
           last = previous;
+          if (ends) return last;
           // One problem: the free motions are free only to first order, and a mix of them may
           // open the gaps again even from a basis worked out afresh, round after round (the 8002
           // Destroyer Droid's back leg, which never moved): if that leaves them too far apart for
@@ -6262,7 +6283,7 @@ export class Kinematics {
           // Mercedes-Benz Arocs 3245's rear wheels, 0.11 LDU): one that opened them far is no
           // step to take (the 42037 Formula Off-Roader's rear hub, whose first step back slid
           // the car 2,948 LDU, and closed without the mix, went).
-          if (mixedFresh && last > DEAD_POINT_GAP && opened <= STUD * MAX_TURN_STEP) {
+          if (plainToo) {
             plain = true;
             previous = Infinity;
             before = null;
@@ -6276,6 +6297,7 @@ export class Kinematics {
         // decision 378). `fresh` alone never ended it: it's cleared as the round moves the bodies.
         if (fresh || (movedRetrying && this.options.endRetried)) return last;
         basis = this.treeBasis();
+        basisHere = true;
         fresh = true;
         retrying = true;
         previous = Infinity;
@@ -6284,6 +6306,8 @@ export class Kinematics {
       }
       previous = biggest;
       before = this.snapshot();
+      beforeHere = basisHere;
+      mixed = false;
       // One problem (see docs/one-problem.md): the loops are closed as the tiers would have it,
       // by the gaps' least-squares closing plus the mix of free motions (which keep every
       // equation, and the dragged joint where it is) the tiers choose, rather than with what the
@@ -6325,6 +6349,7 @@ export class Kinematics {
         scaledFrom = Math.abs(gaps[lone]);
         this.move(fromBasis(kept.answer.map((x) => x * gaps[lone]), basis), 1);
         previous = Infinity; // what it left is judged above, not by halves
+        basisHere = false;
         fresh = false;
         continue;
       }
@@ -6385,9 +6410,14 @@ export class Kinematics {
         const rate = (z: number[]) => rateOf(z, keep);
         correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
-      if (one && !plain) solution = correction!(solution) ?? solution;
+      if (one && !plain) {
+        const least = correction!(solution);
+        mixed = least !== null;
+        solution = least ?? solution;
+      }
       if (lone >= 0 && Math.abs(gaps[lone]) > 10 * RACK_CLOSED) this.drag.rackAnswer = { keep, row: lone, rows: rows.length, answer: solution.map((x) => x / gaps[lone]) };
       this.move(fromBasis(solution, basis), 1);
+      basisHere = false;
       fresh = false;
       movedRetrying = retrying;
       retrying = false;
