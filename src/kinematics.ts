@@ -334,6 +334,9 @@ const QUIET_CLOSE = 1000;
 // is what closing leaves of rounding. And it stands while its axis has moved on the frame no more than
 // STANDING_STILL LDU.
 const STANDING_LEAST = 1e-6;
+// TRIAL (never merged), form 3, the solver owner's: a loop's joint counts as standing open up to its own play (see
+// loopBudgets), not to DEAD_POINT_GAP alone. 0 turns it off.
+const STANDING_ON_PLAY = ((typeof process !== 'undefined' ? process.env?.KINEBRICK_STANDING_PLAY : undefined) ?? '1') !== '0';
 const STANDING_STILL = 1e-3;
 const QUIET_GAP = 1.5;
 // How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
@@ -6062,10 +6065,11 @@ export class Kinematics {
       const twist = misalignment(this, j);
       const apart = gap.length() + twist.length() * STUD;
       most = Math.max(most, apart);
-      if (apart < STANDING_LEAST || apart > DEAD_POINT_GAP) return;
+      if (apart < STANDING_LEAST || apart > (STANDING_ON_PLAY ? Math.max(DEAD_POINT_GAP, this.loopBudgets().get(index) ?? 0) : DEAD_POINT_GAP)) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
-    if (most > DEAD_POINT_GAP) open.clear();
+    // (On trial only where this same control left them so, on play, a drag before.)
+    if (most > DEAD_POINT_GAP && !(STANDING_ON_PLAY && !(this.lastStep?.played && this.lastStep.joint === this.drag.turning?.joint))) open.clear();
     return open;
   }
 
