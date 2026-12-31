@@ -13,6 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type MotorMark, shownBy } from '../src/shown-by.ts';
 import type { Beside } from './beside.ts';
 
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
@@ -27,6 +28,11 @@ export const MOST_LOAD = 12;
 // Nor is one of a row played after another row (`after`: see Played) under BAR, until it was played twice on a
 // quiet machine (`twice`; the orchestrator, 27 December 2026): under BAR in both, the row is under the bar.
 export const noProof = (f: { worst: number; load: number; after?: number; twice?: true }) => f.worst < BAR && (f.load > MOST_LOAD || (f.after !== undefined && !f.twice));
+// Whether a row's first play counts against the bar. Erik is asked (31 December 2026): the bar counts the press's freeze,
+// and a visitor always meets the first play. Until the answer it is as it was up to join 765, where the better of two
+// plays was the row's figure: it does not count. But it is shown now, by the status page and the gate's report. True
+// makes it count, with nothing else to change.
+export const FIRST_PLAY_COUNTS = false;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
 export const UNMEASURED_COUNTS_GREEN = false;
@@ -48,13 +54,15 @@ export type Frames = { median: number; worst: number; pressMs: number | null; lo
 // Where a row's figures were taken, if not with the whole of its record: a gate that shares its runs with the test runners
 // plays only some rows on this Mac, and leaves the others as they are stored (takeRows in scripts/runner/viewer.ts).
 export type From = { commit: string; date: string; machine: string };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: MotorMark }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
-// `fps`, which is the better of two plays from Reset; in records from gate 762 on.
+// `fps`, which is from its plays from Reset after the first (scripts/drags/row-figure.ts; the better of two up to join 765);
+// in records from gate 762 on.
+// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on.
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: Frames; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -81,7 +89,11 @@ export const blockedBy = (controls: Blocked[]): string =>
 // `blocked`: those where what the earlier row left stands in the way (see blockedPairs), which is no failure;
 // `once`: those that failed the first of `tries` and not the last, which is none either (see failedOnce).
 // Records from before 31 December 2026 may lack the last two: they can't tell whether a pair was so.
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; blocked?: { from: number; to: number; controls: Blocked[] }[]; once?: { from: number; to: number; why: string; load: number; tries: number }[]; error?: string }[] };
+// `back` marks a steering row worked by a motor that was left at its other end after a round or more, not at its first (see
+// pairsOf in scripts/drags/pair-rule.ts).
+export type PairOfRows = { from: number; to: number; back?: true };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; error?: string }[] };
+export const pairWords = ({ from, to, back }: PairOfRows) => `function ${to} after function ${from}${back ? ' (turned back)' : ''}`;
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -135,7 +147,7 @@ export function playFaults(record: SetRecord, panel: Played | null, springsCount
 export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs | null, untestedCounts = UNTESTED_PAIRS_COUNT_GREEN): string[] | null {
   const playing = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays') && record.generated?.functions?.[f.function - 1]?.result === 'works').map((f) => f.function);
   if (!pairs) return untestedCounts || playing.length < 2 ? null : ['pairs of rows not tested'];
-  const faults = pairs.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.fails.map((f) => `function ${f.to} after function ${f.from}: ${f.why}`)]);
+  const faults = pairs.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.fails.map((f) => `${pairWords(f)}: ${f.why}`)]);
   const tested = new Set(pairs.models.flatMap((m) => m.rows));
   faults.push(...playing.filter((n) => !tested.has(n)).map((n) => `function ${n} not in the test of the pairs`));
   return faults.length ? faults : null;
@@ -145,13 +157,22 @@ export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs
 // line each: held against no set, but shown on the status page and listed at each gate
 // (scripts/gate-close.ts), as a part put back inside another would look the same.
 export const blockedPairs = (pairs: Pairs | null): string[] =>
-  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `function ${b.to} after function ${b.from}: ${b.controls.map(blockedWords).join('; ')}`));
+  (pairs?.models ?? []).flatMap((m) => (m.blocked ?? []).map((b) => `${pairWords(b)}: ${b.controls.map(blockedWords).join('; ')}`));
 
 // The pairs of rows that failed at first and not when played again, a line each: held against no set, but counted and
 // listed at each gate (scripts/gate-close.ts). A pair that fails three tries in four gets past a gate nearly every other
 // time, as the 42124's rows after its steering did in one of two runs on the same code (30 December 2026).
 export const failedOnce = (pairs: Pairs | null): string[] =>
-  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `function ${f.to} after function ${f.from}: failed 1 of ${f.tries} tries: ${f.why}`));
+  (pairs?.models ?? []).flatMap((m) => (m.once ?? []).map((f) => `${pairWords(f)}: failed 1 of ${f.tries} tries: ${f.why}`));
+
+// The plays of a card row in which its motor, or a first step, waited for the mechanism to be read afresh beside the page
+// (see shiftReads in main.ts): which play, and each wait in seconds. The page stays live, so no frame figure shows it.
+export type Waited = { play: string; s: number[] };
+// A wait this long is listed at each gate and on the status page, in seconds. It is held against no set: whether it
+// counts against the bar is Erik's to say.
+export const LONG_WAIT = 1;
+export const longWaits = (panel: Played | null): { function: number; play: string; s: number[] }[] =>
+  (panel?.functions ?? []).flatMap((f) => (f.waits ?? []).map((w) => ({ function: f.function, play: w.play, s: w.s.filter((s) => s >= LONG_WAIT) })).filter((w) => w.s.length));
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
@@ -183,7 +204,8 @@ export function figuresFrom(sweep: Swept | null, panel: Played | null): [string,
 }
 
 // The functions that count and work in the check, but that the viewer's records don't prove (the orchestrator,
-// 24 December 2026), one line for each: `never shown` where the sweep has no "shown" of it (a function
+// 24 December 2026), one line for each: `never shown` where neither the sweep nor, for a function worked by its
+// motor, its Play shows it (see src/shown-by.ts) (a function
 // that began to work after the last sweep: the 956's gear lever), `no frame figure` where it was shown
 // but neither the sweep nor a card's row that plays measured its frames, so nothing says that it meets
 // Erik's bar. A function with no control (parts that stay rigid) has nothing to turn, and is not asked.
@@ -193,8 +215,8 @@ export function notProven(record: SetRecord, sweep: Swept | null, panel: Played 
     if (record.generated?.functions?.[i]?.result !== 'works' || f.control === undefined || (f.springBack && !springsCount)) return;
     const swept = sweep?.functions.find((x) => x.function === i + 1);
     const played = panel?.functions.find((x) => x.function === i + 1 && x.verdict?.startsWith('plays'));
-    if (swept?.verdict !== 'shown') out.push(`never shown: function ${i + 1}`);
-    else if (!swept.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
+    if (!shownBy(f, swept?.verdict, played?.verdict)) out.push(`never shown: function ${i + 1}`);
+    else if (!swept?.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
   });
   return out;
 }
@@ -223,6 +245,8 @@ export type Status = {
   // The functions (by number, "fn 5 after fn 2" for one played after another row, and "roll" for the model pushed along the ground) below the bar, near
   // it, and `loaded`: below it at a load that makes it no proof; each as [what, worst second, press ms].
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
+  // The rows below the bar in their first play (see FIRST_PLAY_COUNTS), as in `slow`.
+  firstPlays: [string, number, number | null][];
   // Whether anything of it has frame figures.
   measured: boolean;
   // Where its frame figures were taken (see figuresFrom).
@@ -246,7 +270,7 @@ export type Status = {
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
 // the test of the pairs of rows, which asks a packed model too.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -265,6 +289,9 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
     const x = f.verdict?.startsWith('plays') ? f.afterAnother : undefined;
     if (x) all.push([`fn ${f.function} after fn ${x.after}`, x.worst, x.median, x.pressMs, noProof(x)]);
   }
+  // And in its first play, shown apart (see FIRST_PLAY_COUNTS).
+  const firstPlays = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays') && f.firstPlay && f.firstPlay.worst < BAR).map((f) => [f.function, f.firstPlay!] as const);
+  if (firstPlayCounts) for (const [n, x] of firstPlays) all.push([`fn ${n} in its first play`, x.worst, x.median, x.pressMs, noProof(x)]);
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
   const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
@@ -285,7 +312,7 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const playWhy = playFaults(record, panel, springsCount);
   const heldBack = unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);

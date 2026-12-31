@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | tailgate | 2014, [42023 Construction Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42023-1) | 2 |
 | basket | 2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker) | 1 |
 | trapdoor | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
-| bucket | 2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1) | 1 |
+| bucket | 2019, [42088 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42088-1%20Cherry%20Picker) | 1 |
 | stretcher | 2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter) | 1 |
 
 ## Sets
@@ -89,7 +89,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The hook block hangs from the crane's boom tip, for lifting the submarine. (works)
 
-**2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1)**
+**2019, [42088 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42088-1%20Cherry%20Picker)**
 
 - *bucket:* The bucket's hanger swings on a pin across the boom's tip, so the bucket hangs upright whatever the boom's angle. (skipped)
 

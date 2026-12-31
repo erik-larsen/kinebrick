@@ -515,6 +515,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const left = by - turnsOf(k, link.joint);
   const went = Math.abs(by) - Math.abs(left);
   const why = by !== 0 && went < STEP_LEAST * Math.abs(by) ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
+  yield* shiftRead(k, slice);
   k.setup.onDragEnded(true);
   return { done, went, asked: Math.abs(by), ...why };
 }
@@ -543,6 +544,12 @@ function whyShort(k: any, body: number, joint: number, way: number): { met: [num
   }
 }
 
+// Pauses till the page's helper has read the mechanism with the ring shifted that the step's end now shifts, where it is
+// at that (see shiftReads in main.ts): the page stays live meanwhile. Not for steps done at once.
+function* shiftRead(k: any, slice: number): Generator<void, void> {
+  while (slice < Infinity && k.setup.shiftReads?.()) yield;
+}
+
 // A driving ring from where it stands (`slide`) to its click-in place `nearest`. Whether it went there.
 function* ringSteps(k: any, part: number, slide: any, nearest: number, slice: number): Generator<void, boolean> {
   // A ring a changeover catch holds: slid by hand in the viewer, it goes back where the catch's
@@ -569,11 +576,13 @@ function* ringSteps(k: any, part: number, slide: any, nearest: number, slice: nu
           k.kin.letGoAfterDrag();
           const due = k.catchShiftsNow().find(([ring]: [number, number]) => ring === slide.part || ring === part);
           if (due && Math.abs(due[1] - nearest) < 1e-6) {
+            yield* shiftRead(k, slice);
             k.setup.onDragEnded();
             return Math.abs((k.setup.slideOf(part)?.position ?? NaN) - nearest) < 1e-6;
           }
           // A place on the way there: taken, and the catch turned on from it.
           if (due && Math.abs(due[1] - nearest) < Math.abs(from - nearest) - 1e-6) {
+            yield* shiftRead(k, slice);
             k.setup.onDragEnded();
             nearer = Math.abs((k.setup.slideOf(part)?.position ?? NaN) - due[1]) < 1e-6;
             break;

@@ -112,18 +112,11 @@
     "date": "2026-12-24"
   },
   {
-    "set": "42122-1",
-    "function": 1,
-    "result": "partly",
-    "reason": "Works in the check, but in the viewer no listed part moves by hand (gate 759's sweep). Held until the steering is shown by hand.",
-    "date": "2026-12-24"
-  },
-  {
     "set": "42131-1",
     "function": 6,
     "result": "partly",
-    "reason": "Works in the check, but in the viewer the ripper's parts do not move by hand (p3399 and p3408 62274c01 in their housings, p5917 32524, p3618 and p3619 41239) (gate 759's sweep). Held until the ripper is shown to move.",
-    "date": "2026-12-24"
+    "reason": "Works in the check. In the viewer Play frees the three pins that hold the ripper (p3616, p5919, p5920) and moves it 1 to 2 LDU in the first 3 radians of the motor's axle; then it stands while the motor turns on. By hand the page does not find the pins, and it does not move at all. Held until the ripper is shown to move. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
   },
   {
     "set": "8815-1",
@@ -159,5 +152,47 @@
     "result": "partly",
     "reason": "The booklet slides the cab door clear of the doorway (book 2, page 322). Here it slides 17.7 LDU, less than one stud, and stops (parts 3802 and 3838; back, 3725 and 3789). Held until the doorway opens.",
     "date": "2026-12-28"
+  },
+  {
+    "set": "8081-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "On the page one of the two doors now and then stops at 8 to 10 LDU (0.08 rad) of its way, at a panel that brushes a beam 0.12 LDU deep (p510 on p488, p478 on p456); with short frames it stops, with long ones it jumps over. The check and the Play test do not see it. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
+  },
+  {
+    "set": "8838-1",
+    "function": 3,
+    "result": "partly",
+    "reason": "By Play the pushed row stops with \"it's jammed\" after about 5 s in 7 of 10 plays of 15 s, on join 765 and on the code before it alike, with p117, listed to stay, moved by about 3; the Play test watches for 5.5 s and mostly misses it (first worker, 31 December 2026). Step 22 of join 764 put this row on the card for the first time. At the Play test's 60 turns a minute it plays 20 s in 3 plays of 3 on the iMac, where at a visitor's speed 3 of 3 stopped. Held until it plays 10 of 10 for 20 s at a visitor's speed (15 turns a minute). Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
+  },
+  {
+    "set": "8275-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "By Play the blade has a slow stretch about 2 s from the click: at 32.7 rad of the motor a part that only hangs on the blade (p2914) comes to rest on the blade's own beam p2827, and every step turns it into the beam and sets it aside again, at up to 200 ms a frame; 1 to 6 such frames in a good play, 21 to 42 in a bad one; 18 of 32 plays were bad, on join 765 and on gate 764's code alike (first worker and solver owner, 31 December 2026). The Play test keeps the better of two plays and passes it more often than not. Held until the hanging part rests on what it met, or the new frame measure passes the row. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
+  },
+  {
+    "set": "42111-1",
+    "function": 6,
+    "result": "partly",
+    "reason": "By Play at a visitor's speed (15 turns a minute) the row stops with \"it's jammed\": in 3 plays of 3 on the iMac after about 3 s, and in 1 play of 3 on the Mac mini after 10 s; at the Play test's 60 turns a minute it plays 3 of 3, so the test passes it (first worker, 31 December 2026). Held until it plays 10 of 10 for 20 s at a visitor's speed. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
+  },
+  {
+    "set": "42122-1",
+    "function": 1,
+    "result": "partly",
+    "reason": "The steering is shown by hand since gate 764, but by Play it fails 4 plays of 12 on join 765's code on a test runner (it stops with \"it ran into something, both ways\", or p157, listed to stay, goes 2.5 LDU where 0.7). It has no Play record yet, and a single round could put it on the card by luck. Held until it plays 10 of 10. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
+  },
+  {
+    "set": "8840-1",
+    "function": 3,
+    "result": "partly",
+    "reason": "By Play at a visitor's speed (15 turns a minute) the row stops with \"it's jammed\": in 1 play of 3 on the Mac mini after 18.1 s, and in 3 of 3 in the solver run alone after 3.0, 8.8 and 19.6 s; at the Play test's 60 turns a minute it plays 3 of 3 on the page (first worker and solver owner, 31 December 2026). The same fault as the 42111's function 6 and the 8838's function 3. Held until it plays 10 of 10 for 20 s at a visitor's speed. Orchestrator (decision 424), 31 December 2026.",
+    "date": "2026-12-31"
   }
 ]

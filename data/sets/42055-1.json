@@ -44,7 +44,12 @@
           },
           {
             "control": "p3250 6641",
-            "by": -1
+            "by": -0.5,
+            "signedOff": {
+              "by": "orchestrator (decision 424)",
+              "date": "2026-12-31",
+              "words": "The list asked for -1, and the lever's catch stops it at -0.5. At -0.5 its ring goes to the same place, and the step does not run into its end. Function 3 asks the same lever for -0.5. Proposed by the first worker's session; signed after the set's check by name (the same verdicts, the same motions but for the last digits, the same ring at the same place), the Play test of the row before and after on the Mac mini's page (it plays, and its longest frame is shorter) and the sweep by hand (shown, as stored)."
+            }
           }
         ],
         "moves": [
@@ -97,11 +102,21 @@
         "first": [
           {
             "control": "p3250 6641",
-            "by": 1
+            "by": 0.5,
+            "signedOff": {
+              "by": "orchestrator (decision 424)",
+              "date": "2026-12-31",
+              "words": "The list asked for 1, and the lever's catch stops it at 0.52. At 0.5 its ring goes to the same place, and the step does not run into its end. Proposed by the first worker's session; signed after the set's check by name (the same verdicts, the same motions but for the last digits, the same ring at the same place), the Play test of the row before and after on the Mac mini's page (it plays, and its longest frame is shorter) and the sweep by hand (shown, as stored)."
+            }
           },
           {
             "control": "p3259 6641",
-            "by": 1
+            "by": 0.5,
+            "signedOff": {
+              "by": "orchestrator (decision 424)",
+              "date": "2026-12-31",
+              "words": "The list asked for 1, and the lever's catch stops it at 0.52. At 0.5 its ring goes to the same place, and the step does not run into its end. Proposed by the first worker's session; signed after the set's check by name (the same verdicts, the same motions but for the last digits, the same ring at the same place), the Play test of the row before and after on the Mac mini's page (it plays, and its longest frame is shorter) and the sweep by hand (shown, as stored)."
+            }
           }
         ],
         "held": [
@@ -218,10 +233,10 @@
     ]
   },
   "generated": {
-    "commit": "17d75e8f2",
+    "commit": "d2d5c9a22",
     "freeParts": "wheels",
-    "date": "2026-12-30",
-    "seconds": 169,
+    "date": "2026-12-31",
+    "seconds": 147,
     "counts": {
       "skipped": 1,
       "works": 9
@@ -494,11 +509,8 @@
             ]
           ]
         ],
-        "why": [
-          "p3250 6641, worked first, went -0.5 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat"
-        ],
-        "seconds": 9.5,
-        "peak": 1220
+        "seconds": 7.7,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -540,8 +552,8 @@
             ]
           ]
         ],
-        "seconds": 64.6,
-        "peak": 1220
+        "seconds": 53.9,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -599,12 +611,8 @@
             ]
           ]
         ],
-        "why": [
-          "p3250 6641, worked first, went 0.52 of 1, stopped by p3250 6641.dat against p3251 32316.dat; its catch shifted p3151 18947.dat",
-          "p3259 6641, worked first, went 0.52 of 1, stopped by p3259 6641.dat against p3260 32316.dat; its catch shifted p3127 18947.dat"
-        ],
-        "seconds": 14.5,
-        "peak": 1220
+        "seconds": 10.4,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -658,8 +666,8 @@
             ]
           ]
         ],
-        "seconds": 4.4,
-        "peak": 1220
+        "seconds": 4.5,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -725,8 +733,8 @@
             0.51
           ]
         ],
-        "seconds": 1.9,
-        "peak": 1220
+        "seconds": 2,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -790,8 +798,8 @@
             "limit"
           ]
         ],
-        "seconds": 11,
-        "peak": 1220
+        "seconds": 10.4,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -881,8 +889,8 @@
             0.95
           ]
         ],
-        "seconds": 5.5,
-        "peak": 1220
+        "seconds": 5.8,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -959,8 +967,8 @@
             1.25
           ]
         ],
-        "seconds": 3.9,
-        "peak": 1220
+        "seconds": 3.7,
+        "peak": 1402
       },
       {
         "result": "works",
@@ -1078,16 +1086,16 @@
           [],
           []
         ],
-        "seconds": 23,
-        "peak": 1220
+        "seconds": 19.3,
+        "peak": 1402
       }
     ],
     "replay": {
-      "code": "00472ce541af8a9a5b8f32300223459efe2f1897b67e7ea86425d7a516cfbdb0",
-      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "code": "6b26bc2f131fb0bc6c70e4400912179a2c66e4071ca3fdfb2151cd27228f376e",
+      "options": "8fe54c12c87453dda8c4175bea3ba8101327a95ff2b2adbae34c2f972e9f4888",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "7c915522bd4084e4cc658af816bcc1e0aaecf87f69d7de2c56ec7d7fd9afc75d"
+      "readings": "b7009e89dbbcc95772e3904ed9d5541e7f3dad894837d1cbbb655bdec5d7b33f"
     }
   }
 }

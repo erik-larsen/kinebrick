@@ -29,6 +29,8 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // The same along `points` on the screen.
+  follow(points: [number, number][]): Promise<void>;
   // Where aim() last put the pointer, in pixels: the point a press grabs.
   pointer(): [number, number];
   // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
@@ -46,6 +48,8 @@ export type Viewer = {
   // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them. The last
   // one says what else ran on the machine from the first one's opening until then (see beside.ts).
   framesOpen(press?: boolean): Promise<void>;
+  // False while a hand's strokes are not to count in it (see pull-home.ts): no window opens then.
+  measures: boolean;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
   // The window round the let-go: endStroke opens it, and the page closes it by itself once it has drawn
@@ -57,7 +61,9 @@ export type Viewer = {
   takeFrames(): Promise<FrameWindow[]>;
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
-  turn(part: number, turn: number): Promise<void>;
+  // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
+  turn(part: number, turn: number, centre?: [number, number]): Promise<void>;
+  centreOf(part: number): Promise<[number, number]>;
   // Where the parts are now, to compare with later (see moved).
   // Where parts are now; or, with `atStart`, where they were as the last row's motor started, where the
   // page has kept that (see keepStart in panel.ts).
@@ -212,7 +218,8 @@ export const keepAtRelease = () => {
   const release = k.matrices();
   // Until that event comes, and where it never does (the pointer already up), the first reading stands for both: the
   // places at the moment of asking would count what fell since.
-  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice() };
+  // `held`: the part that the hand holds, which need not be the one it aimed at (see pull-home.ts).
+  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice(), held: k.interaction?.dragState?.()?.part ?? null };
   w.atRelease = kept;
   w.addEventListener('pointerup', () => { kept.places.letGo = k.matrices(); }, { once: true });
 };
@@ -460,8 +467,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     moveSettle: null,
     movesLimited: 0,
     airWait: 0,
+    measures: true,
     calibMs,
     async framesOpen(press = false) {
+      if (!viewer.measures) return;
       measuring ??= besideStart();
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
     },
@@ -469,6 +478,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
     },
     async letGoOpen() {
+      if (!viewer.measures) return;
       await page.evaluate('window.kbFrames.openLetGo()');
     },
     async letGoDone() {
@@ -558,12 +568,22 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       }
       await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
     },
-    async turn(part, turn) {
+    async follow(points) {
+      let caught = true;
+      for (const [x, y] of points) {
+        await page.mouse.move(x, y);
+        caught = await caughtUp();
+      }
+      await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
+    },
+    async centreOf(part) {
+      return (await page.evaluate(([x, y]) => (window as any).kinebrick.interaction.turnCentre(x, y), at)) ?? (await middle(part));
+    },
+    async turn(part, turn, centre) {
       // Round where the viewer turns the part about (turnCentre: its axle level with the point
       // grabbed), so that the pointer's first move, out from the grabbed point to the circle, is
       // straight out from there and sweeps no angle; round the part's middle where that isn't known.
-      const centre = await page.evaluate(([x, y]) => (window as any).kinebrick.interaction.turnCentre(x, y), at);
-      const [cx, cy] = centre ?? (await middle(part));
+      const [cx, cy] = centre ?? (await viewer.centreOf(part));
       const a0 = Math.atan2(at[1] - cy, at[0] - cx);
       const r = Math.max(40, Math.hypot(at[0] - cx, at[1] - cy));
       let caught = true;

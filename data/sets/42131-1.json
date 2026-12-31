@@ -112,6 +112,18 @@
         ],
         "source": "book 1 page 15 (arrow at the ripper); steps 208-232 (the ripper fitted); the gear train is inferred from the model",
         "control": "p3167 3706",
+        "byMotor": {
+          "proposed": {
+            "by": "the third worker's session",
+            "date": "2026-12-30",
+            "words": "The control is the axle in the L motor."
+          },
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-31",
+            "words": "The control is the axle in the L motor: this row may count as shown by Play where the hand does not show it. The hold on this function stays, as Play moves the ripper 1 to 2 LDU and then it stands."
+          }
+        },
         "moves": [
           "p3399 62274c01 against p3398 42131 - u9559c01",
           "p3408 62274c01 against p3407 42131 - u9559c01",
@@ -256,10 +268,10 @@
     ]
   },
   "generated": {
-    "commit": "17d75e8f2",
+    "commit": "6c7b50624",
     "freeParts": "wheels",
-    "date": "2026-12-30",
-    "seconds": 1044,
+    "date": "2026-12-31",
+    "seconds": 820,
     "counts": {
       "works": 8,
       "partly": 1,
@@ -374,8 +386,8 @@
             ]
           ]
         ],
-        "seconds": 24.2,
-        "peak": 984
+        "seconds": 23.6,
+        "peak": 981
       },
       {
         "result": "works",
@@ -430,8 +442,8 @@
             ]
           ]
         ],
-        "seconds": 24.6,
-        "peak": 949
+        "seconds": 22.5,
+        "peak": 958
       },
       {
         "result": "works",
@@ -527,8 +539,8 @@
             "p3613 42529"
           ]
         ],
-        "seconds": 48.6,
-        "peak": 956
+        "seconds": 44.9,
+        "peak": 976
       },
       {
         "result": "works",
@@ -648,8 +660,8 @@
             "p3670 2851"
           ]
         ],
-        "seconds": 48.6,
-        "peak": 976
+        "seconds": 45.7,
+        "peak": 962
       },
       {
         "result": "works",
@@ -695,14 +707,14 @@
             ]
           ]
         ],
-        "seconds": 4.5,
-        "peak": 1020
+        "seconds": 4.1,
+        "peak": 1003
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "Works in the check, but in the viewer the ripper's parts do not move by hand (p3399 and p3408 62274c01 in their housings, p5917 32524, p3618 and p3619 41239) (gate 759's sweep). Held until the ripper is shown to move.",
-          "date": "2026-12-24"
+          "reason": "Works in the check. In the viewer Play frees the three pins that hold the ripper (p3616, p5919, p5920) and moves it 1 to 2 LDU in the first 3 radians of the motor's axle; then it stands while the motor turns on. By hand the page does not find the pins, and it does not move at all. Held until the ripper is shown to move. Orchestrator (decision 424), 31 December 2026.",
+          "date": "2026-12-31"
         },
         "found": {
           "result": "works",
@@ -796,8 +808,8 @@
             }
           ],
           "onPlay": 20.4,
-          "seconds": 179.8,
-          "peak": 1613
+          "seconds": 143.8,
+          "peak": 1577
         }
       },
       {
@@ -869,8 +881,8 @@
           ]
         ],
         "onPlay": 38,
-        "seconds": 441.3,
-        "peak": 1234
+        "seconds": 316.7,
+        "peak": 1231
       },
       {
         "result": "works",
@@ -941,8 +953,8 @@
           ]
         ],
         "onPlay": 21.6,
-        "seconds": 230.6,
-        "peak": 1078
+        "seconds": 177.3,
+        "peak": 1073
       },
       {
         "result": "works",
@@ -996,8 +1008,8 @@
             ]
           ]
         ],
-        "seconds": 11.7,
-        "peak": 1172
+        "seconds": 11.5,
+        "peak": 1108
       },
       {
         "result": "skipped"
@@ -1015,7 +1027,7 @@
     "replay": {
       "code": "00472ce541af8a9a5b8f32300223459efe2f1897b67e7ea86425d7a516cfbdb0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "6dacf62e47c384319c05df4e029c58cbe0afbef1b3c0b7d5074d2d4208e0f795",
+      "holds": "b741c7f63ca9001b320d235d8e4c56140b845a8202edeebf29bd0b349450df36",
       "plan": "functions",
       "readings": "f64ca5aae5448fd7681c2bcafc0fefa4269b717cea103c762b7ffad78da100a5"
     }

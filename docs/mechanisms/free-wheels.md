@@ -412,7 +412,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there is no drive to them. (works)
 
-**2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
+**2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
 - The mine truck's four wheels roll freely. (works)
 
@@ -512,7 +512,7 @@ Each detail by the set it first appears in.
 - The four wheels roll freely; there's no drive. (works)
 - *container rollers:* The container comes off: it rests on the bed held only by the hook through the loop at its front, and rolls on the two small rollers at its back end when set down. (not checked)
 
-**2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1)**
+**2019, [42088 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42088-1%20Cherry%20Picker)**
 
 - The four wheels roll freely; there's no steering. (works)
 
