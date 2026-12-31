@@ -47,8 +47,8 @@
 // --pairs: every ordered pair of rows where the earlier one leaves something standing: it sets something
 // before its motor (as --settings, or pins its Shift press frees), or it is an air row, whose lever stands
 // worked, or it steers, and is then left as far over as it goes (STEER_MS at most), so that the next row
-// starts on a car in a corner (see pair-rule.ts). Two switches a model missed the 8258's
-// engine row after its steering row, which did not start (the third worker's report of 22 December 2026).
+// starts on a car in a corner (see pair-rule.ts). A steering that a motor works is also left at its other end,
+// where it leaves a spring squeezed if it ever does (see playFar). Two switches a model missed the 8258's engine row after its steering row, which did not start (the third worker's report of 22 December 2026).
 // The pairs the rule above passes over (one row's control moved by the other by right) are played too, and
 // only asked whether the new row starts and is marked.
 // 568 pairs over the 76 packed models take 16 to 18 minutes with --jobs 5 (22 December 2026).
@@ -64,7 +64,7 @@ import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
-import { pairsOf, steers as steersBy } from './pair-rule.ts';
+import { motorWorks, pairsOf, steers as steersBy } from './pair-rule.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
@@ -78,6 +78,8 @@ const STEPS_MS = 180_000; // the most a row's first steps may take, which count 
 const BACK = 0.05; // how far from its place as loaded a first-step control may stand once put back (LDU for a ring, radians for a turned control)
 const LOAD_MS = 600_000;
 const STEER_MS = 8000; // how long a steering row may take to its furthest
+const ROUNDS = 10; // how many rounds at most a steering that a motor works plays before a pair leaves it at its other end
+const SPRING_LEFT = 0.2; // how far off its rest a spring then stands, in LDU, to count as squeezed by the steering
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 
 const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
@@ -91,9 +93,10 @@ const read = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
 const packed = new Set(Object.keys(read(join('packed', 'models.json'))));
 const holds = read('data/holds.json');
 const kinds = read('data/mechanisms.json').kinds;
+const roles = read('data/roles.json');
 
 // Each packed model with the rows its card lists, as the site lists them.
-const models: { set: string; name: string; address: string; rows: PanelRow[]; steers: Set<number> }[] = [];
+const models: { set: string; name: string; address: string; rows: PanelRow[]; steers: Set<number>; motored: Set<number> }[] = [];
 // What --pairs found of each model, by set; a card of one row or none has no pair to play.
 const found = new Map<string, Pairs['models']>();
 for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) {
@@ -108,10 +111,11 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
     if (asked.length && !byFile && !named.includes(set)) continue;
     const name = byFile ? file : modelName(file);
     const address = byFile ? `file=${encodeURIComponent(file)}&library=/ldraw/` : `model=${encodeURIComponent(name)}`;
-    // Which of its rows steer, by what the set's list says of them.
+    // Which of its rows steer, by what the set's list says of them, and which a motor works.
     const steers = new Set(panel.rows.map((row) => row.n).filter((n) => steersBy(record, n)));
+    const motored = new Set(panel.rows.map((row) => row.n).filter((n) => motorWorks(record, n, roles)));
     if (!byFile && !packed.has(name)) continue;
-    if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers });
+    if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers, motored });
     else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [], blocked: [], once: [] }]);
   }
 }
@@ -179,18 +183,34 @@ async function turnedPart(page: Page, control: number): Promise<number> {
   return turned >= 0 ? turned : control;
 }
 
+// How far the spring furthest from its rest stands off it, in LDU.
+const SPRINGS_OFF = `(() => { const { kin, mech } = window.kinebrick; return Math.max(0, ...mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(kin.slideOffset(i) - j.spring.rest) : 0))); })()`;
+
 // The row playing left as far over as it goes: until its control, having turned, turns back. A motor's by what it
 // turns: by its housing, which has no joint, the 42124's steering played its whole STEER_MS and was left anywhere, so
 // that its pairs failed at one run and passed at the next (31 December 2026).
-async function playFar(page: Page, row: PanelRow) {
+// `back`: left at its other end instead, at the first round that leaves a spring there further from its rest than it
+// was before the row, or else after ROUNDS. Which rounds do so hangs on the frames' lengths: the 42124's steering
+// squeezed its front springs in about every other one, and in some runs not before the sixth.
+async function playFar(page: Page, row: PanelRow, back: boolean) {
   const control = await turnedPart(page, row.control);
   const angle = () => page.evaluate(`(() => { const k = window.kinebrick; const l = k.kin.parentLink(k.mech.bodyOf[${control}]); return l ? k.kin.jointAngles[l.joint] : 0; })()`) as Promise<number>;
-  const from = await angle();
-  let most = 0;
-  for (const t0 = Date.now(); Date.now() - t0 < STEER_MS; await page.waitForTimeout(50)) {
-    const now = Math.abs((await angle()) - from);
-    if (now < most - 0.02) return;
-    most = Math.max(most, now);
+  const springs = () => page.evaluate(SPRINGS_OFF) as Promise<number>;
+  const springsAt = back ? await springs() : 0;
+  let furthest = await angle(); // the way it goes now
+  let way = 0;
+  let ends = 0;
+  for (let t0 = Date.now(); Date.now() - t0 < STEER_MS; await page.waitForTimeout(50)) {
+    const now = await angle();
+    if ((now - furthest) * way > 0) furthest = now;
+    if (Math.abs(now - furthest) <= 0.02) continue;
+    if (way) {
+      ends++;
+      if (!back || ends === 2 * ROUNDS || (ends % 2 === 0 && (await springs()) - springsAt > SPRING_LEFT)) return;
+      t0 = Date.now();
+    }
+    way = Math.sign(now - furthest);
+    furthest = now;
   }
 }
 
@@ -239,7 +259,7 @@ async function airWorks(page: Page, parts: Seen[]) {
 // One switch: from `from` (playing, or paused) to `to`. `why` it fails, null where it passes; `blocked`: what is in the new row's
 // way, where that is all that is wrong; and how far each control of
 // the new row went, of how far it goes when that row is played alone.
-async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<{ why: string | null; blocked: Blocked[]; went: string }> {
+async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far: 'end' | 'back' | null = null): Promise<{ why: string | null; blocked: Blocked[]; went: string }> {
   // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
   // by right: the 42029's steering wheel, which its list says steers nothing, turns the steering
   // gear's upright axle): the switch may move it that much, and MOVED more.
@@ -293,7 +313,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   stage(`fn${rows[from].n}`);
   await click(page, from);
   await ready(page, from);
-  if (far) await playFar(page, rows[from]);
+  if (far) await playFar(page, rows[from], far === 'back');
   else await page.waitForTimeout(PLAY_MS);
   if (rows[from].air) await airWorks(page, left);
   if (pause) {
@@ -431,10 +451,11 @@ async function playModel(m: (typeof models)[number]) {
     const b = rows.findIndex((_, k) => k > a && apart(a, k));
     if (b < 0 && !withSettings && !allPairs) return;
     const c = b < 0 ? -1 : [rows.findIndex((r, k) => k !== b && (r.first?.length || r.shift?.length) && apart(b, k)), rows.findIndex((_, k) => k !== b && k !== a && apart(b, k)), rows.findIndex((_, k) => k !== b && apart(b, k))].find((k) => k >= 0) ?? -1;
-    // KB_SWITCH_PAIRS="2:3,8:7p" names the switches instead, by function numbers (p: the first paused),
+    type Pair = [from: number, to: number, pause: boolean, back?: boolean];
+    // KB_SWITCH_PAIRS="2:3,8:7p,1b:7" names the switches instead, by function numbers (p: the first paused; b: turned back),
     // each repeated KB_SWITCH_TIMES times.
     const idx = (n: number) => rows.findIndex((r) => r.n === n);
-    const named = process.env.KB_SWITCH_PAIRS?.split(',').map((t) => /^(\d+):(\d+)(p?)$/.exec(t)!).flatMap((m) => Array.from({ length: Number(process.env.KB_SWITCH_TIMES ?? 1) }, () => [idx(Number(m[1])), idx(Number(m[2])), m[3] === 'p'] as [number, number, boolean]));
+    const named = process.env.KB_SWITCH_PAIRS?.split(',').map((t) => /^(\d+)(b?):(\d+)(p?)$/.exec(t)!).flatMap((m) => Array.from({ length: Number(process.env.KB_SWITCH_TIMES ?? 1) }, () => [idx(Number(m[1])), idx(Number(m[3])), m[4] === 'p', m[2] === 'b'] as Pair));
     // --settings: each row that sets something before its motor, then the first other row apart from it.
     const settings: [number, number, boolean][] = rows.flatMap((r, k) => {
       if (!(r.first?.length || r.lifted || r.held?.length)) return [];
@@ -442,16 +463,16 @@ async function playModel(m: (typeof models)[number]) {
       return other >= 0 ? [[k, other, false] as [number, number, boolean]] : [];
     });
     const alones = new Map<number, Alone>();
-    type Pair = [number, number, boolean];
-    const play = async ([from, to, pause]: Pair, again: boolean) => {
-      const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
-      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
-      if (!why && blocked.length) of.blocked.push({ from: rows[from].n, to: rows[to].n, controls: blocked });
-      if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
+    const play = async ([from, to, pause, back]: Pair, again: boolean) => {
+      const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, !allPairs || !m.steers.has(rows[from].n) ? null : back ? 'back' : 'end');
+      const pair = { from: rows[from].n, to: rows[to].n, ...(back ? { back } : {}) };
+      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n}${back ? ' (turned back)' : ''} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
+      if (!why && blocked.length) of.blocked.push({ ...pair, controls: blocked });
+      if (why && again) of.fails.push({ ...pair, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why;
     };
     const once: { pair: Pair; why: string; load: number }[] = [];
-    for (const pair of named ?? (allPairs ? pairsOf(rows, m.steers).map(([k, j]): Pair => [k, j, false]) : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
+    for (const pair of named ?? (allPairs ? pairsOf(rows, m.steers, m.motored).map(([k, j, back]): Pair => [k, j, false, back]) : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
       pairs++;
       of.pairs++;
       const why = await play(pair, false);
@@ -461,7 +482,7 @@ async function playModel(m: (typeof models)[number]) {
       if (await play(pair, true)) failed++;
       else {
         failedOnce++;
-        of.once.push({ from: rows[pair[0]].n, to: rows[pair[1]].n, why, load, tries: 2 });
+        of.once.push({ from: rows[pair[0]].n, to: rows[pair[1]].n, ...(pair[3] ? { back: true } : {}), why, load, tries: 2 });
       }
     }
   } catch (e) {

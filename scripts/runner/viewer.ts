@@ -13,8 +13,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
-import { pairsOf, steers } from '../drags/pair-rule.ts';
-import { blockedBy, blockedWords, modelName, type Pairs } from '../green.ts';
+import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
+import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs } from '../green.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -75,7 +75,7 @@ export interface Verdict {
   why?: string;
 }
 
-const pairName = (model: string, { from, to }: { from: number; to: number }) => `${model}: function ${from}, then ${to}`;
+const pairName = (model: string, { from, to, back }: PairOfRows) => `${model}: function ${from}${back ? ' (turned back)' : ''}, then ${to}`;
 
 export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
@@ -193,8 +193,9 @@ export function olderRecords(o: StepBefore): string | null {
 }
 
 // How many switches the pairs' run plays on a card.
-export function switchesOf(rows: PanelRow[], record: SetRecord): number {
-  return pairsOf(rows, new Set(rows.map((r) => r.n).filter((n) => steers(record, n)))).length;
+export function switchesOf(rows: PanelRow[], record: SetRecord, roles: Record<string, string>): number {
+  const those = (is: (n: number) => boolean) => new Set(rows.map((r) => r.n).filter(is));
+  return pairsOf(rows, those((n) => steers(record, n)), those((n) => motorWorks(record, n, roles))).length;
 }
 
 // The same for a commit in a checkout.
@@ -223,6 +224,7 @@ export function olderRecordsAt(checkout: string, commit: string, stage: string, 
     return same.get(key)!;
   };
   const [holds, kinds] = [read<Hold[]>('data/holds.json', []), read<{ kinds: Kind[] }>('data/mechanisms.json', { kinds: [] }).kinds];
+  const roles = read<Record<string, string>>('data/roles.json', {});
   // The menu and the pairs open the packed models only.
   const packed = stage === 'play' ? null : new Set(Object.keys(read<Record<string, unknown>>('packed/models.json', {})));
   const records = new Map<string, SetRecord>();
@@ -239,7 +241,7 @@ export function olderRecordsAt(checkout: string, commit: string, stage: string, 
     countOf: (set, sweep, play) => {
       const record = recordOf(set);
       const cards = [...panelsOf(set, record, sweep, holds, kinds, play)].filter(([model]) => !packed || packed.has(modelName(model)));
-      return cards.reduce((n, [, { rows }]) => n + (stage === 'pairs' ? switchesOf(rows, record) : rows.length), 0);
+      return cards.reduce((n, [, { rows }]) => n + (stage === 'pairs' ? switchesOf(rows, record, roles) : rows.length), 0);
     },
     shown: (set) => ({ functions: recordOf(set).curated.functions.map((_, i) => ({ function: i + 1, verdict: 'shown' })) }),
   });

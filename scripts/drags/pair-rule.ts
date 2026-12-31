@@ -13,14 +13,25 @@ export function steers(record: SetRecord, n: number): boolean {
   return /steer/i.test(JSON.stringify([fn?.does, fn?.mechanisms]));
 }
 
-// The switches, each as the places in `rows` of the row before and the row after. `steering` holds the functions that steer.
-export function pairsOf(rows: PanelRow[], steering: Set<number>): [number, number][] {
+// Whether a motor works function n, by its list: its control ("p0 22169"), or the first of them, is one by data/roles.json.
+export function motorWorks(record: SetRecord, n: number, roles: Record<string, string>): boolean {
+  const control = [record.curated.functions[n - 1]?.control].flat()[0];
+  return roles[`${/^p\d+ (\S+)/.exec(String(control))?.[1]}.dat`] === 'motor';
+}
+
+// The switches, each as the places in `rows` of the row before and the row after. `steering` holds the functions that
+// steer, and `motored` those that a motor works. A steering that a motor works is left at two places, so its pairs are
+// played twice: at its first end, and (`back`) at its other end after a round or more, as only there does what the motor
+// moved on its way back show (the 42124's front springs, squeezed so, came home in the next row).
+export function pairsOf(rows: PanelRow[], steering: Set<number>, motored: Set<number>): [from: number, to: number, back: boolean][] {
   const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length || r.air) || steering.has(r.n);
-  const pairs: [number, number][] = [];
+  const pairs: [number, number, boolean][] = [];
   rows.forEach((from, k) => {
     if (!leaves(from)) return;
     rows.forEach((to, j) => {
-      if (j !== k && !from.group?.includes(to.n)) pairs.push([k, j]);
+      if (j === k || from.group?.includes(to.n)) return;
+      pairs.push([k, j, false]);
+      if (steering.has(from.n) && motored.has(from.n)) pairs.push([k, j, true]);
     });
   });
   return pairs;
