@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keptFileName, packedFileName } from '../src/collisions.ts';
-import { functionName, panelName, panelsOf, partOf, playSpeed, type SetRecord } from '../src/panel-rows.ts';
+import { functionName, panelName, panelsOf, partOf, playSpeed, type SetRecord, withoutPlay } from '../src/panel-rows.ts';
 import { panelsPlugin } from '../src/panels-plugin.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
@@ -253,6 +253,20 @@ describe('the Mechanisms panel rows', () => {
       const record: SetRecord = read(`data/sets/${set}.json`);
       for (const model of new Set([record.curated.model, ...record.curated.functions.flatMap((f) => (f.model ? [f.model] : []))])) expect(panelName(model)).toBe(keptFileName(model));
     }
+  });
+
+  it('works a control one way only where the other way is no more than the play between its parts', () => {
+    // As the check stored the 42078's doors at gate 764: built shut, 0.02 radians of play further in.
+    expect(withoutPlay([0.02, -0.22])).toEqual([0, -0.22]);
+    expect(withoutPlay([1.5, -0.03])).toEqual([1.5, 0]);
+    expect(withoutPlay([0.04, -0.64])).toEqual([0.04, -0.64]); // more than play
+    expect(withoutPlay([0.03, -0.09])).toEqual([0.03, -0.09]); // a control that goes little either way
+    expect(withoutPlay([0, 0])).toEqual([0, 0]);
+    const record: SetRecord = read('data/sets/42078-1.json');
+    const doors = record.curated.functions.findIndex((fn) => partOf([fn.control].flat()[0]!) === 2631);
+    record.generated!.functions![doors].turned = [[0.02, -0.22], [0.22, -0.02]];
+    const row = [...panelsOf('42078-1', record, viewerOf('42078-1'), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === doors + 1)!;
+    expect(row.controls!.map((c) => [c.part, c.way, ...c.reach])).toEqual([[2631, -1, -0.22, 0], [2665, 1, 0, 0.22]]);
   });
 
   it('makes the modules the page loads: an index of models and a small module for each set', async () => {
