@@ -850,6 +850,9 @@ export class Drag {
   gaveWay = new Map<number, { way: number; at: number; last?: true }>();
   // All that gave way in the drag, held again since or not, for the next drag of the same control (see Kinematics.lastFreeChoice).
   everGaveWay = new Map<number, { way: number; at: number }>();
+  startedAt: number | null = null; // where the control stood as the drag began
+  staysLetGo = new Set<number>(); // what gave way there: not held again (see noteGivenWay)
+  heldBefore = new Set<number>(); // what the drag before, of the same control, had held as it ended
   takenFrom: number | null = null; // where the control stood at the start of what was last taken again (see takeAgainOnce)
   later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
@@ -7801,6 +7804,10 @@ export class Kinematics {
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     if (this.drag.turning?.joint !== joint || angle === 0) return this.turnJointOnWay(joint, angle, allowed, maxStep);
+    if (this.drag.startedAt === null) {
+      this.drag.startedAt = this.jointAngles[joint];
+      if (this.lastFreeChoice?.joint === joint) this.drag.heldBefore = this.lastFreeChoice.held;
+    }
     if (!this.drag.free && this.lastFreeChoice?.joint === joint) this.takeOverGivenWay(this.lastFreeChoice.given, joint, Math.sign(angle));
     let turned = 0;
     for (let next = this.holdAgainOnWayBack(joint, angle); next !== null; next = this.holdAgainOnWayBack(joint, angle - turned)) {
@@ -7864,10 +7871,19 @@ export class Kinematics {
     const { gaveWay, heldJoints, firstHeld, takenFrom } = this.drag;
     for (const j of heldJoints) gaveWay.delete(j);
     for (const j of [...before, ...firstHeld]) {
-      if (heldJoints.has(j) || gaveWay.has(j)) continue;
+      if (heldJoints.has(j) || gaveWay.has(j) || this.drag.staysLetGo.has(j)) continue;
       gaveWay.set(j, { way, at: from });
     }
     if (takenFrom !== null) for (const [j, given] of gaveWay) if (given.way === way && (given.at - takenFrom) * way > 0) gaveWay.set(j, { ...given, at: takenFrom });
+    // One that gave way where the drag began stays let go, for the next drag too: the control went no way with it held. Held
+    // again as the 8110's wheel, rolled on by hand, came back past its start, it was at once in the way on the other side,
+    // and the way was taken again, 0.7 to 1.1 seconds each time.
+    const { startedAt, heldBefore, staysLetGo } = this.drag;
+    for (const [j, given] of gaveWay) {
+      if (given.last || startedAt === null || Math.abs(given.at - startedAt) > GAVE_WAY_HERE || heldBefore.has(j)) continue;
+      gaveWay.delete(j);
+      staysLetGo.add(j);
+    }
     for (const [j, given] of gaveWay) this.drag.everGaveWay.set(j, given);
   }
 
