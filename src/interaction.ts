@@ -181,7 +181,7 @@ const MOTOR_FRAME_BUDGET = 30; // ms
 // A part that is pushed (see runPush) starts no further step of a frame's way after this. A card row's push asks for the
 // speed of a turn (see pushSpeed), many steps a frame, and took them until MOTOR_FRAME_BUDGET was spent: the 42065's body,
 // a light model, went at 27 frames a second for 60 (join 764). So it goes somewhat slower than asked, and smoothly.
-const PUSH_FRAME_BUDGET = 6; // ms
+const PUSH_FRAME_BUDGET = 12; // ms
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
