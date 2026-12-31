@@ -178,6 +178,10 @@ export function pushSpeed(usual: number, turn: number, each: number | undefined)
 // frame, 25 degrees in 240 ms, and the 42000's 7.5 degrees in 450 to 560 ms, at 2 to 4 frames a
 // second on Play against 38 to 55 by hand (decision 738).
 const MOTOR_FRAME_BUDGET = 30; // ms
+// A part that is pushed (see runPush) starts no further step of a frame's way after this. A card row's push asks for the
+// speed of a turn (see pushSpeed), many steps a frame, and took them until MOTOR_FRAME_BUDGET was spent: the 42065's body,
+// a light model, went at 27 frames a second for 60 (join 764). So it goes somewhat slower than asked, and smoothly.
+const PUSH_FRAME_BUDGET = 6; // ms
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
 // a shift then due (a catch turned past its shift angle, see runMotor) to the next frame, which
@@ -2717,18 +2721,18 @@ export function setUpInteraction(s: InteractionSetup) {
     let stuck = false;
     let ranInto = false;
     let met: [number, number] | null = null; // the parts it ran into something with
-    // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
+    // As a drag's frame (FRAME_BUDGET): its steps stop once PUSH_FRAME_BUDGET is spent, at least
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
-    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
+    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
         motorHeldIn = s.kin;
       }
       stuck = false;
-      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET)) {
+      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET)) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see goOnJoint and pushOn).
