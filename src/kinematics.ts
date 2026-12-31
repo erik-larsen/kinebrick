@@ -10656,8 +10656,15 @@ export class Kinematics {
       for (let tries = 0; ; tries++) {
         let past: number[] = [];
         const resting = this.slidesNearEnds(PUSH_END_REST);
+        const opened = tries > 0 ? this.loopOpening().most : 0;
         const result = take(() => {
           const now = went();
+          // Nor does a try with slides held stand that opens the loops: the 8838's swing arm, pushed on 0.0003 radian short
+          // of its shock absorbers' end, went 0.012 past it with its loops 0.78 LDU open, and nothing took it back from there.
+          if (tries > 0 && this.loopOpening().most > opened + DEAD_POINT_GAP) {
+            past = [];
+            return false;
+          }
           if (tries > 0 && !(dot(now, turned) > 0 && dot(now, turned) >= dot(turned, turned) / 2)) {
             past = [];
             return false;

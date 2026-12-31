@@ -836,91 +836,167 @@
     {
       "function": 5,
       "model": "omr/9396-1 Helicopter.mpd",
-      "verdict": "does not play",
-      "reason": "after row 1, the control did not move",
-      "freezeMs": 235,
-      "load": 2.6,
+      "verdict": "plays",
+      "freezeMs": 198,
+      "load": 3.7,
       "fps": {
-        "median": 33,
-        "worst": 27,
-        "longestMs": 150,
-        "pressMs": 46,
-        "stallMs": 150,
-        "stallAt": 443,
+        "median": 34,
+        "worst": 30,
+        "longestMs": 183,
+        "pressMs": 39,
+        "stallMs": 183,
+        "stallAt": 381,
         "gaps200": 0,
-        "steps": 553,
-        "frames": 250,
-        "seconds": 7.7,
-        "calib": 1.1,
-        "load": 2.8,
+        "steps": 559,
+        "frames": 257,
+        "seconds": 7.6,
+        "calib": 1.03,
+        "load": 3.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:42:49.288Z",
-          "to": "2026-12-31T03:42:57.127Z",
+          "from": "2026-12-31T09:34:51.841Z",
+          "to": "2026-12-31T09:34:59.612Z",
           "load": [
-            2.7,
-            2.8
+            3.6,
+            3.6
           ],
           "jobs": [
-            "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
           ],
-          "othersSeconds": 11.5,
+          "othersSeconds": 11.9,
           "othersCores": 1.5
         }
       },
       "afterAnother": {
         "after": 1,
-        "median": 60,
+        "median": 55,
         "worst": 42,
         "longestMs": 117,
-        "pressMs": 13,
+        "pressMs": 14,
         "stallMs": 117,
         "stallAt": 28,
         "gaps200": 0,
-        "steps": 20,
-        "frames": 323,
-        "seconds": 5.7,
-        "calib": 1.1,
-        "load": 2.6,
+        "steps": 498,
+        "frames": 310,
+        "seconds": 6,
+        "calib": 1.03,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:43:11.850Z",
-          "to": "2026-12-31T03:43:17.565Z",
+          "from": "2026-12-31T09:35:14.378Z",
+          "to": "2026-12-31T09:35:20.459Z",
           "load": [
-            2.5,
-            2.6
+            4,
+            4.2
           ],
           "jobs": [
-            "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
           ],
-          "othersSeconds": 8.5,
-          "othersCores": 1.5
+          "othersSeconds": 13.2,
+          "othersCores": 2.2
         }
       },
       "stall": {
-        "stallMs": 150,
-        "stallAt": 443,
+        "stallMs": 183,
+        "stallAt": 381,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-31T03:42:49.288Z",
-          "to": "2026-12-31T03:42:57.127Z",
+          "from": "2026-12-31T09:34:51.841Z",
+          "to": "2026-12-31T09:34:59.612Z",
           "load": [
-            2.7,
-            2.8
+            3.6,
+            3.6
           ],
           "jobs": [
-            "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
           ],
-          "othersSeconds": 11.5,
+          "othersSeconds": 11.9,
           "othersCores": 1.5
         }
       },
       "seconds": 31,
       "runs": [
+        {
+          "controlMoved": 21.3,
+          "moves": [
+            [
+              1510,
+              28.2
+            ],
+            [
+              1511,
+              28.2
+            ],
+            [
+              1512,
+              28.2
+            ],
+            [
+              1513,
+              28.2
+            ]
+          ],
+          "stays": [
+            [
+              367,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              253,
+              0.37
+            ]
+          ],
+          "eachFrame": [
+            [
+              367,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 198,
+          "load": 3.7,
+          "fps": {
+            "median": 34,
+            "worst": 30,
+            "longestMs": 183,
+            "pressMs": 39,
+            "stallMs": 183,
+            "stallAt": 381,
+            "gaps200": 0,
+            "steps": 559,
+            "frames": 257,
+            "seconds": 7.6,
+            "calib": 1.03,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:34:51.841Z",
+              "to": "2026-12-31T09:34:59.612Z",
+              "load": [
+                3.6,
+                3.6
+              ],
+              "jobs": [
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
+              ],
+              "othersSeconds": 11.9,
+              "othersCores": 1.5
+            }
+          },
+          "reason": null
+        },
         {
           "controlMoved": 21.2,
           "moves": [
@@ -964,58 +1040,58 @@
               0
             ]
           ],
-          "freezeMs": 235,
-          "load": 2.6,
+          "freezeMs": 132,
+          "load": 4,
           "fps": {
-            "median": 33,
-            "worst": 27,
+            "median": 30,
+            "worst": 28,
             "longestMs": 150,
-            "pressMs": 46,
+            "pressMs": 26,
             "stallMs": 150,
-            "stallAt": 443,
+            "stallAt": 1266,
             "gaps200": 0,
-            "steps": 553,
-            "frames": 250,
-            "seconds": 7.7,
-            "calib": 1.1,
-            "load": 2.8,
+            "steps": 514,
+            "frames": 240,
+            "seconds": 8.2,
+            "calib": 1.03,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:42:49.288Z",
-              "to": "2026-12-31T03:42:57.127Z",
+              "from": "2026-12-31T09:35:01.707Z",
+              "to": "2026-12-31T09:35:09.993Z",
               "load": [
-                2.7,
-                2.8
+                3.7,
+                4
               ],
               "jobs": [
-                "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
               ],
-              "othersSeconds": 11.5,
-              "othersCores": 1.5
+              "othersSeconds": 12.9,
+              "othersCores": 1.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 21.3,
+          "controlMoved": 12.5,
           "moves": [
             [
               1510,
-              28.3
+              15.1
             ],
             [
               1511,
-              28.3
+              15.1
             ],
             [
               1512,
-              28.3
+              15.1
             ],
             [
               1513,
-              28.3
+              15.1
             ]
           ],
           "stays": [
@@ -1028,6 +1104,12 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "putBack": [
+            [
+              367,
+              0
+            ]
+          ],
           "turned": [
             [
               253,
@@ -1041,515 +1123,35 @@
               0
             ]
           ],
-          "freezeMs": 115,
-          "load": 2.5,
+          "freezeMs": 96,
+          "load": 4.1,
           "fps": {
-            "median": 29,
-            "worst": 25,
-            "longestMs": 150,
-            "pressMs": 27,
-            "stallMs": 150,
-            "stallAt": 337,
-            "gaps200": 0,
-            "steps": 501,
-            "frames": 229,
-            "seconds": 8.1,
-            "calib": 1.1,
-            "load": 2.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T03:42:59.243Z",
-              "to": "2026-12-31T03:43:07.454Z",
-              "load": [
-                2.6,
-                2.6
-              ],
-              "jobs": [
-                "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
-              ],
-              "othersSeconds": 11.9,
-              "othersCores": 1.5
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 0,
-          "moves": [
-            [
-              1510,
-              0
-            ],
-            [
-              1511,
-              0
-            ],
-            [
-              1512,
-              0
-            ],
-            [
-              1513,
-              0
-            ]
-          ],
-          "stays": [
-            [
-              367,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": false,
-          "alone": true,
-          "notes": [
-            "Stopped: it's jammed"
-          ],
-          "putBack": [
-            [
-              367,
-              0
-            ]
-          ],
-          "turned": [
-            [
-              253,
-              0.35
-            ]
-          ],
-          "eachFrame": [
-            [
-              367,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 80,
-          "load": 2.7,
-          "fps": {
-            "median": 60,
+            "median": 55,
             "worst": 42,
             "longestMs": 117,
-            "pressMs": 13,
+            "pressMs": 14,
             "stallMs": 117,
             "stallAt": 28,
             "gaps200": 0,
-            "steps": 20,
-            "frames": 323,
-            "seconds": 5.7,
-            "calib": 1.1,
-            "load": 2.6,
+            "steps": 498,
+            "frames": 310,
+            "seconds": 6,
+            "calib": 1.03,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:43:11.850Z",
-              "to": "2026-12-31T03:43:17.565Z",
+              "from": "2026-12-31T09:35:14.378Z",
+              "to": "2026-12-31T09:35:20.459Z",
               "load": [
-                2.5,
-                2.6
+                4,
+                4.2
               ],
               "jobs": [
-                "first worker: pairs of air rows on the page (42043-1, first-worker-join)"
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
               ],
-              "othersSeconds": 8.5,
-              "othersCores": 1.5
-            }
-          },
-          "reason": "after row 1, the control did not move",
-          "after": 1
-        }
-      ],
-      "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:43:19.278Z",
-        "machine": "darwin arm64"
-      }
-    },
-    {
-      "function": 6,
-      "model": "omr/9396-1 Helicopter.mpd",
-      "verdict": "plays",
-      "freezeMs": 235,
-      "load": 3,
-      "fps": {
-        "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 28,
-        "stallMs": 33,
-        "stallAt": 8,
-        "gaps200": 0,
-        "steps": 771,
-        "frames": 771,
-        "seconds": 12.9,
-        "calib": 1.07,
-        "load": 3,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-31T02:18:52.513Z",
-          "to": "2026-12-31T02:19:05.404Z",
-          "load": [
-            3,
-            3
-          ],
-          "jobs": [
-            "first worker: the Play test of the 42078's row 10 alone"
-          ],
-          "othersSeconds": 19,
-          "othersCores": 1.5
-        }
-      },
-      "afterAnother": {
-        "after": 1,
-        "median": 60,
-        "worst": 54,
-        "longestMs": 117,
-        "pressMs": 3,
-        "stallMs": 117,
-        "stallAt": 18,
-        "gaps200": 0,
-        "steps": 766,
-        "frames": 773,
-        "seconds": 13,
-        "calib": 1.07,
-        "load": 2.7,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-31T02:19:09.602Z",
-          "to": "2026-12-31T02:19:22.623Z",
-          "load": [
-            3,
-            2.7
-          ],
-          "jobs": [
-            "first worker: the Play test of the 42078's row 10 alone"
-          ],
-          "othersSeconds": 29.2,
-          "othersCores": 2.2
-        }
-      },
-      "stall": {
-        "stallMs": 117,
-        "stallAt": 18,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-31T02:19:09.602Z",
-          "to": "2026-12-31T02:19:22.623Z",
-          "load": [
-            3,
-            2.7
-          ],
-          "jobs": [
-            "first worker: the Play test of the 42078's row 10 alone"
-          ],
-          "othersSeconds": 29.2,
-          "othersCores": 2.2
-        }
-      },
-      "seconds": 47,
-      "runs": [
-        {
-          "controlMoved": 168.2,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "Wheel 1 of 4"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 36,
-                "moved": 179.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    36,
-                    179.3
-                  ]
-                ]
-              },
-              {
-                "part": 1198,
-                "moved": 179.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1198,
-                    179.3
-                  ]
-                ]
-              },
-              {
-                "part": 1224,
-                "moved": 179.5,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1224,
-                    179.5
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              36,
-              6.67
-            ],
-            [
-              37,
-              6.67
-            ],
-            [
-              1198,
-              6.28
-            ],
-            [
-              1224,
-              6.28
-            ]
-          ],
-          "freezeMs": 235,
-          "load": 3,
-          "fps": {
-            "median": 60,
-            "worst": 55,
-            "longestMs": 100,
-            "pressMs": 62,
-            "stallMs": 100,
-            "stallAt": 12,
-            "gaps200": 0,
-            "steps": 768,
-            "frames": 768,
-            "seconds": 12.9,
-            "calib": 1.07,
-            "load": 3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T02:18:37.592Z",
-              "to": "2026-12-31T02:18:50.504Z",
-              "load": [
-                2.9,
-                3
-              ],
-              "jobs": [
-                "first worker: the Play test of the 42078's row 10 alone"
-              ],
-              "othersSeconds": 20.7,
-              "othersCores": 1.6
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 166.3,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "Wheel 1 of 4"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 36,
-                "moved": 179.8,
-                "offHome": 0,
-                "shows": [
-                  [
-                    36,
-                    179.8
-                  ]
-                ]
-              },
-              {
-                "part": 1198,
-                "moved": 179.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1198,
-                    179.3
-                  ]
-                ]
-              },
-              {
-                "part": 1224,
-                "moved": 179.4,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1224,
-                    179.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              36,
-              6.7
-            ],
-            [
-              37,
-              6.7
-            ],
-            [
-              1198,
-              6.28
-            ],
-            [
-              1224,
-              6.28
-            ]
-          ],
-          "freezeMs": 67,
-          "load": 3,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 28,
-            "stallMs": 33,
-            "stallAt": 8,
-            "gaps200": 0,
-            "steps": 771,
-            "frames": 771,
-            "seconds": 12.9,
-            "calib": 1.07,
-            "load": 3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T02:18:52.513Z",
-              "to": "2026-12-31T02:19:05.404Z",
-              "load": [
-                3,
-                3
-              ],
-              "jobs": [
-                "first worker: the Play test of the 42078's row 10 alone"
-              ],
-              "othersSeconds": 19,
-              "othersCores": 1.5
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.5,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "Wheel 1 of 4"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 36,
-                "moved": 180,
-                "offHome": 0,
-                "shows": [
-                  [
-                    36,
-                    180
-                  ]
-                ]
-              },
-              {
-                "part": 1198,
-                "moved": 179.5,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1198,
-                    179.5
-                  ]
-                ]
-              },
-              {
-                "part": 1224,
-                "moved": 179.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    1224,
-                    179.6
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              36,
-              6.35
-            ],
-            [
-              37,
-              6.35
-            ],
-            [
-              1198,
-              6.28
-            ],
-            [
-              1224,
-              6.28
-            ]
-          ],
-          "freezeMs": 90,
-          "load": 2.7,
-          "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 117,
-            "pressMs": 3,
-            "stallMs": 117,
-            "stallAt": 18,
-            "gaps200": 0,
-            "steps": 766,
-            "frames": 773,
-            "seconds": 13,
-            "calib": 1.07,
-            "load": 2.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T02:19:09.602Z",
-              "to": "2026-12-31T02:19:22.623Z",
-              "load": [
-                3,
-                2.7
-              ],
-              "jobs": [
-                "first worker: the Play test of the 42078's row 10 alone"
-              ],
-              "othersSeconds": 29.2,
+              "othersSeconds": 13.2,
               "othersCores": 2.2
             }
           },
@@ -1558,8 +1160,399 @@
         }
       ],
       "from": {
-        "commit": "a0fadae55",
-        "date": "2026-12-31T02:19:24.274Z",
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:36:09.156Z",
+        "machine": "darwin arm64"
+      }
+    },
+    {
+      "function": 6,
+      "model": "omr/9396-1 Helicopter.mpd",
+      "verdict": "plays",
+      "freezeMs": 115,
+      "load": 3.5,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 24,
+        "stallMs": 33,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 772,
+        "frames": 772,
+        "seconds": 12.9,
+        "calib": 1.03,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-31T09:35:37.468Z",
+          "to": "2026-12-31T09:35:50.390Z",
+          "load": [
+            3.7,
+            3.6
+          ],
+          "jobs": [
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
+          ],
+          "othersSeconds": 17,
+          "othersCores": 1.3
+        }
+      },
+      "afterAnother": {
+        "after": 1,
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 14,
+        "stallMs": 33,
+        "stallAt": 295,
+        "gaps200": 0,
+        "steps": 765,
+        "frames": 773,
+        "seconds": 12.9,
+        "calib": 1.03,
+        "load": 3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-31T09:35:54.576Z",
+          "to": "2026-12-31T09:36:07.504Z",
+          "load": [
+            3.5,
+            3
+          ],
+          "jobs": [],
+          "othersSeconds": 7.5,
+          "othersCores": 0.6
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 2,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-31T09:35:22.521Z",
+          "to": "2026-12-31T09:35:35.411Z",
+          "load": [
+            4.1,
+            3.8
+          ],
+          "jobs": [
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
+          ],
+          "othersSeconds": 28.1,
+          "othersCores": 2.2
+        }
+      },
+      "seconds": 47,
+      "runs": [
+        {
+          "controlMoved": 165.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Wheel 1 of 4"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 179.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    36,
+                    179.5
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 179.8,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1198,
+                    179.8
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1224,
+                    179.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              36,
+              6.69
+            ],
+            [
+              37,
+              6.69
+            ],
+            [
+              1198,
+              6.28
+            ],
+            [
+              1224,
+              6.28
+            ]
+          ],
+          "freezeMs": 75,
+          "load": 3.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 32,
+            "stallMs": 50,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 770,
+            "frames": 770,
+            "seconds": 12.9,
+            "calib": 1.03,
+            "load": 3.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:35:22.521Z",
+              "to": "2026-12-31T09:35:35.411Z",
+              "load": [
+                4.1,
+                3.8
+              ],
+              "jobs": [
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
+              ],
+              "othersSeconds": 28.1,
+              "othersCores": 2.2
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Wheel 1 of 4"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 179.9,
+                "offHome": 0,
+                "shows": [
+                  [
+                    36,
+                    179.9
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1198,
+                    179.3
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 179.5,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1224,
+                    179.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              36,
+              6.73
+            ],
+            [
+              37,
+              6.73
+            ],
+            [
+              1198,
+              6.28
+            ],
+            [
+              1224,
+              6.28
+            ]
+          ],
+          "freezeMs": 115,
+          "load": 3.5,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 24,
+            "stallMs": 33,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 772,
+            "frames": 772,
+            "seconds": 12.9,
+            "calib": 1.03,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:35:37.468Z",
+              "to": "2026-12-31T09:35:50.390Z",
+              "load": [
+                3.7,
+                3.6
+              ],
+              "jobs": [
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
+              ],
+              "othersSeconds": 17,
+              "othersCores": 1.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.3,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Wheel 1 of 4"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 179.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    36,
+                    179.3
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 179.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1198,
+                    179.6
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 179.7,
+                "offHome": 0,
+                "shows": [
+                  [
+                    1224,
+                    179.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              36,
+              6.36
+            ],
+            [
+              37,
+              6.36
+            ],
+            [
+              1198,
+              6.28
+            ],
+            [
+              1224,
+              6.28
+            ]
+          ],
+          "freezeMs": 97,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "stallMs": 33,
+            "stallAt": 295,
+            "gaps200": 0,
+            "steps": 765,
+            "frames": 773,
+            "seconds": 12.9,
+            "calib": 1.03,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:35:54.576Z",
+              "to": "2026-12-31T09:36:07.504Z",
+              "load": [
+                3.5,
+                3
+              ],
+              "jobs": [],
+              "othersSeconds": 7.5,
+              "othersCores": 0.6
+            }
+          },
+          "reason": null,
+          "after": 1
+        }
+      ],
+      "from": {
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:36:09.156Z",
         "machine": "darwin arm64"
       }
     }

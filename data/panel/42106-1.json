@@ -1090,62 +1090,121 @@
       "function": 5,
       "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 55,
-      "load": 4.4,
+      "freezeMs": 177,
+      "load": 2.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
+        "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 5,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 315,
+        "steps": 314,
         "frames": 315,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 4.6,
+        "calib": 0.99,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T23:25:55.323Z",
-          "to": "2026-12-29T23:26:00.596Z",
+          "from": "2026-12-31T09:15:14.190Z",
+          "to": "2026-12-31T09:15:19.458Z",
           "load": [
-            4.7,
-            4.6
+            2.5,
+            2.4
           ],
-          "jobs": [
-            "third worker: motor's ends on dff019b15",
-            "tests of the motor and the hand on the page"
-          ],
-          "othersSeconds": 17.2,
-          "othersCores": 3.3
+          "jobs": [],
+          "othersSeconds": 4.3,
+          "othersCores": 0.8
         }
       },
       "stall": {
-        "stallMs": 17,
-        "stallAt": 5,
+        "stallMs": 50,
+        "stallAt": 11,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T23:25:55.323Z",
-          "to": "2026-12-29T23:26:00.596Z",
+          "from": "2026-12-31T09:15:06.892Z",
+          "to": "2026-12-31T09:15:12.175Z",
           "load": [
-            4.7,
-            4.6
+            2.4,
+            2.3
           ],
-          "jobs": [
-            "third worker: motor's ends on dff019b15",
-            "tests of the motor and the hand on the page"
-          ],
-          "othersSeconds": 17.2,
-          "othersCores": 3.3
+          "jobs": [],
+          "othersSeconds": 3.1,
+          "othersCores": 0.6
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.5,
+          "controlMoved": 166.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 2136,
+                "moved": 179.4,
+                "shows": [
+                  [
+                    2136,
+                    179.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              2136,
+              7.83
+            ],
+            [
+              2138,
+              7.83
+            ]
+          ],
+          "freezeMs": 177,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 30,
+            "stallMs": 50,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:15:06.892Z",
+              "to": "2026-12-31T09:15:12.175Z",
+              "load": [
+                2.4,
+                2.3
+              ],
+              "jobs": [],
+              "othersSeconds": 3.1,
+              "othersCores": 0.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1170,15 +1229,158 @@
           "turned": [
             [
               2136,
-              7.89
+              7.86
             ],
             [
               2138,
-              7.89
+              7.86
             ]
           ],
-          "freezeMs": 50,
-          "load": 4.6,
+          "freezeMs": 55,
+          "load": 2.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-31T09:15:14.190Z",
+              "to": "2026-12-31T09:15:19.458Z",
+              "load": [
+                2.5,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 4.3,
+              "othersCores": 0.8
+            }
+          },
+          "reason": null
+        }
+      ],
+      "from": {
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:15:35.760Z",
+        "machine": "darwin arm64"
+      }
+    },
+    {
+      "function": 6,
+      "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
+      "verdict": "plays",
+      "freezeMs": 54,
+      "load": 2.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "stallMs": 17,
+        "stallAt": 5,
+        "gaps200": 0,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-31T09:15:21.483Z",
+          "to": "2026-12-31T09:15:26.782Z",
+          "load": [
+            2.4,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 1.8,
+          "othersCores": 0.3
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 5,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-31T09:15:21.483Z",
+          "to": "2026-12-31T09:15:26.782Z",
+          "load": [
+            2.4,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 1.8,
+          "othersCores": 0.3
+        }
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 161.9,
+          "moves": [
+            [
+              2190,
+              161.9
+            ],
+            [
+              2193,
+              161.9
+            ],
+            [
+              2189,
+              162
+            ],
+            [
+              2188,
+              162
+            ]
+          ],
+          "stays": [
+            [
+              2178,
+              0
+            ],
+            [
+              2222,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2196,
+              31.14
+            ]
+          ],
+          "eachFrame": [
+            [
+              2178,
+              0,
+              0
+            ],
+            [
+              2222,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -1187,342 +1389,116 @@
             "stallMs": 17,
             "stallAt": 5,
             "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.6,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T23:25:55.323Z",
-              "to": "2026-12-29T23:26:00.596Z",
+              "from": "2026-12-31T09:15:21.483Z",
+              "to": "2026-12-31T09:15:26.782Z",
               "load": [
-                4.7,
-                4.6
+                2.4,
+                2.4
               ],
-              "jobs": [
-                "third worker: motor's ends on dff019b15",
-                "tests of the motor and the hand on the page"
-              ],
-              "othersSeconds": 17.2,
-              "othersCores": 3.3
+              "jobs": [],
+              "othersSeconds": 1.8,
+              "othersCores": 0.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 157.2,
+          "moves": [
+            [
+              2190,
+              157.2
+            ],
+            [
+              2193,
+              157.2
+            ],
+            [
+              2189,
+              157.2
+            ],
+            [
+              2188,
+              157.2
+            ]
+          ],
+          "stays": [
+            [
+              2178,
+              0
+            ],
+            [
+              2222,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 2136,
-                "moved": 179.3,
-                "shows": [
-                  [
-                    2136,
-                    179.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
           "turned": [
             [
-              2136,
-              7.87
-            ],
-            [
-              2138,
-              7.87
+              2196,
+              31.23
             ]
           ],
-          "freezeMs": 55,
-          "load": 4.4,
+          "eachFrame": [
+            [
+              2178,
+              0,
+              0
+            ],
+            [
+              2222,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 4,
-            "gaps200": 0,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T23:26:02.607Z",
-              "to": "2026-12-29T23:26:07.875Z",
-              "load": [
-                4.6,
-                4.4
-              ],
-              "jobs": [
-                "third worker: motor's ends on dff019b15",
-                "tests of the motor and the hand on the page"
-              ],
-              "othersSeconds": 15.1,
-              "othersCores": 2.9
-            }
-          },
-          "reason": null
-        }
-      ],
-      "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T23:26:55.226Z",
-        "machine": "darwin arm64"
-      }
-    },
-    {
-      "function": 6,
-      "model": "omr/42106-1 Stunt Show Truck & Bike.mpd",
-      "verdict": "plays",
-      "freezeMs": 48,
-      "load": 4.5,
-      "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 9,
-        "stallMs": 17,
-        "stallAt": 8,
-        "gaps200": 0,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.2,
-        "calib": 1.01,
-        "load": 4.3,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-29T23:26:09.870Z",
-          "to": "2026-12-29T23:26:15.144Z",
-          "load": [
-            4.4,
-            4.3
-          ],
-          "jobs": [
-            "third worker: motor's ends on dff019b15",
-            "tests of the motor and the hand on the page"
-          ],
-          "othersSeconds": 16.1,
-          "othersCores": 3
-        }
-      },
-      "stall": {
-        "stallMs": 17,
-        "stallAt": 8,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-29T23:26:09.870Z",
-          "to": "2026-12-29T23:26:15.144Z",
-          "load": [
-            4.4,
-            4.3
-          ],
-          "jobs": [
-            "third worker: motor's ends on dff019b15",
-            "tests of the motor and the hand on the page"
-          ],
-          "othersSeconds": 16.1,
-          "othersCores": 3
-        }
-      },
-      "seconds": 15,
-      "runs": [
-        {
-          "controlMoved": 168.9,
-          "moves": [
-            [
-              2190,
-              168.9
-            ],
-            [
-              2193,
-              168.9
-            ],
-            [
-              2189,
-              163.6
-            ],
-            [
-              2188,
-              163.6
-            ]
-          ],
-          "stays": [
-            [
-              2178,
-              0
-            ],
-            [
-              2222,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              2196,
-              31.01
-            ]
-          ],
-          "eachFrame": [
-            [
-              2178,
-              0,
-              0
-            ],
-            [
-              2222,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 47,
-          "load": 4.3,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 9,
-            "stallMs": 17,
-            "stallAt": 8,
-            "gaps200": 0,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1.01,
-            "load": 4.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T23:26:09.870Z",
-              "to": "2026-12-29T23:26:15.144Z",
-              "load": [
-                4.4,
-                4.3
-              ],
-              "jobs": [
-                "third worker: motor's ends on dff019b15",
-                "tests of the motor and the hand on the page"
-              ],
-              "othersSeconds": 16.1,
-              "othersCores": 3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 161.6,
-          "moves": [
-            [
-              2190,
-              161.6
-            ],
-            [
-              2193,
-              161.6
-            ],
-            [
-              2189,
-              161.6
-            ],
-            [
-              2188,
-              161.6
-            ]
-          ],
-          "stays": [
-            [
-              2178,
-              0
-            ],
-            [
-              2222,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              2196,
-              31.15
-            ]
-          ],
-          "eachFrame": [
-            [
-              2178,
-              0,
-              0
-            ],
-            [
-              2222,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 48,
-          "load": 4.5,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 5,
-            "stallMs": 17,
             "stallAt": 3,
             "gaps200": 0,
-            "steps": 316,
-            "frames": 316,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 4.2,
+            "calib": 0.99,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T23:26:17.141Z",
-              "to": "2026-12-29T23:26:22.427Z",
+              "from": "2026-12-31T09:15:28.800Z",
+              "to": "2026-12-31T09:15:34.109Z",
               "load": [
-                4.3,
-                4.2
+                2.3,
+                2.8
               ],
-              "jobs": [
-                "third worker: motor's ends on dff019b15",
-                "tests of the motor and the hand on the page"
-              ],
-              "othersSeconds": 18.2,
-              "othersCores": 3.4
+              "jobs": [],
+              "othersSeconds": 2.1,
+              "othersCores": 0.4
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T23:26:55.226Z",
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:15:35.760Z",
         "machine": "darwin arm64"
       }
     },

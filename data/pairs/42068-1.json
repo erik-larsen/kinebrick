@@ -1,7 +1,7 @@
 {
   "set": "42068-1",
-  "commit": "8dd6aff5d",
-  "date": "2026-12-31T06:31:39.328Z",
+  "commit": "d48ec079d",
+  "date": "2026-12-31T12:23:07.591Z",
   "models": [
     {
       "model": "42068-1 Airport Rescue Vehicle",
@@ -15,7 +15,45 @@
         8
       ],
       "pairs": 18,
-      "fails": []
+      "fails": [],
+      "blocked": [
+        {
+          "from": 3,
+          "to": 4,
+          "controls": [
+            {
+              "control": "p987 32270",
+              "went": 2.7,
+              "alone": 40,
+              "stops": [
+                {
+                  "met": [
+                    "p473 42003",
+                    "p1061 59900"
+                  ],
+                  "of": [
+                    "p425",
+                    "p1001"
+                  ],
+                  "why": "left"
+                },
+                {
+                  "met": [
+                    "p985 15462",
+                    "p1061 59900"
+                  ],
+                  "of": [
+                    "p985",
+                    "p1001"
+                  ],
+                  "why": "unseen"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "once": []
     }
   ]
 }

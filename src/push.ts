@@ -274,7 +274,7 @@ export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Goin
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   // (A push that goes on arriving at its end keeps the way of the step that was refused.)
   if (!closing?.at) goOnJoint(kin, body, now(), going, aim);
-  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed, hint, closing);
+  const pushed = pushPastCrossing(kin, body, grab, going, step, allowed, aim, hint, closing);
   if (pushed.how !== 'stuck' || pushed.went > 0) return pushed;
   const joint = aim ?? kin.parentLink(body)?.joint;
   if (joint === undefined || !going.motion || kin.mech.joints[joint].kind !== 'revolute') return pushed;
@@ -292,6 +292,38 @@ export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Goin
   if (Math.abs(turned) < 1e-6) return { how: refused ? 'blocked' : 'stuck', went: 0 };
   return { how: refused ? 'blocked' : 'moved', went: Math.max(1e-3, now().distanceTo(from)) };
 }
+
+// A push's step (see pushAsFarAs) that stays on its way where two cross. The 42111's rear axle, on two shock absorbers, can go
+// two ways to first order where it stands as built. A step that ended within a thousandth of a radian of there came out on
+// the other, or between the two: from there the push found no way on or back, or went along that way to its end and was
+// stuck on the way home, and said that it was jammed; at 15 turns a minute within seconds. Told by the joint's motion at the
+// step's end, which the next step asks for in any case: where that is another than the one it went by, the step is taken
+// half as long again, past the crossing. Where that ends on another motion too, the way itself has changed, and the step
+// stays as it was. No stop is jumped by it: the shorter step's end may stand, so the longer one goes on by half a step from a
+// place that was tested, and is tested at its own end; refused there, it closes on the stop as any step does (see
+// pushAsFarAs), and the push ends at it.
+function pushPastCrossing(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number, hint?: number, closing?: Arrival) {
+  // (A push that arrives at its end over several frames is on its way still, see Arrival. The longer step is taken in one.)
+  if (closing?.at) return pushAsFarAs(kin, body, grab, going.dir, step, allowed, hint, closing);
+  const by = going.motion;
+  const [before, dir] = [kin.snapshot(), going.dir.clone()];
+  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed, hint, closing);
+  const same = () => {
+    const next = onJoint(kin, body, grab.clone().applyMatrix4(kin.poses[body]), aim);
+    if (!next || !by || by.length !== next.motion.length) return true;
+    return Math.abs(dot(next.motion, by)) >= SAME_WAY * Math.hypot(...next.motion) * Math.hypot(...by) || Math.abs(next.way.dot(going.dir)) >= SAME_WAY;
+  };
+  if (!by || pushed.how !== 'moved' || closing?.at || same()) return pushed;
+  const [there, turned] = [kin.snapshot(), going.dir.clone()];
+  kin.restore(before);
+  going.dir.copy(dir);
+  const longer = pushAsFarAs(kin, body, grab, going.dir, 1.5 * step, allowed, hint);
+  if (longer.went > 0 && same()) return longer;
+  kin.restore(there);
+  going.dir.copy(turned);
+  return pushed;
+}
+const SAME_WAY = 0.98; // the cosine between two motions, or two ways of the point, from which they count as one
 
 // How far from a part's middle a card row's push may grab it instead (LDU), as the check's GRAB.
 export const PUSH_GRAB = 10;
