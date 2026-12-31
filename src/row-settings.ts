@@ -59,6 +59,14 @@ export function ownStep(by: number, before: StepDone | undefined, standsAt: numb
   return before?.own && Math.abs(standsAt - to) < near ? null : to;
 }
 
+// An air row works its valve's lever, `control`: Play on another row turns it back as it does a first step on a valve,
+// and what the row moved stays where it is. Left over, the lever goes on feeding its cylinder, as a set's does: the
+// 8862's dipper arm went on to its end beside the boom, or the bucket, that the next row played.
+// Only a lever that Play worked: one that a user pushed over by hand is noted nowhere and stays over, as on the set.
+export function noteLever(steps: StepDone[], control: number) {
+  if (!steps.some((step) => step.control === control)) steps.push({ control, slide: false });
+}
+
 // What the card has set since the model was last as loaded: the row that set it, whether that row
 // lifted the model, the parts it froze, and the first steps done. `pins`: the friction pins rows freed
 // that can still turn, each with the row it was freed for last; never one freed by hand (Shift, or

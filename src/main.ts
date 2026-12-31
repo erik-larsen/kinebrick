@@ -70,7 +70,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { furthest, goAlone, screwWay } from './glide.ts';
-import { driveOf, leaveSteps, ownStep, RowWait, toPutBack, type StepDone } from './row-settings.ts';
+import { driveOf, leaveSteps, noteLever, ownStep, RowWait, type StepDone, toPutBack } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { hungOn, waysAsBuilt } from './way-as-built.ts';
@@ -2814,7 +2814,9 @@ async function start() {
           if (row.controls) return playInTurn(row, row.controls, together.length > 1 ? together : [], tell, next);
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
-          return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
+          if (!valve) return 'No valve found that this control works';
+          noteLever(cardSet.steps, row.control);
+          return interaction.startAir(row.control, valve);
         };
         const later = (promise: Promise<unknown>, text: string) => {
           promise.then((ready) => {
