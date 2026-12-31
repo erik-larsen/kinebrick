@@ -34,8 +34,8 @@ export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate
 // then turned the same control on (see toPutBack); `tell`: writes that row's note; `stood`: where the step left
 // it, while its row is the one played; `on`: how far the row's motor has turned it on from there (see leaveSteps).
 // `worked` and `held`: the controls its row works and the parts it holds meanwhile (see controlHomeSteps in
-// first-steps.ts).
-export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean; tell?: (text: string, progress?: boolean) => void; stood?: number; on?: number; worked?: number[]; held?: number[] };
+// first-steps.ts). `lever`: no first step, but the valve's lever that an air row worked (see noteLever).
+export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean; tell?: (text: string, progress?: boolean) => void; stood?: number; on?: number; worked?: number[]; held?: number[]; lever?: true };
 
 // Another row is played: how far the row before turned its own control on, past where its first step had left it, is
 // kept with the step. That worked something else than the step had: the 42068's knob p309 raises the boom by 6 radians,
@@ -64,7 +64,7 @@ export function ownStep(by: number, before: StepDone | undefined, standsAt: numb
 // 8862's dipper arm went on to its end beside the boom, or the bucket, that the next row played.
 // Only a lever that Play worked: one that a user pushed over by hand is noted nowhere and stays over, as on the set.
 export function noteLever(steps: StepDone[], control: number) {
-  if (!steps.some((step) => step.control === control)) steps.push({ control, slide: false });
+  if (!steps.some((step) => step.control === control)) steps.push({ control, slide: false, lever: true });
 }
 
 // What the card has set since the model was last as loaded: the row that set it, whether that row
