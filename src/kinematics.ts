@@ -851,7 +851,7 @@ export class Drag {
   // All that gave way in the drag, held again since or not, for the next drag of the same control (see Kinematics.lastFreeChoice).
   everGaveWay = new Map<number, { way: number; at: number }>();
   startedAt: number | null = null; // where the control stood as the drag began
-  staysLetGo = new Set<number>(); // what gave way there: not held again (see noteGivenWay)
+  staysLetGo = new Set<number>(); // what gave way there, or would be in the way back: not held again (see noteGivenWay)
   heldBefore = new Set<number>(); // what the drag before, of the same control, had held as it ended
   takenFrom: number | null = null; // where the control stood at the start of what was last taken again (see takeAgainOnce)
   later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
@@ -7842,17 +7842,42 @@ export class Kinematics {
       // One from the drag before only where this one could have chosen it: from where it began, the control may drive it.
       const last = gaveWay.get(j)!.last;
       gaveWay.delete(j);
-      if (!last || this.drag.candidates.includes(j)) heldJoints.add(j);
+      if (last && !this.drag.candidates.includes(j)) continue;
+      if (this.turnsAsWellHolding(joint, j)) heldJoints.add(j);
+      else this.drag.staysLetGo.add(j);
     }
     if (due.length) {
       this.lastSearch = null;
       this.aheadKept = null;
       this.deadPoint = null;
       this.syncHeldColumns();
-      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${due.length} held again at ${this.jointAngles[joint].toFixed(4)}: ${due.join(' ')}`);
+      if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: held again at ${this.jointAngles[joint].toFixed(4)}: ${due.filter((j) => heldJoints.has(j)).join(' ') || 'none'} of ${due.join(' ')}`);
     }
     const ahead = Math.min(...back.filter(([j]) => gaveWay.has(j)).map(([, { at }]) => to(at)));
     return ahead < Math.abs(angle) - 1e-9 ? way * ahead : null;
+  }
+
+  // Whether the control turns as well with joint `j` held too: by an exact motion, or, where there is none without it
+  // either, by one on play that opens the loops no further (as jointMotionNearOrigin asks of a friction pin). A pin can have
+  // been held for a motion on play in the last step before an end only, and give way there: the 8466's door, all the way out
+  // without the link p275 held, went back with it, opened its loops by 1.08 LDU and turned round half way home.
+  private turnsAsWellHolding(joint: number, j: number): boolean {
+    const { drag } = this;
+    const held = drag.heldJoints;
+    const kept = [this.scrubNeeded, this.leastScrub, this.slipRows, this.gripped, this.stepByTiers, this.played, this.playOpened, drag.gripsOnPlay] as const;
+    drag.gripsOnPlay = true; // no pin is to be held by the asking
+    const ask = (besides: number[]) => {
+      drag.heldJoints = new Set([...held, ...besides]);
+      this.syncHeldColumns();
+      const motion = this.jointMotionWhole(joint, true);
+      return motion && this.scrubNeeded === null ? { opens: this.played ? this.playOpened : 0 } : null;
+    };
+    const [without, holding] = [ask([]), ask([j])];
+    drag.heldJoints = held;
+    this.syncHeldColumns();
+    [this.scrubNeeded, this.leastScrub, this.slipRows, this.gripped, this.stepByTiers, this.played, this.playOpened, drag.gripsOnPlay] = kept;
+    if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: ${j} held again at ${this.jointAngles[joint].toFixed(4)}? opens ${holding?.opens ?? 'no motion'}, without it ${without?.opens ?? 'no motion'}`);
+    return !without || (holding !== null && holding.opens <= without.opens * QUIET_OPENS + (without.opens ? QUIET_LEAST : 0));
   }
 
   // What gave way in the last drag of the same control, as this one begins to turn `way` (see lastFreeChoice).

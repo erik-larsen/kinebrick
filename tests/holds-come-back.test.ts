@@ -5,6 +5,7 @@ import { loadModel } from '../scripts/load-model.ts';
 // The joints a drag holds still, as friction does, give way where the motion comes to need them, and hold again as it comes
 // back to there (Kinematics.holdAgainOnWayBack).
 const BUGGY = 'omr/42124-1 Off-Road Buggy.mpd';
+const OFF_ROADER = 'omr/8466-1 4 X 4 Off-Roader.mpd';
 const UNIMOG = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
 
 // The 42124's motor, steering to and fro within one drag: at one end two joints of the front suspension give way, and let go
@@ -42,4 +43,25 @@ it.skipIf(!existsSync(UNIMOG))('what gives way as a drag starts stays let go (th
   kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
   for (const way of [1, -1, -1, 1]) for (let i = 0; i < 10; i++) expect(kin.turnJoint(joint, way * 0.1, () => kin.atLimit() === null)).toBeCloseTo(way * 0.1, 6);
   expect(kin.retakes).toBe(1);
+}, 120_000);
+
+// The 8466's door, played on the page in frames of 17 ms: its link p275 is held for a motion on play in the last step out only, and
+// gives way there. Held again for the way back, it had the loops open by 1.08 LDU and the door turn round half way home. Without the
+// page's contacts the door stops just before that step, so here p275 is noted to have given way at its end.
+it.skipIf(!existsSync(OFF_ROADER))('a pin that would be in the way back stays let go (the 8466)', async () => {
+  const { mech, kin } = await loadModel(OFF_ROADER, true);
+  const body = mech.bodyOf[134];
+  const { joint } = kin.parentLink(body)!;
+  const turn = (angle: number) => kin.turnJoint(joint, angle, () => kin.atLimit() === null);
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  while (kin.jointAngles[joint] > -1.72) expect(turn(-0.0267)).toBeCloseTo(-0.0267, 6);
+  const { drag } = kin as any;
+  drag.gaveWay.set(kin.parentLink(mech.bodyOf[275])!.joint, { way: -1, at: kin.jointAngles[joint] });
+  let most = 0;
+  while (kin.jointAngles[joint] < -0.03) {
+    expect(turn(0.0267)).toBeCloseTo(0.0267, 6);
+    most = Math.max(most, kin.loopOpening().most);
+  }
+  expect(drag.gaveWay.size).toBe(0);
+  expect(most).toBeLessThan(0.05);
 }, 120_000);
