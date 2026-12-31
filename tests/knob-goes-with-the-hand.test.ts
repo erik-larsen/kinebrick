@@ -75,10 +75,13 @@ async function drag(part: number, slant: number, way: number) {
     allowScrub: () => null, scrubLimit: 0, blockedBy: () => null, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
   };
-  setUpInteraction(s);
+  const hand = setUpInteraction(s);
+  const draw = () => {
+    for (const f of frames.splice(0)) f(performance.now());
+  };
   const send = (type: string, [x, y]: number[]) => {
     for (const f of listeners.get(type) ?? []) f({ clientX: x, clientY: y, pointerId: 1, button: 0, stopImmediatePropagation: nothing, preventDefault: nothing });
-    for (const f of frames.splice(0)) f(performance.now());
+    draw();
   };
 
   // The way the point held goes on the screen: worked out here from the joint's own angle, and not from what the hand asks.
@@ -91,6 +94,8 @@ async function drag(part: number, slant: number, way: number) {
   const goes = [(there[0] - start[0]) / far, (there[1] - start[1]) / far];
   send('pointerdown', start);
   for (let i = 1; i <= 5; i++) send('pointermove', [start[0] + 2 * i * goes[0], start[1] + 2 * i * goes[1]]);
+  // A frame turns the part for so many milliseconds, so how many frames it takes to catch up with the hand depends on the machine.
+  for (let i = 0; i < 100 && hand.dragBusy(); i++) draw();
   const end = pointNow();
   const turned = kin.jointAngles[joint] - state.jointAngles[joint];
   send('pointerup', start);
@@ -102,6 +107,6 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a part that tu
   it.each(cases)('p%i, seen %f radian off its plane, pulled so that its joint turns by %i', async (part, slant, way) => {
     const { along, turned } = await drag(part, slant, way);
     expect(turned).toBeGreaterThan(0.01);
-    expect(along).toBeGreaterThan(5); // of the hand's 10 pixels
+    expect(along).toBeGreaterThan(8); // of the hand's 10 pixels
   });
 });
