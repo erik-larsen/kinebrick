@@ -70,6 +70,7 @@ describe('the pins Play frees for a control that goes on play', () => {
 it('Play looks for the pins of a control that does not go as read, on a spring row only where it does not go on play either', () => {
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
   const record = read('data/sets/42111-1.json');
+  record.generated.functions = record.generated.functions.map((f: any) => (f.hold && f.found ? f.found : f)); // one held since is taken as the check found it
   record.generated.functions[6].result = 'works';
   const viewer = { functions: [6, 7].map((n) => ({ function: n, verdict: 'shown' })) };
   const rows = [...panelsOf('42111-1', record, viewer as any, [], read('data/mechanisms.json').kinds, 'all').values()].flatMap((p) => p.rows);
