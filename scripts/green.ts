@@ -62,10 +62,12 @@ export type Swept = { functions: { function: number; msOneCall?: number; msPerSt
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is from its plays from Reset after the first (scripts/drags/row-figure.ts; the better of two up to join 765);
 // in records from gate 762 on.
-// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on.
+// `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on. `opened`: that play
+// was made in the model opened afresh for it (KB_PANEL_OPENED in panel.ts), and `waited` how long it stood still, page live.
+export type FirstPlay = Frames & { waited?: number[]; opened?: { commit: string; date: string } };
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: Frames; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: FirstPlay; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };

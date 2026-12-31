@@ -245,7 +245,7 @@ export function framesSection(now: Records, then: Records): string[] {
   // The rows under BAR in their first play, with how long that play waited for a reading; and how many rows have no
   // measured one (FIRST_PLAY_COUNTS in green.ts).
   const playing = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays')).map((f: any) => ({ set, f })));
-  const waited = (f: any) => (f.waits ?? []).filter((w: any) => w.play === 'first').flatMap((w: any) => w.s).join(' and ');
+  const waited = (f: any) => f.firstPlay?.opened ? (f.firstPlay.waited ?? []).join(' and ') : (f.waits ?? []).filter((w: any) => w.play === 'first').flatMap((w: any) => w.s).join(' and ');
   const firsts = playing.filter(({ f }) => f.firstPlay?.worst < BAR).map(({ set, f }) => `${set} fn ${f.function}: ${f.firstPlay.worst}, longest frame ${f.firstPlay.longestMs} ms; ${waited(f) ? `waited ${waited(f)} s` : 'no wait'}; its figure ${f.fps?.worst ?? 'none'}${noProof(f.firstPlay) ? `; at load ${f.firstPlay.load}, no proof` : ''}`);
   const unmeasured = playing.filter(({ f }) => !f.firstPlay || noProof(f.firstPlay));
   // And the rows with plays on both sides of it (row-figure.ts).
