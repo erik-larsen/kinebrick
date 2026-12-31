@@ -94,11 +94,13 @@ import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
 import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type FrameWindow, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
 import { whichTells } from '../../src/givesWay.ts';
+import { EDGE_ON } from '../../src/turn.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { alsoOnFloor, floorRow } from '../on-floor.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
+import { type Follows, handSaid, watchHand } from './hand-way.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -1187,7 +1189,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     };
     // `notMade`: the way could not be made, and what lay over the control then; `cut`: the same of a stroke after its
     // first. Neither is a short way. `home`: the pulls back (see pull-home.ts).
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; movesLimited?: number; wayOff?: number | null; notMade?: string; cut?: string; sameWay?: true; home?: PullsHome }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; movesLimited?: number; wayOff?: number | null; follows?: Follows; turned?: number | null; notMade?: string; cut?: string; sameWay?: true; home?: PullsHome }[] = [];
     const roundWent: number[] = []; // how far each way round turned it, by its joint
     let pulling = 0; // seconds
     const stopsB: string[] = [];
@@ -1267,6 +1269,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       };
       const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
+      const knob = ways.some((w) => w.kind === 'round'); // the page turns it like a knob (see handWays)
       // Every way begins from where B began (decision 493), as part A restores before each
       // function: a way tests what a hand can do from the built pose, and its verdict doesn't
       // depend on the order of the ways, which a joint's sense sets and which renumbered bodies
@@ -1308,16 +1311,21 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         let strokes = 0;
         let [dx, dy] = [0, 0];
         let wayOff: number | null | undefined; // the first stroke's
+        let follows: Follows | undefined; // the first stroke's: whether the control goes with the hand (see hand-way.ts)
+        let turned: number | null = null; // and how far it turned the control's joint, with its sign
         let cut: string | null = null;
         v.movesLimited = 0;
         for (;;) {
           const strokeFrom = await v.where([control]);
+          if (!strokes) await watchHand(v, knob, EDGE_ON);
           const stroked = await handStroke(v, control, w);
+          if (!strokes) follows = await handSaid(v);
           [dx, dy] = [stroked.dx, stroked.dy];
           if (!strokes++) wayOff = stroked.off;
           await measureStroke((at) => measure(before, at));
           const [stroke] = await v.moved([control], strokeFrom, -1, 'release');
           const went = await turnedSince(start);
+          if (strokes === 1 && went !== null) turned = Math.round(went * 1000) / 1000;
           const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(went!) < limit;
           if (!keepTurning) break;
@@ -1326,7 +1334,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             break;
           }
         }
-        drags.push({ kind: w.kind, amount, ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(cut ? { cut } : {}) });
+        drags.push({ kind: w.kind, amount, ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(follows ? { follows, turned } : {}), ...(cut ? { cut } : {}) });
         // Both ways round turned it the same way: they test one way only. Only a mark, which nothing reads.
         if (w.kind === 'round') roundWent.push((await turnedSince(start)) ?? 0);
         if (w.kind === 'round' && roundWent.length === 2 && Math.min(...roundWent.map(Math.abs)) >= 0.01 && roundWent[0] * roundWent[1] > 0) drags[drags.length - 1].sameWay = true;
@@ -1337,7 +1345,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // Whether a hand brings it back (see pull-home.ts), after all that is measured of the way out.
         const tPull = Date.now();
         stopsB.push(...(await v.stops()));
-        const { home, changed } = await pullHome(v, control, from, w.kind === 'round' ? { round: w.amount } : { dx, dy }, HAND_PUSH, stood);
+        const { home, changed } = await pullHome(v, control, from, w.kind === 'round' ? { round: w.amount } : { dx, dy }, HAND_PUSH, stood, knob);
         drags[drags.length - 1].home = home;
         if (stayed(home.pulls)) againAt.push(drags.length - 1);
         if (changed && w !== ways[ways.length - 1]) {
@@ -1379,13 +1387,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       const drag = drags[at];
       const { v, turns } = await handPage(ref);
       await pressPins(v, control);
-      const way = turns < 0 ? undefined : (await handWays(v, control))[at];
+      const ways = turns < 0 ? [] : await handWays(v, control);
+      const way = ways[at];
       drag.home!.again = null;
       if (way && (await v.aim(control))) {
         const from = await began(v, control);
         let went = await handStroke(v, control, way);
         for (let i = 1; i < (drag.strokes ?? 1) && (await v.aim(control)); i++) went = await handStroke(v, control, way);
-        drag.home!.again = (await pullHome(v, control, from, way.kind === 'round' ? { round: way.amount } : went, HAND_PUSH, [])).home;
+        drag.home!.again = (await pullHome(v, control, from, way.kind === 'round' ? { round: way.amount } : went, HAND_PUSH, [], ways.some((w) => w.kind === 'round'))).home;
       }
       await v.close();
     }
