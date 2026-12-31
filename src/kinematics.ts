@@ -8376,6 +8376,7 @@ export class Kinematics {
         const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
         let was = rel();
         let tookAgain = 0; // how far the drag was taken again from where it began
+        let stopsFree = false; // whether it stopped there so too
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
         this.drag.gripsOnPlay = true;
@@ -8403,13 +8404,17 @@ export class Kinematics {
           was = rel();
           went = this.wayAgain(joint, far, undefined, maxStep);
           now = rel();
+          // Stopped there with nothing held at all: no part held is what stops it, and the way is not taken again with
+          // some of them let go. (The 8245's front wheel, whose tyre meets the frame: each way again takes 0.3 seconds.)
+          stopsFree = Math.abs(went - far) < 1e-9 && Math.abs(this.turnJointGuarded(joint, step, asked, maxStep)) < 1e-12;
           this.restoreStepState(state);
           this.drag.gripsOnPlay = grips;
           this.lastSearch = null;
           refused = false;
         }
-        if (Math.abs(went) < 1e-12) {
-          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no step without the holds`);
+        if (Math.abs(went) < 1e-12 || stopsFree) {
+          if (stopsFree) this.drag.noneFreer.set(Math.sign(tookAgain), Math.abs(tookAgain));
+          if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: ${stopsFree ? 'stopped with nothing held too' : 'no step without the holds'}`);
           holdAgain();
           break;
         }
