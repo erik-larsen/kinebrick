@@ -19,7 +19,7 @@ import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
-import { BAR, type Blocked, blockedBy, failedOnce, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, failedOnce, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -557,8 +557,8 @@ const stoppedBy = ({ control, went, alone, stops }: Blocked) =>
 // row now left so (see blockedBy in green.ts).
 export function blockedSection(now: Records, then: Records): string[] {
   const pairs = (r: Records) => new Map([...r.pairs].flatMap(([set, record]) => (record as Pairs).models.flatMap((m) => (m.blocked ?? []).map((b): [string, string] => {
-    const same = JSON.stringify([m.model, b.from, b.to, blockedBy(b.controls)]);
-    return [same, `${set}: function ${b.to} after function ${b.from}: ${b.controls.map(stoppedBy).join('; ')}`];
+    const same = JSON.stringify([m.model, b.from, b.to, b.back, blockedBy(b.controls)]);
+    return [same, `${set}: ${pairWords(b)}: ${b.controls.map(stoppedBy).join('; ')}`];
   }))));
   const [is, was] = [pairs(now), pairs(then)];
   const only = (a: typeof is, keep: (key: string) => boolean) => [...a].filter(([key]) => keep(key)).map(([, line]) => line);
