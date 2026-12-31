@@ -17,6 +17,8 @@ describe("which switches between two rows the pairs' run plays", () => {
 
   it('goes twice from a steering that a motor works: from its first end, and from its other after some rounds', () => {
     const rows = [{ n: 1 }, { n: 2 }, { n: 3 }] as PanelRow[];
+    const tracks = { n: 1, controls: [{ part: 13, endless: true, open: [true, true] }] } as PanelRow;
+    expect(pairsOf([tracks, rows[1]], new Set([1]), new Set([1]))).toEqual([[0, 1, false]]); // no end to turn back at
     // Function 1 steers by a motor, 2 is a motor's that does not steer, 3 steers by hand.
     expect(pairsOf(rows, new Set([1, 3]), new Set([1, 2])).map(([from, to, back]) => `${rows[from].n}${back ? 'b' : ''}-${rows[to].n}`)).toEqual(['1-2', '1b-2', '1-3', '1b-3', '3-1', '3-2']);
   });
