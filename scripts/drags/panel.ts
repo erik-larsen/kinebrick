@@ -182,7 +182,9 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `rounds`: a pushed row's rounds (see push-rounds.ts): where each control turned back, in radians, against how far
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
-type RunResult = { rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+// (`reached`: for a row whose control is pushed, how far its push went for each LDU it was asked to go, 1 for the full
+// speed, over the frames that no end cut short: what the push's budget leaves of its speed, see PUSH_FRAME_BUDGET.)
+type RunResult = { rounds?: Rounds; reached?: number; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 
@@ -281,6 +283,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : Math.max(RPM, row.rpm ?? 0)})`));
   let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
+  const pushAccount = () => timed(v.page.evaluate(`window.kinebrick.interaction.pushAccount?.() ?? null`)) as Promise<{ asked: number; went: number } | null>;
+  await pushAccount();
   await v.framesOpen(true);
   // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
   const byFrame = (row.controls ?? []).flatMap((c) => [[c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1] as [number, number], ...c.shows]);
@@ -355,6 +359,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     c.moved = Math.max(c.moved, c.own ? own : Math.max(...c.showed));
   }
   const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
+  const account = await pushAccount();
+  const reached = account && account.asked > 0 ? Math.round((1000 * account.went) / account.asked) / 1000 : undefined;
   const rounds = pushed.length ? await playRounds(v, i, row.control, pushed, started) : null;
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -401,6 +407,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     freezeMs: freeze,
     load: Math.round(loadavg()[0] * 10) / 10,
     fps,
+    ...(reached === undefined ? {} : { reached }),
   };
   return { ...r, reason: reasonOf(r) };
 }

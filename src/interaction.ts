@@ -718,6 +718,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // slide, a spring's or not, so no spring is held still for it (see ownSlide). `goes`: the way its joint
   // last went; `ends`: where that stood as it last ran into something, by that way, the first place asked as it comes there again (see pushAsFarAs).
   let motorPush: { grabStart: Vector3; dir: Vector3; motion?: number[]; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number; turnEach?: number; goes?: number; ends?: Map<number, number> } | null = null;
+  // How far a push was asked to go (LDU) and how far it went, in the frames that no end cut short, since last read (see
+  // pushAccount): what the budget of its frames leaves of its speed.
+  let pushed = { asked: 0, went: 0 };
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2767,6 +2770,7 @@ export function setUpInteraction(s: InteractionSetup) {
         if (legDone) break;
       }
     }
+    if (!stuck && !legDone) pushed = { asked: pushed.asked + distance, went: pushed.went + moved };
     // With no round to say so: one that has moved, or met something, is not grabbed elsewhere (see grabAgain).
     if (!motorRound && (moved > 0 || ranInto)) push.row = false;
     let done: (() => void) | null = null;
@@ -3391,6 +3395,12 @@ export function setUpInteraction(s: InteractionSetup) {
       motorHeldIn = null;
     },
     motorRunning: () => motorPart >= 0,
+    // How far pushes were asked to go and went since this was last asked (see `pushed`).
+    pushAccount: () => {
+      const was = pushed;
+      pushed = { asked: 0, went: 0 };
+      return was;
+    },
     // Why the part kept moving stopped by itself, else null (see endMotor).
     motorEnded: () => motorEnded,
     turnCentre, // (clientX, clientY): see turnCentre
