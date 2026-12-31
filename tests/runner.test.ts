@@ -786,6 +786,19 @@ describe("what this machine plays after the runners", () => {
     expect(of('play')).toEqual([]);
   });
 
+  it('compares only the frames that both records measured', () => {
+    const stored = records({ '1-1': [row(1), row(2), row(3)] });
+    const before = records({ '1-1': [row(1), { ...row(2), afterAnother: { worst: 50 } }, row(3)] });
+    // Row 1 has a figure after another row for the first time; row 2 fell there; row 3 has a new one and fell in the other.
+    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 16 } }, { ...row(2), afterAnother: { worst: 30 } }, { ...row(3, 'plays', 35), afterAnother: { worst: 10 } }] });
+    const o = { stage: 'play', sets: ['1-1'], stored, nothing: [], first: [], audit: 0 };
+    const c = compareRecords({ ...o, found: [{ machine: 'm', records: there, before }], random: () => 0.99 });
+    expect(c.then.map((h) => [h.row, h.why])).toEqual([
+      ['function 2', 'its frames on m fell from 50 to 30'],
+      ['function 3', 'its frames on m fell from 60 to 35'],
+    ]);
+  });
+
   it('goes on with what differs, what lost a third of its frames, what is missing, and an audit', () => {
     const stored = records({ '1-1': [row(1), row(2, 'does not play'), row(3), row(4)], '2-1': [row(1)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)) });
     const there = records({ '1-1': [row(1), row(2), row(3, 'plays', 40), row(4, 'plays', 41)], '3-1': Array.from({ length: 20 }, (_, i) => row(i + 1)), '4-1': [row(1)] });

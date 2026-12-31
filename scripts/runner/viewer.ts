@@ -267,11 +267,14 @@ export interface Here {
   there?: string; // the verdict a runner gave the row
 }
 
-// The worst second of each row's frames, and of the roll's.
-function framesOf(record: ViewerRecord): Map<string, number> {
+// The worst second of each row's frames, and of the roll's. A row may have two figures, played first and played after
+// another row. `beside`: only those that this other record has too, for a comparison of the two. (At gate 764 the 8289's
+// five rows had a figure after another row for the first time, a lower one, and counted as fallen; none was.)
+function framesOf(record: ViewerRecord, beside?: ViewerRecord): Map<string, number> {
   const frames = new Map<string, number>();
   for (const f of record.functions ?? []) {
-    const worst = [f.fps?.worst, f.afterAnother?.worst].filter((w) => w !== undefined);
+    const other = beside?.functions?.find((g) => g.function === f.function);
+    const worst = (['fps', 'afterAnother'] as const).filter((k) => !beside || other?.[k]?.worst !== undefined).map((k) => f[k]?.worst).filter((w) => w !== undefined);
     if (worst.length) frames.set(`function ${f.function}`, Math.min(...worst));
   }
   if (record.roll?.worst !== undefined) frames.set('roll', record.roll.worst);
@@ -349,10 +352,12 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
       for (const what of new Set([...then.keys(), ...now.keys()])) result.once.push({ set, what, stored: then.get(what) ?? told(verdictsOf(stage, was).get(what), tells ? 'passes' : 'passes, or failed once: it could not tell'), there: now.get(what) ?? told(verdictsOf(stage, record).get(what), 'passes'), machine });
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
       if (untold.length) add({ set, row: null, why: 'a pair is blocked, and the stored record could not tell' });
-      const earlier = framesOf(before.get(set) ?? {});
+      const base = before.get(set) ?? {};
+      const [earlier, later] = [framesOf(base, record), framesOf(record, base)];
       const storedFrames = framesOf(was);
-      for (const [row, worst] of byRow ? framesOf(record) : []) {
+      for (const [row, lowest] of byRow ? framesOf(record) : []) {
         const once = earlier.get(row);
+        const worst = later.get(row) ?? lowest;
         if (o.slow === 'moved' && (storedFrames.get(row) ?? UNDER) < UNDER) {
           if (once === undefined) add({ set, row, why: 'stored slow, and the runner has no frames of its own to compare with' });
           else if (Math.abs(worst - once) >= once * MOVED && worst !== once) add({ set, row, why: `stored slow, and its frames on ${machine} moved from ${once} to ${worst}` });
