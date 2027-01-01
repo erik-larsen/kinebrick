@@ -102,7 +102,7 @@ import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
 import { applyJoins, type Joins, joinSetOf } from './joins.ts';
-import { type Kind, noteThrown, type PageError, PageErrors, type UnderWay } from './page-errors.ts';
+import { type Kind, noteThrown, type PageError, PageErrors, throwOn, type UnderWay } from './page-errors.ts';
 // Each set's joins made by hand (src/joins.ts), by file name.
 const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
@@ -478,17 +478,20 @@ renderer.setAnimationLoop(() => {
     showFps(Math.round((fpsNow.frames * 1000) / fpsNow.ms), Math.round((fpsFrames.length * 1000) / fpsFramesMs), Math.round((slowest.length * 1000) / slowestMs));
     fpsNow = { frames: 0, ms: 0 };
   }
-  try {
-    onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
-  } finally {
-    // Drawn also where that threw: the picture stood still for as long as it did.
+  const draw = () => {
     lastFrame = now;
     controls.update();
     scene.updateMatrixWorld();
     beforeDraw();
     outlines.render();
     badgeRenderer.render(scene, camera);
+  };
+  try {
+    onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
+  } catch (err) {
+    throwOn(err, draw); // drawn all the same: the picture stood still for as long as it threw
   }
+  draw();
 });
 
 // ---------------------------------------------------------------------------
@@ -2407,15 +2410,12 @@ async function start() {
   // Where a step of the air throws, the model is put back, and the air does no more until something else is set moving.
   let airThrew = false;
   const airStep = (air: AirPlay, seconds: number) => {
-    const stood = kin.snapshot();
     try {
-      return air.frame(kin, seconds, () => setup.blockedBy() === null);
+      return air.frameOrBack(kin, seconds, () => setup.blockedBy() === null);
     } catch (err) {
       noteThrown(err, { doing: 'air', row: playingRow?.n ?? null });
       airThrew = true;
-      kin.restore(stood);
-      showPoses();
-      throw err;
+      throwOn(err, showPoses);
     }
   };
   onFrame = (seconds) => {

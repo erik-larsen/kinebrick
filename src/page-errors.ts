@@ -32,7 +32,28 @@ const NOTHING: UnderWay = { doing: 'other', part: null, joint: null, angle: null
 // back, by the error itself, and the first to note it stands, as it was nearest.
 const noted = new WeakMap<object, UnderWay>();
 export function noteThrown(err: unknown, was: Partial<UnderWay> & { doing: Doing }) {
-  if (typeof err === 'object' && err !== null && !noted.has(err)) noted.set(err, { ...NOTHING, ...was });
+  if (isObject(err) && !noted.has(err)) noted.set(err, { ...NOTHING, ...was });
+}
+const isObject = (err: unknown): err is object => typeof err === 'object' && err !== null;
+
+// Throws `err` on, once each of `cleanUp` has run, whatever those do: one that throws keeps neither the next from running nor
+// `err`, the cause, from being heard. The browser tells only of the error that comes out, so theirs are said in the console,
+// and the list takes them in behind `err` (see heard).
+const behind = new WeakMap<object, unknown[]>();
+export function throwOn(err: unknown, ...cleanUp: (() => void)[]): never {
+  for (const run of cleanUp) {
+    try {
+      run();
+    } catch (own) {
+      if (own === err) continue;
+      console.error(own);
+      if (!isObject(err)) continue;
+      const was = noted.get(err);
+      if (was) noteThrown(own, was);
+      behind.set(err, [...(behind.get(err) ?? []), own]);
+    }
+  }
+  throw err;
 }
 
 // Where a stack begins: "Kinematics.turnBackOnTrail, src/kinematics.ts:7944", without the host, the port or what follows a
@@ -51,11 +72,20 @@ export class PageErrors {
   readonly list: PageError[] = [];
 
   // Takes one in, as the window's 'error' or 'unhandledrejection' event gives it (`from`: the event's own file and line, for
-  // an error without a stack). The new entry, or null where it only came again.
+  // an error without a stack), and behind it what its clean-up threw (see throwOn). The new entry, or null where it only
+  // came again.
   heard(err: unknown, words: string, from: { file?: string; line?: number } = {}, now = performance.now()): PageError | null {
+    const entry = this.take(err, words, from, now);
+    const own = (isObject(err) && behind.get(err)) || [];
+    if (isObject(err)) behind.delete(err);
+    for (const e of own) this.heard(e, e instanceof Error ? e.message : String(e), {}, now);
+    return entry;
+  }
+
+  private take(err: unknown, words: string, from: { file?: string; line?: number }, now: number): PageError | null {
     const stack = err instanceof Error && err.stack ? err.stack : null;
     const place = placeOf(stack) ?? (from.file ? `${fileOf(from.file)}:${from.line ?? 0}` : null);
-    const was = (typeof err === 'object' && err !== null && noted.get(err)) || NOTHING;
+    const was = (isObject(err) && noted.get(err)) || NOTHING;
     const same = this.list.find((e) => e.kind === 'thrown' && e.words === words && e.place === place && e.doing === was.doing && e.part === was.part);
     if (same) {
       same.times++;

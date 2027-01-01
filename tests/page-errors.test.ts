@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { noteThrown, PageErrors, placeOf } from '../src/page-errors.ts';
+import { expect, it, vi } from 'vitest';
+import { noteThrown, PageErrors, placeOf, throwOn } from '../src/page-errors.ts';
 
 // The page's list of errors that nobody caught (src/page-errors.ts), which the sweep writes into its records.
 
@@ -35,6 +35,43 @@ it('says what was under way: what was noted first, or nothing', () => {
   expect(errors.heard('no object', 'no object')).toMatchObject({ doing: 'other', part: null, stack: null, place: null });
   // From a worker: no error comes with it, only its file and line.
   expect(errors.heard(null, 'y', { file: 'http://localhost:5174/src/pinWorker.ts?worker_file', line: 12 })).toMatchObject({ words: 'y', stack: null, place: 'src/pinWorker.ts:12' });
+});
+
+it('hears the cause first, whatever the clean-up after it throws, and runs all of it', () => {
+  const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const [cause, first, second] = ['cause', 'first', 'second'].map((words) => new Error(words));
+  const ran: string[] = [];
+  const fails = (err: Error) => () => {
+    ran.push(err.message);
+    throw err;
+  };
+  noteThrown(cause, { doing: 'motor', part: 7 });
+  noteThrown(second, { doing: 'let go', part: 7 });
+  let out: unknown;
+  try {
+    // One within the other, as a let-go that throws is itself cleaned up after.
+    throwOn(cause, fails(first), () => throwOn(second, fails(cause)), () => ran.push('last'));
+  } catch (err) {
+    out = err;
+  }
+  expect(out).toBe(cause);
+  expect(ran).toEqual(['first', 'cause', 'last']);
+  expect(said).toHaveBeenCalledWith(first);
+  const errors = new PageErrors();
+  errors.heard(out, 'cause');
+  errors.heard(out, 'cause');
+  expect(errors.list.map(({ words, doing, part, times }) => [words, doing, part, times])).toEqual([
+    ['cause', 'motor', 7, 3], // once more as the second's own clean-up threw it
+    ['first', 'motor', 7, 1],
+    ['second', 'let go', 7, 1],
+  ]);
+  try {
+    throwOn('only words', fails(first));
+  } catch (err) {
+    out = err;
+  }
+  expect(out).toBe('only words');
+  said.mockRestore();
 });
 
 it('hears thrown errors and rejected promises', () => {
