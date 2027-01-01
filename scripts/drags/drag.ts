@@ -14,6 +14,7 @@ import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
 import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
+import { type LoopMoved, LOOPS_ON_PAGE, loopsToRead, movedLoops } from '../loop-joints.ts';
 
 const MOVED = 1;
 
@@ -59,6 +60,10 @@ export type Viewer = {
   letGoOpen(): Promise<void>;
   letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
+  // The chains, tracks and belts (scripts/loop-joints.ts): watched from loopsOpen on, LOOPS_MS apart; takeLoops ends that and
+  // gives those that moved meanwhile, with what is wrong with them. Nothing is read, and [] given, where the model has none.
+  loopsOpen(): Promise<void>;
+  takeLoops(set: string): Promise<LoopMoved[]>;
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
   // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
@@ -251,6 +256,9 @@ export const LAUNCH = {
   args: angle && !process.env.KINEBRICK_SOFTWARE_GL ? [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'] : [],
 };
 
+// How often a loop's links are read while it runs: what it costs in frames is measured before this goes in.
+const LOOPS_MS = 250;
+
 export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
   const browser = await chromium.launch(LAUNCH);
@@ -295,6 +303,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return hit;
     };
   });
+  // Its chains, tracks and belts, as the model opens.
+  const loops = await loopsToRead(page);
+  if (loops.length) {
+    await page.evaluate(LOOPS_ON_PAGE);
+    await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
+  }
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
   // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
@@ -486,6 +500,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // Not by caughtUp: a let-go that takes longer than moveSettle is no move that wasn't worked off.
       const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
+    },
+    async loopsOpen() {
+      if (loops.length) await page.evaluate(`window.kbLoops.start(${LOOPS_MS})`);
+    },
+    async takeLoops(set: string) {
+      return loops.length ? movedLoops(set, loops, (await page.evaluate('window.kbLoops.stop()')) as any) : [];
     },
     async takeFrames() {
       const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];

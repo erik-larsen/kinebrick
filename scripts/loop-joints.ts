@@ -120,6 +120,7 @@ export function loopFaults(set: string, seen: LoopSeen): string[] {
 // - begin(loops): what to read, as loopsToRead gives it; true once it is there.
 // - read(): every loop as it is drawn now, all its links from one moment. It keeps the widest joint so far, and how far the links
 //   and the wheels have gone since the mechanism was last read afresh, where a loop's travel begins at 0 again.
+// - start(ms): forgets what it has seen and reads every so many ms from now on; stop() ends that and gives seen().
 // - seen(): what has been read: LoopSeen by loop, and its travel so far.
 // Links and wheels are taken against the body that carries the loop (the mount of its first wheel): the whole model settles on
 // the ground and its springs, and rolls. `off` is read by begin alone.
@@ -167,8 +168,43 @@ export const LOOPS_ON_PAGE = `(() => {
       loop.travel = loop.before + Math.abs(k.kin.loopTravel(k.mech.loops.indexOf(mech)));
     }
   };
+  all.start = (ms) => {
+    all.stop();
+    for (const loop of all.loops) { Object.assign(loop, { widest: 0, rim: 0, went: 0, travel: 0, readings: 0 }); afresh(loop); }
+    all.timer = setInterval(all.read, ms);
+  };
+  all.stop = () => {
+    if (all.timer) { clearInterval(all.timer); all.read(); }
+    all.timer = null;
+    return all.seen();
+  };
   all.seen = () => all.loops.map(({ loop, standing, pitch, widest, now, off, rim, went, travel, readings }) => ({ loop, standing, pitch, widest, now, off, rim, went, travel, readings }));
 })()`;
+
+// A loop as a stroke or a row moved it, for the function's record. `loop`: which, in words ("the loop of 66 links from p2772").
+export interface LoopMoved {
+  loop: string;
+  standing: number;
+  widest: number;
+  travel: number; // LDU along its path
+  readings: number;
+  faults?: string[];
+}
+// Those of the loops read that it moved, half a link at least, by their links or their wheels; and any whose joints came open.
+export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<LoopSeen> & { loop: number; widest: number; travel: number; readings: number })[]): LoopMoved[] {
+  const round = (v: number) => Math.round(v * 100) / 100;
+  return loops.flatMap((l): LoopMoved[] => {
+    const s = seen.find((x) => x.loop === l.loop);
+    if (!s) return [];
+    const moved = Math.max(s.went, s.rim, s.travel) >= l.pitch / 2;
+    const faults = loopFaults(set, moved ? s : { ...s, off: 0 });
+    if (!moved && !faults.length) return [];
+    return [{ loop: `the loop of ${l.links.length} links from p${l.links[0]}`, standing: round(l.standing), widest: round(s.widest), travel: round(s.travel), readings: s.readings, ...(faults.length ? { faults } : {}) }];
+  });
+}
+
+// What is wrong with the loops that moved, in words, each once.
+export const loopWords = (loops: LoopMoved[]) => [...new Set(loops.flatMap((l) => (l.faults ? [`${l.loop}: ${l.faults.join('; ')}`] : [])))];
 
 // What the page is to read of its loops: from the parts' names and their places in the file (kinebrick.parts), and the loops as
 // read. Bands drawn without parts of their own have no joints and are left out.

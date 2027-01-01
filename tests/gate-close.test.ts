@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
+import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -336,5 +336,30 @@ describe('what the sweep finds on the floor', () => {
     const ownLines = (lines: string[]) => lines.slice(0, lines.findIndex((l) => l.startsWith('ON THE FLOOR')));
     expect(ownLines(sweepSection(played, without))).toEqual(ownLines(sweepSection(without, without)));
     expect(ownLines(sweepSection(played, without)).length).toBeGreaterThan(2);
+  });
+});
+
+describe('the chains, tracks and belts', () => {
+  const loop = (first: string, more: object = {}) => ({ file: 'omr/1-1.mpd', loop: 0, links: 44, first: `${first} 57518.dat`, standing: 0.8, widest: 1.2, at: 5, ...more });
+  const moved = (first: string, more: object = {}) => ({ loop: `the loop of 44 links from ${first}`, standing: 0.8, widest: 1.2, travel: 300, readings: 20, ...more });
+  const row = (loops: object[]) => ({ set: '1-1', functions: [{ function: 1, verdict: 'plays', runs: [{ loops }, { loops }] }] });
+  const torn = ['a joint comes open by 9.0 LDU, 0.8 in the model file'];
+  const before = records({ 'loops/1-1.json': { set: '1-1', loops: [loop('p5', { faults: ['it has no path'], widest: null }), loop('p90')] }, 'panel/1-1.json': row([moved('p5')]) });
+  const after = records({
+    'loops/1-1.json': { set: '1-1', loops: [loop('p5'), loop('p90'), loop('p200', { known: 'its file lacks a link' })] },
+    'panel/1-1.json': row([moved('p5', { faults: torn })]),
+    'viewer/1-1.json': { set: '1-1', functions: [{ function: 2, verdict: 'shown', B: [{ control: 'p1', loops: [moved('p200')] }] }] },
+  });
+  const text = loopsSection(after, before).join('\n');
+
+  it('names each that fails once, with the row that moves it, against the ref', () => {
+    expect(text).toContain('3 loops of links in 1 set, each laid for a whole round.');
+    expect(text).toContain('not so at the ref: 1\n  1-1 fn 1 by Play, the loop of 44 links from p5: a joint comes open by 9.0 LDU, 0.8 in the model file');
+    expect(text).toContain('no longer so: 1\n  1-1, one round without a page, the loop of 44 links from p5: it has no path');
+    expect(loopsSection(after, after).join('\n')).toContain('The same, as at the ref: 1');
+  });
+  it('names the loops held at a figure of their own, and those that nothing moved', () => {
+    expect(text).toContain('Held at a figure of their own: 1\n  1-1, the loop of 44 links from p200 57518.dat: 1.2 LDU, 0.8 in the model file: its file lacks a link');
+    expect(text).toContain('not seen on the page: 1\n  1-1, the loop of 44 links from p90 57518.dat');
   });
 });

@@ -1,12 +1,13 @@
 // The report for a gate's close: what the stored records of this tree say against those of a commit,
-// in eight sections, each with its counts first. It reads records only, opens no model and no
+// in nine sections, each with its counts first. It reads records only, opens no model and no
 // viewer, and changes nothing.
 //
 //   npx --no-install tsx scripts/gate-close.ts origin/preview
 //   npx --no-install tsx scripts/gate-close.ts origin/preview --pairs <log> [--pairs-before <log>]
 //
 // The records: the function check's (data/sets), the sweep's (data/viewer, and data/viewer-floor on the floor), the Play test's
-// (data/panel), the menu test's (data/menu), the locomotion gate's (data/locomotion), those of
+// (data/panel), the menu test's (data/menu), the locomotion gate's (data/locomotion), those of the
+// chains, tracks and belts (data/loops, scripts/loops.ts), those of
 // the pairs of rows (data/pairs, scripts/drags/switch.ts --pairs) and the holds (data/holds.json). The
 // printed log of the pairs is read too, where --pairs names it.
 
@@ -21,6 +22,8 @@ import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, type Blocked, blockedBy, countedFirstPlay, failedOnce, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
+import { type LoopMoved, loopWords } from './loop-joints.ts';
+import type { LoopRecord } from './loops.ts';
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -31,12 +34,13 @@ export interface Records {
   menu: Map<string, any>;
   locomotion: Map<string, any>;
   pairs: Map<string, any>;
+  loops: Map<string, any>;
   holds: Hold[];
   // The rows the Play test misjudges (data/play-misjudged.json) that still stand, and those that have lapsed.
   misjudged?: Misjudged[];
   lapsed?: Misjudged[];
 }
-const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs'] as const;
+const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs', 'loops'] as const;
 
 // The records in a folder that has data/ in it, as they stand at the commit `at`.
 export function readRecords(folder: string, at = 'HEAD'): Records {
@@ -51,7 +55,7 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
   const file = join(folder, 'data', 'play-misjudged.json');
   const all: Misjudged[] = existsSync(file) ? read(file) : [];
   const misjudged = misjudgedAt(all, at);
-  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
+  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
@@ -576,6 +580,38 @@ export function blockedSection(now: Records, then: Records): string[] {
   ];
 }
 
+// 9. The chains, tracks and belts (scripts/loop-joints.ts): each laid for a whole round without a page (data/loops), and those
+// that a row's Play or a hand's stroke moved, as the page drew them (in the Play test's and the sweep's records).
+export function loopsSection(now: Records, then: Records): string[] {
+  // Every fault of a tree's records by where it was found, with its words.
+  const faults = (r: Records) => {
+    const out = new Map<string, string>();
+    const add = (where: string, loops: LoopMoved[]) => loopWords(loops).forEach((words) => out.set(`${where}, ${words.split(':')[0]}`, words.slice(words.indexOf(':') + 2)));
+    for (const [set, { loops }] of r.loops) {
+      for (const l of loops as LoopRecord[]) if (l.faults) out.set(`${set}, one round without a page, the loop of ${l.links} links from ${l.first.split(' ')[0]}`, l.faults.join('; '));
+    }
+    for (const [set, panel] of r.panel) for (const f of panel.functions) add(`${set} fn ${f.function} by Play`, [...(f.runs ?? []), ...(f.further ?? [])].flatMap((x: any) => x.loops ?? []));
+    for (const [set, swept] of r.viewer) for (const f of swept.functions) add(`${set} fn ${f.function} by hand`, (Array.isArray(f.B) ? f.B : []).flatMap((b: any) => b.loops ?? []));
+    return out;
+  };
+  const [is, was] = [faults(now), faults(then)];
+  const told = ([where, words]: [string, string]) => `${where}: ${words}`;
+  const all = [...now.loops].flatMap(([set, { loops }]) => (loops as LoopRecord[]).map((l) => ({ set, l })));
+  // The loops that the page was seen to move, by Play or by hand.
+  const seen = new Set<string>();
+  const moved = (set: string, loops: LoopMoved[] = []) => loops.forEach((l) => seen.add(`${set} ${l.loop.split(' ').at(-1)}`));
+  for (const [set, panel] of now.panel) for (const f of panel.functions) for (const run of f.runs ?? []) moved(set, run.loops);
+  for (const [set, swept] of now.viewer) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) moved(set, b.loops);
+  return [
+    `${some(all.length, 'loop')} of links in ${some(now.loops.size, 'set')}, each laid for a whole round${then.loops.size ? '' : '; not measured at the ref'}.`,
+    ...listed('Come apart, have no path, stand still or stand off their place, and not so at the ref', [...is].filter(([where]) => !was.has(where)).map(told)),
+    ...listed('The same, as at the ref', [...is].filter(([where]) => was.has(where)).map(told)),
+    ...listed('At the ref, and no longer so', [...was].filter(([where]) => !is.has(where)).map(told)),
+    ...listed('Held at a figure of their own', all.filter(({ l }) => l.known).map(({ set, l }) => `${set}, the loop of ${l.links} links from ${l.first}: ${l.widest} LDU, ${l.standing} in the model file: ${l.known}`)),
+    ...listed('Moved by no row and no hand, so not seen on the page', all.filter(({ set, l }) => !seen.has(`${set} ${l.first.split(' ')[0]}`)).map(({ set, l }) => `${set}, the loop of ${l.links} links from ${l.first}`)),
+  ];
+}
+
 // The worse lines, as the ratchet prints them: it is run as it stands in this tree, so that its rule
 // has one place.
 function ratchet(ref: string): string[] {
@@ -606,6 +642,7 @@ function main(args: string[]) {
   section('6. THE MENU TEST AND THE PAIRS OF ROWS', menuSection(now, then, pairs, pairsBefore));
   section('7. GREEN SETS', greenSection(now, then));
   section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
+  section('9. CHAINS, TRACKS AND BELTS', loopsSection(now, then));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

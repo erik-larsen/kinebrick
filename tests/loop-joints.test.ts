@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, shared, widestOf } from '../scripts/loop-joints.ts';
+import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, shared, widestOf } from '../scripts/loop-joints.ts';
 import { loopsOf } from '../scripts/loops.ts';
 
 // A chain of `n` links of 3711 (the next link's hole is 16 LDU along its z) round a circle, turned on by `by` of a link.
@@ -125,6 +125,19 @@ describe('read on the page', () => {
     const seen = p.turn(0, ring(20, 0.5));
     expect(faults(seen)).toEqual([]);
     expect(seen.travel).toBeCloseTo((0.5 * 2 * Math.PI * RADIUS) / 20, 6);
+  });
+});
+
+describe('a row or a stroke names the loops it moved', () => {
+  const read = { ...chain(ring(20)), links: ring(20).map((_, i) => i + 30) };
+  const seen = { loop: 0, standing: 0, pitch: 16, widest: 0.4, off: 2, rim: 90, went: 60, travel: 90, readings: 12 };
+  it('with what is wrong with them, and none that stood still and whole', () => {
+    const [moved] = movedLoops('1-1', [read], [seen]);
+    expect(moved).toMatchObject({ loop: 'the loop of 20 links from p30', widest: 0.4, travel: 90, readings: 12 });
+    expect(loopWords([moved, moved])).toEqual(['the loop of 20 links from p30: a link stands 2.0 LDU off its place in the file as the model opens']);
+    const still = { ...seen, rim: 0, went: 0, travel: 0 };
+    expect(movedLoops('1-1', [read], [still])).toEqual([]);
+    expect(loopWords(movedLoops('1-1', [read], [{ ...still, widest: 30 }]))).toHaveLength(1);
   });
 });
 
