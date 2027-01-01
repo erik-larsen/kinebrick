@@ -8,6 +8,7 @@ import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
 import { Drag, Kinematics, LEAST_SLIDE_STEP } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
+import { withCleanUp } from './page-errors.ts';
 
 // In how many independent directions a point on a body can move. For the frame of a model that
 // stands on a ground body (decision 717), by the motions that leave that body where it is, if any
@@ -82,17 +83,22 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
   Object.assign(kin.drag, { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo });
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
-  try {
-    const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
-    if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock()) return false;
-    return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
-  } catch (err) {
-    if (!(err instanceof NotFinite)) throw err;
-    return false;
-  } finally {
-    kin.restore(before);
-    kin.drag = drag;
-  }
+  return withCleanUp(
+    () => {
+      try {
+        const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
+        if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock()) return false;
+        return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
+      } catch (err) {
+        if (!(err instanceof NotFinite)) throw err;
+        return false;
+      }
+    },
+    () => kin.restore(before),
+    () => {
+      kin.drag = drag;
+    },
+  );
 }
 
 // Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
