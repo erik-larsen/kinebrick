@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { aimJoint, holdForPush, pushStep, wayOnJoint } from '../src/push.ts';
@@ -17,6 +17,12 @@ const pushed = [
   { model: 'omr/42125-1 Ferrari 488 GTE AF CORSE #51.mpd', part: 43, freed: [41, 42, 47, 48, 53, 55, 56, 58], is: "the 42125's rear arm" },
   { model: 'omr/9392-1 Quad Bike.mpd', part: 22, freed: [1], is: "the 9392's rear axle" },
   { model: 'omr/8810-1 Cafe Racer.mpd', part: 32, freed: [], is: "the 8810's rear arm" },
+];
+
+// Pushed 5 LDU, and the model hardly leans.
+const level = [
+  { model: 'omr/42107-1 Ducati Panigale V4 R.mpd', part: 262, is: "the 42107's rear arm" }, // laid the motorcycle down by 0.7 radian
+  { model: 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd', part: 608, is: "the 8110's rear axle" }, // refused after a step
 ];
 
 async function standing(model: string, freed: number[], springsGive = true) {
@@ -87,5 +93,23 @@ describe('a suspension on the ground', () => {
       const { steps, went } = await push(1, false);
       expect(steps < 15 || went < 1).toBe(true);
     }, 120_000);
+  }
+
+  for (const { model, part, is } of level) {
+    it.skipIf(!existsSync(model))(`${is}, pushed, leaves the model upright`, async () => {
+      for (const way of [1, -1]) {
+        const { kin, mech, parts } = await standing(model, []);
+        const body = mech.bodyOf[part];
+        const grab = new Vector3().setFromMatrixPosition(parts[part].matrix);
+        const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+        holdForPush(kin, body, grab, true);
+        for (let i = 0; i < 10; i++) {
+          const dir = (wayOnJoint(kin, body, now()) ?? new Vector3(0, 1, 0)).multiplyScalar(way);
+          expect(pushStep(kin, body, grab, dir, 0.5)).toBe('moved');
+        }
+        expect(now().applyMatrix4(kin.poses[0].clone().invert()).distanceTo(grab)).toBeGreaterThan(4);
+        expect(new Quaternion().setFromRotationMatrix(kin.poses[0]).angleTo(new Quaternion())).toBeLessThan(0.05);
+      }
+    }, 240_000);
   }
 });
