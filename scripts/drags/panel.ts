@@ -80,7 +80,7 @@ import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
-import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
+import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn } from './page-errors.ts';
@@ -408,9 +408,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   }
   const fps = frameFigures((await v.takeFrames()).map(withoutWaits), v.calibMs, 1);
   const waits = await waitsOf(v);
-  const rounds = pushed.length ? await playRounds(v, i, row.control, pushed, started) : null;
-  // After a pushed row's rounds too, which take its loops further than the time before them.
-  const loops = await timed(v.takeLoops(panel.set));
+  const { rounds, loops } = await loopsAfter(v, panel.set, async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started) : null));
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
   // A row's group (PanelRow.group) shares its play state: its rows listed are all marked playing.
