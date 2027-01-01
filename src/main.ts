@@ -46,7 +46,7 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
-import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve } from './interaction.ts';
+import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve, WENT_WRONG } from './interaction.ts';
 import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
@@ -101,6 +101,7 @@ import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
 import { applyJoins, type Joins, joinSetOf } from './joins.ts';
+import { noteThrown, type PageError, PageErrors } from './page-errors.ts';
 // Each set's joins made by hand (src/joins.ts), by file name.
 const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
@@ -246,6 +247,16 @@ const SOFT_FRAMES = 3;
 // "Show first, play second" in start), and then for a moment.
 const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
 const PLAY_NOW = 'Ready to play: drag a part';
+
+// Every error that nobody caught, from here on (see src/page-errors.ts). What was under the hand says so beside it, and a
+// row of the Mechanisms card under its name; what moved by itself, and a part kept turning with no row, in the summary.
+const pageErrors = new PageErrors();
+pageErrors.listen(window, ({ doing, row }: PageError) => {
+  if (!(['springs', 'weight', 'air'].includes(doing) || (doing === 'motor' && row === null))) return;
+  const summary = document.getElementById('summary')!;
+  summary.textContent = WENT_WRONG;
+  setTimeout(() => summary.textContent === WENT_WRONG && (summary.textContent = ''), 6000);
+});
 // How long one slice of building the collision test's search trees in idle time takes at most, in
 // ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
 const PREPARE_SLICE = 8;
@@ -466,13 +477,17 @@ renderer.setAnimationLoop(() => {
     showFps(Math.round((fpsNow.frames * 1000) / fpsNow.ms), Math.round((fpsFrames.length * 1000) / fpsFramesMs), Math.round((slowest.length * 1000) / slowestMs));
     fpsNow = { frames: 0, ms: 0 };
   }
-  onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
-  lastFrame = now;
-  controls.update();
-  scene.updateMatrixWorld();
-  beforeDraw();
-  outlines.render();
-  badgeRenderer.render(scene, camera);
+  try {
+    onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
+  } finally {
+    // Drawn also where that threw: the picture stood still for as long as it did.
+    lastFrame = now;
+    controls.update();
+    scene.updateMatrixWorld();
+    beforeDraw();
+    outlines.render();
+    badgeRenderer.render(scene, camera);
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -2085,6 +2100,7 @@ async function start() {
     },
     onFreezeChanged: showFrozen,
     onMotorChanged: () => showMotor(),
+    rowPlayed: () => playingRow?.n ?? null,
     onHandMotor: () => handRpm(),
     onTurned: (part, angle) => {
       const sense = interaction.turnSense(part, startCamera.position);
@@ -2111,6 +2127,7 @@ async function start() {
     },
     shiftReads,
     onMotionStarted: () => {
+      airThrew = false;
       startFocus();
       softStart = SOFT_FRAMES;
     },
@@ -2203,7 +2220,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { turnedHome: new Set<number>(), hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null, shiftWaits: () => ({ waited: shiftWaited, waiting: shiftWait ? performance.now() - shiftWait.since : 0 }) };
+  const viewerApi = { turnedHome: new Set<number>(), hoses, errors: pageErrors.list, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null, shiftWaits: () => ({ waited: shiftWaited, waiting: shiftWait ? performance.now() - shiftWait.since : 0 }) };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2335,12 +2352,26 @@ async function start() {
     rowMoved.set(playingRow.n, parts);
   };
   let softStart = 0;
+  // Where a step of the air throws, the model is put back, and the air does no more until something else is set moving.
+  let airThrew = false;
+  const airStep = (air: AirPlay, seconds: number) => {
+    const stood = kin.snapshot();
+    try {
+      return air.frame(kin, seconds, () => setup.blockedBy() === null);
+    } catch (err) {
+      noteThrown(err, { doing: 'air', row: playingRow?.n ?? null });
+      airThrew = true;
+      kin.restore(stood);
+      showPoses();
+      throw err;
+    }
+  };
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
     // An air row paused on the Mechanisms card stops the air too, where it is (see startAir).
     const airPaused = interaction.airRow() && interaction.motorPaused();
-    if (airPlay && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+    if (airPlay && !interaction.dragBusy() && !airPaused && !airThrew && airStep(airPlay, seconds) > 0) {
       interaction.motionsChanged();
       showPoses();
     }
