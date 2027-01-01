@@ -20,7 +20,7 @@ import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { noLines, PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
-import { BAR, type Blocked, blockedBy, countedFirstPlay, type Explained, explains, failedOnce, HOLDING, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, standingFaults, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, countedFirstPlay, type Explained, explainedAt, failedOnce, fits, IN_FIRST_PLAY, isSigned, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, standingFaults, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
 import { type LoopRecord, type LoopsRecord, recordFaults } from './loops-record.ts';
@@ -40,8 +40,9 @@ export interface Records {
   // The rows the Play test misjudges (data/play-misjudged.json) that still stand, and those that have lapsed.
   misjudged?: Misjudged[];
   lapsed?: Misjudged[];
-  // What stands by a set as a whole, explained and signed (data/faults-explained.json).
+  // The explanations of what stands by a set as a whole (data/faults-explained.json) that still stand, and those that have lapsed.
   explained?: Explained[];
+  explainedLapsed?: Explained[];
 }
 const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs', 'loops'] as const;
 
@@ -59,7 +60,9 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
   const all: Misjudged[] = existsSync(file) ? read(file) : [];
   const misjudged = misjudgedAt(all, at);
   const reasons = join(folder, 'data', 'faults-explained.json');
-  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)), explained: existsSync(reasons) ? read(reasons) : [] };
+  const given: Explained[] = existsSync(reasons) ? read(reasons) : [];
+  const explained = explainedAt(given, at);
+  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)), explained, explainedLapsed: given.filter((e) => !explained.includes(e)) };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
@@ -512,8 +515,9 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   for (const why of status.menu ?? []) whole.push(short(`menu: ${why}`));
   for (const why of status.locomotion ?? []) whole.push(short(why));
   for (const why of status.pairs ?? []) whole.push(short(`pairs: ${why}`));
-  for (const why of status.standing ?? []) whole.push(short(why, 200));
-  return { functions: new Map([...functions].sort(([a], [b]) => a - b)), set: whole, again };
+  const standing = (status.standing ?? []).map((why) => short(why, 300));
+  whole.push(...standing);
+  return { standing, functions: new Map([...functions].sort(([a], [b]) => a - b)), set: whole, again };
 }
 
 // 7. The green sets.
@@ -534,10 +538,12 @@ export function greenSection(now: Records, then: Records): string[] {
   const onlyRows = (l: Lacks) => !!l && l.functions.size > 0 && l.set.length === 0 && l.again.length === 0 && [...l.functions.values()].flat().every((what) => what.startsWith(NO_PLAY));
   const hidden = [...is.keys()].filter((set) => onlyRows(is.get(set)));
   const row = (m: Misjudged) => `${m.set} fn ${m.function}: ${m.why} (the test is mended by ${m.mend})`;
-  // What stands by a set as a whole and holds it back: what is explained, and the explanations that fit nothing any more or are not signed.
-  const stands = [...now.sets.keys()].flatMap((set) => standingFaults(playedOf(now, set), now.viewer.get(set) ?? null, now.loops.get(set)).filter((s) => HOLDING.includes(s.kind)).map((s) => ({ set, s })));
-  const fits = (e: Explained) => stands.some(({ set, s }) => explains({ ...e, decision: e.decision ?? 0 }, set, s));
-  const reason = (e: Explained) => `${e.set}, ${e.kind}: ${e.words}: ${e.why}${e.decision === undefined ? '' : ` (decision ${e.decision})`}`;
+  // Those that only what stands by the set as a whole keeps from green (see standingFaults): what this rule of 1 January 2027 takes out.
+  const onlyStanding = [...is.keys()].filter((set) => { const l = is.get(set); return !!l && l.functions.size === 0 && l.again.length === 0 && l.standing.length > 0 && l.set.length === l.standing.length; });
+  // And the explanations: those that count, those that are not signed, and those that fit nothing any more.
+  const stands = [...now.sets.keys()].flatMap((set) => standingFaults(playedOf(now, set), now.viewer.get(set) ?? null, now.loops.get(set), now.pairs.get(set)).map((s) => ({ set, s })));
+  const fitting = (e: Explained) => stands.some(({ set, s }) => fits(e, set, s));
+  const reason = (e: Explained) => `${e.set}, ${e.kind}: ${e.words}: ${e.why}${e.decision === undefined ? '' : ` (decision ${e.decision})`}${e.proposed ? ' (proposed)' : ''}, until ${e.until}`;
   const explained = now.explained ?? [];
   const springs = [...green, ...again].flatMap((set) => listOf(now, set).flatMap((_, i) => (isSpring(now, set, i + 1) ? [`${set} fn ${i + 1}: ${resultsOf(now, set)[i]?.result} by the check, ${verdictOf(now, set, i + 1)}`] : [])));
   const near: string[] = [];
@@ -561,9 +567,10 @@ export function greenSection(now: Records, then: Records): string[] {
     ...listed('Not green only because a row of the card does not play (green by the rule before gate 762)', hidden.map((set) => `${set}: ${told(set)}`)),
     ...listed('Rows that the Play test misjudges, not counted (data/play-misjudged.json)', (now.misjudged ?? []).map(row)),
     ...listed('Of that file, lapsed, as the mend is in: play the set again and take the entry out', (now.lapsed ?? []).map(row)),
-    ...listed('What went wrong on the page between two rows, explained and signed, so not counted (data/faults-explained.json)', explained.filter((e) => e.decision !== undefined && fits(e)).map(reason)),
-    ...listed('Of that file, not signed by a decision, so it explains nothing yet', explained.filter((e) => e.decision === undefined).map(reason)),
-    ...listed('Of that file, fitting nothing any more: take the entry out', explained.filter((e) => !fits(e)).map(reason)),
+    ...listed('Not green only because of what went wrong there that is no single function\'s doing and is not explained', onlyStanding.map((set) => `${set}${before.includes(set) ? ' (green at the ref)' : ''}: ${told(set)}`)),
+    ...listed('Such faults that are explained and signed, so not counted (data/faults-explained.json)', explained.filter((e) => isSigned(e) && fitting(e)).map(reason)),
+    ...listed('Of that file, not signed, so it explains nothing', explained.filter((e) => !isSigned(e)).map(reason)),
+    ...listed('Of that file, fitting no fault any more, or lapsed as the mend is in: take the entry out', [...explained.filter((e) => !fitting(e)), ...(now.explainedLapsed ?? [])].map(reason)),
     ...listed('Newly green, or green but for such figures', [...green, ...again].filter((set) => !before.includes(set))),
     ...listed('Spring functions of these sets (shown here, not counted)', springs),
     ...listed('One function short of green (only sets packed for the site are tested from the menu; that others are not is left out here)', near),
@@ -681,8 +688,8 @@ export function pageSection(now: Records, then: Records): string[] {
     ...listed(`${title}, as at the ref`, [...is].filter(([where]) => was.has(where)).map(told)),
   ];
   return [
-    ...against('Errors thrown on the page (their function or pair does not pass; what came between two rows holds its set from green until it is explained)', errors(now, true), errors(then, true)),
-    ...against('What the page found wrong in silence (a report only)', errors(now, false), errors(then, false)),
+    ...against('Errors thrown on the page (their function or pair does not pass; any other holds its set from green until it is explained)', errors(now, true), errors(then, true)),
+    ...against('What the page found wrong in silence (each to be explained before the gate closes, not counted against green)', errors(now, false), errors(then, false)),
     ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
   ];
 }

@@ -132,28 +132,32 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   return faults.length ? faults : null;
 };
 
-// What went wrong on a set's pages and is no single row's or function's doing, so that none of them fails for it. Until it is
-// explained it holds the set from green (the orchestrator, 1 January 2027, after decision 789: no swallowed failure goes by
-// unexplained). `kind`: where it came; `when` tells more, in words.
+// What went wrong on a set's pages, or with its loops without a page, and is no single row's or function's doing, so that none of
+// them fails for it. Until it is explained it holds the set from green (the orchestrator, 1 January 2027, after decision 789: no
+// swallowed failure goes by unexplained). `kind`: where it came; `when` tells more, in words. The floor's records are no part of
+// it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is known to be wrong.
 export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page';
 export type Standing = { kind: StandingKind; when: string; words: string };
-// The kinds that hold a set back. The others are told at the gate's close (its sections 9 and 10) and hold nothing until the
-// orchestrator has ruled on them.
-export const HOLDING: StandingKind[] = ['between two rows'];
-// An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault. Only the orchestrator signs:
-// `decision` is the number of the decision that explains it, and without one it explains nothing.
-export type Explained = { set: string; kind: StandingKind; words: string; why: string; decision?: number };
+// An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault. `until`: the commit that
+// mends it, with which the explanation lapses, or 'its words change' for a fault that stays. Only the orchestrator signs, with
+// `decision`, the number of the decision that explains it. Without that, or as `proposed`, an entry explains nothing.
+export type Explained = { set: string; kind: StandingKind; words: string; why: string; until: string; decision?: number; proposed?: true };
+const isIn = (commit: string, at: string) => spawnSync('git', ['merge-base', '--is-ancestor', commit, at]).status === 0;
+// The entries that still stand at a commit.
+export const explainedAt = (all: Explained[], at = 'HEAD') => all.filter((e) => !(/^[0-9a-f]{7,40}$/.test(e.until) && isIn(e.until, at)));
+export const isSigned = (e: Explained) => e.decision !== undefined && !e.proposed && !!e.until;
 type LoopFault = { loop: string; faults?: string[] };
-export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null): Standing[] {
+export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null, pairs?: Pairs | null): Standing[] {
   const out = new Map<string, Standing>();
   const add = (kind: StandingKind, when: string, words: string) => void out.set(`${kind}, ${when}: ${words}`, { kind, when, words });
   const thrown = (kind: StandingKind, when: string, errors: Heard[] = []) => {
     for (const e of errors) if (e.kind === 'thrown') e.opening ? add('as the model opened', 'as the model opened', errorWords(e)) : add(kind, when, errorWords(e));
   };
   const torn = (kind: StandingKind, when: string, all: LoopFault[] = []) => {
-    for (const l of all) if (l.faults) add(kind, when, `${l.loop}: ${l.faults.join('; ')}`);
+    for (const l of all) if (l.faults?.length) add(kind, when, `${l.loop}: ${l.faults.join('; ')}`);
   };
   for (const { when, errors } of panel?.asides ?? []) thrown('between two rows', when, errors);
+  for (const m of pairs?.models ?? []) thrown('as the model opened', 'as the model opened', m.errors?.filter((e) => e.opening));
   for (const l of panel?.openedLoops ?? []) torn('as the model opened', `as ${l.model} opened`, [l]);
   for (const f of sweep?.functions ?? []) {
     thrown('as the model opened', 'as the model opened', f.errors?.filter((e) => e.opening));
@@ -170,16 +174,16 @@ export function standingFaults(panel: Played | null, sweep: Swept | null, loops?
   }
   return [...out.values()];
 }
-export const explains = (e: Explained, set: string, s: Standing) => e.decision !== undefined && e.set === set && e.kind === s.kind && e.words === s.words;
+export const fits = (e: Explained, set: string, s: Standing) => e.set === set && e.kind === s.kind && e.words === s.words;
 // Why a set is held back so, in words, or null.
 export function standingWhy(set: string, all: Standing[], explained: Explained[]): string[] | null {
-  const open = all.filter((s) => HOLDING.includes(s.kind) && !explained.some((e) => explains(e, set, s)));
+  const open = all.filter((s) => !explained.some((e) => isSigned(e) && fits(e, set, s)));
   return open.length ? open.map((s) => `${s.when}: ${s.words}, not explained`) : null;
 }
 
 // The entries that still stand at a commit: one lapses once the mend of the test is in it, and the row is
 // then judged by its record, to be made again with the mended test. A mend that this clone does not know is not in.
-export const misjudgedAt = (all: Misjudged[], at = 'HEAD') => all.filter((m) => spawnSync('git', ['merge-base', '--is-ancestor', m.mend, at]).status !== 0);
+export const misjudgedAt = (all: Misjudged[], at = 'HEAD') => all.filter((m) => !isIn(m.mend, at));
 
 // A set's Play record, with its rows that the test misjudges marked so.
 export function markMisjudged(set: string, panel: Played | null, misjudged: Misjudged[]): Played | null {
@@ -381,8 +385,8 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const unproved = notProven(record, sweep, panel, springsCount);
   // Nor one with a row of its card that does not play.
   const playWhy = playFaults(record, panel, springsCount);
-  // Nor one with something that went wrong between its rows and that nobody has explained.
-  const standing = standingWhy(record.set, standingFaults(panel, sweep, loops), explained);
+  // Nor one with something that stands by the set as a whole and that nobody has explained.
+  const standing = standingWhy(record.set, standingFaults(panel, sweep, loops, pairs), explained);
   const heldBack = standing !== null || unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
   return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), firstPlaysMissing, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved, standing };
@@ -396,7 +400,7 @@ export const misjudgedNow = () => (misjudgedHere ??= misjudgedAt(read(join('data
 
 // The explanations in this tree, by the file.
 let explainedHere: Explained[] | null = null;
-export const explainedNow = () => (explainedHere ??= (read(join('data', 'faults-explained.json')) ?? []) as Explained[]);
+export const explainedNow = () => (explainedHere ??= explainedAt(read(join('data', 'faults-explained.json')) ?? []));
 
 // A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
 // false, without the menu's test and that of the pairs of rows (see statusOf).
