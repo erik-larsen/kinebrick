@@ -69,6 +69,18 @@ describe('an obstacle in the collision test', () => {
     expect(c.check([at(40), at(140)])).toBeNull();
   });
 
+  it('still stops a model that stands flush at it there, but not one that stands in it', () => {
+    // 0.0005 LDU into it: clear to the check, which goes by 0.001.
+    for (const [x, stopped] of [[80.5005, true], [80.502, false]] as const) {
+      const c = test([1]);
+      const there = [at(x), at(x + 100)];
+      expect(c.check(there)).toEqual(stopped ? null : [0, 1]);
+      c.watch([0, 0], new Set(), there);
+      c.passWhereItOverlaps(there);
+      expect(c.check([at(85), at(185)])).toEqual(stopped ? [0, 1] : null);
+    }
+  });
+
   it('never traps a model that stands in it, but only by where the model is posed, not by where it is read', () => {
     const c = test([1]);
     // The page reads the mechanism with the model elsewhere (here in the obstacle), then poses it.

@@ -920,30 +920,59 @@ export function leastSquares(a: number[][], b: number[], damping: number, order:
 // 0 changes nothing, so where a list started at +0 and this starts at nothing makes no difference
 // to any number that is not 0.)
 export class BodyRow {
-  private readonly at = new Map<number, number>();
+  // The places written, in order, and their values. Kept in order as they are written, most often from the lowest up:
+  // in a Map, sorted afresh each time the row was read, they took a sixth of a pushed step's time (the 42110's doors).
+  readonly places: number[] = [];
+  readonly values: number[] = [];
   constructor(readonly n: number) {}
+  // Where place `i` is kept. If it isn't, -1 - n, where n is where it would go: one after the last lower place, the `k` the
+  // search below ends on, so -2 - k.
+  private find(i: number): number {
+    let k = this.places.length - 1;
+    while (k >= 0 && this.places[k] > i) k--;
+    return k >= 0 && this.places[k] === i ? k : -2 - k;
+  }
+  // (Moved up one by one: splice makes a list of what it takes out each time.)
+  private insert(k: number, i: number, v: number) {
+    const { places, values } = this;
+    places.push(i);
+    values.push(v);
+    for (let m = places.length - 1; m > k; m--) {
+      places[m] = places[m - 1];
+      values[m] = values[m - 1];
+    }
+    places[k] = i;
+    values[k] = v;
+  }
   add(i: number, v: number) {
-    this.at.set(i, (this.at.get(i) ?? 0) + v);
+    const k = this.find(i);
+    if (k >= 0) this.values[k] += v;
+    else this.insert(-1 - k, i, 0 + v);
   }
   sub(i: number, v: number) {
-    this.at.set(i, (this.at.get(i) ?? 0) - v);
+    const k = this.find(i);
+    if (k >= 0) this.values[k] -= v;
+    else this.insert(-1 - k, i, 0 - v);
   }
   set(i: number, v: number) {
-    this.at.set(i, v);
+    const k = this.find(i);
+    if (k >= 0) this.values[k] = v;
+    else this.insert(-1 - k, i, v);
   }
   get(i: number): number {
-    return this.at.get(i) ?? 0;
+    const k = this.find(i);
+    return k >= 0 ? this.values[k] : 0;
   }
-  // The places written, in order, and their values.
+  // The places written, in order, with their values.
   entries(): [number, number][] {
-    return [...this.at].sort((x, y) => x[0] - y[0]);
+    return this.places.map((i, k) => [i, this.values[k]]);
   }
   // A row made entry by entry from rows (a list's rows.map((x, k) => x - other[k]) and the like):
   // f of their values at each place any of them has, in order, with 0 where one has none. Where
   // none has a place, a list got f of 0s, which for the sums and differences these are is 0.
   static elementwise(n: number, rows: BodyRow[], f: (values: number[]) => number): BodyRow {
     const places = new Set<number>();
-    for (const row of rows) for (const i of row.at.keys()) places.add(i);
+    for (const row of rows) for (const i of row.places) places.add(i);
     const out = new BodyRow(n);
     for (const i of [...places].sort((x, y) => x - y)) out.set(i, f(rows.map((row) => row.get(i))));
     return out;
@@ -952,13 +981,13 @@ export class BodyRow {
   // for (c...) if (row[c] !== 0) rate += row[c] * motion[c] went over a list: the same sum.
   dotDense(z: number[]): number {
     let sum = 0;
-    for (const [i, v] of this.entries()) if (v !== 0) sum += v * z[i];
+    for (let k = 0; k < this.places.length; k++) if (this.values[k] !== 0) sum += this.values[k] * z[this.places[k]];
     return sum;
   }
   // As a list of every number (for what still wants one).
   dense(): number[] {
     const out = new Array<number>(this.n).fill(0);
-    for (const [i, v] of this.at) out[i] = v;
+    for (let k = 0; k < this.places.length; k++) out[this.places[k]] = this.values[k];
     return out;
   }
 }
@@ -981,10 +1010,12 @@ export function inBasis(rows: (Row | BodyRow)[], basis: number[][]): Row[] {
     // Its places in order, as the list's were gone over: the same sums. (Written out twice, for a row
     // kept as its places and one as a list, rather than in a function made for each row.)
     if (row instanceof BodyRow) {
-      for (const [i, x] of row.entries()) {
+      for (let k = 0; k < row.places.length; k++) {
+        const x: number = row.values[k];
         if (x === 0) continue;
+        const i: number = row.places[k];
         const b = basis[i];
-        const at = support[i];
+        const at: Int32Array = support[i];
         for (let a = 0; a < at.length; a++) {
           const c = at[a];
           out[c] += x * b[c];

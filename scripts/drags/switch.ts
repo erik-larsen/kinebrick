@@ -66,6 +66,7 @@ import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { motorWorks, pairsOf, steers as steersBy } from './pair-rule.ts';
 import { LAUNCH } from './drag.ts';
+import { listenTo, thrownIn } from './page-errors.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
 import { carrierOf, leastWays, leftInWay, leftStanding, lists, lockedBy, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
@@ -442,9 +443,12 @@ async function playModel(m: (typeof models)[number]) {
   const browser = await chromium.launch(LAUNCH);
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    const ear = listenTo(page);
     await openModel(page, `${base}/?${m.address}&option=debug${process.env.KB_SWITCH_OPTIONS ?? ""}`, LOAD_MS);
     await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
     stage('loaded');
+    const opening = await ear.take(true);
+    if (opening.length) of.errors = opening;
     const rows = m.rows;
     const shown = (await page.evaluate(`({ model: document.getElementById('modelButton').textContent, rows: [...document.querySelectorAll('${buttons}')].map((b) => b.title.replace(/^Play: /, '')) })`)) as { model: string; rows: string[] };
     if (!shown.model.startsWith(m.name)) throw new Error(`the page opened ${shown.model} in its place`);
@@ -468,8 +472,12 @@ async function playModel(m: (typeof models)[number]) {
     });
     const alones = new Map<number, Alone>();
     const play = async ([from, to, pause, back]: Pair, again: boolean) => {
-      const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, !allPairs || !m.steers.has(rows[from].n) ? null : back ? 'back' : 'end');
+      const { why: fails, blocked, went } = await switchTo(page, rows, from, to, pause, alones, !allPairs || !m.steers.has(rows[from].n) ? null : back ? 'back' : 'end');
       const pair = { from: rows[from].n, to: rows[to].n, ...(back ? { back } : {}) };
+      // An error thrown while the two played: the switch fails, whatever it showed.
+      const errors = await ear.take();
+      if (errors.length) (of.errors ??= []).push(...errors.map((e) => ({ ...pair, ...e })));
+      const why = [fails, ...thrownIn(errors)].filter(Boolean).join('; ') || null;
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n}${back ? ' (turned back)' : ''} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
       if (!why && blocked.length) of.blocked.push({ ...pair, controls: blocked });
       if (why && again) of.fails.push({ ...pair, why, load: Math.round(loadavg()[0] * 10) / 10 });

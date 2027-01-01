@@ -1,0 +1,227 @@
+{
+  "set": "42113-1",
+  "commit": "71a6a5b65",
+  "date": "2027-01-01T16:34:17.441Z",
+  "load": 7,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 1628,
+  "seconds": 33,
+  "functions": [
+    {
+      "function": 4,
+      "does": "With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage.",
+      "verdict": "shown",
+      "fps": {
+        "median": 42,
+        "worst": 34,
+        "longestMs": 117,
+        "pressMs": 53,
+        "stallMs": 117,
+        "stallAt": 8,
+        "gaps200": 0,
+        "steps": 416,
+        "frames": 417,
+        "seconds": 10.3,
+        "calib": 1.05,
+        "load": 8.6,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T16:34:39.639Z",
+          "to": "2027-01-01T16:34:50.027Z",
+          "load": [
+            8.5,
+            8.6
+          ],
+          "jobs": [
+            "sweep 42083-1",
+            "sweep 42069-1"
+          ],
+          "othersSeconds": 48.1,
+          "othersCores": 4.6
+        }
+      },
+      "decidedBy": [
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.59)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.59)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)"
+      ],
+      "msOneCall": null,
+      "msPerStep": 25,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 1,
+        "reach": 0,
+        "A": 16,
+        "B": 10,
+        "back": 0
+      },
+      "stop": {
+        "control": "p769 22169",
+        "way": -1,
+        "went": 11.549,
+        "asked": 17.7,
+        "by": [
+          "79/99",
+          "76/124"
+        ]
+      },
+      "stops": [
+        "79/99",
+        "76/124"
+      ],
+      "A": [
+        {
+          "control": "p769 22169",
+          "way": 1,
+          "asked": 11.55,
+          "went": -11.586,
+          "ms": 8058,
+          "msOneCall": null,
+          "stops": [],
+          "moved": {
+            "p884 92696": [
+              3.54,
+              0.4
+            ],
+            "p95 41677": [
+              0,
+              0.41
+            ],
+            "p120 41677": [
+              0,
+              0.41
+            ],
+            "p343 41677": [
+              0,
+              1.48
+            ]
+          }
+        },
+        {
+          "control": "p769 22169",
+          "way": -1,
+          "asked": 17.7,
+          "went": 11.549,
+          "ms": 8361,
+          "msOneCall": null,
+          "stops": [
+            "79/99",
+            "76/124"
+          ],
+          "moved": {
+            "p884 92696": [
+              3.61,
+              0.47
+            ],
+            "p95 41677": [
+              0,
+              0.57
+            ],
+            "p120 41677": [
+              0,
+              0.57
+            ],
+            "p343 41677": [
+              0,
+              0.18
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p769 22169",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": true,
+          "fps": {
+            "median": 42,
+            "worst": 34,
+            "longestMs": 117,
+            "pressMs": 53,
+            "stallMs": 117,
+            "stallAt": 8,
+            "gaps200": 0,
+            "steps": 416,
+            "frames": 417,
+            "seconds": 10.3,
+            "calib": 1.05,
+            "load": 8.6,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T16:34:39.639Z",
+              "to": "2027-01-01T16:34:50.027Z",
+              "load": [
+                8.5,
+                8.6
+              ],
+              "jobs": [
+                "sweep 42083-1",
+                "sweep 42069-1"
+              ],
+              "othersSeconds": 48.1,
+              "othersCores": 4.6
+            }
+          },
+          "shift": [],
+          "drags": [],
+          "controlWent": [
+            0,
+            874.258
+          ],
+          "moved": [
+            "p884 92696",
+            "p343 41677"
+          ],
+          "went": {
+            "p884 92696": [
+              4.64,
+              0.52
+            ],
+            "p95 41677": [
+              0,
+              0.74
+            ],
+            "p120 41677": [
+              0,
+              0.74
+            ],
+            "p343 41677": [
+              0,
+              2.24
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p769 22169",
+          "judged": "stands",
+          "why": "stopped at -11.549 rad (79/99, 76/124); kinds electric-motor, function-selector, linear-actuator: landing gear, crank-and-link: landing gear"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 33
+    }
+  ]
+}

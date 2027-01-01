@@ -173,13 +173,13 @@
     ]
   },
   "generated": {
-    "commit": "1177c1721",
+    "commit": "a6f7753d1",
     "freeParts": "wheels",
-    "date": "2026-12-31",
-    "seconds": 5,
+    "date": "2027-01-01",
+    "seconds": 7,
     "counts": {
-      "works": 5,
-      "partly": 2,
+      "works": 6,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -300,8 +300,8 @@
             1.2
           ]
         ],
-        "seconds": 0.2,
-        "peak": 501,
+        "seconds": 0.3,
+        "peak": 646,
         "floor": {
           "result": "works",
           "turned": [
@@ -340,7 +340,7 @@
               "limit"
             ]
           ],
-          "seconds": 1.1
+          "seconds": 1.5
         }
       },
       {
@@ -416,104 +416,97 @@
           ]
         ],
         "seconds": 0.2,
-        "peak": 501
+        "peak": 646
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "By Play the pushed row stops with \"it's jammed\" after about 5 s in 7 of 10 plays of 15 s, on join 765 and on the code before it alike, with p117, listed to stay, moved by about 3; the Play test watches for 5.5 s and mostly misses it (first worker, 31 December 2026). Step 22 of join 764 put this row on the card for the first time. At the Play test's 60 turns a minute it plays 20 s in 3 plays of 3 on the iMac, where at a visitor's speed 3 of 3 stopped. Held until it plays 10 of 10 for 20 s at a visitor's speed (15 turns a minute). Orchestrator (decision 424), 31 December 2026.",
-          "date": "2026-12-31"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.01,
-              -0.37
+        "result": "works",
+        "turned": [
+          [
+            0.01,
+            -0.37
+          ]
+        ],
+        "rates": [
+          {
+            "p241 2730": [
+              1,
+              80.7
+            ],
+            "p164 2905": [
+              1,
+              140
+            ],
+            "p238 2905": [
+              1,
+              140
+            ],
+            "p170 3707": [
+              1,
+              160
+            ],
+            "p171 8838 - 2903": [
+              1,
+              160
+            ],
+            "p162 2910": [
+              0.564,
+              146
+            ],
+            "p236 2910": [
+              0.564,
+              146
+            ],
+            "p61 3707": [
+              0,
+              0
+            ],
+            "p117 3623": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p241 2730": [
-                1,
-                80.7
-              ],
-              "p164 2905": [
-                1,
-                140
-              ],
-              "p238 2905": [
-                1,
-                140
-              ],
-              "p170 3707": [
-                1,
-                160
-              ],
-              "p171 8838 - 2903": [
-                1,
-                160
-              ],
-              "p162 2910": [
-                0.564,
-                146
-              ],
-              "p236 2910": [
-                0.564,
-                146
-              ],
-              "p61 3707": [
-                0,
-                0
-              ],
-              "p117 3623": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "homeOpen": [
+              0,
+              0
+            ],
             [
               0,
               0
             ]
-          ],
-          "torn": [
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ]
+        ],
+        "torn": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
+              0,
+              0
+            ],
             [
-              "limit",
-              "limit"
+              0,
+              0
             ]
-          ],
-          "pushed": [
-            true
-          ],
-          "seconds": 0.3,
-          "peak": 501
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "seconds": 0.3,
+        "peak": 646
       },
       {
         "result": "works",
@@ -554,8 +547,8 @@
             ]
           ]
         ],
-        "seconds": 0.2,
-        "peak": 501
+        "seconds": 0.3,
+        "peak": 646
       },
       {
         "result": "works",
@@ -635,8 +628,8 @@
             ]
           ]
         ],
-        "seconds": 0.6,
-        "peak": 501
+        "seconds": 0.9,
+        "peak": 646
       },
       {
         "result": "works",
@@ -673,8 +666,8 @@
             ]
           ]
         ],
-        "seconds": 0.6,
-        "peak": 501
+        "seconds": 0.8,
+        "peak": 646
       },
       {
         "result": "partly",
@@ -774,8 +767,8 @@
               0.07
             ]
           ],
-          "seconds": 0.4,
-          "peak": 501
+          "seconds": 0.5,
+          "peak": 646
         }
       },
       {
@@ -783,9 +776,9 @@
       }
     ],
     "replay": {
-      "code": "dd832372d21fa1d1c5a4caf472a7d6786f1284498de3c58d0d8b93d5e35ac573",
+      "code": "4fc22fa1df9ba80b932199c67bbfddb1d8aef90a896a7491d481d3ac1ed0f84b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "78ca821df2d36fe473966e71d0c6933d962a67169485d2b9506f1375cbd1fa50",
+      "holds": "0978ff0ef6894d6992d53103653a38d9603304a1865de18b8f7de8dcd4c3a471",
       "plan": "functions",
       "readings": "032c8353c5f2c5407a481f7ac59573ac790f0a2750306631f2b6bc4d6414bfcd"
     }

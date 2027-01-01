@@ -2,7 +2,7 @@
 // status and in the gate's report.
 import { describe, expect, it } from 'vitest';
 import type { FrameFigures } from '../scripts/drags/drag.ts';
-import { MANY, playsNeeded, rowFigure, UNDER_MOST, wasMixed } from '../scripts/drags/row-figure.ts';
+import { MANY, openedPlays, playsNeeded, rowFigure, UNDER_MOST, wasMixed } from '../scripts/drags/row-figure.ts';
 import { statusOf } from '../scripts/green.ts';
 
 const f = (worst: number) => ({ worst, median: 30, pressMs: 5, load: 2 }) as FrameFigures;
@@ -60,16 +60,45 @@ describe("a row's frame figure", () => {
 describe("a row's first play", () => {
   const record = { set: '1-1', curated: { model: 'models/1-1.mpd', functions: [{ control: 'p1 3000' }, { control: 'p2 3000' }] }, generated: { functions: [{ result: 'works' }, { result: 'works' }] } };
   const swept = { date: '2027-01-01', commit: 'x', roll: null, functions: [1, 2].map((n) => ({ function: n, verdict: 'shown', fps: f(60) })) };
-  const panel = { functions: [{ function: 1, verdict: 'plays', fps: f(12), firstPlay: f(0) }, { function: 2, verdict: 'plays', fps: f(12), firstPlay: f(30) }] };
+  const opened = { commit: 'x', date: '2027-01-01' };
+  const panel = { functions: [{ function: 1, verdict: 'plays', fps: f(12), firstPlay: { ...f(0), opened } }, { function: 2, verdict: 'plays', fps: f(12), firstPlay: { ...f(30), opened } }] };
 
-  it('is shown under the bar, and counts for nothing', () => {
-    const s = statusOf(record, swept, panel);
-    expect(s).toMatchObject({ bucket: 4, firstPlays: [['fn 1', 0, 5]], slow: { below: [], loaded: [] } });
+  it('is one play in the opened model, or the middle one of three where that is slow, all on a quiet machine', () => {
+    const at = (worst: number, load = 4) => ({ ...f(worst), load });
+    const worst = (plays: ReturnType<typeof at>[]) => openedPlays(plays)?.map((x) => x.worst) ?? null;
+    expect(worst([])).toBeNull();
+    expect(worst([at(12)])).toEqual([12]);
+    // At 12 or more it is proof at any load.
+    expect(worst([at(30, 20)])).toEqual([30]);
+    // The 42055's function 6, by its plays of 31 December.
+    expect(worst([at(11)])).toBeNull();
+    expect(worst([at(10), at(9)])).toBeNull();
+    expect(worst([at(10), at(9), at(10)])).toEqual([10, 9, 10]);
+    expect(rowFigure(openedPlays([at(10), at(9), at(10)])!)).toMatchObject({ worst: 10, plays: { of: 3, under: 1 } });
+    expect(rowFigure(openedPlays([at(9), at(30), at(8)])!)).toMatchObject({ worst: 9, plays: { of: 3, under: 2 } });
+    // Slow at a load over 12 is no proof: the next play is then the first; and the three are three quiet ones.
+    expect(worst([at(3, 13)])).toBeNull();
+    expect(worst([at(3, 13), at(25)])).toEqual([25]);
+    expect(worst([at(9), at(3, 13), at(11), at(20, 14)])).toBeNull();
+    expect(worst([at(9), at(3, 13), at(11), at(20, 14), at(12, 12)])).toEqual([9, 11, 12]);
   });
 
-  it('would hold the set back if it counted', () => {
-    const s = statusOf(record, swept, panel, undefined, undefined, undefined, undefined, true);
-    expect(s.bucket).toBe(3);
-    expect(s.slow.below).toEqual([['fn 1 in its first play', 0, 5]]);
+  it('holds its set back where it is under the bar (decision 788)', () => {
+    const s = statusOf(record, swept, panel);
+    expect(s).toMatchObject({ bucket: 3, firstPlays: [['fn 1', 0, 5]], firstPlaysMissing: [] });
+    expect(s.slow).toMatchObject({ below: [['fn 1 in its first play', 0, 5]], loaded: [] });
+  });
+
+  it('is listed as not yet measured, and holds nothing back, where its record has none or one that is no proof', () => {
+    const [one, two] = panel.functions;
+    const none = statusOf(record, swept, { functions: [{ ...one, firstPlay: undefined }, two] });
+    expect(none).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    const busy = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(0), load: 20, opened } }, two] });
+    expect(busy).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    // The first of a gate's plays, after other rows in the same page, is no such first play, slow or not.
+    for (const worst of [0, 30]) expect(statusOf(record, swept, { functions: [{ ...one, firstPlay: f(worst) }, two] })).toMatchObject({ bucket: 4, firstPlays: [], firstPlaysMissing: [1], slow: { below: [], loaded: [] } });
+    // At the bar or over it, it is proof at any load; and a row that does not play has no first play to measure.
+    const over = statusOf(record, swept, { functions: [{ ...one, firstPlay: { ...f(10), load: 20, opened } }, { ...two, verdict: 'does not play', firstPlay: undefined }] });
+    expect(over).toMatchObject({ firstPlays: [], firstPlaysMissing: [] });
   });
 });
