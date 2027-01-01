@@ -42,16 +42,7 @@ const isObject = (err: unknown): err is object => typeof err === 'object' && err
 const behind = new WeakMap<object, unknown[]>();
 export function throwOn(err: unknown, ...cleanUp: (() => void)[]): never {
   for (const run of cleanUp) {
-    try {
-      run();
-    } catch (own) {
-      if (own === err) continue;
-      console.error(own);
-      if (!isObject(err)) continue;
-      const was = noted.get(err);
-      if (was) noteThrown(own, was);
-      behind.set(err, [...(behind.get(err) ?? []), own]);
-    }
+    run();
   }
   throw err;
 }
