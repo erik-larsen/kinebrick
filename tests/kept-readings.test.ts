@@ -9,12 +9,15 @@ import { existsSync, readdirSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { freedInRecord, keptThroughReset, whole } from '../scripts/kept-through-reset.ts';
+import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart, PlacedPath } from '../src/ldr.ts';
 import { type Mechanism, pathsBack, type Pivots } from '../src/mechanism.ts';
+import { runSteps } from '../src/pieces.ts';
 import { KeptReadings, readingKey } from '../src/readings.ts';
 import { findSliders, sliderMovedTo } from '../src/shift.ts';
+import { letGoOwnSlides } from '../src/slide.ts';
 
 const SETS = ['42029-1', '42094-1', '8258-1'];
 const fileOf = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `) && f.endsWith('.mpd')) : undefined);
@@ -64,6 +67,47 @@ describe('the kept readings', () => {
     kept.clear();
     expect(kept.size).toBe(0);
   });
+});
+
+// The model's first reading, kept beside the others for Reset (KeptReadings.keepFirst). Nothing drops it, so it must be one that
+// no push changes: never one with an asked slide, as a model opened with `slide=` in its address has.
+describe("the model's first reading", () => {
+  const mech = (asked: boolean) => ({ joints: [{ kind: 'slide', asked }] }) as unknown as Mechanism;
+  it('is still there when the others are dropped or pushed out', () => {
+    const kept = new KeptReadings(1);
+    const first = mech(false);
+    kept.keepFirst('as loaded', first);
+    kept.keep('a', mech(false));
+    kept.keep('b', mech(false));
+    kept.clear();
+    expect(kept.has('as loaded')).toBe(true);
+    expect(kept.mechanism('as loaded', () => { throw new Error('read again'); })).toBe(first);
+  });
+  const set = '42078-1';
+  it.skipIf(!fileOf(set))("of the 42078, opened with its door's pin asked to slide, is not kept: a push that Reset cuts short has changed it", async () => {
+    const model = await loadModel(`omr/${fileOf(set)}`, true);
+    const pin = 2641;
+    const read = () => model.read(model.parts, new Set(), new Set([pin])).mech;
+    const [first, right] = [read(), whole(read())];
+    expect(whole(first)).toBe(right);
+    letGoOwnSlides(first, first.bodyOf[pin]); // the push begun, and what it gives back at its end not called
+    expect(whole(first)).not.toBe(right);
+    const kept = new KeptReadings();
+    kept.keepFirst('slid', first);
+    expect(whole(kept.mechanism('slid', read))).toBe(right);
+    // With nothing asked to slide the same push changes nothing.
+    const asLoaded = whole(model.mech);
+    letGoOwnSlides(model.mech, model.mech.bodyOf[pin]);
+    expect(whole(model.mech)).toBe(asLoaded);
+  }, 120_000);
+  it.skipIf(!fileOf('42082-1'))("of the 42082 is as it was after its boom's row, whose first steps slide its gate knob", async () => {
+    const k = await firstStepsViewer(rowOf('42082-1', 6), 200);
+    const first = k.mech as Mechanism;
+    const was = whole(first);
+    runSteps(k.run(true));
+    expect(k.mech).not.toBe(first); // the slide was read afresh
+    expect(whole(first)).toBe(was);
+  }, 120_000);
 });
 
 // The same through a Reset, with the pins freed that a set's own record names: a row that frees pins is read once,

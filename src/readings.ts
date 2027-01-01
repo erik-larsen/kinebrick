@@ -13,8 +13,9 @@ import type { ConnectionTable } from './connections.ts';
 import { inferMechanism, type Mechanism, type Pivots } from './mechanism.ts';
 import type { PathPoint, PlacedPart, PlacedPath } from './ldr.ts';
 
-// How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model.
-export const KEPT_READINGS = 12;
+// How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model. Room for those
+// made ahead (ROWS_AHEAD and RINGS_AHEAD in main.ts) and as many of a play's own as before these were.
+export const KEPT_READINGS = 24;
 
 // Places and paths are compared to this many decimals (LDU, and the matrices' turning parts): a
 // ring shifted out and back is a hair off where it was (each shift moves the place it was read at
@@ -38,9 +39,17 @@ export function readingKey(placed: PlacedPart[], paths: PlacedPath[], freed: Set
 // The readings kept, newest last, at most `limit`.
 export class KeptReadings {
   private kept = new Map<string, Mechanism>();
+  private first: { key: string; mech: Mechanism } | null = null;
   constructor(readonly limit = KEPT_READINGS) {}
   get size() {
     return this.kept.size;
+  }
+  // The model's first reading, made as it opened: the first Reset made it a second time, in the click's own frame, and the
+  // page stood still for it (3.3 s on a slow machine, the 42083). Kept beside the others: none pushes it out, and clear()
+  // leaves it. So it is never one with an asked slide (a model opened with one in its address): that is the one thing of a
+  // mechanism that a push changes while it lasts (letGoOwnSlides in slide.ts), the reason why clear() is called at all.
+  keepFirst(key: string, mech: Mechanism) {
+    this.first = mech.joints.some((j) => j.asked) ? null : { key, mech };
   }
   // The mechanism read from what `key` names: the one kept, or `read()`'s, then kept.
   mechanism(key: string, read: () => Mechanism): Mechanism {
@@ -50,13 +59,14 @@ export class KeptReadings {
       this.kept.set(key, had);
       return had;
     }
+    if (this.first?.key === key) return this.first.mech;
     const mech = read();
     this.kept.set(key, mech);
     while (this.kept.size > this.limit) this.kept.delete(this.kept.keys().next().value!);
     return mech;
   }
   has(key: string) {
-    return this.kept.has(key);
+    return this.kept.has(key) || this.first?.key === key;
   }
   // A mechanism read elsewhere (see readAside), kept as if read here.
   keep(key: string, mech: Mechanism) {

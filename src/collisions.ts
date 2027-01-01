@@ -1171,7 +1171,7 @@ export class Collisions {
     const n = this.shapes.length;
     const now = this.stood(partMatrices);
     for (const [a, b] of meetingPairs(this.shapeBoxes(), now, (a, b) => this.obstacles.has(a) !== this.obstacles.has(b))) {
-      if (this.overlap(a, b, now)) this.skip.add(pairNumber(a, b, n));
+      if (this.standsIn(a, b, now)) this.skip.add(pairNumber(a, b, n));
     }
   }
 
@@ -1273,7 +1273,7 @@ export class Collisions {
     const [was, skipped, passed] = [this.wholeBefore, this.skip, this.ignoredBefore];
     const gearedPair = (a: number, b: number) => geared.some(([gear, others]) => (gear === a && others.has(b)) || (gear === b && others.has(a)));
     const atItsStop = (a: number, b: number) => shifted !== null && was !== null && !shifted.has(a) && !shifted.has(b) && !gearedPair(a, b)
-      && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.overlap(a, b, partMatrices);
+      && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.standsIn(a, b, partMatrices);
     const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b) && !atItsStop(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     this.nearAsLoaded ??= near;
     if (!only) this.skipAsRead = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
@@ -1873,6 +1873,14 @@ export class Collisions {
       }
     }
     return true;
+  }
+
+  // Whether two parts stand in each other, so that the stop would trap the model there if they were watched. Not where
+  // they only lie flush: check lets those go on, so a control may end so at its stop, and read afresh there and left
+  // out, the pair stopped it no more (the 8841's steering gear p683 went 0.28 radian on, 6 times of 120, the 8416's
+  // knob p670 0.25, 4 times).
+  private standsIn(a: number, b: number, partMatrices: Matrix4[]): boolean {
+    return this.overlap(a, b, partMatrices) && this.deeperThan(FLUSH, a, b, partMatrices);
   }
 
   // The two triangles that the last overlap was found by.

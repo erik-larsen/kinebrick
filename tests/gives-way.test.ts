@@ -290,4 +290,67 @@ describe('a part that only hangs gives way where it is met', () => {
     expect(ends[0]).toBeLessThan(1);
     expect(Math.max(...ends) - Math.min(...ends)).toBeLessThan(2 * LEAST_TURN_STEP);
   });
+
+  describe('and rests on what it met', () => {
+    // The arm turned up to the post, where the beam gives way; then steps on in which the solver turns the beam towards the post again,
+    // as it does with a part it keeps level.
+    const SMALL = 1e-5; // of the arm, which itself takes the beam no further into the post
+    const atThePost = () => {
+      const { kin, joint, hanging, allowed } = setUp([post(1, 40, 110)]);
+      const step = (by: number, back: number, gives: boolean) => {
+        const [from, was] = [kin.jointAngles[joint], kin.snapshot()];
+        kin.jointAngles[joint] += by;
+        kin.jointAngles[hanging] += back;
+        kin.updatePoses();
+        const stands = mayStand(kin, allowed, joint, from, gives);
+        if (!stands) kin.restore(was);
+        return stands;
+      };
+      const built = kin.snapshot();
+      while (step(0.01, 0, false));
+      expect(kin.rested).toBeNull();
+      expect(step(0.01, 0, true)).toBe(true);
+      const into = -Math.sign(kin.jointAngles[hanging]);
+      return { kin, joint, hanging, step, into, built };
+    };
+
+    it('is carried along there without the holds being asked', () => {
+      const { kin, hanging, step, into } = atThePost();
+      const stood = kin.jointAngles[hanging];
+      for (let i = 0; i < 3; i++) {
+        expect(step(SMALL, 0.02 * into, false)).toBe(true);
+        expect(kin.jointAngles[hanging]).toBeCloseTo(stood, 12);
+      }
+      // Only at the angle where it stood: further on it must be turned aside again, and that is asked as before.
+      expect(step(0.05, 0.02 * into, false)).toBe(false);
+      expect(step(0.05, 0.02 * into, true)).toBe(true);
+      expect(Math.abs(kin.jointAngles[hanging])).toBeGreaterThan(Math.abs(stood));
+    });
+
+    it('is asked again where other joints are held, the drag turned round, or another drag began', () => {
+      const held = atThePost();
+      held.kin.drag.heldJoints = new Set([held.joint]);
+      expect(held.step(SMALL, 0.02 * held.into, false)).toBe(false);
+      held.kin.drag.heldJoints = new Set();
+      expect(held.step(SMALL, 0.02 * held.into, false)).toBe(true);
+
+      const round = atThePost();
+      expect(round.step(-SMALL, 0, false)).toBe(true);
+      expect(round.kin.rested).toBeNull();
+      expect(round.step(SMALL, 0.02 * round.into, false)).toBe(false);
+
+      const other = atThePost();
+      other.kin.drag = other.kin.drag.copy();
+      expect(other.step(SMALL, 0.02 * other.into, false)).toBe(false);
+    });
+
+    it('is kept and put back with a snapshot', () => {
+      const { kin, step, into, built } = atThePost();
+      const stood = kin.snapshot();
+      kin.restore(built);
+      expect(kin.rested).toBeNull();
+      kin.restore(stood);
+      expect(step(SMALL, 0.02 * into, false)).toBe(true);
+    });
+  });
 });

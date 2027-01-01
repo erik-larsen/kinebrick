@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shiftOrTurnFirst } from '../src/first-steps.ts';
+import { shiftOrTurnFirst, shiftOrTurnFirstSteps } from '../src/first-steps.ts';
 
 // A row's first step on a driving ring is counted from where the ring stood in the model as loaded,
 // not from where it stands now (shiftOrTurnFirstSteps in src/first-steps.ts): the 42039's functions
@@ -85,6 +85,21 @@ describe("a row's first step on a ring that a catch holds", () => {
     const b = viewer(-0.14);
     expect(shiftOrTurnFirst(b.k, 1, 10, null)).toBe(true);
     expect(b.ends).toEqual([0, 10]);
+  });
+  it('pauses before the shift till its reading is there, but not where the step is done at once', () => {
+    const a = viewer(0);
+    let left = 5;
+    const asked: number[] = [];
+    const k = { ...a.k, setup: { ...a.k.setup, shiftReads: () => { asked.push(a.ends.length); return left-- > 0; } } };
+    const steps = shiftOrTurnFirstSteps(k, 1, 10, null, 0.1);
+    let pauses = 0;
+    while (!steps.next().done) pauses++;
+    expect(a.ends).toEqual([10]);
+    expect(asked).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(pauses).toBeGreaterThanOrEqual(5);
+    const b = viewer(0);
+    expect(shiftOrTurnFirst({ ...b.k, setup: { ...b.k.setup, shiftReads: () => true } }, 1, 10, null)).toBe(true);
+    expect(b.ends).toEqual([10]);
   });
   it('does nothing where the ring stands there already', () => {
     const a = viewer(0.14);

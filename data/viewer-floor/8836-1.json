@@ -1,0 +1,331 @@
+{
+  "set": "8836-1",
+  "commit": "71a6a5b65",
+  "date": "2027-01-01T16:41:10.753Z",
+  "load": 7.6,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 257,
+  "seconds": 18,
+  "functions": [
+    {
+      "function": 3,
+      "does": "The main landing gear is sprung: the two legs swing together on their pivots, joined by a cross axle under the fuselage, and the shock absorber between that axle and the fuselage shortens as they swing.",
+      "verdict": "shown",
+      "fps": {
+        "window": 2,
+        "median": 60,
+        "worst": 58.8,
+        "longestMs": 33,
+        "pressMs": 15,
+        "stallMs": 33,
+        "stallAt": 563,
+        "gaps200": 0,
+        "steps": 44,
+        "frames": 258,
+        "seconds": 4.3,
+        "calib": 1.01,
+        "load": 7,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T16:41:13.494Z",
+          "to": "2027-01-01T16:41:28.457Z",
+          "load": [
+            7.3,
+            7
+          ],
+          "jobs": [
+            "sweep 8880-1",
+            "sweep 8272-1",
+            "sweep 8832-1"
+          ],
+          "othersSeconds": 47.3,
+          "othersCores": 3.2
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 50
+      },
+      "msOneCall": 21,
+      "msNextCall": 6,
+      "msPerStep": 10,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 1,
+        "A": 0,
+        "B": 10,
+        "back": 5
+      },
+      "stop": {
+        "control": "p148 4261",
+        "way": -1,
+        "went": -0.11,
+        "asked": 0.145,
+        "by": [
+          "105/149"
+        ]
+      },
+      "stops": [
+        "105/149"
+      ],
+      "A": [
+        {
+          "control": "p148 4261",
+          "way": 1,
+          "asked": 0.55,
+          "went": 0.546,
+          "ms": 67,
+          "msOneCall": 21,
+          "msNextCall": 6,
+          "stops": [],
+          "passed": [
+            "22/21"
+          ],
+          "moved": {
+            "p151 4261": [
+              5.46,
+              31.27
+            ],
+            "p145 3706": [
+              22.26,
+              31.27
+            ],
+            "p22 4254": [
+              22.25,
+              8.26
+            ],
+            "p164 3482": [
+              34.09,
+              4.59
+            ],
+            "p166 3482": [
+              34.09,
+              4.59
+            ]
+          }
+        },
+        {
+          "control": "p148 4261",
+          "way": -1,
+          "asked": 0.145,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.11,
+          "ms": 25,
+          "msOneCall": 4,
+          "msNextCall": 4,
+          "stops": [
+            "105/149"
+          ],
+          "moved": {
+            "p151 4261": [
+              1.1,
+              6.3
+            ],
+            "p145 3706": [
+              4.49,
+              6.3
+            ],
+            "p22 4254": [
+              4.49,
+              1.92
+            ],
+            "p164 3482": [
+              6.87,
+              0.32
+            ],
+            "p166 3482": [
+              6.87,
+              0.32
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p148 4261",
+          "seen": true,
+          "cameraTurns": 3,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 60,
+            "worst": 58.8,
+            "longestMs": 33,
+            "pressMs": 15,
+            "stallMs": 33,
+            "stallAt": 563,
+            "gaps200": 0,
+            "steps": 44,
+            "frames": 258,
+            "seconds": 4.3,
+            "calib": 1.01,
+            "load": 7,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T16:41:13.494Z",
+              "to": "2027-01-01T16:41:28.457Z",
+              "load": [
+                7.3,
+                7
+              ],
+              "jobs": [
+                "sweep 8880-1",
+                "sweep 8272-1",
+                "sweep 8832-1"
+              ],
+              "othersSeconds": 47.3,
+              "othersCores": 3.2
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 50
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.545,
+              "home": {
+                "out": [
+                  0,
+                  0.02,
+                  0.0003523035687385607
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.11,
+              "home": {
+                "out": [
+                  0,
+                  0.02,
+                  -0.0003700636991830799
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 84.18,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.547,
+              "home": {
+                "out": [
+                  0,
+                  0.02,
+                  0.0003878219769452026
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 84.18,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.109,
+              "home": {
+                "out": [
+                  0,
+                  0.02,
+                  -0.0003553126259185815
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            5.4,
+            31.33
+          ],
+          "moved": [
+            "p151 4261",
+            "p145 3706",
+            "p22 4254",
+            "p164 3482",
+            "p166 3482"
+          ],
+          "went": {
+            "p151 4261": [
+              5.4,
+              31.33
+            ],
+            "p145 3706": [
+              22.03,
+              31.33
+            ],
+            "p22 4254": [
+              22.03,
+              8.28
+            ],
+            "p164 3482": [
+              33.75,
+              4.61
+            ],
+            "p166 3482": [
+              33.75,
+              4.61
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "22/21",
+            "105/149"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p148 4261",
+          "judged": "stands",
+          "why": "stopped at -0.11 rad (105/149); kinds swing-arm: main landing gear"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 18
+    }
+  ]
+}

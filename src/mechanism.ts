@@ -201,6 +201,7 @@ export interface Loop {
   // carries along it at its speed, as fast as the rim of `wheel` (an index into wheels) turns in
   // bodyA (see chainHooks).
   hooks?: { joint: number; wheel: number }[];
+  unhooked?: string; // why what's hooked to it is not carried along, where it can't be: nothing else tells
 }
 
 // A wheel a loop wraps: the body that turns on `joint`, in `mount`, where the path goes round

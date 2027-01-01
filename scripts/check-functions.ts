@@ -122,6 +122,7 @@ import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
 import { combine, solveSymmetric } from '../src/linalg.ts';
+import type { MotorMark } from '../src/shown-by.ts';
 import { FREE_PINS, freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
@@ -292,6 +293,7 @@ interface Checked {
   goes?: (number | null)[]; // for each way the row states (see Fn.goes), how far its part goes that way for each radian the control turns as stated (LDU; below 0, it goes the wrong way); null where the control didn't turn
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
+  wrongMark?: string; // the list says that it is worked by its motor (`byMotor`), and its control sits in none
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
   springsHome?: ([number, number] | null)[][]; // for each control, each way: let go at the way's end, its springs came home through the poses the drag had kept (see Kinematics.springsBackOnTrail): how far out they are left (LDU), and how far by the solver's own way alone; null for the others. It doesn't decide the result
@@ -371,6 +373,10 @@ interface Fn {
   // list (from 1): one stick for two things. In the sweep by hand alone (see OTHER_WAY in drags/by-hand.ts) a part
   // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
+  // Worked by its motor, not by a hand: its control is a motor or sits in one, so its Play shows it where the hand does
+  // not (see src/shown-by.ts). It counts once signed. On a function whose control sits in no motor it is wrong, and the
+  // check says so.
+  byMotor?: MotorMark;
   // Which way a part goes for which way the control turns, where a booklet's page shows both or the row's
   // text says them (see ways.ts): checked beside the rest, and a part that goes the other way, or no way,
   // is not "works" but "partly", with the cause wrong-way.
@@ -3089,6 +3095,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       found = { result: 'error', cause: 'bad-reference', why: [(err as Error).message] };
     }
     if (kin.mech.track) found = { ...found, keptStill: Kinematics.othersKeptStill };
+    if (fn.byMotor) {
+      const parts = [fn.control ?? []].flat().map((ref) => Number(/^p(\d+)/.exec(ref)?.[1]));
+      const inMotor = (p: number) => mech.roles[p] === 'motor' || mech.connections.some((c) => c.motor && (c.male === p || c.female === p));
+      if (!parts.length || !parts.every(inMotor)) found = { ...found, wrongMark: 'marked as worked by its motor, but its control sits in none' };
+    }
     const seconds = Math.round((Date.now() - started) / 100) / 10;
     if (process.env.KINEBRICK_TIMES === '1') console.error(`function ${i + 1}: ${found.result}, ${seconds} s`);
     // The working set's counts for this function (decision 266), then reset: printed only when
@@ -3649,6 +3660,7 @@ async function main() {
       const held = applyHolds(data.set, found.functions, heldResults);
       found = { ...found, functions: held.functions as Checked[], ...('counts' in found ? { counts: countsOf(held.functions as Checked[]) } : {}) };
       for (const note of held.notes) console.log(`${data.set}: ${note}`);
+      held.functions.forEach((f, i) => { const mark = foundOf(f as Checked)?.wrongMark; if (mark) console.log(`${data.set}: function ${i + 1}: ${mark}`); });
     }
     if (causes) {
       // Only the causes change: the results stay those of the commit they were checked at.

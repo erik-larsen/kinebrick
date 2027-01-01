@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { shiftOrTurnFirst, stepOffset } from '../src/first-steps.ts';
-import { RowWait, toPutBack } from '../src/row-settings.ts';
+import { noteLever, RowWait, type StepDone, toPutBack } from '../src/row-settings.ts';
 
 // Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's report
 // of 18 December 2026 on the 8258: the turntable played, then the boom, and the turntable went back
@@ -43,6 +43,19 @@ describe('what Play on another row puts back', () => {
   it("leaves the row's own control, which its motor turned on from where a step had set it (the 42068's knob p309)", () => {
     const set = { row: 8, lifted: false, frozen: [], steps: [{ control: 327, slide: false, own: false }, { control: 309, slide: false, own: true }] };
     expect(toPutBack(set, { n: 1 }).undo.map((s) => s.control)).toEqual([327]);
+  });
+  it("turns back the valve lever an air row worked, after its own first steps' levers in turn (the 8862's rows 7 to 9)", () => {
+    // Row 8 raises the boom first by p660, then works the dipper arm's valve p661.
+    const steps: StepDone[] = [{ control: 660, slide: false }];
+    noteLever(steps, 661);
+    noteLever(steps, 661); // Play pressed again on the same row
+    const set = { row: 8, lifted: false, frozen: [], steps };
+    expect(toPutBack(set, { n: 9 }).undo.map((s) => s.control)).toEqual([661, 660]);
+    // Told apart from a first step's: the page notes that it turned this one home.
+    expect(toPutBack(set, { n: 9 }).undo.map((s) => s.lever)).toEqual([true, undefined]);
+    expect(toPutBack(set, { n: 8, first: [{ control: 660 }] }).undo).toEqual([]);
+    // Row 7 left, and row 8's own first step sets the boom's lever itself.
+    expect(toPutBack({ ...set, row: 7, steps: [{ control: 660, slide: false }] }, { n: 8, first: [{ control: 660 }] }).undo).toEqual([]);
   });
 });
 

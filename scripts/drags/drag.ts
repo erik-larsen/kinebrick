@@ -9,10 +9,13 @@
 // they went at least 1 LDU or turned at least 1 degree (MOVED in check-functions.ts) against what
 // they're measured against (the frame, unless another part is given).
 
+import { openModel, viewerAt } from './open-page.ts';
+import { type Heard, listenTo, thrownIn } from './page-errors.ts';
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
 import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
+import { type LoopMoved, type LoopRead, LOOPS_ON_PAGE, loopsToRead, movedLoops, openedLoops } from '../loop-joints.ts';
 
 const MOVED = 1;
 
@@ -28,6 +31,8 @@ export type Viewer = {
   // With the pointer pressed: moves it by (dx, dy) pixels, or round `part`'s middle by `turn`
   // radians on the screen, then waits until nothing moves; then lets go.
   push(dx: number, dy: number): Promise<void>;
+  // The same along `points` on the screen.
+  follow(points: [number, number][]): Promise<void>;
   // Where aim() last put the pointer, in pixels: the point a press grabs.
   pointer(): [number, number];
   // With `moveSettle` set (ms), push and turn wait after each pointer move until the viewer has
@@ -45,6 +50,8 @@ export type Viewer = {
   // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them. The last
   // one says what else ran on the machine from the first one's opening until then (see beside.ts).
   framesOpen(press?: boolean): Promise<void>;
+  // False while a hand's strokes are not to count in it (see pull-home.ts): no window opens then.
+  measures: boolean;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
   // The window round the let-go: endStroke opens it, and the page closes it by itself once it has drawn
@@ -54,9 +61,21 @@ export type Viewer = {
   letGoOpen(): Promise<void>;
   letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
+  // The chains, tracks and belts (scripts/loop-joints.ts): watched from loopsOpen on, LOOPS_MS apart; takeLoops ends that and
+  // gives those that moved meanwhile, with what is wrong with them. Nothing is read, and [] given, where the model has none.
+  loopsOpen(): Promise<void>;
+  takeLoops(set: string): Promise<LoopMoved[]>;
+  // Those at fault as the model opened, whether anything moves them or not.
+  loopsOpened(set: string): { loop: string; faults: string[] }[];
+  // What went wrong on the page since it was last asked (page-errors.ts), the first time with what came as the model opened.
+  // `errors`: all of it so far, closing the page included.
+  takeErrors(): Promise<Heard[]>;
+  errors: Heard[];
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
-  turn(part: number, turn: number): Promise<void>;
+  // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
+  turn(part: number, turn: number, centre?: [number, number]): Promise<void>;
+  centreOf(part: number): Promise<[number, number]>;
   // Where the parts are now, to compare with later (see moved).
   // Where parts are now; or, with `atStart`, where they were as the last row's motor started, where the
   // page has kept that (see keepStart in panel.ts).
@@ -211,7 +230,8 @@ export const keepAtRelease = () => {
   const release = k.matrices();
   // Until that event comes, and where it never does (the pointer already up), the first reading stands for both: the
   // places at the moment of asking would count what fell since.
-  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice() };
+  // `held`: the part that the hand holds, which need not be the one it aimed at (see pull-home.ts).
+  const kept: any = { places: { release, letGo: release }, mech: k.mech, jointAngles: k.kin.jointAngles.slice(), held: k.interaction?.dragState?.()?.part ?? null };
   w.atRelease = kept;
   w.addEventListener('pointerup', () => { kept.places.letGo = k.matrices(); }, { once: true });
 };
@@ -223,6 +243,33 @@ export type HandReading = 'release' | 'letGo';
 export async function measureStroke(measure: (at: HandReading) => Promise<void>): Promise<void> {
   await measure('release');
   await measure('letGo');
+}
+
+// A page opened in the place of another in the middle of a control's strokes: what the old one saw of its loops, and the new one,
+// which watches them on.
+export async function nextPage<P extends { v: Pick<Viewer, 'loopsOpen' | 'takeLoops' | 'close'> }>(old: Pick<Viewer, 'takeLoops' | 'close'>, set: string, open: () => Promise<P>): Promise<P & { loops: LoopMoved[] }> {
+  const loops = await old.takeLoops(set);
+  await old.close();
+  const page = await open();
+  await page.v.loopsOpen();
+  return { ...page, loops };
+}
+
+// A row's further rounds, if it plays any, and then its loops: the rounds take them further than the time before.
+export async function loopsAfter<R>(v: Pick<Viewer, 'takeLoops'>, set: string, rounds: () => Promise<R>): Promise<{ rounds: R; loops: LoopMoved[] }> {
+  const played = await rounds();
+  return { rounds: played, loops: await v.takeLoops(set) };
+}
+
+// A page's roll with what its loops and its errors were meanwhile: a roll runs the tracks of a model that stands on them. Null, as
+// `roll` gives it, for a model that stands on no wheels, unless something went wrong even so.
+export async function rollSeen(v: Pick<Viewer, 'loopsOpen' | 'takeLoops' | 'takeErrors'>, set: string, roll: () => Promise<Record<string, unknown> | null>): Promise<Record<string, unknown> | null> {
+  await v.loopsOpen();
+  const rolled = await roll().catch((e) => ({ error: String(e).slice(0, 200) }));
+  const loops = await v.takeLoops(set);
+  const errors = await v.takeErrors();
+  if (!rolled && !loops.length && !thrownIn(errors).length) return null;
+  return { ...(rolled ?? { error: 'it stands on no wheels or tracks' }), ...(loops.length ? { loops } : {}), ...(errors.length ? { errors } : {}) };
 }
 
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
@@ -243,19 +290,23 @@ export const LAUNCH = {
   args: angle && !process.env.KINEBRICK_SOFTWARE_GL ? [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'] : [],
 };
 
+// How often a loop's links are read while it runs: what it costs in frames is measured before this goes in.
+const LOOPS_MS = 250;
+
 export async function open(file: string, settings = ''): Promise<Viewer> {
-  const base = process.argv[2] ?? 'http://localhost:5174';
+  const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   await page.addInitScript(FRAME_HOOK);
+  const ear = listenTo(page);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
-  await page.goto(`${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`);
-  await page.waitForFunction(() => {
-    const k = (window as any).kinebrick;
-    return k && k.kin && k.kin.poses.length > 0;
-  }, null, { timeout: 300_000 });
+  // (Closed where no model opens, too: a script that goes on to the next one would leave a browser running each time.)
+  await openModel(page, `${base}/?file=${encodeURIComponent(file)}&option=debug${plain}${LIBRARY}${VIEWER_SETTINGS}${settings ? '&' + settings : ''}`, 300_000).catch(async (e) => {
+    await browser.close();
+    throw e;
+  });
   await frames(page);
   const calibMs = await calibrate(page);
   // The viewer's searches for the friction pins that hold a part (setup.pinsToFree, answered by a
@@ -287,6 +338,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return hit;
     };
   });
+  // Its chains, tracks and belts, as the model opens.
+  const loops = await loopsToRead(page, file);
+  if (loops.length) {
+    await page.evaluate(LOOPS_ON_PAGE);
+    await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
+  }
+  const loopsAtOpening = loops.length ? ((await page.evaluate('window.kbLoops.seen()')) as LoopRead[]) : [];
+  const opening = await ear.take(true);
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
   // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
@@ -459,8 +518,10 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     moveSettle: null,
     movesLimited: 0,
     airWait: 0,
+    measures: true,
     calibMs,
     async framesOpen(press = false) {
+      if (!viewer.measures) return;
       measuring ??= besideStart();
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
     },
@@ -468,6 +529,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
     },
     async letGoOpen() {
+      if (!viewer.measures) return;
       await page.evaluate('window.kbFrames.openLetGo()');
     },
     async letGoDone() {
@@ -475,6 +537,19 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // Not by caughtUp: a let-go that takes longer than moveSettle is no move that wasn't worked off.
       const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
+    },
+    errors: [],
+    async takeErrors() {
+      const heard = [...opening.splice(0), ...(await ear.take())];
+      viewer.errors.push(...heard);
+      return heard;
+    },
+    async loopsOpen() {
+      if (loops.length) await page.evaluate(`window.kbLoops.start(${LOOPS_MS})`);
+    },
+    loopsOpened: (set: string) => openedLoops(set, loops, loopsAtOpening),
+    async takeLoops(set: string) {
+      return loops.length ? movedLoops(set, loops, (await page.evaluate('window.kbLoops.stop()')) as LoopRead[]) : [];
     },
     async takeFrames() {
       const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];
@@ -557,12 +632,22 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       }
       await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
     },
-    async turn(part, turn) {
+    async follow(points) {
+      let caught = true;
+      for (const [x, y] of points) {
+        await page.mouse.move(x, y);
+        caught = await caughtUp();
+      }
+      await endStroke(viewer, page, { caughtUp, settle, keep, letGo }, caught);
+    },
+    async centreOf(part) {
+      return (await page.evaluate(([x, y]) => (window as any).kinebrick.interaction.turnCentre(x, y), at)) ?? (await middle(part));
+    },
+    async turn(part, turn, centre) {
       // Round where the viewer turns the part about (turnCentre: its axle level with the point
       // grabbed), so that the pointer's first move, out from the grabbed point to the circle, is
       // straight out from there and sweeps no angle; round the part's middle where that isn't known.
-      const centre = await page.evaluate(([x, y]) => (window as any).kinebrick.interaction.turnCentre(x, y), at);
-      const [cx, cy] = centre ?? (await middle(part));
+      const [cx, cy] = centre ?? (await viewer.centreOf(part));
       const a0 = Math.atan2(at[1] - cy, at[0] - cx);
       const r = Math.max(40, Math.hypot(at[0] - cx, at[1] - cy));
       let caught = true;
@@ -656,6 +741,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return false;
     },
     async close() {
+      if (!page.isClosed()) await viewer.takeErrors().catch(() => []);
       await browser.close();
     },
   };
@@ -686,6 +772,7 @@ export const FRAME_HOOK = `(() => {
     if (fw.open) fw.closeWindow();
     fw.open = { at: performance.now(), end: 0, t: [], press: [], pressed: [], steps: 0 };
     fw.pressAt = null;
+    fw.wait = -1;
     fw.clicks = !!press; // the click on a button, which no pointer presses, is the press
   };
   fw.openLetGo = () => {
@@ -736,6 +823,14 @@ export const FRAME_HOOK = `(() => {
       last = t;
       if (fw.open) {
         fw.open.t.push(t);
+        const waits = w.kinebrick && w.kinebrick.shiftWaits && w.kinebrick.shiftWaits();
+        if (waits && waits.waiting > 0) {
+          const spans = (fw.open.still = fw.open.still || []);
+          // Another wait right after one: the frame between them, which may be long, is none of either.
+          if (fw.wait === waits.waited.length) spans[spans.length - 1][1] = t;
+          else spans.push([t, t]);
+          fw.wait = waits.waited.length;
+        } else fw.wait = -1;
         if (fw.open.released !== undefined) {
           const k = w.kinebrick;
           if (k.interaction.dragBusy() || k.setup.pinSearches > 0) fw.still = 0;
@@ -761,7 +856,9 @@ export const FRAME_HOOK = `(() => {
 // `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
 // `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
 // `pressed`: for each press, when it came and the time of the first frame after it.
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; pressed?: [number, number][]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean };
+// `still`: each time a row waited in it for the page's helper to read the mechanism (shiftReads in main.ts), from the first
+// frame that found it waiting to the last (see withoutWaits).
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; pressed?: [number, number][]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean; still?: [number, number][] };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -834,6 +931,17 @@ export function stallFigures(windows: FrameWindow[]): StallFigures {
     }
   }
   return longest;
+}
+
+// A window without its waits for a reading, what follows each moved up. The model stands still while it waits and the
+// page draws fast, which flattered a Play's frames: the 42055's function 6 had 17 frames in its middle second with a wait
+// of 13.5 s in it, and 5 without one (the iMac, 31 December 2026). The frames before and after a wait stay, however long.
+export function withoutWaits(w: FrameWindow): FrameWindow {
+  const { still, ...rest } = w;
+  if (!still?.length) return rest;
+  const up = (t: number) => t - still.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(t, to) - from), 0);
+  const drawn = w.t.filter((t) => !still.some(([from, to]) => t > from && t <= to));
+  return { ...rest, at: up(w.at), end: up(w.end), t: drawn.map(up), ...(w.pressed ? { pressed: w.pressed.map(([at, first]) => [up(at), up(first)] as [number, number]) } : {}) };
 }
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.

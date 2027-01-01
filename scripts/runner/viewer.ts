@@ -13,8 +13,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
-import { pairsOf, steers } from '../drags/pair-rule.ts';
-import { modelName } from '../green.ts';
+import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
+import { type Aside, withOfTheSet } from '../drags/page-errors.ts';
+import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -52,6 +53,7 @@ interface Row {
   afterAnother?: Figures;
   from?: From;
 }
+type PairLists = Pairs['models'][number];
 // A record of any of the runs, as far as it is read here.
 interface ViewerRecord {
   commit?: string;
@@ -60,17 +62,25 @@ interface ViewerRecord {
   seconds?: number;
   functions?: Row[]; // sweep, play
   roll?: (Figures & { from?: From }) | null; // sweep
-  models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number }[]; // menu, pairs
+  rollFirst?: (Figures & { from?: From }) | null; // sweep: a slow roll measured again, its first figures and its second
+  rollAgain?: (Figures & { from?: From }) | null;
+  asides?: Aside[]; // play
+  openedLoops?: { model: string; loop: string; faults: string[] }[]; // play
+  models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number; blocked?: PairLists['blocked']; once?: PairLists['once'] }[]; // menu, pairs
   passes?: boolean | null; // locomotion
   fails?: string[];
 }
 export type ViewerRecords = Map<string, ViewerRecord>;
 
-// Each verdict in a record, by what it is about. `why` is told beside it, but a difference in it alone is none.
+// Each verdict in a record, by what it is about. `why` is told beside it, but a difference in it alone is none. `by`: what
+// blocks a blocked pair (see blockedBy); a pair that something else blocks now is a difference.
 export interface Verdict {
   is: string;
+  by?: string;
   why?: string;
 }
+
+const pairName = (model: string, { from, to, back }: PairOfRows) => `${model}: function ${from}${back ? ' (turned back)' : ''}, then ${to}`;
 
 export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Verdict> {
   const found = new Map<string, Verdict>();
@@ -86,10 +96,18 @@ export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Ver
     if (stage === 'menu') for (const row of m.rows as { name: string; passes: boolean; why: string | null }[]) add(`${m.model}: ${row.name}`, { is: row.passes ? 'passes' : 'fails', ...(row.why ? { why: row.why } : {}) });
     if (stage === 'pairs') {
       add(`${m.model}: pairs played`, { is: String(m.pairs) });
-      for (const f of m.fails ?? []) add(`${m.model}: function ${f.from}, then ${f.to}`, { is: 'fails', why: f.why });
+      for (const f of m.fails ?? []) add(pairName(m.model, f), { is: 'fails', why: f.why });
+      for (const b of m.blocked ?? []) add(pairName(m.model, b), { is: 'blocked', why: b.controls.map(blockedWords).join('; '), by: blockedBy(b.controls) });
     }
   }
   return found;
+}
+
+// What stands by a whole set in a record of the sweep, of Play or of the pairs and is no row's own (see standingFaults): an error between two rows,
+// a loop at fault as the model opened. By what stays the same from run to run: of a loop its name, without its figures.
+export function standingIn(stage: string, record: ViewerRecord): string[] {
+  const all = stage === 'play' ? standingFaults(record as unknown as Played, null) : stage === 'sweep' ? standingFaults(null, record as unknown as SweptSet) : stage === 'pairs' ? standingFaults(null, null, null, record as unknown as Pairs) : [];
+  return [...new Set(all.map((s) => `${s.kind}: ${/^the page threw/.test(s.words) ? s.words : s.words.split(': ')[0]}`))].sort();
 }
 
 export interface ViewerDifference {
@@ -102,18 +120,31 @@ export interface ViewerDifference {
 
 const told = (v: Verdict | undefined, missing: string) => (v ? `${v.is}${v.why ? ` (${v.why})` : ''}` : missing);
 
-// The verdicts of one set that are not the stored ones, and how many are.
-export function differences(stage: string, set: string, stored: ViewerRecord, there: ViewerRecord, machine: string): { differ: ViewerDifference[]; same: number } {
+// The pairs of rows that failed once and passed when played again, by name, with why they failed. No verdict: they pass.
+function onceIn(record: ViewerRecord): Map<string, string> {
+  return new Map((record.models ?? []).flatMap((m) => (m.once ?? []).map((f): [string, string] => [pairName(m.model, f), `failed 1 of ${f.tries} tries: ${f.why}`])));
+}
+
+// Whether a pairs record lists its blocked pairs, for the model that `what` is about: the older ones don't (see Pairs).
+const tellsBlocked = (record: ViewerRecord, what: string) => (record.models ?? []).some((m) => m.blocked && what.startsWith(`${m.model}: `));
+
+// The verdicts of one set that are not the stored ones, and how many are. `untold`: the pairs that one record calls
+// blocked and the other does not name, as it is from before such pairs were listed: that is no difference.
+export function differences(stage: string, set: string, stored: ViewerRecord, there: ViewerRecord, machine: string): { differ: ViewerDifference[]; same: number; untold: ViewerDifference[] } {
   const [was, is] = [verdictsOf(stage, stored), verdictsOf(stage, there)];
-  // A pairs record names the pairs that fail, so one it does not name passes.
+  // A pairs record names the pairs that fail and those that are blocked, so one it does not name passes.
   const missing = stage === 'pairs' ? 'passes' : 'not there';
   const differ: ViewerDifference[] = [];
+  const untold: ViewerDifference[] = [];
   let same = 0;
   for (const what of new Set([...was.keys(), ...is.keys()])) {
-    if (was.get(what)?.is === is.get(what)?.is) same++;
-    else differ.push({ set, what, stored: told(was.get(what), missing), there: told(is.get(what), missing), machine });
+    const [a, b] = [was.get(what), is.get(what)];
+    const blind = (a?.is === 'blocked' && !b && !tellsBlocked(there, what)) || (b?.is === 'blocked' && !a && !tellsBlocked(stored, what));
+    if (blind) untold.push({ set, what, stored: told(a, 'it could not tell'), there: told(b, 'it could not tell'), machine });
+    else if (a?.is === b?.is && a?.by === b?.by) same++;
+    else differ.push({ set, what, stored: told(a, missing), there: told(b, missing), machine });
   }
-  return { differ, same };
+  return { differ, same, untold };
 }
 
 // The records of a run that a commit stores, by set.
@@ -174,8 +205,9 @@ export function olderRecords(o: StepBefore): string | null {
 }
 
 // How many switches the pairs' run plays on a card.
-export function switchesOf(rows: PanelRow[], record: SetRecord): number {
-  return pairsOf(rows, new Set(rows.map((r) => r.n).filter((n) => steers(record, n)))).length;
+export function switchesOf(rows: PanelRow[], record: SetRecord, roles: Record<string, string>): number {
+  const those = (is: (n: number) => boolean) => new Set(rows.map((r) => r.n).filter(is));
+  return pairsOf(rows, those((n) => steers(record, n)), those((n) => motorWorks(record, n, roles))).length;
 }
 
 // The same for a commit in a checkout.
@@ -204,6 +236,7 @@ export function olderRecordsAt(checkout: string, commit: string, stage: string, 
     return same.get(key)!;
   };
   const [holds, kinds] = [read<Hold[]>('data/holds.json', []), read<{ kinds: Kind[] }>('data/mechanisms.json', { kinds: [] }).kinds];
+  const roles = read<Record<string, string>>('data/roles.json', {});
   // The menu and the pairs open the packed models only.
   const packed = stage === 'play' ? null : new Set(Object.keys(read<Record<string, unknown>>('packed/models.json', {})));
   const records = new Map<string, SetRecord>();
@@ -220,7 +253,7 @@ export function olderRecordsAt(checkout: string, commit: string, stage: string, 
     countOf: (set, sweep, play) => {
       const record = recordOf(set);
       const cards = [...panelsOf(set, record, sweep, holds, kinds, play)].filter(([model]) => !packed || packed.has(modelName(model)));
-      return cards.reduce((n, [, { rows }]) => n + (stage === 'pairs' ? switchesOf(rows, record) : rows.length), 0);
+      return cards.reduce((n, [, { rows }]) => n + (stage === 'pairs' ? switchesOf(rows, record, roles) : rows.length), 0);
     },
     shown: (set) => ({ functions: recordOf(set).curated.functions.map((_, i) => ({ function: i + 1, verdict: 'shown' })) }),
   });
@@ -285,6 +318,8 @@ export interface Found {
 export interface Compared {
   differ: ViewerDifference[];
   same: number;
+  untold: ViewerDifference[]; // see differences
+  once: ViewerDifference[]; // the pairs that failed once and passed when played again, there or in the stored record
   fresh: string[]; // sets with no stored record
   missing: string[]; // sets of which no record came back
   then: Here[]; // what the main machine plays beside knownHere
@@ -294,7 +329,7 @@ export interface Compared {
 export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
-  const result: Compared = { differ: [], same: 0, fresh: [], missing: [], then: [] };
+  const result: Compared = { differ: [], same: 0, untold: [], once: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
     if (taken.has(keyOf(h)) || taken.has(keyOf({ set: h.set, row: null }))) return;
@@ -310,10 +345,21 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         add({ set, row: null, why: 'no stored record' });
         continue;
       }
-      const { differ, same } = differences(stage, set, was, record, machine);
+      const { differ, same, untold } = differences(stage, set, was, record, machine);
       result.differ.push(...differ);
       result.same += same;
+      result.untold.push(...untold);
+      const [then, now] = [onceIn(was), onceIn(record)];
+      const tells = !!was.models?.some((m) => m.once);
+      for (const what of new Set([...then.keys(), ...now.keys()])) result.once.push({ set, what, stored: then.get(what) ?? told(verdictsOf(stage, was).get(what), tells ? 'passes' : 'passes, or failed once: it could not tell'), there: now.get(what) ?? told(verdictsOf(stage, record).get(what), 'passes'), machine });
+      // What stands by the whole set is in no row, so single rows played here would not bring it into the record.
+      const [stood, stands] = [standingIn(stage, was), standingIn(stage, record)];
+      if (stood.join() !== stands.join()) {
+        result.differ.push({ set, what: 'by no row of its own', stored: stood.join('; ') || 'nothing', there: stands.join('; ') || 'nothing', machine });
+        add({ set, row: null, why: 'something went wrong there that is no single row\'s, or no longer does' });
+      }
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
+      if (untold.length) add({ set, row: null, why: 'a pair is blocked, and the stored record could not tell' });
       const earlier = framesOf(before.get(set) ?? {});
       const storedFrames = framesOf(was);
       for (const [row, worst] of byRow ? framesOf(record) : []) {
@@ -360,10 +406,14 @@ const cell = (text: string) => text.replaceAll('|', '/').replaceAll('\n', ' ');
 
 export function viewerReport(stage: string, c: Compared, first: Here[], commands: { first: string; then: string; take: string }): string {
   const lines = [`${stage}: ${c.same} verdicts as the commit stores them, ${c.differ.length} differ.`];
-  if (c.differ.length) {
-    lines.push('', '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
-    for (const d of c.differ) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
-  }
+  const table = (words: string, found: ViewerDifference[]) => {
+    if (!found.length) return;
+    lines.push('', ...(words ? [words, ''] : []), '| Set | What | Stored | There | Machine |', '| --- | --- | --- | --- | --- |');
+    for (const d of found) lines.push(`| ${[d.set, d.what, d.stored, d.there, d.machine].map(cell).join(' | ')} |`);
+  };
+  table('', c.differ);
+  table(`**Blocked by what the earlier row left, where one of the two records could not tell (${c.untold.length}):** it is from before such pairs were listed. Not counted above, and no failure.`, c.untold);
+  table(`**Failed once and passed when played again, there or in the stored record (${c.once.length}):** a report only, for which nothing is played here.`, c.once);
   if (c.fresh.length) lines.push('', `**No stored record to compare with, for ${c.fresh.length} sets:** ${c.fresh.join(', ')}`);
   if (c.missing.length) lines.push('', `**No record came back for ${c.missing.length} sets:** ${c.missing.join(', ')}`);
   const what = BY_ROW.includes(stage) ? 'rows' : 'sets';
@@ -396,7 +446,11 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
   }
   functions.sort((a, b) => a.function - b.function);
   const roll = rows.includes('roll') && played.roll ? { ...played.roll, from: from(played) } : stored.roll ? { ...stored.roll, from: stored.roll.from ?? from(stored) } : stored.roll;
-  return { ...stored, functions, ...(roll === undefined ? {} : { roll }) };
+  const { rollFirst, rollAgain, ...rest } = stored;
+  // A roll played anew brings both measures of its own, or none.
+  const measures = rows.includes('roll') && played.roll ? { rollFirst: played.rollFirst, rollAgain: played.rollAgain } : { rollFirst, rollAgain };
+  const both = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== undefined));
+  return withOfTheSet({ ...rest, functions, ...(roll === undefined ? {} : { roll }), ...both }, played);
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
@@ -407,6 +461,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   const folder = join(o.checkout, 'data', STAGES[stage].records);
   const machine = `${process.platform} ${process.arch}`;
   const changed: string[] = [];
+  const ofSets: string[] = []; // what stands by a whole set, where that is another now
   const audit: string[] = [];
   const problems: string[] = [];
   let played = 0;
@@ -441,11 +496,16 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
         if (apart) audit.push(`${set}${h.row ? ` ${h.row}: ${h.there} on the runner, ${is} here` : ': not as on the runner'}`);
       }
       for (const d of differences(stage, set, was ?? {}, here, '').differ) if (whole || (verdicts.has(d.what) && its.some((h) => h.row === d.what)) || !byRow) changed.push(`${set} ${d.what}: ${was ? `${d.stored}, now ` : ''}${d.there}`);
-      if (byRow) writeFileSync(file, `${JSON.stringify(whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine), null, 2)}\n`);
+      const kept = !byRow || whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine);
+      // What stands by the whole set is in no row's verdict, so it is told for itself.
+      const [stood, stands] = [standingIn(stage, was ?? {}), standingIn(stage, kept)].map((all) => all.join('; ') || 'nothing');
+      if (stood !== stands) ofSets.push(`${set}: ${stood}, now ${stands}`);
+      if (byRow) writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
     }
   }
-  // With what was played here, these sets are held against the run's commit (see HELD).
-  if (byRow && o.commit && o.sets) {
+  // With what was played here, these sets are held against the run's commit (see HELD). The pairs too, as their older records
+  // would otherwise not tell that the run looked for errors as the model opened.
+  if ((byRow || stage === 'pairs') && o.commit && o.sets) {
     const left = new Set(problems.map((p) => p.split(/[ :]/)[0]));
     const file = join(o.checkout, HELD);
     const held: Held = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
@@ -460,6 +520,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
   };
   list('Changed:', changed);
+  list('What stands by a whole set and is no single row\'s, changed:', ofSets);
   if (stage === 'sweep' && changed.length) lines.push('', "Play's, the menu's and the pairs' rows hang on the sweep's verdicts: run those with these records committed.");
   lines.push('', `Audit: ${audited} played, ${audit.length} not as on the runner.`);
   list('A finding, which widens the audit (share … --audit 0.3):', audit);

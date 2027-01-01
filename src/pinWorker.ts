@@ -9,7 +9,8 @@
 //       asked about
 //   { ready: true }  time to build it with every friction pin free, once, which on a big model takes
 //       seconds: the page sends it once the readings its card's rows need are made (see readRowsAhead
-//       in main.ts). A question about pins that comes first builds it then
+//       in main.ts). A question about pins that comes first builds it then. The answer is { ready: true }, so that
+//       the page sends nothing behind it that would keep a row's own reading waiting
 //   { ask: number, part: number, freed: number[], shift: true }  which pins a press with Shift
 //       frees (see pinsForShift): the answer is { ask, pins, why }
 //   { ask: number, part: number, freed: number[], search?, lifted?, at?, exact?, held?, worm? }  which pins to free so
@@ -22,6 +23,9 @@
 //       With `worm`, for a part that goes only by turning a worm from its gear's side (see pinsBehindWorm).
 //   { reading: ReadingAsked, key: string }  the model read as the page would read it now with those
 //       parts freed (see readAside): the answer is { key, answer }, `answer` null if it can't be sent
+//   { rings: RingRow[], read: { mech, paths }, slides: ModelSlide[] }  where the driving rings will come to as
+//       those rows of the card play, from the model as loaded, whose mechanism the page sends with its paths
+//       (see rings-ahead.ts): the answer is { ringPlaces }. Here, as it takes up to 0.6 s
 // Messages are answered in the order they come, so a question sent before the model is built
 // waits until it is.
 //
@@ -41,8 +45,10 @@ import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
 import { pinsBehindWorm, pinsForDrag, pinsForShift } from './pinSearch.ts';
-import { readAside } from './readings.ts';
+import { readAside, readingBack } from './readings.ts';
+import { ringsAhead } from './rings-ahead.ts';
 import { type ShapesAsked, ShapesTold } from './shapes-told.ts';
+import { findCatches, findSliders } from './shift.ts';
 import { type Matrix4, Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
 
@@ -114,6 +120,21 @@ function answer(message: any) {
     if (message.model.shapes) shapes.tell(message.model.shapes);
   } else if (message.ready) {
     withAllFree();
+    if (!missing.size) self.postMessage({ ready: true });
+  } else if (message.rings) {
+    // As for a reading: an error costs only this.
+    let ringPlaces: ReturnType<typeof ringsAhead> = [];
+    try {
+      if (model) {
+        const { parts, table, paths } = model;
+        const mech = readingBack(message.read, paths);
+        const sliders = findSliders(parts, mech, table, message.slides);
+        ringPlaces = ringsAhead(message.rings, { parts, mech, table, sliders, catches: findCatches(parts, sliders, mech.roles) });
+      }
+    } catch (error) {
+      console.warn('The places of the driving rings were not worked out', error);
+    }
+    self.postMessage({ ringPlaces });
   } else if (message.reading) {
     // An error here must cost no more than this reading, which the page then makes itself: it would end the
     // helper, and with it the questions about pins that wait.

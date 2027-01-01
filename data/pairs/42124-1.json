@@ -1,7 +1,7 @@
 {
   "set": "42124-1",
-  "commit": "8dd6aff5d",
-  "date": "2026-12-31T06:31:39.338Z",
+  "commit": "9027b2d0f",
+  "date": "2027-01-01T05:55:55.646Z",
   "models": [
     {
       "model": "42124-1 Off-Road Buggy",
@@ -15,15 +15,18 @@
         7,
         8
       ],
-      "pairs": 42,
+      "pairs": 49,
       "fails": [
         {
           "from": 1,
-          "to": 5,
-          "why": "the new row's control did not move (the row: \"▶ Spring: front suspension Stopped: no push of these parts moves anything\"); the card did not mark the new row throughout (the row: \"▶ Spring: front suspension Stopped: no push of these parts moves anything\")",
-          "load": 3.1
+          "to": 7,
+          "back": true,
+          "why": "a part the earlier row moved did not stay where it was left (p343 by 1.1, p345 by 1.3)",
+          "load": 2.4
         }
-      ]
+      ],
+      "blocked": [],
+      "once": []
     }
   ]
 }

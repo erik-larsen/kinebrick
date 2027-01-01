@@ -9,64 +9,119 @@
       "function": 1,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
       "verdict": "plays",
-      "freezeMs": 497,
-      "load": 1.9,
+      "freezeMs": 311,
+      "load": 2.7,
       "fps": {
-        "median": 23,
-        "worst": 18,
-        "longestMs": 450,
-        "pressMs": 9,
-        "stallMs": 450,
-        "stallAt": 441,
+        "median": 21,
+        "worst": 16,
+        "longestMs": 283,
+        "pressMs": 1,
+        "stallMs": 283,
+        "stallAt": 4016,
         "gaps200": 2,
-        "steps": 763,
+        "steps": 758,
         "frames": 321,
-        "seconds": 13.3,
+        "seconds": 12.9,
         "calib": 1,
-        "load": 2.1,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T00:47:40.832Z",
-          "to": "2026-12-31T00:47:54.287Z",
+          "from": "2027-01-01T18:14:39.080Z",
+          "to": "2027-01-01T18:14:52.178Z",
           "load": [
-            2,
-            2.1
+            2.7,
+            2.7
           ],
           "jobs": [],
-          "othersSeconds": 1.5,
-          "othersCores": 0.1
+          "othersSeconds": 9.1,
+          "othersCores": 0.7
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 22,
+        "worst": 16,
+        "longestMs": 267,
+        "pressMs": 7,
+        "stallMs": 267,
+        "stallAt": 2488,
+        "gaps200": 2,
+        "steps": 766,
+        "frames": 343,
+        "seconds": 14.4,
+        "calib": 1,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:25:50.600Z",
+          "to": "2027-01-01T09:26:05.324Z",
+          "load": [
+            3.9,
+            3.8
+          ],
+          "jobs": [],
+          "othersSeconds": 14.8,
+          "othersCores": 1
+        },
+        "waited": [
+          0.2
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:26:07.080Z",
+          "each": [
+            {
+              "worst": 16,
+              "median": 22,
+              "longestMs": 267,
+              "pressMs": 7,
+              "load": 3.8,
+              "waited": [
+                0.2
+              ]
+            }
+          ]
         }
       },
       "stall": {
-        "stallMs": 450,
-        "stallAt": 441,
+        "stallMs": 283,
+        "stallAt": 4016,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T00:47:40.832Z",
-          "to": "2026-12-31T00:47:54.287Z",
+          "from": "2027-01-01T18:14:39.080Z",
+          "to": "2027-01-01T18:14:52.178Z",
           "load": [
-            2,
-            2.1
+            2.7,
+            2.7
           ],
           "jobs": [],
-          "othersSeconds": 1.5,
-          "othersCores": 0.1
+          "othersSeconds": 9.1,
+          "othersCores": 0.7
         }
       },
       "seconds": 31,
       "runs": [
         {
-          "controlMoved": 178.4,
+          "controlMoved": 169.7,
           "moves": [
             [
               275,
-              125.7
+              125.1
             ],
             [
               84,
-              53.4
+              53.5
             ],
             [
               318,
@@ -74,7 +129,7 @@
             ],
             [
               2352,
-              53.8
+              53.6
             ],
             [
               4615,
@@ -82,15 +137,102 @@
             ],
             [
               4616,
-              17.9
+              18
             ],
             [
               4617,
-              17.6
+              18
             ],
             [
               4621,
               18.2
+            ],
+            [
+              4622,
+              17.9
+            ],
+            [
+              4623,
+              17.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "freezeMs": 218,
+          "load": 2.7,
+          "fps": {
+            "median": 22,
+            "worst": 17,
+            "longestMs": 217,
+            "pressMs": 4,
+            "stallMs": 217,
+            "stallAt": 4385,
+            "gaps200": 1,
+            "steps": 741,
+            "frames": 328,
+            "seconds": 13.5,
+            "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:14:23.060Z",
+              "to": "2027-01-01T18:14:36.691Z",
+              "load": [
+                2.8,
+                2.7
+              ],
+              "jobs": [],
+              "othersSeconds": 10.4,
+              "othersCores": 0.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 177.9,
+          "moves": [
+            [
+              275,
+              121.7
+            ],
+            [
+              84,
+              49.8
+            ],
+            [
+              318,
+              48.9
+            ],
+            [
+              2352,
+              51.3
+            ],
+            [
+              4615,
+              17.8
+            ],
+            [
+              4616,
+              17.5
+            ],
+            [
+              4617,
+              17.3
+            ],
+            [
+              4621,
+              17.9
             ],
             [
               4622,
@@ -112,34 +254,1152 @@
               0
             ]
           ],
-          "freezeMs": 497,
-          "load": 1.9,
+          "freezeMs": 311,
+          "load": 2.7,
           "fps": {
-            "median": 23,
-            "worst": 18,
-            "longestMs": 450,
-            "pressMs": 9,
-            "stallMs": 450,
-            "stallAt": 441,
+            "median": 21,
+            "worst": 16,
+            "longestMs": 283,
+            "pressMs": 1,
+            "stallMs": 283,
+            "stallAt": 4016,
             "gaps200": 2,
-            "steps": 763,
+            "steps": 758,
             "frames": 321,
-            "seconds": 13.3,
+            "seconds": 12.9,
             "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:14:39.080Z",
+              "to": "2027-01-01T18:14:52.178Z",
+              "load": [
+                2.7,
+                2.7
+              ],
+              "jobs": [],
+              "othersSeconds": 9.1,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        }
+      ],
+      "from": {
+        "commit": "5a12c760b",
+        "date": "2027-01-01T18:19:00.171Z",
+        "machine": "darwin arm64"
+      }
+    },
+    {
+      "function": 2,
+      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            0.6,
+            0.3,
+            0.4,
+            0.3
+          ]
+        }
+      ],
+      "verdict": "plays",
+      "freezeMs": 156,
+      "load": 2.1,
+      "fps": {
+        "median": 32,
+        "worst": 28,
+        "longestMs": 150,
+        "pressMs": 11,
+        "stallMs": 150,
+        "stallAt": 239,
+        "gaps200": 0,
+        "steps": 361,
+        "frames": 221,
+        "seconds": 7.1,
+        "calib": 0.99,
+        "load": 2.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T19:14:54.621Z",
+          "to": "2027-01-01T19:15:01.750Z",
+          "load": [
+            2.1,
+            2.1
+          ],
+          "jobs": [],
+          "othersSeconds": 3,
+          "othersCores": 0.4
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 28,
+        "worst": 26,
+        "longestMs": 133,
+        "pressMs": 25,
+        "stallMs": 133,
+        "stallAt": 570,
+        "gaps200": 0,
+        "steps": 330,
+        "frames": 207,
+        "seconds": 7.4,
+        "calib": 1.01,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:26:09.318Z",
+          "to": "2027-01-01T09:26:18.578Z",
+          "load": [
+            3.7,
+            3.6
+          ],
+          "jobs": [],
+          "othersSeconds": 9.1,
+          "othersCores": 1
+        },
+        "waited": [
+          0.8,
+          0.3,
+          0.4,
+          0.3,
+          0.2
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:26:20.235Z",
+          "each": [
+            {
+              "worst": 26,
+              "median": 28,
+              "longestMs": 133,
+              "pressMs": 25,
+              "load": 3.6,
+              "waited": [
+                0.8,
+                0.3,
+                0.4,
+                0.3,
+                0.2
+              ]
+            }
+          ]
+        }
+      },
+      "afterAnother": {
+        "after": 1,
+        "median": 31,
+        "worst": 27,
+        "longestMs": 133,
+        "pressMs": 5,
+        "stallMs": 133,
+        "stallAt": 986,
+        "gaps200": 0,
+        "steps": 410,
+        "frames": 259,
+        "seconds": 8.1,
+        "calib": 0.99,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T19:15:06.433Z",
+          "to": "2027-01-01T19:15:14.533Z",
+          "load": [
+            2,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 4,
+          "othersCores": 0.5
+        }
+      },
+      "stall": {
+        "stallMs": 167,
+        "stallAt": 339,
+        "gaps200": 0,
+        "beside": {
+          "from": "2027-01-01T19:14:44.071Z",
+          "to": "2027-01-01T19:14:52.534Z",
+          "load": [
+            2.2,
+            2.3
+          ],
+          "jobs": [],
+          "othersSeconds": 3.8,
+          "othersCores": 0.4
+        }
+      },
+      "seconds": 33,
+      "runs": [
+        {
+          "controlMoved": 176.8,
+          "moves": [
+            [
+              129,
+              169
+            ],
+            [
+              120,
+              20
+            ],
+            [
+              121,
+              20
+            ],
+            [
+              122,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "waits": [
+            0.6,
+            0.3,
+            0.4,
+            0.3
+          ],
+          "turned": [
+            [
+              602,
+              0
+            ]
+          ],
+          "freezeMs": 156,
+          "load": 2.1,
+          "fps": {
+            "median": 32,
+            "worst": 26,
+            "longestMs": 167,
+            "pressMs": 21,
+            "stallMs": 167,
+            "stallAt": 339,
+            "gaps200": 0,
+            "steps": 337,
+            "frames": 212,
+            "seconds": 7,
+            "calib": 0.99,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T19:14:44.071Z",
+              "to": "2027-01-01T19:14:52.534Z",
+              "load": [
+                2.2,
+                2.3
+              ],
+              "jobs": [],
+              "othersSeconds": 3.8,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 159.4,
+          "moves": [
+            [
+              129,
+              164.7
+            ],
+            [
+              120,
+              20
+            ],
+            [
+              121,
+              20
+            ],
+            [
+              122,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              602,
+              0
+            ]
+          ],
+          "freezeMs": 136,
+          "load": 2.1,
+          "fps": {
+            "median": 32,
+            "worst": 28,
+            "longestMs": 150,
+            "pressMs": 11,
+            "stallMs": 150,
+            "stallAt": 239,
+            "gaps200": 0,
+            "steps": 361,
+            "frames": 221,
+            "seconds": 7.1,
+            "calib": 0.99,
             "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T00:47:40.832Z",
-              "to": "2026-12-31T00:47:54.287Z",
+              "from": "2027-01-01T19:14:54.621Z",
+              "to": "2027-01-01T19:15:01.750Z",
               "load": [
-                2,
+                2.1,
                 2.1
               ],
               "jobs": [],
-              "othersSeconds": 1.5,
-              "othersCores": 0.1
+              "othersSeconds": 3,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 178.3,
+          "moves": [
+            [
+              129,
+              170.6
+            ],
+            [
+              120,
+              20
+            ],
+            [
+              121,
+              20
+            ],
+            [
+              122,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              602,
+              0
+            ]
+          ],
+          "freezeMs": 135,
+          "load": 2.4,
+          "fps": {
+            "median": 31,
+            "worst": 27,
+            "longestMs": 133,
+            "pressMs": 5,
+            "stallMs": 133,
+            "stallAt": 986,
+            "gaps200": 0,
+            "steps": 410,
+            "frames": 259,
+            "seconds": 8.1,
+            "calib": 0.99,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T19:15:06.433Z",
+              "to": "2027-01-01T19:15:14.533Z",
+              "load": [
+                2,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 4,
+              "othersCores": 0.5
+            }
+          },
+          "reason": null,
+          "after": 1
+        }
+      ],
+      "from": {
+        "commit": "5a12c760b",
+        "date": "2027-01-01T19:15:16.190Z",
+        "machine": "darwin arm64"
+      }
+    },
+    {
+      "function": 3,
+      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
+      "verdict": "plays",
+      "freezeMs": 504,
+      "load": 2.8,
+      "fps": {
+        "median": 17,
+        "worst": 8,
+        "longestMs": 533,
+        "pressMs": 6,
+        "stallMs": 533,
+        "stallAt": 8736,
+        "gaps200": 3,
+        "steps": 366,
+        "frames": 257,
+        "seconds": 11.2,
+        "calib": 1,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T18:16:19.871Z",
+          "to": "2027-01-01T18:16:31.080Z",
+          "load": [
+            2.4,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 8.4,
+          "othersCores": 0.7
+        },
+        "plays": {
+          "of": 9,
+          "under": 4
+        }
+      },
+      "firstPlay": {
+        "median": 16,
+        "worst": 12,
+        "longestMs": 533,
+        "pressMs": 2,
+        "stallMs": 533,
+        "stallAt": 1217,
+        "gaps200": 4,
+        "steps": 398,
+        "frames": 295,
+        "seconds": 13.5,
+        "calib": 0.99,
+        "load": 3.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:26:22.502Z",
+          "to": "2027-01-01T09:26:37.053Z",
+          "load": [
+            3.6,
+            3.4
+          ],
+          "jobs": [],
+          "othersSeconds": 15.1,
+          "othersCores": 1
+        },
+        "waited": [
+          0.8
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:26:38.797Z",
+          "each": [
+            {
+              "worst": 12,
+              "median": 16,
+              "longestMs": 533,
+              "pressMs": 2,
+              "load": 3.4,
+              "waited": [
+                0.8
+              ]
+            }
+          ]
+        }
+      },
+      "stall": {
+        "stallMs": 533,
+        "stallAt": 8736,
+        "gaps200": 3,
+        "beside": {
+          "from": "2027-01-01T18:16:19.871Z",
+          "to": "2027-01-01T18:16:31.080Z",
+          "load": [
+            2.4,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 8.4,
+          "othersCores": 0.7
+        }
+      },
+      "seconds": 141,
+      "runs": [
+        {
+          "controlMoved": 159.9,
+          "moves": [
+            [
+              779,
+              171.3
+            ],
+            [
+              808,
+              166.7
+            ],
+            [
+              839,
+              172.7
+            ],
+            [
+              4157,
+              5.5
+            ],
+            [
+              4164,
+              5.6
+            ],
+            [
+              4170,
+              14.6
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 504,
+          "load": 2.8,
+          "fps": {
+            "median": 18,
+            "worst": 13,
+            "longestMs": 517,
+            "pressMs": 7,
+            "stallMs": 517,
+            "stallAt": 1072,
+            "gaps200": 2,
+            "steps": 377,
+            "frames": 264,
+            "seconds": 11.7,
+            "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:14:54.532Z",
+              "to": "2027-01-01T18:15:06.401Z",
+              "load": [
+                2.7,
+                2.7
+              ],
+              "jobs": [],
+              "othersSeconds": 8.9,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.2,
+          "moves": [
+            [
+              779,
+              170.3
+            ],
+            [
+              808,
+              170.8
+            ],
+            [
+              839,
+              176.8
+            ],
+            [
+              4157,
+              5.5
+            ],
+            [
+              4164,
+              5.5
+            ],
+            [
+              4170,
+              14.4
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 433,
+          "load": 2.6,
+          "fps": {
+            "median": 17,
+            "worst": 9,
+            "longestMs": 467,
+            "pressMs": 8,
+            "stallMs": 467,
+            "stallAt": 1023,
+            "gaps200": 2,
+            "steps": 366,
+            "frames": 258,
+            "seconds": 11.2,
+            "calib": 1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:15:08.654Z",
+              "to": "2027-01-01T18:15:19.846Z",
+              "load": [
+                2.8,
+                2.6
+              ],
+              "jobs": [],
+              "othersSeconds": 7.9,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        }
+      ],
+      "further": [
+        {
+          "controlMoved": 172.4,
+          "moves": [
+            [
+              779,
+              178
+            ],
+            [
+              808,
+              172
+            ],
+            [
+              839,
+              171.5
+            ],
+            [
+              4157,
+              5.6
+            ],
+            [
+              4164,
+              5.6
+            ],
+            [
+              4170,
+              14.4
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 388,
+          "load": 2.6,
+          "fps": {
+            "median": 18,
+            "worst": 7,
+            "longestMs": 383,
+            "pressMs": 12,
+            "stallMs": 383,
+            "stallAt": 10759,
+            "gaps200": 5,
+            "steps": 328,
+            "frames": 250,
+            "seconds": 12.5,
+            "calib": 1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:15:22.094Z",
+              "to": "2027-01-01T18:15:34.605Z",
+              "load": [
+                2.8,
+                2.6
+              ],
+              "jobs": [],
+              "othersSeconds": 9.1,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 173,
+          "moves": [
+            [
+              779,
+              173.6
+            ],
+            [
+              808,
+              167.6
+            ],
+            [
+              839,
+              161.6
+            ],
+            [
+              4157,
+              5.7
+            ],
+            [
+              4164,
+              5.7
+            ],
+            [
+              4170,
+              14.6
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 239,
+          "load": 2.6,
+          "fps": {
+            "median": 17,
+            "worst": 15,
+            "longestMs": 300,
+            "pressMs": 9,
+            "stallMs": 300,
+            "stallAt": 990,
+            "gaps200": 3,
+            "steps": 330,
+            "frames": 255,
+            "seconds": 12.4,
+            "calib": 1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:15:36.729Z",
+              "to": "2027-01-01T18:15:49.184Z",
+              "load": [
+                2.4,
+                2.6
+              ],
+              "jobs": [],
+              "othersSeconds": 11.1,
+              "othersCores": 0.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 168.8,
+          "moves": [
+            [
+              779,
+              178.2
+            ],
+            [
+              808,
+              177.7
+            ],
+            [
+              839,
+              177.8
+            ],
+            [
+              4157,
+              5.5
+            ],
+            [
+              4164,
+              5.6
+            ],
+            [
+              4170,
+              14.4
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 291,
+          "load": 2.5,
+          "fps": {
+            "median": 18,
+            "worst": 11,
+            "longestMs": 300,
+            "pressMs": 5,
+            "stallMs": 300,
+            "stallAt": 1270,
+            "gaps200": 2,
+            "steps": 328,
+            "frames": 267,
+            "seconds": 12.3,
+            "calib": 1,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:15:51.290Z",
+              "to": "2027-01-01T18:16:03.603Z",
+              "load": [
+                2.6,
+                2.5
+              ],
+              "jobs": [],
+              "othersSeconds": 9.2,
+              "othersCores": 0.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 178.4,
+          "moves": [
+            [
+              779,
+              165.6
+            ],
+            [
+              808,
+              159.6
+            ],
+            [
+              839,
+              153.6
+            ],
+            [
+              4157,
+              5.7
+            ],
+            [
+              4164,
+              5.7
+            ],
+            [
+              4170,
+              14.4
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 318,
+          "load": 2.4,
+          "fps": {
+            "median": 18,
+            "worst": 10,
+            "longestMs": 333,
+            "pressMs": 1,
+            "stallMs": 333,
+            "stallAt": 982,
+            "gaps200": 3,
+            "steps": 324,
+            "frames": 253,
+            "seconds": 12,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:16:05.726Z",
+              "to": "2027-01-01T18:16:17.762Z",
+              "load": [
+                2.5,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 8.7,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.8,
+          "moves": [
+            [
+              779,
+              175.7
+            ],
+            [
+              808,
+              173.9
+            ],
+            [
+              839,
+              179.9
+            ],
+            [
+              4157,
+              5.6
+            ],
+            [
+              4164,
+              5.6
+            ],
+            [
+              4170,
+              14.5
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 451,
+          "load": 2.3,
+          "fps": {
+            "median": 17,
+            "worst": 8,
+            "longestMs": 533,
+            "pressMs": 6,
+            "stallMs": 533,
+            "stallAt": 8736,
+            "gaps200": 3,
+            "steps": 366,
+            "frames": 257,
+            "seconds": 11.2,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:16:19.871Z",
+              "to": "2027-01-01T18:16:31.080Z",
+              "load": [
+                2.4,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 8.4,
+              "othersCores": 0.7
             }
           },
           "reason": null
@@ -148,452 +1408,28 @@
           "controlMoved": 177.6,
           "moves": [
             [
-              275,
-              123.6
-            ],
-            [
-              84,
-              50.9
-            ],
-            [
-              318,
-              48.3
-            ],
-            [
-              2352,
-              48.9
-            ],
-            [
-              4615,
-              16.5
-            ],
-            [
-              4616,
-              17.3
-            ],
-            [
-              4617,
-              17.8
-            ],
-            [
-              4621,
-              18.2
-            ],
-            [
-              4622,
-              18
-            ],
-            [
-              4623,
-              17.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              427,
-              0
-            ]
-          ],
-          "freezeMs": 162,
-          "load": 1.9,
-          "fps": {
-            "median": 22,
-            "worst": 18,
-            "longestMs": 233,
-            "pressMs": 9,
-            "stallMs": 233,
-            "stallAt": 3990,
-            "gaps200": 1,
-            "steps": 733,
-            "frames": 313,
-            "seconds": 12.3,
-            "calib": 1,
-            "load": 1.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T00:47:56.451Z",
-              "to": "2026-12-31T00:48:08.922Z",
-              "load": [
-                1.9,
-                1.9
-              ],
-              "jobs": [],
-              "othersSeconds": 1.2,
-              "othersCores": 0.1
-            }
-          },
-          "reason": null
-        }
-      ],
-      "from": {
-        "commit": "a0fadae55",
-        "date": "2026-12-31T00:49:33.923Z",
-        "machine": "darwin arm64"
-      }
-    },
-    {
-      "function": 2,
-      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
-      "verdict": "plays",
-      "freezeMs": 488,
-      "load": 2.2,
-      "fps": {
-        "median": 32,
-        "worst": 27,
-        "longestMs": 133,
-        "pressMs": 9,
-        "stallMs": 133,
-        "stallAt": 238,
-        "gaps200": 0,
-        "steps": 357,
-        "frames": 225,
-        "seconds": 7.2,
-        "calib": 0.97,
-        "load": 2.2,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-31T04:49:16.218Z",
-          "to": "2026-12-31T04:49:23.411Z",
-          "load": [
-            2.2,
-            2.2
-          ],
-          "jobs": [],
-          "othersSeconds": 1.1,
-          "othersCores": 0.2
-        }
-      },
-      "afterAnother": {
-        "after": 1,
-        "median": 30,
-        "worst": 26,
-        "longestMs": 133,
-        "pressMs": 4,
-        "stallMs": 133,
-        "stallAt": 970,
-        "gaps200": 0,
-        "steps": 403,
-        "frames": 249,
-        "seconds": 8,
-        "calib": 0.97,
-        "load": 2.2,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-31T04:49:28.157Z",
-          "to": "2026-12-31T04:49:36.146Z",
-          "load": [
-            2.3,
-            2.2
-          ],
-          "jobs": [],
-          "othersSeconds": 1.2,
-          "othersCores": 0.2
-        }
-      },
-      "stall": {
-        "stallMs": 433,
-        "stallAt": 584,
-        "gaps200": 7,
-        "beside": {
-          "from": "2026-12-31T04:49:05.045Z",
-          "to": "2026-12-31T04:49:14.133Z",
-          "load": [
-            1.7,
-            2.2
-          ],
-          "jobs": [],
-          "othersSeconds": 1.3,
-          "othersCores": 0.1
-        }
-      },
-      "seconds": 34,
-      "runs": [
-        {
-          "controlMoved": 153.9,
-          "moves": [
-            [
-              129,
-              165.2
-            ],
-            [
-              120,
-              20
-            ],
-            [
-              121,
-              20
-            ],
-            [
-              122,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              602,
-              0
-            ]
-          ],
-          "freezeMs": 488,
-          "load": 2.2,
-          "fps": {
-            "median": 29,
-            "worst": 9,
-            "longestMs": 433,
-            "pressMs": 18,
-            "stallMs": 433,
-            "stallAt": 584,
-            "gaps200": 7,
-            "steps": 353,
-            "frames": 221,
-            "seconds": 9.1,
-            "calib": 0.97,
-            "load": 2.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T04:49:05.045Z",
-              "to": "2026-12-31T04:49:14.133Z",
-              "load": [
-                1.7,
-                2.2
-              ],
-              "jobs": [],
-              "othersSeconds": 1.3,
-              "othersCores": 0.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 176.5,
-          "moves": [
-            [
-              129,
-              168.9
-            ],
-            [
-              120,
-              20
-            ],
-            [
-              121,
-              20
-            ],
-            [
-              122,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              602,
-              0
-            ]
-          ],
-          "freezeMs": 134,
-          "load": 2.3,
-          "fps": {
-            "median": 32,
-            "worst": 27,
-            "longestMs": 133,
-            "pressMs": 9,
-            "stallMs": 133,
-            "stallAt": 238,
-            "gaps200": 0,
-            "steps": 357,
-            "frames": 225,
-            "seconds": 7.2,
-            "calib": 0.97,
-            "load": 2.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T04:49:16.218Z",
-              "to": "2026-12-31T04:49:23.411Z",
-              "load": [
-                2.2,
-                2.2
-              ],
-              "jobs": [],
-              "othersSeconds": 1.1,
-              "othersCores": 0.2
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 177.7,
-          "moves": [
-            [
-              129,
-              173.6
-            ],
-            [
-              120,
-              20
-            ],
-            [
-              121,
-              20
-            ],
-            [
-              122,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              602,
-              0
-            ]
-          ],
-          "freezeMs": 130,
-          "load": 2.2,
-          "fps": {
-            "median": 30,
-            "worst": 26,
-            "longestMs": 133,
-            "pressMs": 4,
-            "stallMs": 133,
-            "stallAt": 970,
-            "gaps200": 0,
-            "steps": 403,
-            "frames": 249,
-            "seconds": 8,
-            "calib": 0.97,
-            "load": 2.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T04:49:28.157Z",
-              "to": "2026-12-31T04:49:36.146Z",
-              "load": [
-                2.3,
-                2.2
-              ],
-              "jobs": [],
-              "othersSeconds": 1.2,
-              "othersCores": 0.2
-            }
-          },
-          "reason": null,
-          "after": 1
-        }
-      ],
-      "from": {
-        "commit": "a9839b4a3",
-        "date": "2026-12-31T04:49:37.805Z",
-        "machine": "darwin arm64"
-      }
-    },
-    {
-      "function": 3,
-      "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
-      "verdict": "plays",
-      "freezeMs": 467,
-      "load": 1.9,
-      "fps": {
-        "median": 18,
-        "worst": 12,
-        "longestMs": 483,
-        "pressMs": 3,
-        "stallMs": 483,
-        "stallAt": 1034,
-        "gaps200": 3,
-        "steps": 350,
-        "frames": 261,
-        "seconds": 11.4,
-        "calib": 1,
-        "load": 1.9,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false,
-        "beside": {
-          "from": "2026-12-31T00:48:43.944Z",
-          "to": "2026-12-31T00:48:55.502Z",
-          "load": [
-            1.6,
-            1.9
-          ],
-          "jobs": [],
-          "othersSeconds": 1.3,
-          "othersCores": 0.1
-        }
-      },
-      "stall": {
-        "stallMs": 483,
-        "stallAt": 1034,
-        "gaps200": 3,
-        "beside": {
-          "from": "2026-12-31T00:48:43.944Z",
-          "to": "2026-12-31T00:48:55.502Z",
-          "load": [
-            1.6,
-            1.9
-          ],
-          "jobs": [],
-          "othersSeconds": 1.3,
-          "othersCores": 0.1
-        }
-      },
-      "seconds": 27,
-      "runs": [
-        {
-          "controlMoved": 178.9,
-          "moves": [
-            [
               779,
-              176.9
+              159.5
             ],
             [
               808,
-              178.9
+              165.5
             ],
             [
               839,
-              174.4
+              171.4
             ],
             [
               4157,
-              5.3
+              5.6
             ],
             [
               4164,
-              5.4
+              5.6
             ],
             [
               4170,
-              14.1
+              14.4
             ]
           ],
           "stays": [
@@ -628,62 +1464,154 @@
               0
             ]
           ],
-          "freezeMs": 467,
-          "load": 1.9,
+          "freezeMs": 462,
+          "load": 2.3,
           "fps": {
             "median": 18,
-            "worst": 12,
+            "worst": 6,
             "longestMs": 483,
-            "pressMs": 3,
+            "pressMs": 7,
             "stallMs": 483,
-            "stallAt": 1034,
+            "stallAt": 1288,
             "gaps200": 3,
-            "steps": 350,
-            "frames": 261,
-            "seconds": 11.4,
+            "steps": 388,
+            "frames": 286,
+            "seconds": 11.9,
             "calib": 1,
-            "load": 1.9,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T00:48:43.944Z",
-              "to": "2026-12-31T00:48:55.502Z",
+              "from": "2027-01-01T18:16:33.169Z",
+              "to": "2027-01-01T18:16:45.212Z",
               "load": [
-                1.6,
-                1.9
+                2.3,
+                2.4
               ],
               "jobs": [],
-              "othersSeconds": 1.3,
-              "othersCores": 0.1
+              "othersSeconds": 9.4,
+              "othersCores": 0.8
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 170.2,
+          "controlMoved": 177.4,
           "moves": [
             [
               779,
-              170.2
+              172
             ],
             [
               808,
-              174.8
+              166
             ],
             [
               839,
-              179.9
+              160
             ],
             [
               4157,
+              5.7
+            ],
+            [
+              4164,
+              5.7
+            ],
+            [
+              4170,
+              14.6
+            ]
+          ],
+          "stays": [
+            [
+              4615,
+              0
+            ],
+            [
+              4621,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              427,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              4615,
+              0,
+              0
+            ],
+            [
+              4621,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 419,
+          "load": 2.4,
+          "fps": {
+            "median": 18,
+            "worst": 14,
+            "longestMs": 467,
+            "pressMs": 11,
+            "stallMs": 467,
+            "stallAt": 993,
+            "gaps200": 3,
+            "steps": 377,
+            "frames": 263,
+            "seconds": 11.6,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:16:47.474Z",
+              "to": "2027-01-01T18:16:59.294Z",
+              "load": [
+                2.3,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 8,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 178,
+          "moves": [
+            [
+              779,
+              176.1
+            ],
+            [
+              808,
+              172
+            ],
+            [
+              839,
+              167.5
+            ],
+            [
+              4157,
+              5.6
+            ],
+            [
+              4164,
               5.5
             ],
             [
-              4164,
-              5.4
-            ],
-            [
               4170,
               14.1
             ]
@@ -720,42 +1648,42 @@
               0
             ]
           ],
-          "freezeMs": 424,
-          "load": 1.8,
+          "freezeMs": 469,
+          "load": 2.4,
           "fps": {
-            "median": 17,
-            "worst": 8,
+            "median": 16,
+            "worst": 12,
             "longestMs": 467,
-            "pressMs": 10,
+            "pressMs": 4,
             "stallMs": 467,
-            "stallAt": 991,
+            "stallAt": 1035,
             "gaps200": 3,
-            "steps": 358,
-            "frames": 261,
-            "seconds": 11.2,
+            "steps": 363,
+            "frames": 257,
+            "seconds": 11.7,
             "calib": 1,
-            "load": 1.8,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T00:48:57.646Z",
-              "to": "2026-12-31T00:49:08.951Z",
+              "from": "2027-01-01T18:17:01.555Z",
+              "to": "2027-01-01T18:17:13.382Z",
               "load": [
-                1.9,
-                1.8
+                2.4,
+                2.4
               ],
               "jobs": [],
-              "othersSeconds": 1.1,
-              "othersCores": 0.1
+              "othersSeconds": 16.2,
+              "othersCores": 1.4
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "a0fadae55",
-        "date": "2026-12-31T00:49:33.923Z",
+        "commit": "5a12c760b",
+        "date": "2027-01-01T18:19:00.171Z",
         "machine": "darwin arm64"
       }
     },
@@ -934,6 +1862,51 @@
         "commit": "6845be051",
         "date": "2026-12-29T23:52:59.748Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 57,
+        "worst": 43,
+        "longestMs": 150,
+        "pressMs": 71,
+        "stallMs": 150,
+        "stallAt": 2,
+        "gaps200": 0,
+        "steps": 513,
+        "frames": 304,
+        "seconds": 5.5,
+        "calib": 1.01,
+        "load": 4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:26:41.031Z",
+          "to": "2027-01-01T09:26:46.551Z",
+          "load": [
+            3.4,
+            4
+          ],
+          "jobs": [],
+          "othersSeconds": 6,
+          "othersCores": 1.1
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:26:48.275Z",
+          "each": [
+            {
+              "worst": 43,
+              "median": 57,
+              "longestMs": 150,
+              "pressMs": 71,
+              "load": 4
+            }
+          ]
+        }
       }
     },
     {
@@ -1188,71 +2161,174 @@
         "commit": "a0fadae55",
         "date": "2026-12-31T01:55:45.179Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 43,
+        "longestMs": 133,
+        "pressMs": 51,
+        "stallMs": 133,
+        "stallAt": 5,
+        "gaps200": 0,
+        "steps": 471,
+        "frames": 302,
+        "seconds": 5.3,
+        "calib": 1,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:26:50.496Z",
+          "to": "2027-01-01T09:26:55.852Z",
+          "load": [
+            4,
+            3.8
+          ],
+          "jobs": [],
+          "othersSeconds": 6.4,
+          "othersCores": 1.2
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:26:57.768Z",
+          "each": [
+            {
+              "worst": 43,
+              "median": 60,
+              "longestMs": 133,
+              "pressMs": 51,
+              "load": 3.8
+            }
+          ]
+        }
       }
     },
     {
       "function": 7,
       "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
       "verdict": "plays",
-      "freezeMs": 526,
-      "load": 2.7,
+      "freezeMs": 141,
+      "load": 2.3,
       "fps": {
-        "median": 20,
-        "worst": 11,
-        "longestMs": 517,
-        "pressMs": 2,
-        "stallMs": 517,
-        "stallAt": 851,
+        "median": 56,
+        "worst": 3,
+        "longestMs": 550,
+        "pressMs": 7,
+        "stallMs": 550,
+        "stallAt": 505,
         "gaps200": 3,
-        "steps": 326,
-        "frames": 219,
-        "seconds": 9,
+        "steps": 670,
+        "frames": 392,
+        "seconds": 8.3,
         "calib": 1,
-        "load": 2.7,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:32:30.109Z",
-          "to": "2026-12-31T03:32:39.222Z",
+          "from": "2027-01-01T18:17:57.740Z",
+          "to": "2027-01-01T18:18:06.108Z",
           "load": [
-            2.7,
-            2.7
+            2.6,
+            2.4
           ],
-          "jobs": [
-            "first worker: pairs of air rows on the page (8464-1, first-worker-join)"
+          "jobs": [],
+          "othersSeconds": 7.2,
+          "othersCores": 0.9
+        },
+        "plays": {
+          "of": 9,
+          "under": 5
+        }
+      },
+      "firstPlay": {
+        "median": 55,
+        "worst": 1,
+        "longestMs": 617,
+        "pressMs": 4,
+        "stallMs": 617,
+        "stallAt": 18,
+        "gaps200": 3,
+        "steps": 682,
+        "frames": 377,
+        "seconds": 8.6,
+        "calib": 1,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T09:27:25.085Z",
+          "to": "2027-01-01T09:27:33.694Z",
+          "load": [
+            3.6,
+            3.2
           ],
-          "othersSeconds": 8.7,
-          "othersCores": 1
+          "jobs": [],
+          "othersSeconds": 10.1,
+          "othersCores": 1.2
+        },
+        "plays": {
+          "of": 3,
+          "under": 3
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T09:27:35.349Z",
+          "each": [
+            {
+              "worst": 1,
+              "median": 55,
+              "longestMs": 617,
+              "pressMs": 1,
+              "load": 3.4
+            },
+            {
+              "worst": 2,
+              "median": 54,
+              "longestMs": 617,
+              "pressMs": 6,
+              "load": 3.2
+            },
+            {
+              "worst": 1,
+              "median": 55,
+              "longestMs": 617,
+              "pressMs": 4,
+              "load": 3.2
+            }
+          ]
         }
       },
       "stall": {
         "stallMs": 583,
-        "stallAt": 23,
+        "stallAt": 16,
         "gaps200": 3,
         "beside": {
-          "from": "2026-12-31T03:32:18.185Z",
-          "to": "2026-12-31T03:32:27.639Z",
+          "from": "2027-01-01T18:17:15.572Z",
+          "to": "2027-01-01T18:17:23.961Z",
           "load": [
-            2.8,
-            2.7
+            2.4,
+            2.3
           ],
-          "jobs": [
-            "first worker: pairs of air rows on the page (8837-1, first-worker-ways)",
-            "first worker: pairs of air rows on the page (8464-1, first-worker-join)"
-          ],
-          "othersSeconds": 13.8,
-          "othersCores": 1.5
+          "jobs": [],
+          "othersSeconds": 5.3,
+          "othersCores": 0.6
         }
       },
-      "seconds": 24,
+      "seconds": 105,
       "runs": [
         {
-          "controlMoved": 146.8,
+          "controlMoved": 151.9,
           "moves": [
             [
               2928,
-              149.3
+              151.9
             ]
           ],
           "stays": [],
@@ -1266,47 +2342,44 @@
               1.37
             ]
           ],
-          "freezeMs": 526,
-          "load": 2.7,
+          "freezeMs": 141,
+          "load": 2.3,
           "fps": {
-            "median": 21,
-            "worst": 3,
+            "median": 54,
+            "worst": 6,
             "longestMs": 583,
-            "pressMs": 9,
+            "pressMs": 2,
             "stallMs": 583,
-            "stallAt": 23,
+            "stallAt": 16,
             "gaps200": 3,
-            "steps": 317,
-            "frames": 216,
-            "seconds": 9.3,
+            "steps": 671,
+            "frames": 371,
+            "seconds": 8.4,
             "calib": 1,
-            "load": 2.7,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:32:18.185Z",
-              "to": "2026-12-31T03:32:27.639Z",
+              "from": "2027-01-01T18:17:15.572Z",
+              "to": "2027-01-01T18:17:23.961Z",
               "load": [
-                2.8,
-                2.7
+                2.4,
+                2.3
               ],
-              "jobs": [
-                "first worker: pairs of air rows on the page (8837-1, first-worker-ways)",
-                "first worker: pairs of air rows on the page (8464-1, first-worker-join)"
-              ],
-              "othersSeconds": 13.8,
-              "othersCores": 1.5
+              "jobs": [],
+              "othersSeconds": 5.3,
+              "othersCores": 0.6
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 147.4,
+          "controlMoved": 151.5,
           "moves": [
             [
               2928,
-              149
+              146.2
             ]
           ],
           "stays": [],
@@ -1320,44 +2393,452 @@
               1.37
             ]
           ],
-          "freezeMs": 435,
-          "load": 2.7,
+          "freezeMs": 131,
+          "load": 2.2,
           "fps": {
-            "median": 20,
-            "worst": 11,
+            "median": 57,
+            "worst": 14,
             "longestMs": 517,
-            "pressMs": 2,
+            "pressMs": 4,
             "stallMs": 517,
-            "stallAt": 851,
+            "stallAt": 18,
             "gaps200": 3,
-            "steps": 326,
-            "frames": 219,
-            "seconds": 9,
+            "steps": 667,
+            "frames": 389,
+            "seconds": 8.4,
+            "calib": 1,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:17:26.070Z",
+              "to": "2027-01-01T18:17:34.522Z",
+              "load": [
+                2.3,
+                2.2
+              ],
+              "jobs": [],
+              "othersSeconds": 7,
+              "othersCores": 0.8
+            }
+          },
+          "reason": null
+        }
+      ],
+      "further": [
+        {
+          "controlMoved": 151.9,
+          "moves": [
+            [
+              2928,
+              150.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 182,
+          "load": 2.4,
+          "fps": {
+            "median": 56,
+            "worst": 3,
+            "longestMs": 533,
+            "pressMs": 0,
+            "stallMs": 533,
+            "stallAt": 499,
+            "gaps200": 3,
+            "steps": 663,
+            "frames": 388,
+            "seconds": 8.3,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:17:36.665Z",
+              "to": "2027-01-01T18:17:45.041Z",
+              "load": [
+                2.2,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 5.5,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.9,
+          "moves": [
+            [
+              2928,
+              151.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 136,
+          "load": 2.6,
+          "fps": {
+            "median": 56,
+            "worst": 3,
+            "longestMs": 567,
+            "pressMs": 5,
+            "stallMs": 567,
+            "stallAt": 22,
+            "gaps200": 3,
+            "steps": 673,
+            "frames": 393,
+            "seconds": 8.5,
             "calib": 1,
             "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:32:30.109Z",
-              "to": "2026-12-31T03:32:39.222Z",
+              "from": "2027-01-01T18:17:47.147Z",
+              "to": "2027-01-01T18:17:55.643Z",
               "load": [
-                2.7,
+                2.6,
                 2.7
               ],
-              "jobs": [
-                "first worker: pairs of air rows on the page (8464-1, first-worker-join)"
+              "jobs": [],
+              "othersSeconds": 6.2,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.9,
+          "moves": [
+            [
+              2928,
+              151.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 137,
+          "load": 2.2,
+          "fps": {
+            "median": 56,
+            "worst": 3,
+            "longestMs": 550,
+            "pressMs": 7,
+            "stallMs": 550,
+            "stallAt": 505,
+            "gaps200": 3,
+            "steps": 670,
+            "frames": 392,
+            "seconds": 8.3,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:17:57.740Z",
+              "to": "2027-01-01T18:18:06.108Z",
+              "load": [
+                2.6,
+                2.4
               ],
-              "othersSeconds": 8.7,
-              "othersCores": 1
+              "jobs": [],
+              "othersSeconds": 7.2,
+              "othersCores": 0.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.7,
+          "moves": [
+            [
+              2928,
+              142.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 130,
+          "load": 2.3,
+          "fps": {
+            "median": 55,
+            "worst": 3,
+            "longestMs": 567,
+            "pressMs": 8,
+            "stallMs": 567,
+            "stallAt": 456,
+            "gaps200": 3,
+            "steps": 654,
+            "frames": 391,
+            "seconds": 8.3,
+            "calib": 1,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:18:08.258Z",
+              "to": "2027-01-01T18:18:16.566Z",
+              "load": [
+                2.2,
+                2.4
+              ],
+              "jobs": [],
+              "othersSeconds": 6.1,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.8,
+          "moves": [
+            [
+              2928,
+              141.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 131,
+          "load": 2.1,
+          "fps": {
+            "median": 55,
+            "worst": 19,
+            "longestMs": 467,
+            "pressMs": 7,
+            "stallMs": 467,
+            "stallAt": 21,
+            "gaps200": 3,
+            "steps": 660,
+            "frames": 386,
+            "seconds": 8.2,
+            "calib": 1,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:18:18.714Z",
+              "to": "2027-01-01T18:18:26.954Z",
+              "load": [
+                2.3,
+                2.2
+              ],
+              "jobs": [],
+              "othersSeconds": 7.6,
+              "othersCores": 0.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 152,
+          "moves": [
+            [
+              2928,
+              148.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 131,
+          "load": 2,
+          "fps": {
+            "median": 54,
+            "worst": 3,
+            "longestMs": 533,
+            "pressMs": 2,
+            "stallMs": 533,
+            "stallAt": 484,
+            "gaps200": 3,
+            "steps": 671,
+            "frames": 388,
+            "seconds": 8.3,
+            "calib": 1,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:18:29.052Z",
+              "to": "2027-01-01T18:18:37.364Z",
+              "load": [
+                2.1,
+                2
+              ],
+              "jobs": [],
+              "othersSeconds": 5.8,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.9,
+          "moves": [
+            [
+              2928,
+              142.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 132,
+          "load": 1.8,
+          "fps": {
+            "median": 55,
+            "worst": 17,
+            "longestMs": 483,
+            "pressMs": 10,
+            "stallMs": 483,
+            "stallAt": 24,
+            "gaps200": 3,
+            "steps": 662,
+            "frames": 391,
+            "seconds": 8.3,
+            "calib": 1,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:18:39.504Z",
+              "to": "2027-01-01T18:18:47.857Z",
+              "load": [
+                2,
+                1.8
+              ],
+              "jobs": [],
+              "othersSeconds": 6.1,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 151.9,
+          "moves": [
+            [
+              2928,
+              150.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              2928,
+              1.37
+            ]
+          ],
+          "freezeMs": 130,
+          "load": 2.1,
+          "fps": {
+            "median": 58,
+            "worst": 11,
+            "longestMs": 533,
+            "pressMs": 7,
+            "stallMs": 533,
+            "stallAt": 21,
+            "gaps200": 3,
+            "steps": 688,
+            "frames": 395,
+            "seconds": 8.4,
+            "calib": 1,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T18:18:49.959Z",
+              "to": "2027-01-01T18:18:58.446Z",
+              "load": [
+                1.8,
+                2.1
+              ],
+              "jobs": [],
+              "othersSeconds": 7.5,
+              "othersCores": 0.9
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:32:40.874Z",
+        "commit": "5a12c760b",
+        "date": "2027-01-01T18:19:00.171Z",
         "machine": "darwin arm64"
       }
     }

@@ -1,0 +1,45 @@
+0 Gear Linkage Wall
+0 Name: gear-linkage-wall.ldr
+0 Author: erik-larsen
+0 // A geared five-bar linkage on a wall, after the mechanism in the video "Kinebrick Studio -
+0 // Gear Mechanism - WIP": https://www.youtube.com/watch?v=MaI1DpX-Vww
+0 // The crank carries a 20 tooth gear round on an eccentric 20 LDU out, turning with it. That
+0 // drives a floating 24 tooth gear, which drives a 40 tooth gear on the output axle. Two arms
+0 // hold the floating gear in mesh: the bent one 54.4 LDU from the 20 tooth gear's axle, the
+0 // straight one 80 LDU from the output's. One turn of the crank turns the output half a turn
+0 // the same way, but unevenly, as the floating gear is carried to and fro.
+
+0 // Step 1: the base and the wall
+1 10 0 -8 0 1 0 0 0 1 0 0 0 1 3028.dat
+1 0 0 -32 30 1 0 0 0 1 0 0 0 1 3895.dat
+1 0 0 -56 30 1 0 0 0 1 0 0 0 1 3895.dat
+1 0 0 -80 30 1 0 0 0 1 0 0 0 1 3895.dat
+1 0 0 -104 30 1 0 0 0 1 0 0 0 1 3895.dat
+1 0 0 -128 30 1 0 0 0 1 0 0 0 1 3895.dat
+0 STEP
+
+0 // Step 2: the crank, its axle in the wall's hole at x -40, y -94; all of it turns as one
+1 70 -40 -94 30 0 1 0 0 0 1 1 0 0 24316.dat
+1 71 -40 -94 50 -1 0 0 0 0 1 0 1 0 33299a.dat
+1 15 -40 -54 70 0 0 1 1 0 0 0 1 0 18654.dat
+1 71 -40 -94 15 1 0 0 0 0 -1 0 1 0 41677.dat
+1 71 -40 -94 5 1 0 0 0 0 -1 0 1 0 41677.dat
+1 322 -40 -114 -10 1 0 0 0 1 0 0 0 1 18575.dat
+1 70 -40 -114 -10 0 1 0 0 0 -1 -1 0 0 24316.dat
+0 STEP
+
+0 // Step 3: the output, its axle in the wall's hole at x 60, y -118
+1 4 60 -118 -10 0 0.997798 0.066332 0 -0.066332 0.997798 1 0 0 3706.dat
+1 14 60 -118 45 -0.997798 0 0.066332 0.066332 0 0.997798 0 1 0 6632.dat
+1 71 60 -118 10 0.997798 0.066332 0 -0.066332 0.997798 0 0 0 1 3713.dat
+1 71 60 -118 -10 0.997798 0.066332 0 -0.066332 0.997798 0 0 0 1 3649.dat
+1 71 60 -118 -30 0.997798 0.066332 0 -0.066332 0.997798 0 0 0 1 3713.dat
+1 4 60 -118 -65 0.997798 0 -0.066332 -0.066332 0 -0.997798 0 1 0 6632.dat
+0 STEP
+
+0 // Step 4: the floating gear on its axle, and the two arms that hold it in mesh
+1 72 -5.43926 -71.98149 -10 0.996489 0.083721 0 -0.083721 0.996489 0 0 0 1 3648b.dat
+1 70 -5.43926 -71.98149 -30 0 0.996489 -0.083721 0 -0.083721 -0.996489 -1 0 0 24316.dat
+1 27 -42.379463 -153.929164 -30 0.998229 0 0.059487 -0.059487 0 0.998229 0 -1 0 32348.dat
+1 15 27.28037 -94.990745 -50 0.575231 0 0.817991 0.817991 0 -0.575231 0 1 0 32316.dat
+0 STEP

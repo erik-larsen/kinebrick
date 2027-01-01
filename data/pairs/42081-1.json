@@ -1,7 +1,7 @@
 {
   "set": "42081-1",
-  "commit": "8dd6aff5d",
-  "date": "2026-12-31T06:31:39.332Z",
+  "commit": "aa4b93313",
+  "date": "2027-01-01T20:03:16.946Z",
   "models": [
     {
       "model": "42081-1 Volvo Concept Wheel Loader ZEUX",
@@ -15,7 +15,16 @@
         7
       ],
       "pairs": 6,
-      "fails": []
+      "fails": [
+        {
+          "from": 1,
+          "to": 4,
+          "why": "the earlier row's control moved 1.9; a part the earlier row moved did not stay where it was left (p35 by 1.7)",
+          "load": 2.8
+        }
+      ],
+      "blocked": [],
+      "once": []
     }
   ]
 }
