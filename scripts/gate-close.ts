@@ -488,7 +488,7 @@ const NO_PLAY = 'its row does not play: ';
 // works and is shown, its row on the card plays, nothing of it is under BAR, its tracks are read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
 // don't count (Erik, 21 December 2026: not until the springs stage is finished); its frames do, as in
 // green.ts. Its rows that do not play stand in the report with what the card said (see notPlaying). Null where the set has no checked function that counts.
-export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; again: string[] } | null {
+export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; standing: string[]; again: string[] } | null {
   const record = r.sets.get(set);
   const functions = new Map<number, string[]>();
   const whole: string[] = [];
