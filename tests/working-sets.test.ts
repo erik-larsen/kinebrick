@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, seenNow, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -197,8 +197,10 @@ describe('the Working sets menu', () => {
     const old = '0123456789abcdef0123456789abcdef01234567';
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
     expect(explainedAt([why, ends(old), ends(head)])).toEqual([why, ends(old)]);
-    // What the page found in silence is a report only.
-    expect(says(card({ ...error, kind: 'chain' }))).toEqual([4, null]);
+    // What the page found in silence holds it only where that counts (SILENCE_COUNTS_AGAINST_GREEN).
+    const silent = (counts: boolean) => { const s = statusOf(record, sweep, card({ ...error, kind: 'not drawn' }), undefined, undefined, undefined, undefined, undefined, [], null, [], counts); return [s.bucket, s.standing]; };
+    expect(silent(false)).toEqual([4, null]);
+    expect(silent(true)).toEqual([3, ['in silence, while it was worked: not drawn "x is null", not explained']]);
   });
 
   it('holds a set back with every other fault that is no single function\'s, and not where a record is missing', () => {
@@ -267,7 +269,7 @@ describe('the Working sets menu', () => {
     const named = /"(asides|openedLoops|errors|errorsAgain|loopsAgain|loops|faults|had|unread)":/;
     for (const file of readdirSync('data/sets').filter((f) => /^\d.*\.json$/.test(f))) {
       const set = file.replace('.json', '');
-      if (!['panel', 'viewer', 'pairs', 'loops'].some((kind) => named.test(text(kind, set)))) expect([set, statusOfSet(set).standing]).toEqual([set, null]);
+      if (!['panel', 'viewer', 'pairs', 'loops'].some((kind) => named.test(text(kind, set))) && !seenNow(set).some((s) => s.silent)) expect([set, statusOfSet(set).standing]).toEqual([set, null]);
     }
   });
 
