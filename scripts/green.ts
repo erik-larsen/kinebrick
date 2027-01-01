@@ -13,6 +13,7 @@
 
 import { type Aside, errorWords, type Heard } from './drags/page-errors.ts';
 import { type LoopsRecord, recordFaults } from './loops-record.ts';
+import { eachOnce, type PageRecord, readSeen, type Seen, type SeenByRun, seenOf, silentIn } from './seen-on-runners.ts';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -58,6 +59,11 @@ export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 // Whether a set whose pairs of rows were not tested counts as green (see pairFaults): it does until the
 // first run over all sets is stored (data/pairs); then this is to be false.
 export const UNTESTED_PAIRS_COUNT_GREEN = false;
+
+// Whether what a page finds wrong in silence (a rubber band or a string that can't be drawn) holds its set from green until it is
+// explained, like the other faults of a set as a whole (see standingFaults). Off until the orchestrator turns it on, at join 768's
+// gate (their word of 1 January 2027). Until then the gate's close names the findings and what they would cost.
+export const SILENCE_COUNTS_AGAINST_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them. `beside`: what else
 // ran on the machine meanwhile (scripts/beside.ts), in records from 27 December 2026 on; nothing is judged by it yet.
@@ -135,9 +141,10 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
 // What went wrong on a set's pages, or with its loops without a page, and is no single row's or function's doing, so that none of
 // them fails for it. Until it is explained it holds the set from green (the orchestrator, 1 January 2027, after decision 789: no
 // swallowed failure goes by unexplained). `kind`: where it came; `when` tells more, in words. The floor's records are no part of
-// it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is
+// it; what the page finds in silence is one only with `silence` (see SILENCE_COUNTS_AGAINST_GREEN), each once for the set, wherever it
+// was met, here or on a runner (`seen`); and where a record is missing or older than these fields, nothing is
 // known to be wrong: the gate's close names those sets and fails until there are none (silentOn in scripts/gate-close.ts).
-export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page';
+export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page' | 'in silence';
 // `loop`: whose fault it is, for one of a loop, whose words begin with it and hold its figures.
 export type Standing = { kind: StandingKind; when: string; words: string; loop?: string };
 // An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault; of a loop's fault it covers
@@ -150,7 +157,7 @@ export const isIn = (commit: string, at: string) => spawnSync('git', ['merge-bas
 export const explainedAt = (all: Explained[], at = 'HEAD') => all.filter((e) => !(/^[0-9a-f]{7,40}$/.test(e.until) && isIn(e.until, at)));
 export const isSigned = (e: Explained) => e.decision !== undefined && !e.proposed && !!e.until;
 type LoopFault = { loop: string; faults?: string[] };
-export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null, pairs?: Pairs | null): Standing[] {
+export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null, pairs?: Pairs | null, seen: Seen[] = [], silence = SILENCE_COUNTS_AGAINST_GREEN): Standing[] {
   const out = new Map<string, Standing>();
   const add = (kind: StandingKind, when: string, words: string, loop?: string) => void out.set(`${kind}, ${when}: ${words}`, { kind, when, words, ...(loop ? { loop } : {}) });
   const thrown = (kind: StandingKind, when: string, errors: Heard[] = []) => {
@@ -174,6 +181,9 @@ export function standingFaults(panel: Played | null, sweep: Swept | null, loops?
   if (loops) {
     for (const why of recordFaults(loops)) add('without a page', 'one round without a page', why);
     torn('without a page', 'one round without a page', loops.loops.map((l) => ({ loop: `the loop of ${l.links} links from ${l.first.split(' ')[0]}`, faults: l.faults })));
+  }
+  if (silence) {
+    for (const { words, opening } of eachOnce([...silentIn(panel, sweep as PageRecord | null, pairs), ...seen.flatMap((s) => s.silent ?? [])])) add('in silence', `in silence, ${opening ? 'as the model opened' : 'while it was worked'}`, words);
   }
   return [...out.values()];
 }
@@ -356,7 +366,7 @@ export type Status = {
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
 // the test of the pairs of rows, which asks a packed model too. Without `explained` nothing that stands by the set is explained.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS, explained: Explained[] = [], loops?: LoopsRecord | null): Status {
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS, explained: Explained[] = [], loops?: LoopsRecord | null, seen: Seen[] = [], silence = SILENCE_COUNTS_AGAINST_GREEN): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -399,7 +409,7 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   // Nor one with a row of its card that does not play.
   const playWhy = playFaults(record, panel, springsCount);
   // Nor one with something that stands by the set as a whole and that nobody has explained.
-  const standing = standingWhy(record.set, standingFaults(panel, sweep, loops, pairs), explained);
+  const standing = standingWhy(record.set, standingFaults(panel, sweep, loops, pairs, seen, silence), explained);
   const heldBack = standing !== null || unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
   return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), firstPlaysMissing, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved, standing };
@@ -415,12 +425,16 @@ export const misjudgedNow = () => (misjudgedHere ??= misjudgedAt(read(join('data
 let explainedHere: Explained[] | null = null;
 export const explainedNow = () => (explainedHere ??= explainedAt(read(join('data', 'faults-explained.json')) ?? []));
 
+// What the runners' pages showed of a set in this tree, by the file.
+let seenHere: SeenByRun | null = null;
+export const seenNow = (set: string) => seenOf((seenHere ??= readSeen()), set);
+
 // A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
 // false, without the menu's test and that of the pairs of rows (see statusOf).
 export function statusOfSet(set: string, withMenu = true): Status {
   const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
   const pairs = withMenu ? (read(join('data', 'pairs', `${set}.json`)) as Pairs | null) : undefined;
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), markMisjudged(set, read(join('data', 'panel', `${set}.json`)), misjudgedNow()), menu, read(join('data', 'locomotion', `${set}.json`)), pairs, undefined, undefined, explainedNow(), read(join('data', 'loops', `${set}.json`)));
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), markMisjudged(set, read(join('data', 'panel', `${set}.json`)), misjudgedNow()), menu, read(join('data', 'locomotion', `${set}.json`)), pairs, undefined, undefined, explainedNow(), read(join('data', 'loops', `${set}.json`)), seenNow(set));
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".

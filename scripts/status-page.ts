@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { shownBy } from '../src/shown-by.ts';
 import { CAUSES } from './causes.ts';
-import { blockedPairs, bucketOf, explainedNow, framesOf, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
+import { blockedPairs, bucketOf, explainedNow, framesOf, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, seenNow, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
 import type { LoopsRecord } from './loops-record.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
@@ -89,7 +89,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   }));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
-  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set), undefined, undefined, explainedNow(), looped(set.set));
+  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set), undefined, undefined, explainedNow(), looped(set.set), seenNow(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,

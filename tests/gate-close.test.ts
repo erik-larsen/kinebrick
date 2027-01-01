@@ -300,7 +300,7 @@ describe('an error between two rows', () => {
     const all = { ...at('1-1', 'new'), ...at('2-1', 'old'), 'sets/5-1.json': set('5-1', []), 'loops/5-1.json': { set: '5-1', loops: [] } }; // the 5-1 has nothing to play
     const isNew = (commit: string) => commit === 'new';
     const runs = (stages: string[], commit = 'new') => ({ 'viewer-runs.json': Object.fromEntries(stages.map((stage) => [stage, { old: '1-1', [commit]: '2-1' }])) });
-    const told = (files: Record<string, unknown>) => silentOn(records(files), isNew).map(({ kind, test, sets }) => `${kind}, ${test}: ${sets.join(' ')}`);
+    const told = (files: Record<string, unknown>) => silentOn(records(files), isNew, false).map(({ kind, test, sets }) => `${kind}, ${test}: ${sets.join(' ')}`);
     const [play, sweep, pairs] = [['between two rows, the Play test: 2-1', 'as the model opened, the Play test: 2-1'], ['as the model opened, the sweep: 2-1', 'in the roll, the sweep: 2-1', 'frames measured again, the sweep: 2-1'], ['as the model opened, the pairs of rows: 2-1']];
     expect(told(all).sort()).toEqual([...play, ...sweep, ...pairs].sort());
     // Held against a commit that keeps them, by the runners: its older record is as good as a new one, but only of that test.
@@ -312,9 +312,34 @@ describe('an error between two rows', () => {
     const { 'viewer/1-1.json': _, 'pairs/1-1.json': __, 'loops/5-1.json': ___, ...fewer } = { ...all, ...runs(['play', 'sweep', 'pairs']) } as Record<string, unknown>;
     expect(told(fewer)).toEqual(['as the model opened, the sweep: 1-1', 'in the roll, the sweep: 1-1', 'frames measured again, the sweep: 1-1', 'without a page, scripts/loops.ts: 5-1']);
     const r = records(all);
-    const lines = greenSection(r, r, isNew);
+    const lines = greenSection(r, r, isNew, false);
     expect(lines).toContain("Sets with no record yet that could show what goes wrong there by no single function's doing: 1, 1 of them green. THE GATE FAILS until there are none.");
     expect(under(lines, 'Of which kind, and by which test')).toContain('between two rows, by the Play test: 1 set: 2-1');
+  });
+  it('is told from what a page found in silence, which holds its set only once that is turned on', () => {
+    const band = { kind: 'not drawn', words: 'rubber band 0', times: 3 };
+    const words = 'not drawn "rubber band 0"';
+    const at = (name: string, errors: object[] = []) => ({ [`sets/${name}.json`]: set(name, [works]), [`viewer/${name}.json`]: { ...swept(name, [['shown', fps(60)]]), commit: 'old' }, [`panel/${name}.json`]: { ...played(name, [['plays', fps(60)]]), commit: 'new', asides: [{ when: 'before fn 1', errors }] }, [`menu/${name}.json`]: menu(name), [`loops/${name}.json`]: { set: name, loops: [] } });
+    const entry = (name: string) => ({ set: name, kind: 'in silence', words, why: 'its file has it so', until: 'its words change', decision: 800 });
+    // The 1-1 by its own record, the 2-1 by a runner's alone, the 3-1 explained, and the 4-1 with nothing found.
+    const files = { ...at('1-1', [{ ...band, opening: true }]), ...at('2-1'), ...at('3-1', [band]), ...at('4-1'), 'viewer-runs.json': { sweep: { new: '1-1 2-1 3-1 4-1' } }, 'faults-explained.json': [entry('3-1')] };
+    const r = { ...records(files), seen: { sweep: Object.fromEntries(['1-1', '2-1', '3-1', '4-1'].map((name) => [name, { commit: 'new', machine: 'a-pc', ...(name === '2-1' ? { silent: [{ words }] } : {}) }])) } };
+    const isNew = (commit: string) => commit === 'new';
+    const off = greenSection(r, r, isNew, false);
+    expect(off).toContain('Green now: 1-1 2-1 3-1 4-1');
+    expect(under(off, 'Found in silence on their pages')).toEqual([`1-1 (green): ${words}`, `2-1 (green): ${words}`]);
+    const on = greenSection(r, r, isNew, true);
+    expect(on).toContain('Green now: 3-1 4-1');
+    expect(under(on, 'Not green only because of what went wrong')).toEqual([`1-1: in silence, as the model opened: ${words}, not explained`, `2-1: in silence, while it was worked: ${words}, not explained`]);
+    // A set held as the same without the runner's entry for that run is one of which nobody knows; not asked while it is off.
+    const { '4-1': _, ...fewer } = r.seen.sweep;
+    const told = (silence: boolean, seen = {}) => silentOn({ ...r, seen: { sweep: { ...fewer, ...seen } } }, isNew, silence).map(({ kind, test, sets }) => `${kind}, ${test}: ${sets.join(' ')}`);
+    expect(told(false)).toEqual([]);
+    expect(told(true)).toEqual(['in silence, the sweep: 4-1']);
+    expect(told(true, { '4-1': { commit: 'old', machine: 'a-pc' } })).toEqual(['in silence, the sweep: 4-1']);
+    // Nor does an entry of an earlier run tell of a later one, though that kept such findings too.
+    expect(silentOn({ ...r, runs: { sweep: { newer: '1-1 2-1 3-1 4-1' } } }, (commit) => commit !== 'old', true)[0].sets).toEqual(['1-1', '2-1', '3-1', '4-1']);
+    expect(silentOn(r, isNew, true)).toEqual([]);
   });
   it('keeps its set from green until it is explained and signed', () => {
     const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', { decision: 800, proposed: true }), entry('4-1', { decision: 800 })] });
@@ -423,6 +448,12 @@ describe('the chains, tracks and belts', () => {
     for (const where of ['1-1 fn 2 by hand on the floor', '1-1 fn 3 by hand', '1-1 roll by hand', '1-1, as omr/1-1.mpd opened']) expect(all).toContain(`${where}, the loop of 44 links from p5: `);
     expect(all).toContain('not seen on the page: 0');
   });
+  it("counts a loop as seen that a runner's page showed, and names its fault there", () => {
+    const seen = (more: object = {}) => ({ sweep: { '1-1': { commit: 'x', machine: 'a-pc', loops: [{ loop: 'the loop of 44 links from p90', standing: 0.8, widest: 1.2, readings: 20, by: ['fn 4', 'roll'], ...more }] } } });
+    const say = (file: object) => loopsSection({ ...after, seen: file as any }, before).join('\n');
+    expect(say(seen())).toContain("Seen to move on the page: 2 by the stored records, 3 with what the runners' pages showed.\nMoved by no row and no hand, here or on a runner, so not seen on the page: 0");
+    expect(say(seen({ faults: torn }))).toContain('1-1 fn 4, roll in the sweep of a-pc, the loop of 44 links from p90: a joint comes open by 9.0 LDU');
+  });
   it('names the loops held at a figure of their own, and those that nothing moved', () => {
     expect(text).toContain('Held at a figure of their own: 1\n  1-1, the loop of 44 links from p200 57518.dat: 1.2 LDU, 0.8 in the model file: its file lacks a link');
     expect(text).toContain('not seen on the page: 1\n  1-1, the loop of 44 links from p90 57518.dat');
@@ -437,7 +468,8 @@ describe('errors on the page, and moves cut short', () => {
   it('names every function and pair with a thrown error, and what the page found in silence apart', () => {
     const all = text({ ...swept([error(), error({ kind: 'not drawn', words: 'a chain has no path', place: undefined, doing: undefined, times: 1, opening: true })]), 'pairs/1-1.json': { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [], errors: [{ from: 1, to: 2, ...error({ doing: 'motor' }) }] }] } });
     expect(all).toContain('until it is explained), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
-    expect(all).toContain('not counted against green), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
+    expect(all).toMatch(/found wrong in silence .*, and not so at the ref: 1\n/);
+    expect(all).toContain('  1-1: not drawn "a chain has no path", by hand as the model opened');
   });
   it('reads the floor, the roll, and what came between two rows of the Play test', () => {
     const { 'viewer/1-1.json': floor } = swept([error()], 2);

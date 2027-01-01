@@ -953,6 +953,19 @@ describe('the order of the viewer\'s runs in a gate', () => {
       take({ ...run, stage, stored: new Map([['1-1', { commit: old, date: 'before', models: [] }]]), lists: [{ rows: [{ set: '1-1', row: null, why: 'an audit' }], folder: join(top, 'here') }] });
     }
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' }, pairs: { [now]: '1-1' } });
+    // What a runner's page showed is noted beside them, but not of a row whose verdict there is not the stored one.
+    expect(existsSync(join(top, 'data/viewer-seen.json'))).toBe(false);
+    const loop = (p: string, widest: number) => ({ loop: `the loop of 40 links from ${p}`, standing: 0, widest, travel: 9, readings: 5 });
+    const band = (words: string, opening?: true) => ({ kind: 'not drawn', words, times: 7, ...(opening ? { opening } : {}) });
+    const there = { commit: now, functions: [{ function: 1, verdict: 'shown', B: [{ loops: [loop('p1', 1)], loopsAgain: [loop('p1', 2)] }], errors: [band('a'), band('a', true), { kind: 'thrown', words: 'x', times: 1 }] }, { function: 2, verdict: 'not shown', B: [{ loops: [loop('p2', 1)] }], errors: [band('b')] }], roll: { loops: [loop('p1', 1)] } };
+    const seenBy = (records: [string, object][]) => take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 1', why: 'an audit' }], folder: join(top, 'here') }], there: [{ machine: 'a-pc', records: new Map(records) as ViewerRecords }] });
+    seenBy([['1-1', there]]);
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ sweep: { '1-1': { commit: now, machine: 'a-pc', loops: [{ loop: 'the loop of 40 links from p1', standing: 0, widest: 2, readings: 15, by: ['fn 1', 'roll'] }], silent: [{ words: 'not drawn "a"', opening: true }] } } });
+    // A later run puts its own in place of it: nothing found, and no record there at all.
+    seenBy([['1-1', { commit: now, functions: [] }]]);
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ sweep: { '1-1': { commit: now, machine: 'a-pc' } } });
+    seenBy([]);
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ sweep: {} });
     // No record at all: told of only where the set could have a row.
     rmSync(join(top, 'data/viewer'), { recursive: true });
     rmSync(join(top, 'data/viewer-runs.json'));

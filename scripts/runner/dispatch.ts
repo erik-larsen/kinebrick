@@ -735,7 +735,7 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
     writeFileSync(join(out, `here-${name}.json`), JSON.stringify(onlyList(rows, functions)));
     return commandHere(stage, rows, join(out, `here-${name}.json`), join(out, `here-${name}`));
   };
-  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then }, null, 2));
+  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, kept: o.kept, first, then: compared.then }, null, 2));
   const commands = { first: command('first', first), then: command('then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
   return { text: `${viewerReport(stage, compared, first, commands)}\n\n${base}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
@@ -784,8 +784,10 @@ export function shareAgain(o: ViewerRun, runners: string[]): Proof {
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
 function takeRun(checkout: string, run: string): Proof {
-  const { commit, stage, sets, first, then }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[] } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
-  return take({ checkout, commit, sets, stage, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
+  const { commit, stage, sets, kept, first, then }: { commit: string; stage: string; sets?: string[]; kept?: string; first: Here[]; then: Here[] } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  // What the runners' pages showed, from their records as they are kept.
+  const there = kept && existsSync(kept) ? readdirSync(kept).map((machine) => ({ machine, records: keptRecords(join(kept, machine, commit, stage)) })) : undefined;
+  return take({ checkout, commit, sets, stage, there, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
 }
 
 // ---------------------------------------------------------------------------
