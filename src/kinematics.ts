@@ -8035,6 +8035,11 @@ export class Kinematics {
   // twice the last, until one is refused. By halves, a lever that gives way only at first took five searches to say so.
   private searchesWay = false;
   private looksPast = false;
+  // Whether a step of such a look was refused, worked in full, or left no calm way on: it comes short whatever is tried
+  // next, and a look whose step comes short says that the contact holds. So nothing more is tried. The 42069's roof, at the
+  // end of its way, spent 2.1 of its look's 2.35 seconds on halves and on the joints held, for the same answer; of 1,788 looks in
+  // rows' Plays 18 came clear, and none of those had such a step (31 December 2026).
+  private lookFails = false;
   // Told of a first step that was refused before, and is not taken again to be refused again (see turnJointNearOrigin).
   private sayRefused: ((hanging: boolean) => void) | null = null;
   // Whether a turn is worked in full at once, no working set tried first: closed on by halves it ends short, and so does
@@ -8082,6 +8087,7 @@ export class Kinematics {
         this.restoreStepState(before);
         looked.push(deep ? 'deep' : 'not deep');
         for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
+          this.lookFails = false;
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
           // (Another contact is let by within the step that meets it: with the step taken again for each, a look 5
           // steps on at the end of the 42108's boom took 14.)
@@ -8102,7 +8108,7 @@ export class Kinematics {
       } finally {
         for (const other of others) grazes.hold(...other);
         this.stepping--;
-        this.looksPast = this.skipsSet = false;
+        this.looksPast = this.lookFails = this.skipsSet = false;
         Object.assign(this.drag, drag);
         this.restoreStepState(before);
         this.syncHeldColumns();
@@ -8366,7 +8372,7 @@ export class Kinematics {
     // don't close on it (0.066 LDU apart), and the roll went nowhere.
     // The gear selectors a roll holds (see holdSelectors) first, and by themselves.
     for (const given of [this.drag.selectorsHeld, this.drag.steeringHeld]) {
-      if (refused || this.drag.needsScrub || !given.size || Math.abs(turned - angle) <= 1e-12 || Math.sign(angle) * (angle - turned) <= 0) continue;
+      if (refused || this.lookFails || this.drag.needsScrub || !given.size || Math.abs(turned - angle) <= 1e-12 || Math.sign(angle) * (angle - turned) <= 0) continue;
       for (const b of given) {
         this.drag.held.delete(b);
         this.drag.heldToFrame.delete(b);
@@ -8378,7 +8384,7 @@ export class Kinematics {
       turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
     }
     // (Not in a motor's frame whose tries are spent: the next one looks on, see triesLeft.)
-    while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0 && !(this.triesLeft !== null && this.triesLeft < 0)) {
+    while (!this.lookFails && this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0 && !(this.triesLeft !== null && this.triesLeft < 0)) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
       // with what it hangs on where, free, it would stay (the 956 Auto Chassis's gear lever shaft, held
       // on the driven shaft it hangs on, met the engine's parts at 0.07 rad). Held only by friction, it
@@ -9674,6 +9680,10 @@ export class Kinematics {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         this.refusedAt = Math.abs(step);
+        if (this.looksPast && !this.wsActive) {
+          this.lookFails = true;
+          return turned;
+        }
         // Said to be a dead point only in the least steps there are, or the second time, when the motor has asked
         // again with fresh holds: until then the next frame looks on.
         if (this.outOfTries(step)) return this.triesLeft! < -1 || Math.abs(step) <= LEAST_TURN_STEP * (1 + 1e-6) ? stop(turned) : turned;
@@ -9902,6 +9912,10 @@ export class Kinematics {
         this.lastStep = lastStep;
         turned -= step;
         ahead = null;
+        if (this.looksPast && !this.wsActive) {
+          this.lookFails = true;
+          return turned;
+        }
         // A smaller step may leave it a way to go on (the 42082's steering, whose first whole
         // step from where it was built jammed).
         if (most / 2 >= LEAST_TURN_STEP && !this.outOfTries(step)) {
