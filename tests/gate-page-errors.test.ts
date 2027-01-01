@@ -1,6 +1,6 @@
 // What the gate's tests keep of what goes wrong on a page (scripts/drags/page-errors.ts). (The page's own list: tests/page-errors.test.ts.)
 import { describe, expect, it } from 'vitest';
-import { type Aside, asidesOfBoth, endOfRun, errorWords, NO_ERRORS, placeIn, putAside, sinceLast, thrownIn } from '../scripts/drags/page-errors.ts';
+import { type Aside, endOfRun, errorWords, NO_ERRORS, placeIn, putAside, sinceLast, thrownIn, withOfTheSet } from '../scripts/drags/page-errors.ts';
 
 const STACK = "TypeError: x is undefined\n    at Kinematics.turnBackOnTrail (http://localhost:5173/src/kinematics.ts?t=17:7944:21)\n    at drag (http://localhost:5173/src/interaction.ts:10:2)";
 const listed = (more: object = {}) => ({ kind: 'thrown', words: 'x is undefined', stack: STACK, doing: 'drag', part: 482, times: 1, ...more });
@@ -44,7 +44,15 @@ describe("a page's errors", () => {
     expect(asides.map((a) => [a.when, a.errors[0].words])).toEqual([['before fn 1', 'at the Reset'], ['as fn 2 was started after fn 1', 'of fn 2']]);
     await putAside(page, asides, 'before fn 2');
     expect(asides).toHaveLength(2);
-    expect(asidesOfBoth(asides.slice(0, 1), asides)).toEqual(asides);
+  });
+
+  it('stay by the set, as its loops at fault do, when something played later is put into its record', () => {
+    const aside = (when: string): Aside => ({ when, errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] });
+    const loop = (from: string) => ({ model: 'x', loop: `the loop from ${from}`, faults: ['it has no path'] });
+    const was = { set: '1-1', asides: [aside('before fn 1')], openedLoops: [loop('p1')] };
+    expect(withOfTheSet(was, { asides: [aside('before fn 1'), aside('before fn 2')], openedLoops: [loop('p1'), loop('p2')] })).toEqual({ set: '1-1', asides: [aside('before fn 1'), aside('before fn 2')], openedLoops: [loop('p1'), loop('p2')] });
+    expect(withOfTheSet(was, {})).toEqual(was);
+    expect(withOfTheSet({ set: '1-1' }, {})).toEqual({ set: '1-1' });
   });
 
   it('fail a stroke only where one was thrown while it ran', () => {

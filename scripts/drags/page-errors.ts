@@ -75,8 +75,14 @@ export interface Aside {
   when: string; // "before fn 5", "as fn 7 was started after fn 5"
   errors: Heard[];
 }
-// Two lists of them as one, each entry once: a record into which something played later is put.
-export const asidesOfBoth = (a: Aside[] = [], b: Aside[] = []): Aside[] => [...a, ...b.filter((x) => !a.some((y) => JSON.stringify(y) === JSON.stringify(x)))];
+// A record of Play into which something played later is put, with what stood by the whole set in either, each once: the errors
+// between two rows, and the loops at fault as a model opened. They are no row's, so only the whole set played anew clears them.
+type OfTheSet = { asides?: Aside[]; openedLoops?: { model: string; loop: string; faults: string[] }[] };
+const ofBoth = <T>(a: T[] = [], b: T[] = []): T[] => [...a, ...b.filter((x) => !a.some((y) => JSON.stringify(y) === JSON.stringify(x)))];
+export function withOfTheSet<R extends OfTheSet>(record: R, later: OfTheSet): R {
+  const [asides, openedLoops] = [ofBoth(record.asides, later.asides), ofBoth(record.openedLoops, later.openedLoops)];
+  return { ...record, ...(asides.length ? { asides } : {}), ...(openedLoops.length ? { openedLoops } : {}) };
+}
 type Ear = { takeErrors(): Promise<Heard[]> };
 export async function putAside(v: Ear, asides: Aside[], when: string): Promise<void> {
   const errors = await v.takeErrors();

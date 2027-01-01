@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -234,6 +234,31 @@ describe('the Working sets menu', () => {
     expect(says()).toEqual([4, null]);
     expect(standingFaults(null, null)).toEqual([]);
     expect(statusOf(record, { functions: [shown], date: '', commit: '' }, null)).toMatchObject({ bucket: 4, standing: null });
+  });
+
+  it('covers a loop\'s fault by its explanation up to the figure explained, and no further', () => {
+    const loop = 'the loop of 40 links from p1';
+    const gap = (v: string, part = 'p80', at = loop) => `${at}: ${part} comes ${v} LDU off its place on the link p7`;
+    expect(covers(gap('6.6'), gap('6.6'), loop)).toBe(true);
+    expect(covers(gap('6.6'), gap('6.5'), loop)).toBe(true);
+    expect(covers(gap('6.6'), gap('6.7'), loop)).toBe(false);
+    expect(covers(gap('6.6'), gap('12.0'), loop)).toBe(false);
+    // Another part, another sort of fault, another loop.
+    expect(covers(gap('6.6'), gap('6.5', 'p81'), loop)).toBe(false);
+    expect(covers(gap('6.6'), `${loop}: a joint comes open by 5.0 LDU, 0.4 in the model file`, loop)).toBe(false);
+    expect(covers(gap('6.6'), gap('6.5', 'p80', 'the loop of 39 links from p1'), 'the loop of 39 links from p1')).toBe(false);
+    const joint = (v: string) => `${loop}: a joint comes open by ${v} LDU, 0.4 in the model file`;
+    expect([covers(joint('4.0'), joint('3.9'), loop), covers(joint('4.0'), joint('4.1'), loop)]).toEqual([true, false]);
+    // Links that stand still: how far the row turned the wheel says nothing of the fault.
+    const still = (rim: number) => `${loop}: its wheel turned ${rim} LDU at the rim and its links went 0.0`;
+    expect(covers(still(200), still(240), loop)).toBe(true);
+    // And as the set's status counts it, each fault of a loop for itself.
+    const panel = (v: string, ...more: string[]) => ({ functions: [], openedLoops: [{ model: 'x', loop, faults: [gap(v).slice(loop.length + 2), ...more] }] });
+    const signed: Explained = { set: 'x-1', kind: 'as the model opened', words: gap('6.6'), why: 'a part of the file', until: 'its words change', decision: 800 };
+    const open = (p: ReturnType<typeof panel>) => standingWhy('x-1', standingFaults(p, null), [signed]);
+    expect(open(panel('6.5'))).toBeNull();
+    expect(open(panel('6.7'))).toHaveLength(1);
+    expect(open(panel('6.5', 'it has no path'))).toEqual([`as x opened: ${loop}: it has no path, not explained`]);
   });
 
   // A record that is missing or from before these faults were kept is none: no set may leave green by it.

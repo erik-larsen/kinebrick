@@ -842,6 +842,19 @@ describe("what this machine plays after the runners", () => {
     expect(then({ ...plain, asides: [aside('before fn 1')] }, { ...plain, asides: [aside('before fn 2')] }).then).toEqual([]);
     const now = takeRows({ ...plain, asides: [aside('before fn 1')] }, { commit: 'new', date: 'now', functions: [row(2)], asides: [aside('before fn 1'), aside('before fn 2')] }, ['function 2'], 'a mac');
     expect(now.asides!.map((a) => a.when)).toEqual(['before fn 1', 'before fn 2']);
+    const loop = (from: string) => ({ model: 'x', loop: `the loop from ${from}`, faults: ['it has no path'] });
+    expect(takeRows({ ...plain, openedLoops: [loop('p1')] }, { commit: 'new', date: 'now', functions: [row(2)], openedLoops: [loop('p2')] }, ['function 2'], 'a mac').openedLoops).toEqual([loop('p1'), loop('p2')]);
+  });
+
+  it('puts a roll played anew in with both of its own measures', () => {
+    const roll = (worst: number) => ({ worst });
+    const slow = { commit: 'old', date: 'then', functions: [row(1)], roll: roll(8), rollFirst: roll(7), rollAgain: roll(8) };
+    const played = { commit: 'new', date: 'now', functions: [row(1)], roll: roll(6), rollFirst: roll(5), rollAgain: roll(6) };
+    expect(takeRows(slow, played, ['roll'], 'a mac')).toMatchObject({ roll: { worst: 6 }, rollFirst: { worst: 5 }, rollAgain: { worst: 6 } });
+    const { rollFirst: _, rollAgain: __, ...once } = played;
+    const now = takeRows(slow, once, ['roll'], 'a mac');
+    expect(['rollFirst' in now, 'rollAgain' in now]).toEqual([false, false]);
+    expect(takeRows(slow, played, ['function 1'], 'a mac')).toMatchObject({ roll: { worst: 8 }, rollFirst: { worst: 7 }, rollAgain: { worst: 8 } });
   });
 
   it('is compared with what the runners found where it is an audit', () => {
@@ -850,11 +863,12 @@ describe("what this machine plays after the runners", () => {
     for (const folder of ['data/panel', 'here']) mkdirSync(join(top, folder), { recursive: true });
     const stored = records({ '1-1': [row(1), row(2), row(3)], '2-1': [row(1)] });
     for (const [set, record] of stored) writeFileSync(join(top, 'data/panel', `${set}.json`), JSON.stringify(record));
-    writeFileSync(join(top, 'here/1-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'm', functions: [row(1), row(2, 'does not play')] }));
+    writeFileSync(join(top, 'here/1-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'm', functions: [row(1), row(2, 'does not play')], asides: [{ when: 'before fn 2', errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] }] }));
     writeFileSync(join(top, 'here/2-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'another', functions: [row(1)] }));
     const audit = (set: string, n: number) => ({ set, row: `function ${n}`, why: 'audit', audit: true as const, there: 'plays' });
     const { text, toLookAt } = take({ checkout: top, stage: 'play', stored, lists: [{ rows: [audit('1-1', 1), audit('1-1', 2), audit('1-1', 3), audit('2-1', 1)], folder: join(top, 'here') }] });
     expect(text).toMatch(/play: 2 rows played here, 1 verdicts not as the commit stores them/);
+    expect(text).toMatch(/- 1-1: nothing, now between two rows: the page threw "x is null"/);
     expect(text).toMatch(/Audit: 2 played, 1 not as on the runner/);
     expect(text).toMatch(/- 1-1 function 2: plays on the runner, does not play here/);
     expect(text).toMatch(/- 1-1 function 3: not played here/);
