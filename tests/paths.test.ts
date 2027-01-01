@@ -427,29 +427,33 @@ describe('chains placed link by link', () => {
     expect(turned(b) / turned(a)).toBeCloseTo(1, 6);
   });
 
-  it("the 8835's chain stays on its fork carriage, which both its ends lean out to, and on its sprockets, as the forks go up and down", () => {
+  // The forks take it from -117 to 150 LDU on the page (Play to both ends, 1 January 2027).
+  it("the 8835's chain stays on its fork carriage, which both its ends lean out to, and on its sprockets, over all of the forks' way", () => {
     const { parts, mech } = model('8835-Forklift');
     const { path, links } = mech.loops[0];
     const built = links.map((i) => parts[i].matrix);
     const place = loopLinks(path, built);
-    const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
-    const start = holes(built);
+    const hole = (m: Matrix4) => new Vector3().setFromMatrixPosition(m);
+    const pin = (m: Matrix4) => new Vector3(0, 0, 16).applyMatrix4(m);
+    const nearest = (list: Vector3[], p: Vector3) => list.reduce((best, q, i) => (q.distanceTo(p) < list[best].distanceTo(p) ? i : best), 0);
     place(0).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
-    // The links with one neighbour: the chain's two ends, on the carriage.
-    const near = start.map((p) => start.flatMap((q, k) => (q !== p && q.distanceTo(p) < 20 ? [k] : [])));
-    const ends = near.flatMap((its, i) => (its.length === 1 ? [i] : []));
-    expect(ends).toHaveLength(2);
+    const [lastPin, firstHole] = path.ends!;
+    const first = nearest(built.map(hole), firstHole);
+    const last = nearest(built.map(pin), lastPin);
+    expect([hole(built[first]).distanceTo(firstHole), pin(built[last]).distanceTo(lastPin)].map(Math.round)).toEqual([0, 0]);
+    const next = built.map((m, i) => (i === last ? -1 : nearest(built.map(hole), pin(m))));
     // How far off its sprocket's circle the furthest link above the top one, or below the bottom one, is.
     const [top, bottom] = [...path.points].sort((a, b) => a.center.y - b.center.y);
-    const beyond = (at: Vector3[], c: typeof top, way: number) => at.filter((p) => way * (p.y - c.center.y) > 0).map((p) => Math.abs(Math.hypot(p.x - c.center.x, p.y - c.center.y) - c.radius));
-    const off = (at: Vector3[]) => Math.max(...beyond(at, top, -1), ...beyond(at, bottom, 1));
-    expect(off(start)).toBeLessThan(5);
-    for (let travel = -80; travel <= 80; travel += 5) {
-      const at = holes(place(travel));
-      for (const i of ends) expect(Math.abs(at[i].x - start[i].x)).toBeLessThan(0.1);
-      expect(at[ends[0]].distanceTo(at[ends[1]])).toBeCloseTo(start[ends[0]].distanceTo(start[ends[1]]), 3);
-      expect(off(at)).toBeLessThan(5);
-      near.forEach((its, i) => its.forEach((k) => expect(Math.abs(at[i].distanceTo(at[k]) - start[i].distanceTo(start[k]))).toBeLessThan(3)));
+    const beyond = (at: Vector3[], c: typeof top, way: number) => at.filter((p) => way * (p.y - c.center.y) > 0 && p.x > c.center.x - c.radius).map((p) => Math.abs(Math.hypot(p.x - c.center.x, p.y - c.center.y) - c.radius));
+    for (let travel = -150; travel <= 150; travel += 5) {
+      const now = place(travel);
+      const up = hole(now[first]).y - firstHole.y;
+      expect(Math.abs(up)).toBeCloseTo(Math.abs(travel), 1);
+      if (up > 117 || up < -150) continue; // y is down
+      expect(hole(now[first]).distanceTo(firstHole.clone().setY(firstHole.y + up))).toBeLessThan(0.1);
+      expect(pin(now[last]).distanceTo(lastPin.clone().setY(lastPin.y + up))).toBeLessThan(0.5);
+      expect(Math.max(...beyond(now.map(hole), top, -1), ...beyond(now.map(hole), bottom, 1))).toBeLessThan(5);
+      now.forEach((m, i) => i !== last && expect(pin(m).distanceTo(hole(now[next[i]]))).toBeLessThan(3));
     }
   });
 
