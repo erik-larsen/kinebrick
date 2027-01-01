@@ -925,7 +925,8 @@ export class BodyRow {
   readonly places: number[] = [];
   readonly values: number[] = [];
   constructor(readonly n: number) {}
-  // Where place `i` is kept; -1 - k if it isn't, and would be the k-th.
+  // Where place `i` is kept. If it isn't, -1 - n, where n is where it would go: one after the last lower place, the `k` the
+  // search below ends on, so -2 - k.
   private find(i: number): number {
     let k = this.places.length - 1;
     while (k >= 0 && this.places[k] > i) k--;
