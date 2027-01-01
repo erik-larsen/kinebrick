@@ -10,7 +10,7 @@ const strikers = 'omr/8257-1 Cyber Strikers.mpd';
 
 // How far apart a tread's neighbouring segments' ends are at most, each end to the nearest of another's.
 function widestGap(parts: any[], loop: any, travel: number): number {
-  const placed = loopLinks(loop.path.points, loop.links.map((i: number) => parts[i].matrix), true, loop.path.middle)!(travel);
+  const placed = loopLinks(loop.path, loop.links.map((i: number) => parts[i].matrix))(travel);
   const ends = placed.map((m, k) => treadSegment(parts[loop.links[k]].name)!.ends.map((e) => e.clone().applyMatrix4(m)));
   return Math.max(...ends.flatMap((own, k) => own.map((e) => Math.min(...ends.flatMap((other, n) => (n === k ? [] : other.map((o) => o.distanceTo(e))))))));
 }
@@ -51,7 +51,7 @@ describe('a rubber tread', () => {
     for (const file of [excavator, strikers]) {
       const { mech, parts } = await loadModel(file, true);
       for (const loop of mech.loops) for (const travel of [0, 7, 10, 133, 340]) expect(widestGap(parts, loop, travel)).toBeLessThan(LINK_FIT);
-      const placed = loopLinks(mech.loops[0].path.points, mech.loops[0].links.map((i) => parts[i].matrix), true, mech.loops[0].path.middle)!(0);
+      const placed = loopLinks(mech.loops[0].path, mech.loops[0].links.map((i) => parts[i].matrix))(0);
       placed.forEach((m, k) => expect(new Vector3().setFromMatrixPosition(m).distanceTo(new Vector3().setFromMatrixPosition(parts[mech.loops[0].links[k]].matrix))).toBeLessThan(LINK_FIT));
     }
   });

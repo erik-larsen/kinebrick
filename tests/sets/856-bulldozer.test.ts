@@ -56,7 +56,7 @@ describe('856 Bulldozer', () => {
   it('its links go round with it: moved one link (16 LDU) along, each lands where its neighbour was', () => {
     const loop = mech.loops[0];
     const start = loop.links.map((i) => parts[i].matrix);
-    const moved = loopLinks(loop.path.points, start)!(16);
+    const moved = loopLinks(loop.path, start)(16);
     const at = (m: typeof start[0]) => new Vector3().setFromMatrixPosition(m);
     for (const m of moved) expect(Math.min(...start.map((s) => at(s).distanceTo(at(m))))).toBeLessThan(0.5);
   });
