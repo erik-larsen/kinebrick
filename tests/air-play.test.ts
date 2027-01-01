@@ -54,35 +54,53 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))("th
     expect(Math.abs(kin.slideOffset(p450) - at)).toBeLessThan(1e-6);
     expect(kin.airHeldSlides()).toContain(p450);
   });
-  it('notes where the model stands only as a step is to run, and puts it back there where the step throws', () => {
+  // The model with the right lever down, its air just begun to drive p450.
+  const driven = () => {
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, d.curated.airPairings);
+    play.set(kin);
+    const right = play.levers.find((v) => v.casing === 290)!;
+    const joint = leverJoint(right.lever, right.casing);
+    kin.turnJoint(joint, Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
+    expect(play.frameOrBack(kin, 0.1)).toBeCloseTo(AIR_RATE / 10, 2);
+    // Its next step goes part of the way and throws, what `then` sets throwing after it.
+    const { driveSlides } = kin;
+    const throwing = (then: () => void = () => {}) => (kin.driveSlides = function (this: Kinematics, ...a) {
+      driveSlides.apply(this, a);
+      then();
+      throw new TypeError('a step that throws');
+    });
+    return { kin, play, throwing };
+  };
+  it('notes where the model stands only as a step is to run', () => {
     const kin = new Kinematics(mech);
     const play = new AirPlay(mech, parts, d.curated.airPairings);
     play.set(kin);
     const noted = vi.spyOn(kin, 'snapshot');
     for (let k = 0; k < 3; k++) expect(play.frameOrBack(kin, 0.1)).toBe(0);
     expect(noted).not.toHaveBeenCalled(); // the air rests, as on nearly every frame of a model with air
-    const right = play.levers.find((v) => v.casing === 290)!;
-    const joint = leverJoint(right.lever, right.casing);
-    kin.turnJoint(joint, Math.sign(kin.mech.joints[joint].bodyB === mech.bodyOf[right.lever] ? 1 : -1) * turnTo(right, 'down'));
-    expect(play.frameOrBack(kin, 0.1)).toBeCloseTo(AIR_RATE / 10, 2);
+  });
+  it('puts the model back where it stood where a step throws', () => {
+    const { kin, play, throwing } = driven();
     const at = kin.slideOffset(slideOf(450));
-    const { driveSlides, restore } = kin;
-    const partOfTheWay = (then: () => void): typeof driveSlides => function (this: Kinematics, ...a) {
-      driveSlides.apply(this, a);
-      then();
-      throw new TypeError('a step that throws');
-    };
-    kin.driveSlides = partOfTheWay(() => {});
+    throwing();
     expect(() => play.frameOrBack(kin, 0.1)).toThrow('a step that throws');
     expect(kin.slideOffset(slideOf(450))).toBeCloseTo(at, 9);
-    // The cause is heard also where the putting back throws.
-    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
-    kin.driveSlides = partOfTheWay(() => (kin.restore = () => {
+  });
+  it('lets the cause be heard where the putting back throws too', () => {
+    const { kin, play, throwing } = driven();
+    throwing(() => (kin.restore = () => {
       throw new RangeError('the putting back throws too');
     }));
-    expect(() => play.frameOrBack(kin, 0.1)).toThrow('a step that throws');
-    Object.assign(kin, { driveSlides, restore });
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let out: unknown;
+    try {
+      play.frameOrBack(kin, 0.1);
+    } catch (err) {
+      out = err;
+    }
     said.mockRestore();
+    expect(out).toBeInstanceOf(TypeError);
   });
   it("runs the drive to its end at once, as the sweep's part A asks after it turns a lever", () => {
     const kin = new Kinematics(mech);
