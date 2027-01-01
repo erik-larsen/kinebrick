@@ -70,7 +70,9 @@ export type Swept = { functions: { function: number; msOneCall?: number; msPerSt
 // in records from gate 762 on.
 // `firstPlay`: its first play's, apart (see FIRST_PLAY_COUNTS); in records from the join after 765 on. `opened`: when and
 // at which commit the model was opened afresh for that play; without it other rows had played in the page before.
-export type FirstPlay = Frames & { opened?: { commit: string; date: string } };
+// `waited`: how long the row stood still in it for readings, the page live, in seconds. `plays`: how many plays so opened it
+// is the middle one of, and how many of them were under BAR; `each`, in `opened`: the figures of all of them.
+export type FirstPlay = Frames & { waited?: number[]; plays?: { of: number; under: number }; opened?: { commit: string; date: string; each?: (Frames & { longestMs: number; waited?: number[] })[] } };
 // A row's first play as it counts: made in the model opened afresh, and proof (see noProof); null where there is none.
 export const countedFirstPlay = (f: { firstPlay?: FirstPlay }): FirstPlay | null => (f.firstPlay?.opened && !noProof(f.firstPlay) ? f.firstPlay : null);
 export type AfterAnother = Frames & { after: number; twice?: true };

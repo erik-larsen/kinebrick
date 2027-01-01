@@ -250,8 +250,10 @@ export function framesSection(now: Records, then: Records): string[] {
   // The rows under BAR in their first play, with how long that play waited for a reading; and how many rows have no
   // measured one (FIRST_PLAY_COUNTS in green.ts).
   const playing = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays')).map((f: any) => ({ set, f })));
-  const waited = (f: any) => (f.waits ?? []).filter((w: any) => w.play === 'first').flatMap((w: any) => w.s).join(' and ');
+  const waited = (f: any) => f.firstPlay?.opened ? (f.firstPlay.waited ?? []).join(' and ') : (f.waits ?? []).filter((w: any) => w.play === 'first').flatMap((w: any) => w.s).join(' and ');
   const slowFirst = (opened: boolean) => playing.filter(({ f }) => f.firstPlay?.worst < BAR && !!f.firstPlay.opened === opened).map(({ set, f }) => `${set} fn ${f.function}: ${f.firstPlay.worst}, longest frame ${f.firstPlay.longestMs} ms; ${waited(f) ? `waited ${waited(f)} s` : 'no wait'}; its figure ${f.fps?.worst ?? 'none'}${noProof(f.firstPlay) ? `; at load ${f.firstPlay.load}, no proof` : ''}`);
+  // And those whose opened first plays lie on both sides of it.
+  const mixedFirst = playing.filter(({ f }) => f.firstPlay?.opened && f.firstPlay.plays?.under > 0 && f.firstPlay.plays.under < f.firstPlay.plays.of).map(({ set, f }) => `${set} fn ${f.function}: ${(f.firstPlay.opened.each ?? []).map((x: any) => `${x.worst} at load ${x.load}`).join(', ')}; it counts as ${f.firstPlay.worst}`);
   const unmeasured = playing.filter(({ f }) => !countedFirstPlay(f));
   // And the rows with plays on both sides of it (row-figure.ts).
   const mixed = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays') && f.fps?.plays?.under > 0 && f.fps.plays.under < f.fps.plays.of).map((f: any) => `${set} fn ${f.function}: ${f.fps.plays.under} of ${f.fps.plays.of} plays under ${BAR}; its figure ${f.fps.worst}`));
@@ -278,6 +280,7 @@ export function framesSection(now: Records, then: Records): string[] {
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
     ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
     ...listed(`Rows under ${BAR} in their first play, the model opened afresh for it (counted against their set, but where it is no proof)`, slowFirst(true)),
+    ...listed('Rows with first plays on both sides of the bar, the model opened afresh for each', mixedFirst),
     ...listed(`Rows under ${BAR} in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)`, slowFirst(false)),
     `Rows whose first play is not yet measured (counted against no set): ${unmeasured.length} of ${playing.length}, in ${new Set(unmeasured.map(({ set }) => set)).size} sets.`,
     ...listed('Rows with plays on both sides of the bar', mixed),

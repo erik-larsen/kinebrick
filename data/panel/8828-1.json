@@ -250,84 +250,115 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:56:17.012Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
       "model": "omr/8828-1 Front End Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 35,
-      "load": 3.5,
+      "freezeMs": 42,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
+        "pressMs": 7,
         "stallMs": 17,
-        "stallAt": 7,
+        "stallAt": 6,
         "gaps200": 0,
-        "steps": 486,
-        "frames": 314,
+        "steps": 479,
+        "frames": 315,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 3.5,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T01:55:33.878Z",
-          "to": "2026-12-30T01:55:39.140Z",
+          "from": "2027-01-01T04:38:49.312Z",
+          "to": "2027-01-01T04:38:54.576Z",
           "load": [
-            3.6,
-            3.5
+            1.8,
+            1.6
           ],
-          "jobs": [
-            "third worker: tracing two trembling ends",
-            "42131-1 7, step part 0.25, cut-off 0.001"
+          "jobs": [],
+          "othersSeconds": 2.6,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 495,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T04:38:41.993Z",
+          "to": "2027-01-01T04:38:47.273Z",
+          "load": [
+            1.8,
+            1.8
           ],
-          "othersSeconds": 17.8,
-          "othersCores": 3.4
+          "jobs": [],
+          "othersSeconds": 2.2,
+          "othersCores": 0.4
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 7,
+        "stallAt": 10,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-30T01:55:33.878Z",
-          "to": "2026-12-30T01:55:39.140Z",
+          "from": "2027-01-01T04:38:41.993Z",
+          "to": "2027-01-01T04:38:47.273Z",
           "load": [
-            3.6,
-            3.5
+            1.8,
+            1.8
           ],
-          "jobs": [
-            "third worker: tracing two trembling ends",
-            "42131-1 7, step part 0.25, cut-off 0.001"
-          ],
-          "othersSeconds": 17.8,
-          "othersCores": 3.4
+          "jobs": [],
+          "othersSeconds": 2.2,
+          "othersCores": 0.4
         }
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 145.8,
+          "controlMoved": 139.8,
           "moves": [
             [
               163,
-              30.8
+              26.8
             ],
             [
               120,
-              23.5
+              20.5
             ],
             [
               129,
-              22.6
+              19.8
             ],
             [
               159,
-              21.3
+              18.6
             ]
           ],
           "stays": [
@@ -371,37 +402,34 @@
               0
             ]
           ],
-          "freezeMs": 35,
-          "load": 3.5,
+          "freezeMs": 29,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
+            "pressMs": 12,
             "stallMs": 17,
-            "stallAt": 7,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 486,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 3.5,
+            "steps": 495,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T01:55:33.878Z",
-              "to": "2026-12-30T01:55:39.140Z",
+              "from": "2027-01-01T04:38:41.993Z",
+              "to": "2027-01-01T04:38:47.273Z",
               "load": [
-                3.6,
-                3.5
+                1.8,
+                1.8
               ],
-              "jobs": [
-                "third worker: tracing two trembling ends",
-                "42131-1 7, step part 0.25, cut-off 0.001"
-              ],
-              "othersSeconds": 17.8,
-              "othersCores": 3.4
+              "jobs": [],
+              "othersSeconds": 2.2,
+              "othersCores": 0.4
             }
           },
           "reason": null
@@ -467,42 +495,44 @@
               0
             ]
           ],
-          "freezeMs": 30,
-          "load": 3.4,
+          "freezeMs": 42,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 7,
             "stallMs": 17,
-            "stallAt": 5,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 496,
-            "frames": 314,
+            "steps": 479,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3.5,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T01:55:41.113Z",
-              "to": "2026-12-30T01:55:46.385Z",
+              "from": "2027-01-01T04:38:49.312Z",
+              "to": "2027-01-01T04:38:54.576Z",
               "load": [
-                3.5,
-                3.5
+                1.8,
+                1.6
               ],
-              "jobs": [
-                "third worker: tracing two trembling ends",
-                "42131-1 7, step part 0.25, cut-off 0.001"
-              ],
-              "othersSeconds": 16.6,
-              "othersCores": 3.1
+              "jobs": [],
+              "othersSeconds": 2.6,
+              "othersCores": 0.5
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "31d1ccd31",
+        "date": "2027-01-01T04:38:56.214Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -736,7 +766,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:56:17.012Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -948,7 +983,12 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T01:56:17.012Z",
+        "machine": "darwin arm64"
+      }
     }
   ]
 }

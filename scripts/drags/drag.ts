@@ -741,6 +741,7 @@ export const FRAME_HOOK = `(() => {
     if (fw.open) fw.closeWindow();
     fw.open = { at: performance.now(), end: 0, t: [], press: [], pressed: [], steps: 0 };
     fw.pressAt = null;
+    fw.wait = -1;
     fw.clicks = !!press; // the click on a button, which no pointer presses, is the press
   };
   fw.openLetGo = () => {
@@ -791,6 +792,14 @@ export const FRAME_HOOK = `(() => {
       last = t;
       if (fw.open) {
         fw.open.t.push(t);
+        const waits = w.kinebrick && w.kinebrick.shiftWaits && w.kinebrick.shiftWaits();
+        if (waits && waits.waiting > 0) {
+          const spans = (fw.open.still = fw.open.still || []);
+          // Another wait right after one: the frame between them, which may be long, is none of either.
+          if (fw.wait === waits.waited.length) spans[spans.length - 1][1] = t;
+          else spans.push([t, t]);
+          fw.wait = waits.waited.length;
+        } else fw.wait = -1;
         if (fw.open.released !== undefined) {
           const k = w.kinebrick;
           if (k.interaction.dragBusy() || k.setup.pinSearches > 0) fw.still = 0;
@@ -816,7 +825,9 @@ export const FRAME_HOOK = `(() => {
 // `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
 // `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
 // `pressed`: for each press, when it came and the time of the first frame after it.
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; pressed?: [number, number][]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean };
+// `still`: each time a row waited in it for the page's helper to read the mechanism (shiftReads in main.ts), from the first
+// frame that found it waiting to the last (see withoutWaits).
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; pressed?: [number, number][]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean; still?: [number, number][] };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -889,6 +900,17 @@ export function stallFigures(windows: FrameWindow[]): StallFigures {
     }
   }
   return longest;
+}
+
+// A window without its waits for a reading, what follows each moved up. The model stands still while it waits and the
+// page draws fast, which flattered a Play's frames: the 42055's function 6 had 17 frames in its middle second with a wait
+// of 13.5 s in it, and 5 without one (the iMac, 31 December 2026). The frames before and after a wait stay, however long.
+export function withoutWaits(w: FrameWindow): FrameWindow {
+  const { still, ...rest } = w;
+  if (!still?.length) return rest;
+  const up = (t: number) => t - still.reduce((sum, [from, to]) => sum + Math.max(0, Math.min(t, to) - from), 0);
+  const drawn = w.t.filter((t) => !still.some(([from, to]) => t > from && t <= to));
+  return { ...rest, at: up(w.at), end: up(w.end), t: drawn.map(up), ...(w.pressed ? { pressed: w.pressed.map(([at, first]) => [up(at), up(first)] as [number, number]) } : {}) };
 }
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.

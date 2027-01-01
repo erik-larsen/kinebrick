@@ -165,11 +165,12 @@ describe("the gate's report", () => {
     const r = records({
       'sets/6-1.json': set('6-1', [works, works]),
       'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
-      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: { ...fps(12), plays: { of: 3, under: 0 } }, firstPlay: { ...fps(0), longestMs: 1383, opened: { commit: 'x', date: '2027-01-01' } }, waits: [{ play: 'first', s: [2.6, 2.1] }, { play: 'second', s: [0.4] }] }, { function: 2, verdict: 'plays', load: 3, fps: { ...fps(26), plays: { of: 9, under: 1 } }, firstPlay: { ...fps(4), longestMs: 183 } }] },
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: { ...fps(12), plays: { of: 3, under: 0 } }, firstPlay: { ...fps(0), longestMs: 1383, waited: [2.6, 2.1], plays: { of: 3, under: 2 }, opened: { commit: 'x', date: '2027-01-01', each: [{ worst: 0, load: 3 }, { worst: 11, load: 4 }, { worst: 0, load: 3 }] } }, waits: [{ play: 'first', s: [0.7] }, { play: 'second', s: [0.4] }] }, { function: 2, verdict: 'plays', load: 3, fps: { ...fps(26), plays: { of: 9, under: 1 } }, firstPlay: { ...fps(4), longestMs: 183 } }] },
       'menu/6-1.json': menu('6-1'),
     });
     const lines = framesSection(r, then);
     expect(under(lines, 'Rows under 10 in their first play, the model opened afresh for it (counted against their set, but where it is no proof)')).toEqual(['6-1 fn 1: 0, longest frame 1383 ms; waited 2.6 and 2.1 s; its figure 12']);
+    expect(under(lines, 'Rows with first plays on both sides of the bar, the model opened afresh for each')).toEqual(['6-1 fn 1: 0 at load 3, 11 at load 4, 0 at load 3; it counts as 0']);
     // The other's came after other rows had played: shown apart, and not held against the set below.
     expect(under(lines, "Rows under 10 in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)")).toEqual(['6-1 fn 2: 4, longest frame 183 ms; no wait; its figure 26']);
     expect(lines).toContain('Rows whose first play is not yet measured (counted against no set): 1 of 2, in 1 sets.');
