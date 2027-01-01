@@ -6,10 +6,13 @@
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
 // locomotion gate, Erik's word of 2026-12-12), and each function of it that a control works was shown
 // in the viewer and has a frame figure (see notProven), and no row of its card fails after another
-// row (the test of the pairs of rows, see pairFaults).
+// row (the test of the pairs of rows, see pairFaults), and nothing stands by the set as a whole that nobody has explained
+// (see standingFaults).
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
+import { type Aside, errorWords, type Heard } from './drags/page-errors.ts';
+import { type LoopsRecord, recordFaults } from './loops-record.ts';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -63,7 +66,10 @@ export type Frames = { median: number; worst: number; pressMs: number | null; lo
 // plays only some rows on this Mac, and leaves the others as they are stored (takeRows in scripts/runner/viewer.ts).
 export type From = { commit: string; date: string; machine: string };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean; byMotor?: MotorMark }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
-export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From }[]; roll?: (Frames & { part: number; moved: number; from?: From }) | { error: string } | null; date: string; commit: string };
+// `errors` and `loops` of a page, and those of the same measured again (see standingFaults).
+type Met = { errors?: Heard[]; loops?: LoopFault[] };
+type Roll = ((Frames & { part: number; moved: number; from?: From }) | { error: string }) & Met;
+export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames; from?: From; errors?: Heard[]; errorsAgain?: Heard[]; loopsAgain?: LoopFault[] }[]; roll?: Roll | null; rollFirst?: Roll | null; rollAgain?: Roll | null; date: string; commit: string };
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is from its plays from Reset after the first (scripts/drags/row-figure.ts; the better of two up to join 765);
 // in records from gate 762 on.
@@ -76,7 +82,7 @@ export type FirstPlay = Frames & { waited?: number[]; plays?: { of: number; unde
 export const countedFirstPlay = (f: { firstPlay?: FirstPlay }): FirstPlay | null => (f.firstPlay?.opened && !noProof(f.firstPlay) ? f.firstPlay : null);
 export type AfterAnother = Frames & { after: number; twice?: true };
 // `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
-export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: FirstPlay; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[] };
+export type Played = { commit?: string; date?: string; functions: { function: number; verdict?: string; reason?: string; fps?: Frames; firstPlay?: FirstPlay; afterAnother?: AfterAnother; waits?: Waited[]; misjudged?: string; from?: From }[]; asides?: Aside[]; openedLoops?: (LoopFault & { model: string })[] };
 // A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
 // and the commit that mends the test, `mend`.
 export type Misjudged = { set: string; function: number; why: string; mend: string };
@@ -106,7 +112,7 @@ export const blockedBy = (controls: Blocked[]): string =>
 // `back` marks a steering row worked by a motor that was left at its other end after a round or more, not at its first (see
 // pairsOf in scripts/drags/pair-rule.ts).
 export type PairOfRows = { from: number; to: number; back?: true };
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; error?: string }[] };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; errors?: (Partial<PairOfRows> & Heard)[]; error?: string }[] };
 export const pairWords = ({ from, to, back }: PairOfRows) => `function ${to} after function ${from}${back ? ' (turned back)' : ''}`;
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
@@ -126,9 +132,71 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   return faults.length ? faults : null;
 };
 
+// What went wrong on a set's pages, or with its loops without a page, and is no single row's or function's doing, so that none of
+// them fails for it. Until it is explained it holds the set from green (the orchestrator, 1 January 2027, after decision 789: no
+// swallowed failure goes by unexplained). `kind`: where it came; `when` tells more, in words. The floor's records are no part of
+// it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is
+// known to be wrong: the gate's close names those sets and fails until there are none (silentOn in scripts/gate-close.ts).
+export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page';
+// `loop`: whose fault it is, for one of a loop, whose words begin with it and hold its figures.
+export type Standing = { kind: StandingKind; when: string; words: string; loop?: string };
+// An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault; of a loop's fault it covers
+// the figure it names and anything under that, as the figure is a little another on each machine (see covers). `until`: the commit
+// that mends it, with which the explanation lapses, or 'its words change' for a fault that stays. Only the orchestrator signs, with
+// `decision`, the number of the decision that explains it. Without that, or as `proposed`, an entry explains nothing.
+export type Explained = { set: string; kind: StandingKind; words: string; why: string; until: string; decision?: number; proposed?: true };
+export const isIn = (commit: string, at: string) => spawnSync('git', ['merge-base', '--is-ancestor', commit, at]).status === 0;
+// The entries that still stand at a commit.
+export const explainedAt = (all: Explained[], at = 'HEAD') => all.filter((e) => !(/^[0-9a-f]{7,40}$/.test(e.until) && isIn(e.until, at)));
+export const isSigned = (e: Explained) => e.decision !== undefined && !e.proposed && !!e.until;
+type LoopFault = { loop: string; faults?: string[] };
+export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null, pairs?: Pairs | null): Standing[] {
+  const out = new Map<string, Standing>();
+  const add = (kind: StandingKind, when: string, words: string, loop?: string) => void out.set(`${kind}, ${when}: ${words}`, { kind, when, words, ...(loop ? { loop } : {}) });
+  const thrown = (kind: StandingKind, when: string, errors: Heard[] = []) => {
+    for (const e of errors) if (e.kind === 'thrown') e.opening ? add('as the model opened', 'as the model opened', errorWords(e)) : add(kind, when, errorWords(e));
+  };
+  const torn = (kind: StandingKind, when: string, all: LoopFault[] = []) => {
+    for (const l of all) for (const fault of l.faults ?? []) add(kind, when, `${l.loop}: ${fault}`, l.loop);
+  };
+  for (const { when, errors } of panel?.asides ?? []) thrown('between two rows', when, errors);
+  for (const m of pairs?.models ?? []) thrown('as the model opened', 'as the model opened', m.errors?.filter((e) => e.opening));
+  for (const l of panel?.openedLoops ?? []) torn('as the model opened', `as ${l.model} opened`, [l]);
+  for (const f of sweep?.functions ?? []) {
+    thrown('as the model opened', 'as the model opened', f.errors?.filter((e) => e.opening));
+    thrown('frames measured again', `fn ${f.function}, its frames measured again`, f.errorsAgain);
+    torn('frames measured again', `fn ${f.function}, its frames measured again`, f.loopsAgain);
+  }
+  for (const roll of [sweep?.roll, sweep?.rollFirst, sweep?.rollAgain]) {
+    thrown('in the roll', 'in its roll', roll?.errors);
+    torn('in the roll', 'in its roll', roll?.loops);
+  }
+  if (loops) {
+    for (const why of recordFaults(loops)) add('without a page', 'one round without a page', why);
+    torn('without a page', 'one round without a page', loops.loops.map((l) => ({ loop: `the loop of ${l.links} links from ${l.first.split(' ')[0]}`, faults: l.faults })));
+  }
+  return [...out.values()];
+}
+// Whether the words of an explained fault of a loop cover those of one seen now: the same loop, the same sort of fault with the same
+// part, and no figure larger than the one explained. How far the row turned a wheel whose links stand still is no measure of that fault.
+const FIGURE = /(?<![\w.])\d+(?:\.\d+)?/g;
+export function covers(said: string, seen: string, loop: string): boolean {
+  if (![said, seen].every((words) => words.startsWith(`${loop}: `))) return false;
+  const [a, b] = [said, seen].map((words) => words.slice(loop.length + 2).replace(/\breadings\b/, 'reading'));
+  if (a.replace(FIGURE, '#') !== b.replace(FIGURE, '#')) return false;
+  const [most, is] = [a, b].map((words) => (words.match(FIGURE) ?? []).map(Number));
+  return b.startsWith('its wheel turned') || is.every((v, i) => v <= most[i]);
+}
+export const fits = (e: Explained, set: string, s: Standing) => e.set === set && e.kind === s.kind && (s.loop ? covers(e.words, s.words, s.loop) : e.words === s.words);
+// Why a set is held back so, in words, or null.
+export function standingWhy(set: string, all: Standing[], explained: Explained[]): string[] | null {
+  const open = all.filter((s) => !explained.some((e) => isSigned(e) && fits(e, set, s)));
+  return open.length ? open.map((s) => `${s.when}: ${s.words}, not explained`) : null;
+}
+
 // The entries that still stand at a commit: one lapses once the mend of the test is in it, and the row is
 // then judged by its record, to be made again with the mended test. A mend that this clone does not know is not in.
-export const misjudgedAt = (all: Misjudged[], at = 'HEAD') => all.filter((m) => spawnSync('git', ['merge-base', '--is-ancestor', m.mend, at]).status !== 0);
+export const misjudgedAt = (all: Misjudged[], at = 'HEAD') => all.filter((m) => !isIn(m.mend, at));
 
 // A set's Play record, with its rows that the test misjudges marked so.
 export function markMisjudged(set: string, panel: Played | null, misjudged: Misjudged[]): Played | null {
@@ -278,6 +346,8 @@ export type Status = {
   play: string[] | null;
   // Its functions that work in the check and are not proved in the viewer (see notProven).
   notProven: string[];
+  // What stands by the set as a whole and nobody has explained (see standingFaults); null where there is nothing.
+  standing: string[] | null;
 };
 
 // A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
@@ -285,8 +355,8 @@ export type Status = {
 // (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
-// the test of the pairs of rows, which asks a packed model too.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS): Status {
+// the test of the pairs of rows, which asks a packed model too. Without `explained` nothing that stands by the set is explained.
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, firstPlayCounts = FIRST_PLAY_COUNTS, explained: Explained[] = [], loops?: LoopsRecord | null): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -328,9 +398,11 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const unproved = notProven(record, sweep, panel, springsCount);
   // Nor one with a row of its card that does not play.
   const playWhy = playFaults(record, panel, springsCount);
-  const heldBack = unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
+  // Nor one with something that stands by the set as a whole and that nobody has explained.
+  const standing = standingWhy(record.set, standingFaults(panel, sweep, loops, pairs), explained);
+  const heldBack = standing !== null || unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), firstPlaysMissing, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, firstPlays: firstPlays.map(([n, x]) => [`fn ${n}`, x.worst, x.pressMs]), firstPlaysMissing, measured, figures: figuresFrom(sweep, panel), menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved, standing };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
@@ -339,12 +411,16 @@ const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path,
 let misjudgedHere: Misjudged[] | null = null;
 export const misjudgedNow = () => (misjudgedHere ??= misjudgedAt(read(join('data', 'play-misjudged.json')) ?? []));
 
+// The explanations in this tree, by the file.
+let explainedHere: Explained[] | null = null;
+export const explainedNow = () => (explainedHere ??= explainedAt(read(join('data', 'faults-explained.json')) ?? []));
+
 // A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
 // false, without the menu's test and that of the pairs of rows (see statusOf).
 export function statusOfSet(set: string, withMenu = true): Status {
   const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
   const pairs = withMenu ? (read(join('data', 'pairs', `${set}.json`)) as Pairs | null) : undefined;
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), markMisjudged(set, read(join('data', 'panel', `${set}.json`)), misjudgedNow()), menu, read(join('data', 'locomotion', `${set}.json`)), pairs);
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), markMisjudged(set, read(join('data', 'panel', `${set}.json`)), misjudgedNow()), menu, read(join('data', 'locomotion', `${set}.json`)), pairs, undefined, undefined, explainedNow(), read(join('data', 'loops', `${set}.json`)));
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
@@ -361,7 +437,7 @@ export function workingSets(): string[] {
     if (!(record.generated?.functions ?? []).length) continue;
     const status = statusOfSet(record.set);
     // Said for the one who writes the list: the sets that all but this would make green.
-    const why = [...status.notProven, ...(status.play ?? []), ...(status.pairs ?? [])];
+    const why = [...status.notProven, ...(status.play ?? []), ...(status.pairs ?? []), ...(status.standing ?? [])];
     if (why.length && bucketOf(record.generated!.functions!, record.curated.functions, false) === 4) console.log(`${record.set} held back: ${why.join('; ')}`);
     if (status.bucket !== 4) continue;
     for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));

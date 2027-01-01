@@ -92,15 +92,19 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type FrameWindow, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, nextPage, open, rollSeen, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type FrameWindow, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
 import { whichTells } from '../../src/givesWay.ts';
+import { EDGE_ON } from '../../src/turn.ts';
 import { progress } from '../progress.ts';
+import { type LoopMoved, loopWords } from '../loop-joints.ts';
 import { foundOf } from '../holds.ts';
 import { alsoOnFloor, floorRow } from '../on-floor.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
+import { type Follows, handSaid, watchHand } from './hand-way.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
+import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
@@ -396,6 +400,7 @@ async function sweepSet(set: string) {
     }
     return v;
   };
+  const late: Heard[] = []; // what went wrong on a kept page that was closed during the function
   // Why the viewer's state can't be set back after a function, or null.
   const untrusted = async (file: string, settings = ''): Promise<string | null> => {
     const key = `${file}?${settings}`;
@@ -410,6 +415,7 @@ async function sweepSet(set: string) {
       return null;
     }).catch((e) => `the page failed: ${String(e).slice(0, 100)}`);
     if (why) {
+      late.push(...(await v.takeErrors().catch(() => [])));
       await v.close();
       viewers.delete(key);
     }
@@ -442,6 +448,7 @@ async function sweepSet(set: string) {
     } catch (e) {
       for (const viewer of fnViewers) await viewer.close().catch(() => {});
       for (const [key, viewer] of [...viewers].filter(([key]) => key.startsWith(`${file}?`))) {
+        late.push(...(await viewer.takeErrors().catch(() => [])));
         await viewer.close().catch(() => {});
         viewers.delete(key);
       }
@@ -449,7 +456,16 @@ async function sweepSet(set: string) {
       const fail = fails.get(file);
       line = fail ? { verdict: 'does not open', why: fail } : { verdict: 'not shown', why: `the sweep failed: ${String(e).slice(0, 200)}` };
     }
+    // What went wrong on its pages, the kept one's and those of its own, which are closed by now.
+    const errors: Heard[] = [...[...fnViewers].flatMap((viewer) => viewer.errors), ...late.splice(0)];
+    for (const viewer of viewers.values()) errors.push(...(await viewer.takeErrors().catch(() => [])));
     fnViewers.clear();
+    const thrown = thrownIn(errors);
+    if (errors.length) line = { ...line, errors: [...new Map(errors.map((e) => [JSON.stringify({ ...e, times: 0 }), e])).values()] };
+    if (thrown.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...thrown].filter(Boolean).join('; ') };
+    // A chain, track or belt that came apart under the hand: the function is not shown by it, whatever else moved.
+    const torn = loopWords((Array.isArray(line.B) ? line.B : []).flatMap((b: { loops?: LoopMoved[]; loopsAgain?: LoopMoved[] }) => [...(b.loops ?? []), ...(b.loopsAgain ?? [])]));
+    if (torn.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...torn].filter(Boolean).join('; ') };
     const record: Record<string, any> = { function: i + 1, does: fn.does, ...(stored?.hold ? { held: { result: stored.result, reason: stored.hold.reason } } : {}), ...line, seconds: Math.round((Date.now() - fnStarted) / 1000) };
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
@@ -463,7 +479,7 @@ async function sweepSet(set: string) {
   // only where that names it ("<set> roll").
   if (!aOnly && !quiet && !floor && (!only || only.has(`${set} roll`))) {
     progress(`${set} roll`);
-    out.roll = await rollMeasure(model).catch((e) => ({ error: String(e).slice(0, 200) }));
+    out.roll = await rollMeasure(model, set).catch((e) => ({ error: String(e).slice(0, 200) }));
     for (const viewer of fnViewers) await viewer.close().catch(() => {});
     fnViewers.clear();
     const r = out.roll as Record<string, any> | null;
@@ -498,76 +514,79 @@ async function sweepSet(set: string) {
 // tyre on the ground rolls (forward, at right angles to its axle), as drawn on the screen there.
 // The frame figures (see FrameFigures) with the part, its name, the way, how far the part went (LDU),
 // whether the viewer caught up, and the time. Null for a model with no tyre on the ground.
-async function rollMeasure(file: string): Promise<Record<string, unknown> | null> {
+async function rollMeasure(file: string, set: string): Promise<Record<string, unknown> | null> {
   const v = own(await open(file));
   try {
-    await collisionsReady(v);
-    // As a string: a function here would be given esbuild's __name, which the page lacks.
-    const grab = (await v.page.evaluate(`(() => {
-      const k = window.kinebrick;
-      const kin = k.kin;
-      if (!kin.contactTreads.length || kin.frameFixed()) return null;
-      const ground = kin.groundBody();
-      // Not a ground body that a press turns (it hangs on a joint the viewer turns like a knob, see
-      // takePart in interaction.ts): an excavator's or crane's undercarriage on its turntable, whose
-      // press turned the turntable, and the roll's straight stroke moved nothing (the 8270, 8851,
-      // 42006, 42121, 8837 and 42081, decision 740's trace). The frame's part is taken there.
-      const turned = ground > 0 && kin.parentLink(ground) !== null && kin.turnsLikeAKnob(ground);
-      const bodies = new Set(ground > 0 && !turned ? [ground] : kin.frames);
-      const canvas = k.setup.renderer.domElement;
-      const r = canvas.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const camera = k.setup.camera;
-      const toScreen = (p) => { const v = p.clone().applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };
-      for (let ring = 0; ring <= 80; ring++) for (let n = 0; n < Math.max(1, ring * 8); n++) {
-        const a = (2 * Math.PI * n) / Math.max(1, ring * 8);
-        const x = cx + ring * 4 * Math.cos(a), y = cy + ring * 4 * Math.sin(a);
-        canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
-        const p = k.setup.appearance.hoveredPart;
-        if (p === null || p === undefined || p < 0 || !bodies.has(k.mech.bodyOf[p])) continue;
-        const tread = k.mech.treads[kin.contactTreads[0]];
-        const axis = tread.axis.clone().transformDirection(kin.poses[tread.body]);
-        const forward = camera.position.clone().set(0, 1, 0).cross(axis).normalize();
-        const at = camera.position.clone().setFromMatrixPosition(k.matrices()[p]);
-        const [x0, y0] = toScreen(at);
-        const [x1, y1] = toScreen(at.clone().addScaledVector(forward, 20));
-        const len = Math.hypot(x1 - x0, y1 - y0);
-        if (len < 1e-6) return { part: p, name: k.parts[p].name, x, y, dir: null };
-        return { part: p, name: k.parts[p].name, x, y, dir: [(x1 - x0) / len, (y1 - y0) / len] };
-      }
-      return { part: -1 };
-    })()`)) as { part: number; name?: string; x?: number; y?: number; dir?: [number, number] | null } | null;
-    if (!grab) return null;
-    if (grab.part < 0) return { error: 'no part of the body it stands on is under the middle of the screen' };
-    if (!grab.dir) return { part: grab.part, name: grab.name, error: 'the way it rolls is end-on to the camera' };
-    const [x, y] = [grab.x!, grab.y!];
-    const [dx, dy] = grab.dir;
-    const before = await v.where([grab.part]);
-    await v.page.mouse.move(x, y);
-    await v.takeFrames();
-    await v.framesOpen();
-    const t0 = Date.now();
-    await v.page.mouse.down();
-    const frameMs = 1000 / 60;
-    const moves = Math.round(ROLL_MS / frameMs);
-    for (let i = 1; i <= moves; i++) {
-      await v.page.mouse.move(x + (ROLL_PX * dx * i) / moves, y + (ROLL_PX * dy * i) / moves);
-      await v.page.waitForTimeout(frameMs);
-    }
-    let caughtUp = false;
-    const until = Date.now() + ROLL_CATCH_MS;
-    while (Date.now() < until && !(caughtUp = !(await v.page.evaluate(() => (window as any).kinebrick.interaction.dragBusy())))) await v.page.waitForTimeout(SETTLE_POLL);
-    await v.framesClose();
-    const ms = Date.now() - t0;
-    const now = await v.where([grab.part]); // before the let-go, from which on the springs settle
-    await v.page.mouse.up();
-    const moved = round(Math.hypot(now[0][12] - before[0][12], now[0][13] - before[0][13], now[0][14] - before[0][14]));
-    const fps = frameFigures(await v.takeFrames(), v.calibMs);
-    return { part: grab.part, name: grab.name, way: [round(dx), round(dy)], ...fps, moved, caughtUp, ms };
+    return await rollSeen(v, set, () => rollOn(v));
   } finally {
     await v.close();
     fnViewers.delete(v);
   }
+}
+async function rollOn(v: Viewer): Promise<Record<string, unknown> | null> {
+  await collisionsReady(v);
+  // As a string: a function here would be given esbuild's __name, which the page lacks.
+  const grab = (await v.page.evaluate(`(() => {
+    const k = window.kinebrick;
+    const kin = k.kin;
+    if (!kin.contactTreads.length || kin.frameFixed()) return null;
+    const ground = kin.groundBody();
+    // Not a ground body that a press turns (it hangs on a joint the viewer turns like a knob, see
+    // takePart in interaction.ts): an excavator's or crane's undercarriage on its turntable, whose
+    // press turned the turntable, and the roll's straight stroke moved nothing (the 8270, 8851,
+    // 42006, 42121, 8837 and 42081, decision 740's trace). The frame's part is taken there.
+    const turned = ground > 0 && kin.parentLink(ground) !== null && kin.turnsLikeAKnob(ground);
+    const bodies = new Set(ground > 0 && !turned ? [ground] : kin.frames);
+    const canvas = k.setup.renderer.domElement;
+    const r = canvas.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const camera = k.setup.camera;
+    const toScreen = (p) => { const v = p.clone().applyMatrix4(k.setup.ldrawSpace.matrixWorld).project(camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };
+    for (let ring = 0; ring <= 80; ring++) for (let n = 0; n < Math.max(1, ring * 8); n++) {
+      const a = (2 * Math.PI * n) / Math.max(1, ring * 8);
+      const x = cx + ring * 4 * Math.cos(a), y = cy + ring * 4 * Math.sin(a);
+      canvas.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
+      const p = k.setup.appearance.hoveredPart;
+      if (p === null || p === undefined || p < 0 || !bodies.has(k.mech.bodyOf[p])) continue;
+      const tread = k.mech.treads[kin.contactTreads[0]];
+      const axis = tread.axis.clone().transformDirection(kin.poses[tread.body]);
+      const forward = camera.position.clone().set(0, 1, 0).cross(axis).normalize();
+      const at = camera.position.clone().setFromMatrixPosition(k.matrices()[p]);
+      const [x0, y0] = toScreen(at);
+      const [x1, y1] = toScreen(at.clone().addScaledVector(forward, 20));
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      if (len < 1e-6) return { part: p, name: k.parts[p].name, x, y, dir: null };
+      return { part: p, name: k.parts[p].name, x, y, dir: [(x1 - x0) / len, (y1 - y0) / len] };
+    }
+    return { part: -1 };
+  })()`)) as { part: number; name?: string; x?: number; y?: number; dir?: [number, number] | null } | null;
+  if (!grab) return null;
+  if (grab.part < 0) return { error: 'no part of the body it stands on is under the middle of the screen' };
+  if (!grab.dir) return { part: grab.part, name: grab.name, error: 'the way it rolls is end-on to the camera' };
+  const [x, y] = [grab.x!, grab.y!];
+  const [dx, dy] = grab.dir;
+  const before = await v.where([grab.part]);
+  await v.page.mouse.move(x, y);
+  await v.takeFrames();
+  await v.framesOpen();
+  const t0 = Date.now();
+  await v.page.mouse.down();
+  const frameMs = 1000 / 60;
+  const moves = Math.round(ROLL_MS / frameMs);
+  for (let i = 1; i <= moves; i++) {
+    await v.page.mouse.move(x + (ROLL_PX * dx * i) / moves, y + (ROLL_PX * dy * i) / moves);
+    await v.page.waitForTimeout(frameMs);
+  }
+  let caughtUp = false;
+  const until = Date.now() + ROLL_CATCH_MS;
+  while (Date.now() < until && !(caughtUp = !(await v.page.evaluate(() => (window as any).kinebrick.interaction.dragBusy())))) await v.page.waitForTimeout(SETTLE_POLL);
+  await v.framesClose();
+  const ms = Date.now() - t0;
+  const now = await v.where([grab.part]); // before the let-go, from which on the springs settle
+  await v.page.mouse.up();
+  const moved = round(Math.hypot(now[0][12] - before[0][12], now[0][13] - before[0][13], now[0][14] - before[0][14]));
+  const fps = frameFigures(await v.takeFrames(), v.calibMs);
+  return { part: grab.part, name: grab.name, way: [round(dx), round(dy)], ...fps, moved, caughtUp, ms };
 }
 
 // The frame measure once more (--frames-again), for the set's record as stored: each function whose
@@ -584,12 +603,19 @@ async function againFrames(set: string, data: any, model: string) {
     const g = foundOf(data.generated.functions[i]);
     progress(`${set} fn${f.function} frames again`);
     let again: FrameFigures | null = null;
+    const loops: LoopMoved[] = [];
     try {
-      again = ((await sweepFunction(fn.model ?? model, fn, g, null, `${set} ${f.function}`)).fps as FrameFigures | undefined) ?? null;
+      const swept = await sweepFunction(fn.model ?? model, fn, g, null, `${set} ${f.function}`);
+      again = (swept.fps as FrameFigures | undefined) ?? null;
+      for (const b of (Array.isArray(swept.B) ? swept.B : []) as { loops?: LoopMoved[]; loopsAgain?: LoopMoved[] }[]) loops.push(...(b.loops ?? []), ...(b.loopsAgain ?? []));
     } catch (e) {
       console.log(`${set} fn${f.function}: the frames again failed: ${String(e).slice(0, 200)}`);
     }
     for (const viewer of fnViewers) await viewer.close().catch(() => {});
+    // What its strokes met this time is told beside the first time's, and the verdict stays as it was.
+    const errors = [...fnViewers].flatMap((viewer) => viewer.errors);
+    if (errors.length) f.errorsAgain = errors;
+    if (loops.length) f.loopsAgain = loops;
     fnViewers.clear();
     f.fpsFirst = f.fps;
     f.fpsAgain = again;
@@ -598,7 +624,7 @@ async function againFrames(set: string, data: any, model: string) {
   }
   if (rec.roll && typeof rec.roll.worst === 'number' && rec.roll.worst < AGAIN_FPS && rec.rollAgain === undefined) {
     progress(`${set} roll again`);
-    const again = await rollMeasure(model).catch((e) => ({ error: String(e).slice(0, 200) })) as Record<string, any> | null;
+    const again = await rollMeasure(model, set).catch((e) => ({ error: String(e).slice(0, 200) })) as Record<string, any> | null;
     rec.rollFirst = rec.roll;
     rec.rollAgain = again;
     if (again && typeof again.worst === 'number' && again.worst > rec.roll.worst) rec.roll = again;
@@ -1167,6 +1193,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
+    // And its chains, tracks and belts, all the while that the hand works it (scripts/loop-joints.ts).
+    await v.loopsOpen();
+    const loopsB: LoopMoved[] = []; // of pages closed before its last way (see nextPage)
     const isMotor = await v.page.evaluate((p) => (window as any).kinebrick.mech.roles[p] === 'motor', control);
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
@@ -1187,7 +1216,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     };
     // `notMade`: the way could not be made, and what lay over the control then; `cut`: the same of a stroke after its
     // first. Neither is a short way. `home`: the pulls back (see pull-home.ts).
-    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; movesLimited?: number; wayOff?: number | null; notMade?: string; cut?: string; sameWay?: true; home?: PullsHome }[] = [];
+    const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; movesLimited?: number; wayOff?: number | null; follows?: Follows; turned?: number | null; notMade?: string; cut?: string; sameWay?: true; home?: PullsHome }[] = [];
     const roundWent: number[] = []; // how far each way round turned it, by its joint
     let pulling = 0; // seconds
     const stopsB: string[] = [];
@@ -1267,6 +1296,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       };
       const reached = (x: [number, number] | undefined) => !!x && (x[0] >= MOVED || x[1] >= MOVED);
       const ways = await handWays(v, control);
+      const knob = ways.some((w) => w.kind === 'round'); // the page turns it like a knob (see handWays)
       // Every way begins from where B began (decision 493), as part A restores before each
       // function: a way tests what a hand can do from the built pose, and its verdict doesn't
       // depend on the order of the ways, which a joint's sense sets and which renumbered bodies
@@ -1299,7 +1329,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         firstWay = false;
         const amount = w.kind === 'round' ? w.amount : Math.sign(w.amount);
         if (!(await v.aim(control))) {
-          drags.push({ kind: w.kind, amount, ...(fromLast ? { fromLast } : {}), notMade: await under(v, control) });
+          drags.push({ kind: w.kind, amount, ...('n' in w ? { n: w.n } : {}), ...(fromLast ? { fromLast } : {}), notMade: await under(v, control) });
           continue;
         }
         const before = await v.where(watch);
@@ -1308,16 +1338,21 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         let strokes = 0;
         let [dx, dy] = [0, 0];
         let wayOff: number | null | undefined; // the first stroke's
+        let follows: Follows | undefined; // the first stroke's: whether the control goes with the hand (see hand-way.ts)
+        let turned: number | null = null; // and how far it turned the control's joint, with its sign
         let cut: string | null = null;
         v.movesLimited = 0;
         for (;;) {
           const strokeFrom = await v.where([control]);
+          if (!strokes) await watchHand(v, knob, EDGE_ON);
           const stroked = await handStroke(v, control, w);
+          if (!strokes) follows = await handSaid(v);
           [dx, dy] = [stroked.dx, stroked.dy];
           if (!strokes++) wayOff = stroked.off;
           await measureStroke((at) => measure(before, at));
           const [stroke] = await v.moved([control], strokeFrom, -1, 'release');
           const went = await turnedSince(start);
+          if (strokes === 1 && went !== null) turned = Math.round(went * 1000) / 1000;
           const limit = went === null ? NaN : (askedA.get(ref)?.[went >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(went!) < limit;
           if (!keepTurning) break;
@@ -1326,7 +1361,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             break;
           }
         }
-        drags.push({ kind: w.kind, amount, ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(cut ? { cut } : {}) });
+        drags.push({ kind: w.kind, amount, ...('n' in w ? { n: w.n } : {}), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(follows ? { follows, turned } : {}), ...(cut ? { cut } : {}) });
         // Both ways round turned it the same way: they test one way only. Only a mark, which nothing reads.
         if (w.kind === 'round') roundWent.push((await turnedSince(start)) ?? 0);
         if (w.kind === 'round' && roundWent.length === 2 && Math.min(...roundWent.map(Math.abs)) >= 0.01 && roundWent[0] * roundWent[1] > 0) drags[drags.length - 1].sameWay = true;
@@ -1337,15 +1372,16 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // Whether a hand brings it back (see pull-home.ts), after all that is measured of the way out.
         const tPull = Date.now();
         stopsB.push(...(await v.stops()));
-        const { home, changed } = await pullHome(v, control, from, w.kind === 'round' ? { round: w.amount } : { dx, dy }, HAND_PUSH, stood);
+        const { home, changed } = await pullHome(v, control, from, w.kind === 'round' ? { round: w.amount } : { dx, dy }, HAND_PUSH, stood, knob);
         drags[drags.length - 1].home = home;
         if (stayed(home.pulls)) againAt.push(drags.length - 1);
         if (changed && w !== ways[ways.length - 1]) {
           // A pull that had the mechanism read afresh: the next way is to begin where it would have without it.
           await v.letGoDone();
           windowsB.push(...(await v.takeFrames()));
-          await v.close();
-          ({ v } = await handPage(ref));
+          const next = await nextPage(v, fnKey.split(' ')[0], () => handPage(ref));
+          v = next.v;
+          loopsB.push(...next.loops);
           await v.takeFrames();
           await pressPins(v, control);
           await v.stops();
@@ -1364,31 +1400,38 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const stops = [...new Set([...stopsB, ...(await v.stops())])];
     await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
     const windows = [...windowsB, ...(await v.takeFrames())];
+    const loops = [...loopsB, ...(await v.takeLoops(fnKey.split(' ')[0]))];
     const measured = frameFigures(windows, v.calibMs);
     // Drawn from close by, where few people look from: the figures say so, here and as the function's.
     const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
     const letGo = letGoFigures(windows);
-    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
+    const kept: Record<string, unknown> = { control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(loops.length ? { loops } : {}), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops };
+    B.push(kept);
     time.B += (Date.now() - tB) / 1000 - pulling;
     await v.close();
     // Where the natural pull failed, the same way and its pulls once more on a page opened afresh: only what fails there too
     // counts, and the first failure stays in the record (the orchestrator, 30 December 2026).
     const tAgain = Date.now();
+    const loopsAgain: LoopMoved[] = [];
     for (const at of againAt) {
       progress(`${fnKey} B ${ref} back again`);
       const drag = drags[at];
       const { v, turns } = await handPage(ref);
+      await v.loopsOpen();
       await pressPins(v, control);
-      const way = turns < 0 ? undefined : (await handWays(v, control))[at];
+      const ways = turns < 0 ? [] : await handWays(v, control);
+      const way = ways[at];
       drag.home!.again = null;
       if (way && (await v.aim(control))) {
         const from = await began(v, control);
         let went = await handStroke(v, control, way);
         for (let i = 1; i < (drag.strokes ?? 1) && (await v.aim(control)); i++) went = await handStroke(v, control, way);
-        drag.home!.again = (await pullHome(v, control, from, way.kind === 'round' ? { round: way.amount } : went, HAND_PUSH, [])).home;
+        drag.home!.again = (await pullHome(v, control, from, way.kind === 'round' ? { round: way.amount } : went, HAND_PUSH, [], ways.some((w) => w.kind === 'round'))).home;
       }
+      loopsAgain.push(...(await v.takeLoops(fnKey.split(' ')[0])));
       await v.close();
     }
+    if (loopsAgain.length) kept.loopsAgain = loopsAgain;
     time.back += pulling + (Date.now() - tAgain) / 1000;
   }
 
@@ -1560,7 +1603,8 @@ async function handStroke(v: Viewer, control: number, w: HandWay): Promise<{ dx:
 // where it turns like a knob (Kinematics.turnsLikeAKnob); straight along the way its fastest point
 // goes as its own joint turns, each way, where it has one (the screen direction of that point's
 // velocity, as wayOnJoint in push.ts gives it); the four fixed pushes where neither applies.
-type HandWay = { kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number };
+// `n`: which of the four fixed pushes, which have one kind and one amount.
+type HandWay = { kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number; n?: number };
 async function handWays(v: Viewer, control: number): Promise<HandWay[]> {
   const found = await v.page.evaluate((control) => {
     const k = (window as any).kinebrick;
@@ -1611,10 +1655,10 @@ async function handWays(v: Viewer, control: number): Promise<HandWay[]> {
     }
     return { knob, along };
   }, control);
-  const ways: ({ kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number })[] = [];
+  const ways: HandWay[] = [];
   if (found.knob) ways.push({ kind: 'round', amount: HAND_TURN }, { kind: 'round', amount: -HAND_TURN });
   if (found.along) for (const s of [1, -1]) ways.push({ kind: 'along', amount: s, dx: s * HAND_PUSH * found.along[0], dy: s * HAND_PUSH * found.along[1] });
-  if (!ways.length) for (const [dx, dy] of PUSHES) ways.push({ kind: 'push', amount: 1, dx, dy });
+  if (!ways.length) for (const [i, [dx, dy]] of PUSHES.entries()) ways.push({ kind: 'push', amount: 1, n: i + 1, dx, dy });
   return ways;
 }
 
