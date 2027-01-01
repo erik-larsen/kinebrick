@@ -136,7 +136,11 @@ const LOOP_DETOUR = 2;
 // wheel steered on a pivot that leans a little (as real cars' do, and as models are often
 // built) rises or sinks a little as it turns; an axle rocking with the car standing still
 // would push one tyre into the ground, and isn't allowed.
-const LIFT = 0.05;
+let LIFT = 0.05;
+// For scripts/steering-creep.ts alone: another share.
+export const setLift = (share: number) => {
+  LIFT = share;
+};
 // How far a steered tyre's contact may be from the upright axis it steers on, and still pivot on
 // the ground about it (see steeringPivot): a stud.
 const PIVOT_REACH = 20;
