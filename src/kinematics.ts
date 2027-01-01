@@ -335,6 +335,9 @@ const QUIET_CLOSE = 1000;
 // moved on the frame, on either of its two bodies, no more than STANDING_STILL LDU.
 const STANDING_LEAST = 1e-6;
 const STANDING_STILL = 1e-3;
+// How little of the fastest part's motion moves a part no more than by a hair, so that what stands open beside it still stands (see
+// advance): ten times the 9e-5 by which the 8880's rear arms steer its front wheels' links.
+const HAIR = 1e-3;
 const QUIET_GAP = 1.5;
 // How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
 // parts), for them to be closed again with those bodies held (see closeQuietly).
@@ -6055,8 +6058,8 @@ export class Kinematics {
   }
 
   // Those of the joints that stood open that are still where they stood (see standingGap).
-  private stillStanding(standing: StandingGaps): StandingGaps {
-    return new Map([...standing].filter(([j, stood]) => this.axisOnFrame(j).every((p, i) => p.distanceTo(stood.at[i]) <= STANDING_STILL)));
+  private stillStanding(standing: StandingGaps, still = STANDING_STILL): StandingGaps {
+    return new Map([...standing].filter(([j, stood]) => this.axisOnFrame(j).every((p, i) => p.distanceTo(stood.at[i]) <= still)));
   }
 
   // How far the drag has opened the loops (see loopOpening): those that stood open before it and stand so still are not
@@ -7957,6 +7960,11 @@ export class Kinematics {
     if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
     else {
       const standing = this.openGaps().open;
+      const places = () => {
+        const back = this.poses[0].clone().invert();
+        return this.poses.map((p) => new Vector3().setFromMatrixPosition(back.clone().multiply(p)));
+      };
+      const were = places();
       const ends = [last, before].map(({ state }) => (this.restore(state), [this.loopOpening().most, this.firmOpening()]));
       const [open, firm] = [0, 1].map((i) => Math.max(...ends.map((end) => end[i])));
       const apart = () => this.loopOpening().most > open + BLEND_GAP || this.firmOpening() > Math.max(firm, DEAD_POINT_GAP);
@@ -7969,7 +7977,9 @@ export class Kinematics {
       // The 8880 Super Car's front arm p105, worked before, stood 0.0003 LDU open near its lock: closed shut as the rear
       // arm turned back, it jumped by up to 1.9 LDU in a frame, and ended up to 8 off (found 1 January 2027).
       if (apart()) {
-        this.closingStands = this.stillStanding(standing);
+        // (Or moved by no more than a hair of how far the turn back moves what it moves most, as in a step: see HAIR.)
+        const furthest = Math.max(...places().map((p, b) => p.distanceTo(were[b])));
+        this.closingStands = this.stillStanding(standing, Math.max(STANDING_STILL, HAIR * furthest));
         try {
           this.closeLoops(joint);
         } finally {
@@ -11996,12 +12006,16 @@ export class Kinematics {
         for (const b of mountsHeld) this.drag.held.add(b);
         if (this.options.leastMotion && this.drag.turning?.joint === keep) this.drag.standing ??= this.standingOpen();
         const stood = keep >= 0 ? this.jointAngles[keep] : 0;
-        // What stands open between two bodies that the step leaves still is not for it to close: it stands as it was
-        // just before, wherever the drag has found it since. Kept only as it stood when the drag began, and where it
-        // still stood to a thousandth of an LDU (see stillStanding), a linkage left near its lock was let go by the first hair
-        // it moved: the 8880 Super Car's front arm p105, its loops 0.002 LDU open, jumped by 1 LDU as its rear arms p113
-        // and p129 were played, and sank 5 to 8 (1 January 2027).
-        const untouched = this.closingStill.length ? this.standingOpen(new Set([0, ...this.closingStill])) : null;
+        // What stands open between two bodies that the step leaves still, or moves by no more than a hair (HAIR of the
+        // fastest), is not for it to close: it stands as it was just before. Kept only as it stood when the drag began, and
+        // where it still stood to a thousandth of an LDU (see stillStanding), a linkage left near its lock was let go after a few
+        // such hairs: the rear arms of the 8880 Super Car steer its front wheels' links as they swing, by 9e-5 of their own
+        // motion, and its front arm p105, left with its loops 0.002 LDU open, jumped by up to 1 LDU at the third step of
+        // them, and sank 1.3 to 7 in a play (1 January 2027).
+        const most = Math.max(...m.map(Math.abs));
+        const hardly = new Set([0]);
+        if (keep >= 0 && this.drag.turning !== null) for (let b = 1; b < this.bodyCount; b++) if ([0, 1, 2, 3, 4, 5].every((k) => Math.abs(m[6 * b + k] - m[k]) <= HAIR * most)) hardly.add(b);
+        const untouched = hardly.size > 1 ? this.standingOpen(hardly) : null;
         this.move(m, amount);
         this.closingTurn = keep >= 0 ? this.jointAngles[keep] - stood : 0;
         // A support that arrives under a resting body in the step (a lobe coming round under a push
