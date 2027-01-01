@@ -164,7 +164,11 @@ export class LoopPath {
 // back, as its part is made, and tilts as it goes round a bend. With the tilt it was built with, the 42055's crawlers ran
 // with links askew on the straight, up to 29 degrees, their joints up to 18.5 LDU open (found 31 December 2026).
 //
-// A chain that doesn't close up (see PlacedPath's ends) goes by its travel alone: its gap moves with what closes it.
+// A chain that doesn't close up (see PlacedPath's ends) goes by its travel alone: its gap moves with what closes it, and so do its
+// two ends, each as far off the path as it was built. The chain between an end and the wheel on its side of the gap is drawn
+// out or in with it, so it runs straight from one to the other as in the file. The 8835's leans out 16 LDU to its fork
+// carriage: with that kept at its place the chain came 12 LDU off the carriage as the forks rose 100, and with it kept with each
+// link, the links went round the sprocket 12 LDU off it (found 1 January 2027).
 // The path leans with its circles: a loop need not lie in one plane (the 42055's belt goes 2 LDU sideways over its 900, the
 // 42107's chain 4 over its 200, and neither had a path). Throws where the circles make no path (see loop-links.ts).
 export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, links: Matrix4[]): (travel: number) => Matrix4[] {
@@ -178,21 +182,38 @@ export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, 
   const off = order.map((i) => points[i].clone().applyMatrix4(line.frameAt(along[i]).invert()));
   const next = (k: number) => (k + 1 < n ? at[k + 1] : at[0] + line.length);
   const wrap = (x: number, round: number) => ((x % round) + round) % round;
-  // The line that the links were built on, `s` LDU along the path.
-  const pointAt = (s: number) => {
-    const from = at[0] + wrap(s - at[0], line.length);
+  // The line that the links were built on, `s` LDU along the path; for a chain that doesn't close up, moved on by `travel`.
+  const pointAt = (s: number, travel: number) => {
+    const from = at[0] + wrap(builtAt(s, travel) - at[0], line.length);
     let k = n - 1;
     while (k > 0 && at[k] > from) k--;
     const share = next(k) > at[k] ? (from - at[k]) / (next(k) - at[k]) : 0;
     return off[k].clone().lerp(off[(k + 1) % n], share).applyMatrix4(line.frameAt(s));
   };
+  // Of a chain that doesn't close up, where on the line as built the place `s` LDU along the path is, with the chain moved on
+  // by `travel` (see above).
+  const gap = path.ends ? at.map((_, k) => k).reduce((best, k) => (next(k) - at[k] > next(best) - at[best] ? k : best), 0) : -1;
+  const [last, first] = gap < 0 ? [0, 0] : [at[gap], next(gap)]; // the links either side of the gap
+  const [before, after] = gap < 0 ? [null, null] : [line.runAt(last), line.runAt(first)]; // the runs they are on, if on any
+  const builtAt = (s: number, travel: number) => {
+    if (gap < 0 || !travel) return s;
+    const past = wrap(s - last - travel, line.length); // how far past the last link it is
+    const wide = first - last;
+    if (past <= wide) return last + past;
+    const [long, short] = [before?.back ?? 0, after?.on ?? 0]; // from the wheel to the last link, from the first one to the next wheel, as built
+    const [behind, ahead] = [line.length - past, past - wide]; // how far before the last link it is, how far past the first
+    const [longNow, shortNow] = [long + travel, short - travel];
+    if (long > 0 && behind < longNow) return last - (behind * long) / longNow;
+    if (short > 0 && ahead < shortNow) return first + (ahead * short) / shortNow;
+    return s;
+  };
   // A link's own point there, turned along the line to (`reach` below 0: from) the point `reach` LDU further on; 0: along the path.
-  const lies = (s: number, reach: number): Matrix4 => {
+  const lies = (s: number, reach: number, travel = 0): Matrix4 => {
     const frame = line.frameAt(s);
-    const here = pointAt(s);
+    const here = pointAt(s, travel);
     if (!reach) return frame.setPosition(here);
     const axis = new Vector3().setFromMatrixColumn(frame, 2);
-    const x = pointAt(s + reach).sub(here).multiplyScalar(Math.sign(reach));
+    const x = pointAt(s + reach, travel).sub(here).multiplyScalar(Math.sign(reach));
     x.addScaledVector(axis, -x.dot(axis)).normalize();
     return new Matrix4().makeBasis(x, new Vector3().crossVectors(axis, x), axis).setPosition(here);
   };
@@ -204,7 +225,7 @@ export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, 
     const k = Math.min(n - 1, Math.floor(wrap(u, n)));
     return at[k] + (next(k) - at[k]) * (wrap(u, n) - k);
   };
-  return (travel) => relative.map((rel, i) => lies(path.ends ? along[i] + travel : placeOf(rank[i] + (travel * n) / line.length), reach).multiply(rel));
+  return (travel) => relative.map((rel, i) => (path.ends ? lies(along[i] + travel, reach, travel) : lies(placeOf(rank[i] + (travel * n) / line.length), reach)).multiply(rel));
 }
 
 // How much more alike the links must lie along the line to a neighbour than along the path itself to be laid by it: all are
