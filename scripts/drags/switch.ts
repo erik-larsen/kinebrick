@@ -65,6 +65,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { motorWorks, pairsOf, steers as steersBy } from './pair-rule.ts';
+import { armTrace } from './arm-trace.ts';
 import { LAUNCH } from './drag.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
@@ -445,6 +446,9 @@ async function playModel(m: (typeof models)[number]) {
     await openModel(page, `${base}/?${m.address}&option=debug${process.env.KB_SWITCH_OPTIONS ?? ""}`, LOAD_MS);
     await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
     stage('loaded');
+    // KB_ARM_TRACE="1408:105": see arm-trace.ts.
+    const traced = process.env.KB_ARM_TRACE?.split(':').map(Number);
+    if (traced) await page.evaluate(armTrace(traced[0], traced[1]));
     const rows = m.rows;
     const shown = (await page.evaluate(`({ model: document.getElementById('modelButton').textContent, rows: [...document.querySelectorAll('${buttons}')].map((b) => b.title.replace(/^Play: /, '')) })`)) as { model: string; rows: string[] };
     if (!shown.model.startsWith(m.name)) throw new Error(`the page opened ${shown.model} in its place`);
@@ -469,6 +473,7 @@ async function playModel(m: (typeof models)[number]) {
     const alones = new Map<number, Alone>();
     const play = async ([from, to, pause, back]: Pair, again: boolean) => {
       const { why, blocked, went } = await switchTo(page, rows, from, to, pause, alones, !allPairs || !m.steers.has(rows[from].n) ? null : back ? 'back' : 'end');
+      if (traced) for (const line of ((await page.evaluate('window.armTrace()')) as string[]).slice(0, 60)) console.log(`  trace: ${line}`);
       const pair = { from: rows[from].n, to: rows[to].n, ...(back ? { back } : {}) };
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n}${back ? ' (turned back)' : ''} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : blocked.length ? `blocked by what the earlier row left (${blocked.map(blockedWords).join('; ')})` : 'passes'}; ${went}; load ${loadavg()[0].toFixed(1)}`);
       if (!why && blocked.length) of.blocked.push({ ...pair, controls: blocked });
