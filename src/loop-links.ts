@@ -7,7 +7,7 @@ import { findConnections } from './inference/fits.ts';
 import { stepsFromFrame } from './inference/loops.ts';
 import { worldCylinders } from './inference/shared.ts';
 import type { PlacedPart } from './ldr.ts';
-import type { Mechanism } from './mechanism.ts';
+import { libraryName, type Mechanism } from './mechanism.ts';
 import { loopLinks } from './paths.ts';
 
 // Where a loop's links are drawn: `body` carries them, each at its place in `at(travel)`. `starts`: where each part was as the
@@ -37,7 +37,7 @@ export function linksOf(mech: Mechanism, loop: number, starts: Matrix4[]): { bod
 const BESIDE = 4;
 
 // The parts that ride on each link, by link: what is joined to that link and to nothing else (the 42055's belt carries a beam
-// on two pins on every sixth link). The reading of the mechanism leaves the links' own holes and pins out, so to it
+// on two pins on every sixth link, the 42069's four tracks a rubber pad on every second). The reading of the mechanism leaves the links' own holes and pins out, so to it
 // such a part is loose, and it was drawn on whatever was nearest: the belt ran on and left its beams behind (found 1 January 2027).
 // `loose`: the parts joined to nothing else, by that reading.
 export function ridersOf(parts: PlacedPart[], loops: { links: number[] }[], loose: number[], table: ConnectionTable): Map<number, number[]> {
@@ -45,7 +45,9 @@ export function ridersOf(parts: PlacedPart[], loops: { links: number[] }[], loos
   const riders = new Map<number, number[]>();
   const free = new Set(loose.filter((i) => !links.has(i) && !parts[i].removed));
   if (!links.size || !free.size) return riders;
-  const cyls = worldCylinders(parts, table).filter((c) => links.has(c.part) || free.has(c.part));
+  // By the library's names, as the reading has them: the 42069's file brings its links and pads under names of its own.
+  const named = parts.map((p) => ({ ...p, name: libraryName(p.name, table) }));
+  const cyls = worldCylinders(named, table).filter((c) => links.has(c.part) || free.has(c.part));
   const joined = findConnections(cyls, true, new Set());
   // The loose parts joined to each other, each under one of them.
   const leader = new Map([...free].map((i) => [i, i]));

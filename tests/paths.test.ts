@@ -210,11 +210,22 @@ describe('paths', () => {
     const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
     const library = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
     const riders = ridersOf(parts, [{ links }], loose, library);
-    expect([...riders.keys()].sort((a, b) => a - b).map((link) => links.indexOf(link))).toEqual([...Array(11).keys()].map((i) => 6 * i));
+    expect([...riders.keys()].sort((a, b) => a - b).map((link) => links.indexOf(link))).toEqual([...Array(11).keys()].map((i) => 2 + 6 * i));
     for (const on of riders.values()) expect(on.map((i) => parts[i].name).sort()).toEqual(['32002.dat', '32002.dat', '32316.dat']);
     // Not a part that is joined to something else as well, which the reading doesn't call loose.
-    const beam = riders.get(links[0])![0];
+    const beam = riders.get(links[2])![0];
     expect([...ridersOf(parts, [{ links }], loose.filter((i) => i !== beam), library).values()].flat()).not.toContain(beam);
+  });
+
+  const TRACKS = 'omr/42069-1 Extreme Adventure.mpd';
+  it.skipIf(!existsSync(TRACKS))("the 42069's rubber pads ride on every second link, though its file has names of its own for both", () => {
+    const parts = partsIn(TRACKS, '42069 - technicChainTread38Closed-1.ldr');
+    const links = parts.flatMap((p, i) => (p.path ? [i] : []));
+    const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
+    expect([links.length, loose.length]).toEqual([25, 13]);
+    const riders = ridersOf(parts, [{ links }], loose, libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8'))));
+    expect([...riders.keys()].map((link) => links.indexOf(link)).sort((a, b) => a - b)).toEqual([...Array(13).keys()].map((i) => 2 * i));
+    for (const on of riders.values()) expect(on.map((i) => parts[i].name)).toEqual(['42069 - 24375.dat']);
   });
 
   it('goes through a point that is no circle, where it is the path of links', () => {
