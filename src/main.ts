@@ -65,7 +65,8 @@ import { onlyAgainstWorm } from './inference/friction.ts';
 import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
-import { LoopPath, loopLinks } from './paths.ts';
+import { linksOf } from './loop-links.ts';
+import { LoopPath } from './paths.ts';
 import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slidesReadAs, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
@@ -1256,7 +1257,13 @@ async function start() {
   const asRead = new Matrix4();
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
-  let placeLinks: (((travel: number) => Matrix4[]) | null)[] = [];
+  let placeLinks: (ReturnType<typeof linksOf> | null)[] = [];
+  // Said in the console once, though the mechanism is read many times.
+  const said = new Set<string>();
+  const sayOnce = (words: string) => {
+    if (!said.has(words)) console.warn(words);
+    said.add(words);
+  };
   let axes = new Group();
   axes.visible = OPTIONS.includes('axes');
   ldrawSpace.add(axes);
@@ -1439,7 +1446,12 @@ async function start() {
     shapeObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     hoses.read(mech.bodyOf);
     // Where each chain's or track's links go as it moves round (see paths.ts).
-    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined, loop.path.middle) : null));
+    placeLinks = mech.loops.map((loop, l) => {
+      if (!loop.links.length) return null; // a rubber band: see showBands
+      const placed = linksOf(mech, l, partObjects.map((obj) => obj.userData.startMatrix));
+      if (placed.why) sayOnce(`kinebrick: the loop of ${loop.links.length} links from p${loop.links[0]} ${parts[loop.links[0]].name} stands still: ${placed.why}`);
+      return placed;
+    });
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1659,14 +1671,14 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     }
     // A chain's or track's links go round it as far as it has moved, carried by what its first
-    // wheel turns in.
+    // wheel turns in, or stand still together (see linksOf).
     mech.loops.forEach((loop, l) => {
       const place = placeLinks[l];
       if (!place) return;
-      const placements = place(kin.loopTravel(l));
+      const placements = place.at(kin.loopTravel(l));
       loop.links.forEach((part, k) => {
         const obj = partObjects[part];
-        obj.matrix.multiplyMatrices(kin.poses[loop.wheels[0].mount], placements[k]);
+        obj.matrix.multiplyMatrices(kin.poses[place.body], placements[k]);
         obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
       });
     });
