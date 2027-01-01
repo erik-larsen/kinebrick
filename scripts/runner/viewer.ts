@@ -100,10 +100,10 @@ export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Ver
   return found;
 }
 
-// What stands by a whole set in a record of the sweep or of Play and is no row's own (see standingFaults): an error between two rows,
+// What stands by a whole set in a record of the sweep, of Play or of the pairs and is no row's own (see standingFaults): an error between two rows,
 // a loop at fault as the model opened. By what stays the same from run to run: of a loop its name, without its figures.
 export function standingIn(stage: string, record: ViewerRecord): string[] {
-  const all = stage === 'play' ? standingFaults(record as unknown as Played, null) : stage === 'sweep' ? standingFaults(null, record as unknown as SweptSet) : [];
+  const all = stage === 'play' ? standingFaults(record as unknown as Played, null) : stage === 'sweep' ? standingFaults(null, record as unknown as SweptSet) : stage === 'pairs' ? standingFaults(null, null, null, record as unknown as Pairs) : [];
   return [...new Set(all.map((s) => `${s.kind}: ${/^the page threw/.test(s.words) ? s.words : s.words.split(': ')[0]}`))].sort();
 }
 

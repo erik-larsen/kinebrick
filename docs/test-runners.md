@@ -146,7 +146,7 @@ Each run reads the records of the one before it from the commit it is given. Pla
 2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
 3. Play goes out, on that commit.
 4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
-   An error thrown between two rows fails none of them, but it keeps its set from green until it is explained. The explanation goes into `data/faults-explained.json` with the error's own words, and counts once the orchestrator has signed it with the number of a decision.
+   What goes wrong there and is no single row's own (an error between two rows, or as the model opens) fails none of them, but it keeps its set from green until it is explained. So does a fault in the roll, one that came only as the frames were measured again, and one in `data/loops`. The explanation goes into `data/faults-explained.json` with the fault's own words, and with `until`: the commit that mends it. A session may propose one (`proposed`); it counts once the orchestrator has signed it with the number of a decision.
 5. The menu and the pairs are played, on that commit. They are short, and by default stay on the main machine.
 
 `data/viewer-runs.json` says which sets were held against which commit. It is needed because a row that the runners found the same keeps its older record.

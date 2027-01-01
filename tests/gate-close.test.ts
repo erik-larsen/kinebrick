@@ -294,13 +294,15 @@ describe('an error between two rows', () => {
     [`panel/${name}.json`]: { ...played(name, [['plays', fps(60), '']]), asides: [{ when: 'before fn 1', errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] }] },
     [`menu/${name}.json`]: menu(name),
   });
-  const entry = (name: string, more: object) => ({ set: name, kind: 'between two rows', words, why: 'the card was closed', ...more });
+  const entry = (name: string, more: object) => ({ set: name, kind: 'between two rows', words, why: 'the card was closed', until: 'its words change', ...more });
   it('keeps its set from green until it is explained and signed', () => {
-    const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', {}), entry('4-1', { decision: 800 })] });
-    const lines = greenSection(r, r);
+    const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', { decision: 800, proposed: true }), entry('4-1', { decision: 800 })] });
+    const before = records(Object.fromEntries(['1-1', '2-1', '3-1'].flatMap((name) => Object.entries({ ...one(name), [`panel/${name}.json`]: played(name, [['plays', fps(60), '']]) }))));
+    const lines = greenSection(r, before);
     expect(lines).toContain('Green now: 2-1');
-    expect(lines.filter((l) => l.includes(`before fn 1: ${words}, not explained`)).map((l) => l.trim().replace(/^- /, '').slice(0, 3))).toEqual(['1-1', '3-1']);
-    expect(under(lines, 'What went wrong on the page between two rows').map((l) => l.slice(0, 3))).toEqual(['2-1']);
+    expect(under(lines, 'Not green only because of what went wrong')).toEqual(['1-1', '3-1'].map((name) => `${name} (green at the ref): before fn 1: ${words}, not explained`));
+    expect(under(lines, 'No longer green').map((l) => l.slice(0, 3))).toEqual(['1-1', '3-1']);
+    expect(under(lines, 'Such faults that are explained').map((l) => l.slice(0, 3))).toEqual(['2-1']);
     expect(under(lines, 'Of that file, not signed').map((l) => l.slice(0, 3))).toEqual(['3-1']);
     expect(under(lines, 'Of that file, fitting nothing').map((l) => l.slice(0, 3))).toEqual(['4-1']);
   });

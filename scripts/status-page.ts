@@ -104,12 +104,12 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Its spring functions, by number, while they don't count towards green (see green.ts).
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
-    menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
+    menu: statusOf(set, sweep, panel, undefined, undefined, undefined, undefined, undefined, explainedNow()).bucket === 4 ? status.menu : null,
     // Its rows that do not play, where every function that counts works by the check.
     play: bucketOf(results, curated, false) === 4 ? status.play : null,
     // Why it fails the test of the pairs of rows, likewise.
-    pairs: statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
-    // What went wrong between its rows and nobody has explained, where every function that counts works by the check.
+    pairs: statusOf(set, sweep, panel, menuTested(set.set), undefined, undefined, undefined, undefined, explainedNow()).bucket === 4 ? status.pairs : null,
+    // What went wrong that is no single function's doing and that nobody has explained, where every function that counts works by the check.
     standing: bucketOf(results, curated, false) === 4 ? status.standing : null,
     // The pairs of rows where what the earlier row left stands in the later one's way: a report, no fault.
     blocked: blockedPairs(paired(set.set)),
