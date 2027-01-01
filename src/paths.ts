@@ -139,6 +139,16 @@ export class LoopPath {
     return null;
   }
 
+  // As frameAt, but turned to lie along the line to (or, with `reach` below 0, from) the path's point `reach` LDU further on.
+  frameAlong(s: number, reach: number): Matrix4 {
+    const frame = this.frameAt(s);
+    if (!reach) return frame;
+    const at = new Vector3().setFromMatrixPosition(frame);
+    const x = new Vector3().setFromMatrixPosition(this.frameAt(s + reach)).sub(at).multiplyScalar(Math.sign(reach));
+    x.addScaledVector(this.axis, -x.dot(this.axis)).normalize();
+    return new Matrix4().makeBasis(x, new Vector3().crossVectors(this.axis, x), this.axis).setPosition(at);
+  }
+
   // How far along the path the point nearest `p` is (to within a quarter of an LDU).
   nearest(p: Vector3): number {
     let best = 0;
@@ -163,20 +173,48 @@ export class LoopPath {
 // each link that is on the path, in the link's coordinates (see PlacedPath's middle).
 // The path leans with its circles: a track placed link by link need not lie in one plane (the 42055's belt goes 2 LDU
 // sideways over its 900, which put its circles 1.3 out of the plane of the axis that fits its links, and it had no path).
+// A link is hinged to the next one, so it lies along the line from its own point on the path to the point one link further
+// on, or back, as its part is made: it tilts as it goes round a bend. Turned on the path at its own point only, each
+// would keep the tilt it was built with: the 42055's crawlers ran with the links of a bend askew on the straight, up to 29
+// degrees, and with flat ones round the bend, their joints up to 18.5 LDU open (found 31 December 2026).
 // Throws where the circles make no path (see loop-links.ts).
 export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): (travel: number) => Matrix4[] {
   const path = new LoopPath(points, true);
   const along = links.map((m) => path.nearest(middle.clone().applyMatrix4(m)));
+  const reach = linkReach(path, along, links);
+  const lies = (s: number) => path.frameAlong(s, reach);
   if (evenly) {
     const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);
-    const turned = links.map((m, i) => path.frameAt(along[i]).invert().multiply(m).setPosition(0, 0, 0).multiply(new Matrix4().makeTranslation(-middle.x, -middle.y, -middle.z)));
+    const turned = links.map((m, i) => lies(along[i]).invert().multiply(m).setPosition(0, 0, 0).multiply(new Matrix4().makeTranslation(-middle.x, -middle.y, -middle.z)));
     const start = along[order[0]];
     order.forEach((i, k) => (along[i] = start + (k * path.length) / links.length));
-    return (travel) => turned.map((rel, i) => path.frameAt(along[i] + travel).multiply(rel));
+    return (travel) => turned.map((rel, i) => lies(along[i] + travel).multiply(rel));
   }
   // Each link relative to the path where it starts.
-  const relative = links.map((m, i) => path.frameAt(along[i]).invert().multiply(m));
-  return (travel) => relative.map((rel, i) => path.frameAt(along[i] + travel).multiply(rel));
+  const relative = links.map((m, i) => lies(along[i]).invert().multiply(m));
+  return (travel) => relative.map((rel, i) => lies(along[i] + travel).multiply(rel));
+}
+
+// How much more alike the links must lie along the line to a neighbour than along the path itself to be laid by it: all are
+// as alike where no link was built on a bend.
+const MORE_ALIKE = 1e-4;
+
+// How far along the path from a link's own point its other hinge is: one link on (+), one back (-), or 0 where it lies along
+// the path itself (a rubber tread's segment, held at its middle). Told by the links as built, for any part: whichever way
+// they lie most alike against. 1 for links that all lie the same, less the more they differ.
+function linkReach(path: LoopPath, along: number[], links: Matrix4[]): number {
+  const sorted = [...along].sort((a, b) => a - b);
+  const gaps = sorted.map((s, k) => (k ? s - sorted[k - 1] : s + path.length - sorted[sorted.length - 1])).filter((gap) => gap > 1).sort((a, b) => a - b);
+  const pitch = gaps[gaps.length >> 1] ?? 0;
+  if (!pitch || pitch > path.length / 4) return 0;
+  const alike = (reach: number) => {
+    const sum = new Array<number>(16).fill(0);
+    links.forEach((m, i) => path.frameAlong(along[i], reach).setPosition(0, 0, 0).invert().multiply(m).elements.forEach((x, k) => (sum[k] += x)));
+    return Math.hypot(...[0, 1, 2, 4, 5, 6, 8, 9, 10].map((k) => sum[k])) / (Math.sqrt(3) * links.length);
+  };
+  const [on, back] = [alike(pitch), alike(-pitch)];
+  if (Math.max(on, back) < alike(0) + MORE_ALIKE) return 0;
+  return on > back ? pitch : -pitch;
 }
 
 // How far past a pulley's edge a string may stand as built, in radians of the way round it, and count as
