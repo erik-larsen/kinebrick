@@ -236,6 +236,8 @@ const ROCKS_LEVEL = 0.5;
 // How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
 // steering counts as not held in that roll (see holdSteeringLeftFree).
 const STEERING_DRIFT = 1e-3;
+// And in a drag that tips the model without rolling it: as good as still (see holdSteeringTipped).
+const STEERING_CREEP = 1e-5;
 // A settling step with the steering held that moves no spring this far (LDU), while some are not home, has
 // stalled: the steering the drag turned goes home with them (see settleStep), as fast as a spring of
 // STEERING_TAU seconds, each radian counted as STEERING_REACH LDU of a spring's slide.
@@ -3321,7 +3323,7 @@ export class Kinematics {
         this.holdSteeringLeftFree(grabbed, joint, stillPossible);
         if (this.drag.needsScrub) return wormLocked;
         this.holdSelectors(grabbed, joint);
-      }
+      } else if (this.contactTreads.length > 0 && !this.options.lifted) this.holdSteeringTipped(grabbed, joint, stillPossible);
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
       // it still anyway.
@@ -3482,6 +3484,39 @@ export class Kinematics {
     for (const b of steering) this.drag.held.add(b);
     if (stillPossible() || (this.drag.needsScrub = this.withMoreScrub(stillPossible))) for (const b of steering) this.drag.steeringHeld.add(b);
     else for (const b of steering) this.drag.held.delete(b);
+  }
+
+  // And in a drag that rolls nothing, where it moves the model on its tyres and so turns the steering: the
+  // 42081 Concept Wheel Loader ZEUX's back, lifted (its function 4), tips the frame over four tyres on leaning
+  // pivots. Steered half over, that turned the steering on by 0.006 radian for each radian (at 0.9 of its way
+  // 0.011): of the ways to go, the one of least scrub comes first, the steering's keeping still after it (see
+  // leastTiers). Held from the start it goes as far, its tyres within the same limits, and the loops close.
+  // All that a roll holds: its input, its bodies, its roots and a fork on a loose shaft. Let go for the
+  // rest of the drag where they block (see turnJointGivingWay), and not held where the drag can't go so.
+  private holdSteeringTipped(grabbed: number, joint: number, stillPossible: () => boolean) {
+    if (this.steeringBodies().has(grabbed) || this.worksSteering(grabbed, this.steeringBodies())) return;
+    const roots = this.steeringRootsInRoll(grabbed);
+    const onShafts = this.steeringOnShaftsInRoll(grabbed).filter((b) => !this.frozen.has(b));
+    const steering = [...new Set([...this.steeringHeldInRoll(grabbed, true), ...this.steeringInput(grabbed), ...roots])].filter((b) => b !== grabbed && !this.frozen.has(b) && !this.drag.held.has(b));
+    if (!steering.length && !onShafts.length) return;
+    const motion = this.jointMotion(joint, false);
+    if (!motion) return;
+    const least = STEERING_CREEP * Math.abs(this.jointRate(motion, joint));
+    const moves = (b: number) => motion.slice(6 * b, 6 * b + 6).some((x) => Math.abs(x) > least);
+    const turns = (b: number) => (this.parentJoint[b] >= 0 ? Math.abs(this.anyJointRate(motion, this.parentJoint[b])) > least : moves(b));
+    if (!this.frames.some(moves) || ![...steering, ...onShafts].some(turns)) return;
+    const free = this.lastSearch;
+    for (const b of steering) this.drag.held.add(b);
+    for (const b of roots) this.drag.carried.set(b, this.frameOf[b]);
+    for (const b of onShafts) this.drag.heldToFrame.add(b);
+    if (stillPossible()) {
+      for (const b of [...steering, ...onShafts]) this.drag.steeringHeld.add(b);
+      return;
+    }
+    for (const b of steering) this.drag.held.delete(b);
+    for (const b of roots) this.drag.carried.delete(b);
+    for (const b of onShafts) this.drag.heldToFrame.delete(b);
+    this.lastSearch = free;
   }
 
   // The steering of a model pushed along: each steering body the push left free is held, where the model can
