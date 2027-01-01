@@ -13,7 +13,7 @@ import { linksOf } from '../src/loop-links.ts';
 import { LoopPath } from '../src/paths.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { loopRiders } from './loop-riders.ts';
-import { KNOWN, loopFaults, loopToRead, shared, widestOf } from './loop-joints.ts';
+import { heldOn, KNOWN, loopFaults, loopToRead, pointOn, shared, widestOf, type LoopSeen } from './loop-joints.ts';
 
 const STEP = 5; // LDU between the places at which a loop is measured
 const NEAR_WHEEL = 20; // LDU: see wayOf
@@ -35,16 +35,23 @@ export interface LoopRecord {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-// How far a loop goes: once round, or, where it doesn't close up (PlacedPath.ends: the 8835's chain, whose two ends hang on the
+// How far a loop goes, and where what closes it is then: once round, or, where it doesn't close up (PlacedPath.ends: the 8835's chain, whose two ends hang on the
 // forks), up and down between the two wheels that its gap is between, to NEAR_WHEEL before each. Closer by, its ends would have to
 // lean more steeply than links can and its joints open (the 8835's up to 10); whether it ever gets there, only the page's half sees.
-function wayOf({ links, path }: { links: number[]; path: PlacedPath }, starts: Matrix4[]): [number, number] {
+function wayOf({ links, path }: { links: number[]; path: PlacedPath }, starts: Matrix4[]): { from: number; to: number; closer: ((travel: number) => Vector3) | null } {
   const line = new LoopPath(path.points, true);
-  if (!path.ends) return [0, line.length];
+  if (!path.ends) return { from: 0, to: line.length, closer: null };
   const along = links.map((i) => line.nearest(new Vector3().setFromMatrixPosition(starts[i]))).sort((a, b) => a - b);
   const next = (k: number) => along[k + 1] ?? along[0] + line.length;
   const gap = along.reduce((best, _, k) => (next(k) - along[k] > next(best) - along[best] ? k : best), 0);
-  return [NEAR_WHEEL - (line.runAt(along[gap])?.back ?? NEAR_WHEEL), (line.runAt(next(gap))?.on ?? NEAR_WHEEL) - NEAR_WHEEL];
+  const at = (s: number) => new Vector3().setFromMatrixPosition(line.frameAt(s));
+  const middle = (along[gap] + next(gap)) / 2;
+  const run = at(middle + 1).sub(at(middle)).normalize();
+  return {
+    from: NEAR_WHEEL - (line.runAt(along[gap])?.back ?? NEAR_WHEEL),
+    to: (line.runAt(next(gap))?.on ?? NEAR_WHEEL) - NEAR_WHEEL,
+    closer: (travel) => run.clone().multiplyScalar(travel),
+  };
 }
 
 export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> {
@@ -59,14 +66,21 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
     const { at: laid, why } = linksOf(mech, l, starts);
     let widest: number | null = null;
     let at: number | null = null;
+    let rider: LoopSeen['rider']; // of an open chain: what closes it, which goes straight along with it
     if (why === null) {
-      const [from, to] = wayOf(loop, starts);
+      const { from, to, closer } = wayOf(loop, starts);
+      const closing = closer ? riders[l].map((r) => ({ ...r, held: heldOn(r, starts), start: new Vector3().setFromMatrixPosition(starts[r.part]) })) : [];
       for (let travel = from; travel < to; travel += STEP) {
-        const open = widestOf(joints, laid(travel));
+        const now = laid(travel);
+        const open = widestOf(joints, now);
         if (widest === null || open > widest) [widest, at] = [open, travel];
+        for (const { part, link, held, start } of closing) {
+          const off = pointOn(now[loop.links.indexOf(link)], held).distanceTo(closer!(travel).add(start));
+          if (off > (rider?.off ?? 0)) rider = { part, link, off };
+        }
       }
     }
-    const faults = loopFaults(set, { standing, widest, pitch });
+    const faults = loopFaults(set, { standing, widest, pitch, rider });
     const pins = shared(joints);
     const first = loop.links[0];
     return [

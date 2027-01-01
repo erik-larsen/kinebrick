@@ -30,7 +30,7 @@ function unstretched(m: Matrix4): Matrix4 {
   m.extractBasis(x, y, z);
   return new Matrix4().makeBasis(x.normalize(), y.normalize(), z.normalize()).setPosition(new Vector3().setFromMatrixPosition(m));
 }
-const pointOn = (m: Matrix4, p: Point) => new Vector3(...p).applyMatrix4(unstretched(m));
+export const pointOn = (m: Matrix4, p: Point) => new Vector3(...p).applyMatrix4(unstretched(m));
 const originOf = (m: Matrix4) => new Vector3().setFromMatrixPosition(m);
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
