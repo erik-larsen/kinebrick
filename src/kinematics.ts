@@ -6699,7 +6699,7 @@ export class Kinematics {
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
     this.travelRows = travel;
-    this.falseRolls = false;
+    this.rocking = null;
     // Parked: the frame kept where it is, or where the model stands on a ground body (see
     // groundBody), that body, since a motion that leaves it where it is moves no tyre: a slew is
     // parked, and the 8837's superstructure slews (judged as rolling, it found no way to go).
@@ -6758,6 +6758,8 @@ export class Kinematics {
       u[c] = 1;
       return u;
     });
+    const rocking = this.rocking as (() => number[][]) | null;
+    if (rocking) this.rocking = () => rocking().map(back);
     return [[...usual.map(back), ...units], suspension.map(back)];
   }
 
@@ -6966,15 +6968,16 @@ export class Kinematics {
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
     const judge = (list: number[][]) => (list.length ? leastScrub(list, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : []);
-    let sprung = judge(grounded);
-    // Asked for the model's suspension alone (see rocksInstead), where some mix of them is the model rolling
-    // rather than moving on its suspension (see notRolling), only the motions that aren't rolling are judged,
-    // if any of those passes.
-    this.falseRolls = notRolling(sprung, travel, rise).length < sprung.length;
-    if (this.rockingOnly && this.falseRolls) {
-      const moves = judge(notRolling(grounded, travel, rise));
-      if (moves.length) sprung = moves;
-    }
+    const sprung = judge(grounded);
+    // Where some mix of them is the model rolling rather than moving on its suspension (see notRolling), the
+    // suspension without that may be asked for (see rocksInstead): only the motions that aren't rolling are then
+    // judged, if any of those passes. All the rest is as found here, so it is only the last of this search that is done again.
+    this.rocking = notRolling(sprung, travel, rise).length < sprung.length
+      ? () => {
+          const moves = judge(notRolling(grounded, travel, rise));
+          return withAside(moves.length ? moves : sprung);
+        }
+      : null;
     // The motions a spring's slide makes that leave the car and every tyre where they are (a door on
     // a shock absorber used as a gas spring) are kept whole. Judged with the rest they lost a sliver
     // of what they share with the steering and the rolling, so the door alone was no longer quite
@@ -6986,7 +6989,8 @@ export class Kinematics {
     // these taken out first, no motion of the 42063's handlebars was left.
     const tyreRows = [...frameStill, ...sideways, ...travel, ...lift, ...rise];
     const aside = springs.length && motions.length ? orthonormalize(mixes(motions, nullSpace(dotsWith(tyreRows, motions), motions.length)).map((m) => without(m, kept)), 1e-6) : [];
-    const suspension = aside.length ? [...aside, ...orthonormalize(sprung.map((m) => without(m, aside)), ASIDE_SLIVER)] : sprung;
+    const withAside = (moves: number[][]) => (aside.length ? [...aside, ...orthonormalize(moves.map((m) => without(m, aside)), ASIDE_SLIVER)] : moves);
+    const suspension = withAside(sprung);
     this.leastScrub = needs.least;
     if (this.wsActive && needs.least <= this.scrub) this.wsScrub = Math.max(this.wsScrub, needs.least);
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
@@ -10071,8 +10075,9 @@ export class Kinematics {
   private playFirst = false; // a motion on play is looked for though there is an exact one (see playPastJump)
   private openLoopCut = false;
   private closingRollsLeast = false; // closing the loops rolls the model as little as it can, first of all (see turnJointNearOrigin)
-  private rockingOnly = false; // the suspension's motions are asked for without those that are the model rolling (see rocksInstead)
-  private falseRolls = false; // whether the suspension's motions freeMotionsApart last found hold such a one
+  // Where the suspension's motions freeMotionsApart last found hold a mix that is the model rolling (see notRolling):
+  // its suspension's motions without that (see rocksInstead), else null.
+  private rocking: (() => number[][]) | null = null;
   private travelRows: number[][] = []; // the tyres' travel, in the tree basis, as freeMotionsApart last found it
   private spinHeld = -1; // the joint a part that spun wildly turns on, held still as a motion is chosen again (see calmMotion)
 
@@ -11000,11 +11005,11 @@ export class Kinematics {
   // by the size of its steps. Not left out of every search: the 8110 Unimog's axle arm p1094 turns with one of
   // them, rolling the truck 280 LDU for each radian as its springs slide 1,000, and without it hardly turned.
   // Nor where the drag turns a wheel on the ground, or something that rolls the model as far without its suspension.
-  private rocksInstead(joint: number, basis: number[][], turning: (z: number[]) => Float64Array, choices: { plain: { motion: number[] | null; parked: number[] | null }; any: { motion: number[] | null; parked: number[] | null } }, choose: (motions: number[][]) => { motion: number[] | null; parked: number[] | null }): { motion: number[] | null; parked: number[] | null } {
+  private rocksInstead(joint: number, basis: number[][], turning: (z: number[]) => Float64Array, usual: number[][], moves: () => number[][], choices: { plain: { motion: number[] | null; parked: number[] | null }; any: { motion: number[] | null; parked: number[] | null } }, choose: (motions: number[][]) => { motion: number[] | null; parked: number[] | null }): { motion: number[] | null; parked: number[] | null } {
     const { any, plain } = choices;
     const z = this.chosen(any);
     const { bodyA, bodyB } = this.mech.joints[joint];
-    if (!this.falseRolls || this.contactTreads.some((i) => [bodyA, bodyB].includes(this.mech.treads[i].body))) return any;
+    if (this.contactTreads.some((i) => [bodyA, bodyB].includes(this.mech.treads[i].body))) return any;
     const length = (rows: number[][], m: number[]) => Math.hypot(...rows.map((row) => row.reduce((sum, x, i) => sum + x * m[i], 0)));
     const travel = this.travelRows;
     // With none found, the roll the motion would need was too far for one.
@@ -11012,23 +11017,16 @@ export class Kinematics {
     if (z && rolls <= ROLLS_FAR * length(inBasis(this.springRows(true), basis), z)) return any;
     const without = this.chosen(plain);
     if (without && (!z || length(travel, without) <= rolls)) return any;
-    const found = [this.scrubNeeded, this.leastScrub, this.slipRows, this.falseRolls] as const;
-    this.rockingOnly = true;
-    try {
-      const [usual, suspension] = this.freeMotionsApart();
-      const rocking = suspension.length ? choose(orthonormalize([...usual, ...suspension])) : any;
-      const y = this.chosen(rocking);
-      if (TRACE) trace({ event: 'rocks instead', joint, rolls, instead: y && length(travel, y) });
-      if (!y || !(length(travel, y) < rolls / 2)) return any;
-      // Nor one that spins a body wildly, a joint or not: the 8466 Off-Roader's steering rack p696 on its
-      // rods' ball ends, 200 times as fast as its arm p1146, opened the loops 119 LDU in one step.
-      const w = turning(y);
-      for (let b = 1; b < this.bodyCount; b++) if (Math.hypot(w[3 * b] - w[0], w[3 * b + 1] - w[1], w[3 * b + 2] - w[2]) > WILD_RATE) return any;
-      return rocking;
-    } finally {
-      this.rockingOnly = false;
-      [this.scrubNeeded, this.leastScrub, this.slipRows, this.falseRolls] = found;
-    }
+    const suspension = moves();
+    const rocking = suspension.length ? choose(orthonormalize([...usual, ...suspension])) : any;
+    const y = this.chosen(rocking);
+    if (TRACE) trace({ event: 'rocks instead', joint, rolls, instead: y && length(travel, y) });
+    if (!y || !(length(travel, y) < rolls / 2)) return any;
+    // Nor one that spins a body wildly, a joint or not: the 8466 Off-Roader's steering rack p696 on its
+    // rods' ball ends, 200 times as fast as its arm p1146, opened the loops 119 LDU in one step.
+    const w = turning(y);
+    for (let b = 1; b < this.bodyCount; b++) if (Math.hypot(w[3 * b] - w[0], w[3 * b + 1] - w[1], w[3 * b + 2] - w[2]) > WILD_RATE) return any;
+    return rocking;
   }
 
   private jointMotionNearOrigin(joint: number, play: boolean): number[] | null {
@@ -11049,6 +11047,7 @@ export class Kinematics {
     }
     const basis = reuse ? last.basis : this.treeBasis();
     let [usual, suspension] = reuse ? [last.usual, last.suspension] : this.freeMotionsApart();
+    const rocking = reuse ? null : this.rocking;
     // Whether the free-parts rule chose its holds in this search (the motions then kept are those that
     // hold them, so the choice among them is worked out afresh, not taken from the search before).
     let heldHere = false;
@@ -11097,7 +11096,7 @@ export class Kinematics {
       this.gripped = false;
       const plainChoices = this.motionChoices(joint, usual, rate, size, tiers);
       choices = { plain: plainChoices, any: suspension.length ? this.motionChoices(joint, orthonormalize([...usual, ...suspension]), rate, size, tiers) : plainChoices };
-      if (tiers && suspension.length && !heldHere && this.spinHeld < 0) choices.any = this.rocksInstead(joint, basis, turning, choices, (motions) => this.motionChoices(joint, motions, rate, size, tiers));
+      if (rocking && tiers && suspension.length && !heldHere && this.spinHeld < 0) choices.any = this.rocksInstead(joint, basis, turning, usual, rocking, choices, (motions) => this.motionChoices(joint, motions, rate, size, tiers));
       const found = { scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as [number | null, number, number[][]], gripped: this.gripped };
       this.gripped = gripped || found.gripped;
       // Compared only where a reuse would have taken the search (see above): one that chose the

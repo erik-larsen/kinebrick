@@ -45,3 +45,34 @@ it.skipIf(!existsSync(ZEUX) || !existsSync('ldraw/parts'))('the 42081, its back 
   // Steered straight, the lift turns no steering and nothing is held for it.
   expect(play(0)).toMatchObject({ set: 0, holds: 0 });
 });
+
+// That lift asks at every step for a way that rocks the model on its suspension without rolling it (see rocksInstead).
+// The answer is the last of the search just made, judged again: a whole second search made the lift with the steering
+// held half over a third slower (1 January 2027: 64 ms a frame against 49).
+it.skipIf(!existsSync(ZEUX) || !existsSync('ldraw/parts'))('the 42081, its back lifted with its steering held, is searched once a step', async () => {
+  const model = await loadModel(ZEUX, true);
+  const kin = new Kinematics(model.mech);
+  kin.scrub = model.kin.scrub;
+  const hold = (part: number) => {
+    const body = model.mech.bodyOf[part];
+    const { joint } = kin.parentLink(body)!;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    return joint;
+  };
+  const knob = hold(559);
+  for (let n = 0; n < 9; n++) kin.turnJoint(knob, 0.065);
+  kin.letGoAfterDrag();
+  const lift = hold(294);
+  kin.turnJoint(lift, -0.0524);
+  const inside = kin as unknown as { freeMotionsApart(): unknown; rocksInstead(...a: unknown[]): unknown; advance(...a: unknown[]): unknown };
+  const calls = { freeMotionsApart: 0, rocksInstead: 0, advance: 0 };
+  for (const name of ['freeMotionsApart', 'rocksInstead', 'advance'] as const) {
+    const f = (inside[name] as (...a: unknown[]) => unknown).bind(kin);
+    (inside as Record<string, unknown>)[name] = (...a: unknown[]) => (calls[name]++, f(...a));
+  }
+  let went = 0;
+  for (let n = 0; n < 5; n++) went += kin.turnJoint(lift, -0.0524);
+  expect(went).toBeCloseTo(-0.262, 6);
+  expect(calls.rocksInstead).toBeGreaterThanOrEqual(5);
+  expect(calls.freeMotionsApart).toBeLessThanOrEqual(calls.advance);
+});
