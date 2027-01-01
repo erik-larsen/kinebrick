@@ -241,8 +241,10 @@ describe('paths', () => {
 
   it('a string says where no straight run fits between two pulleys', () => {
     const z = new Vector3(0, 0, 1);
-    const over = (x: number) => stringLayout([{ center: new Vector3(), radius: 20, turn: 1 }, { center: new Vector3(x, 0, 0), radius: 5, turn: 1 }], z).straight;
-    expect([over(60), over(10)]).toEqual([true, false]);
+    const over = (x: number, y: number) => stringLayout([{ center: new Vector3(), radius: 20, turn: 1 }, { center: new Vector3(x, y, 0), radius: 5, turn: 1 }], z).straight;
+    expect([over(60, 0), over(0, 60)]).toEqual([true, true]);
+    // Whichever way they lie: along the one axis rounding gave a run of no length.
+    expect([over(10, 0), over(0, 10), over(-10, 0), over(6, 8)]).toEqual([false, false, false, false]);
   });
 
   it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {

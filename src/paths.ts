@@ -305,7 +305,7 @@ export interface StringCircle {
 // and as its crane's arm swung, that fell to 0 and then read as 6.28, 46 LDU of string more. So each is
 // taken within half a turn of what it was as built (see StringCircle.near). Its limit: a string off its
 // pulley still turns it and is drawn a little crooked, which is fine for a few tenths of a radian.
-// `straight`: false where no straight run fits between two circles that overlap: it goes from middle to middle there.
+// `straight`: false where no straight run fits between two circles that overlap: it goes from middle to middle there, or stands at a point.
 export function stringLayout(circles: StringCircle[], axis: Vector3): { points: Vector3[]; length: number; upTo: number[]; sweeps: number[]; straight: boolean } {
   const from = circles.findIndex((c) => !c.inside);
   if (from > 0) {
@@ -330,6 +330,8 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
     const b = flat[i + 1];
     const d = b.c.clone().sub(a.c);
     const k = a.turn * a.r - b.turn * b.r;
+    // (By the sizes: d.dot(t) below is then 0 but for rounding, above it or below by the way the circles lie.)
+    if (Math.abs(k) > d.length()) straight = false;
     const theta = Math.atan2(d.y, d.x);
     const spread = Math.acos(Math.max(-1, Math.min(1, k / Math.max(d.length(), 1e-9))));
     for (const phi of [theta + spread, theta - spread]) {
