@@ -14,7 +14,8 @@ import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, on
 
 // The async tests that start runners go side by side (it.concurrent): they mostly wait for other processes.
 // The others hold the whole worker until their processes end, so side by side they gain nothing. They would
-// only hold up each other's afterEach (tests/setup.ts), which on GitHub's machine took longer than it may.
+// only hold up each other's afterEach (tests/setup.ts): of six such tests vitest began five, and four of those
+// then waited for the sixth, 9.4 s on GitHub's machine on 31 December 2026 and 10.2 s the day after, of 10 s.
 const folders: string[] = [];
 // The clones share the machine's pool (see localTransport): here one of the tests' own, so that nothing
 // leads to the real one.
