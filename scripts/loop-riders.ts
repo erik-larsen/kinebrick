@@ -2,7 +2,7 @@
 // They have to go round with their link (see loopFaults in loop-joints.ts). Found wanted on 1 January 2027: the links ran, and the
 // beams stayed on the bodies they had been read into, one turning with the belt's end wheel and ten standing on the boom.
 
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { findConnections } from '../src/inference/fits.ts';
 import { worldCylinders } from '../src/inference/shared.ts';
 import { linkKind } from '../src/ldr.ts';
@@ -24,6 +24,7 @@ export interface LoopOfLinks {
 const LOAD = 12; // more parts than this joined together are no load of a link: the link hangs on the model there
 const REACH = 60; // LDU: how far from its link's own place a part may stand and still be taken to belong to it
 const ALIKE = 4; // so many parts that stand alike on their links are no chance
+const TURNED = Math.PI / 3; // links that lie this far round from each other are on no one straight run
 const ON_AXLE = 6; // LDU: a part this near a circle's axle is the wheel there
 
 // `beside`: the parts each part is joined to.
@@ -88,8 +89,10 @@ export function ridersOf(loop: LoopOfLinks, allLinks: Set<number>, names: string
     riders.push({ part: p, link, near: true });
   });
   // Parts of one kind joined to nothing that stand alike on their links, a link for each: they belong to them (the 42069's 52
-  // rubber pads, which its file has under a name of its own that no table of connections knows).
+  // rubber pads, which its file has under a name of its own that no table of connections knows). Alike on links that lie in
+  // different directions: along a straight run, what stands beside the chain on the model does so too (the 8868's air hoses).
   const alike: { name: string; on: Matrix4; these: Rider[] }[] = [];
+  const turned = (a: number, b: number) => new Quaternion().setFromRotationMatrix(new Matrix4().extractRotation(places[a])).angleTo(new Quaternion().setFromRotationMatrix(new Matrix4().extractRotation(places[b])));
   const same = (a: Matrix4, b: Matrix4) => a.elements.every((x, i) => Math.abs(x - b.elements[i]) < (i < 12 ? 0.1 : 1));
   names.forEach((name, p) => {
     if (!alone(p)) return;
@@ -103,7 +106,7 @@ export function ridersOf(loop: LoopOfLinks, allLinks: Set<number>, names: string
   });
   for (const { these } of alike.sort((a, b) => b.these.length - a.these.length)) {
     const left = these.filter((x) => !taken.has(x.part));
-    if (left.length < ALIKE) continue;
+    if (left.length < ALIKE || !left.some((x) => turned(x.link, left[0].link) > TURNED)) continue;
     for (const x of left) taken.add(x.part);
     riders.push(...left);
   }
