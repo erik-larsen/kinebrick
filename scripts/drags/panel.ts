@@ -83,7 +83,7 @@ import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
-import { type Aside, endOfRun, type Heard, putAside, thrownIn } from './page-errors.ts';
+import { type Aside, asidesOfBoth, endOfRun, type Heard, putAside, thrownIn } from './page-errors.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
@@ -508,8 +508,16 @@ async function playOpened(set: string, model: string, panel: Panel, i: number, r
       return { ...r.fps, ...(r.waits ? { waited: r.waits } : {}) };
     } finally {
       clearTimeout(timer);
+      const errors = v ? await lastErrors(v) : [];
+      if (errors.length) asidesOf(set).push({ when: `in the first play of fn ${row.n} in the model opened for it`, errors });
       await v?.close().catch(() => {});
     }
+  };
+  const keep = () => {
+    const all = asidesOfBoth(record!.asides, asides.get(set));
+    if (all.length) record!.asides = all;
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
   };
   try {
     const plays: Awaited<ReturnType<typeof once>>[] = [];
@@ -523,13 +531,13 @@ async function playOpened(set: string, model: string, panel: Panel, i: number, r
     const figure = rowFigure(counted)!;
     const each = counted.map(({ worst, median, longestMs, pressMs, load, waited }) => ({ worst, median, longestMs, pressMs, load, ...(waited ? { waited } : {}) }));
     f.firstPlay = { ...figure, opened: { commit, date: new Date().toISOString(), each } };
-    mkdirSync(outDir, { recursive: true });
-    writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
+    keep();
     firstPlays.push({ row: name, worst: figure.worst });
     if (counted.length > 1) console.log(`${name}: the middle one of ${counted.length} counts: ${figure.worst}`);
   } catch (e) {
     firstPlays.push({ row: name, worst: null });
     console.log(`${name}: no first play kept: ${(e as Error).message.split('\n')[0]}`);
+    if (asides.get(set)?.length) keep();
   }
 }
 

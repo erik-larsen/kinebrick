@@ -832,6 +832,18 @@ describe("what this machine plays after the runners", () => {
     expect(takeRows(now, { commit: 'newer', date: 'later', functions: [row(3)] }, ['function 3'], 'a mac').functions!.map((f) => f.from!.commit)).toEqual(['new', 'new', 'newer']);
   });
 
+  it('has the whole set played here where something came between two rows there, and keeps it where single rows are played', () => {
+    const aside = (when: string) => ({ when, errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] });
+    const plain = { commit: 'old', date: 'then', functions: [row(1), row(2)] };
+    const then = (was: object, is: object) => compareRecords({ stage: 'play', sets: ['1-1'], stored: new Map([['1-1', was]]) as ViewerRecords, nothing: [], first: [], audit: 0, found: [{ machine: 'm', records: new Map([['1-1', is]]) as ViewerRecords, before: new Map() }] });
+    const c = then(plain, { ...plain, asides: [aside('before fn 2')] });
+    expect(c.then.map((h) => [h.set, h.row])).toEqual([['1-1', null]]);
+    expect(c.differ).toMatchObject([{ set: '1-1', stored: 'nothing', there: 'between two rows: the page threw "x is null"' }]);
+    expect(then({ ...plain, asides: [aside('before fn 1')] }, { ...plain, asides: [aside('before fn 2')] }).then).toEqual([]);
+    const now = takeRows({ ...plain, asides: [aside('before fn 1')] }, { commit: 'new', date: 'now', functions: [row(2)], asides: [aside('before fn 1'), aside('before fn 2')] }, ['function 2'], 'a mac');
+    expect(now.asides!.map((a) => a.when)).toEqual(['before fn 1', 'before fn 2']);
+  });
+
   it('is compared with what the runners found where it is an audit', () => {
     const top = mkdtempSync(join(tmpdir(), 'runners-take-'));
     folders.push(top);

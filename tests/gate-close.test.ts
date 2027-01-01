@@ -286,6 +286,26 @@ describe("the gate's report", () => {
   });
 });
 
+describe('an error between two rows', () => {
+  const words = 'the page threw "x is null"';
+  const one = (name: string) => ({
+    [`sets/${name}.json`]: set(name, [works]),
+    [`viewer/${name}.json`]: swept(name, [['shown', fps(60)]]),
+    [`panel/${name}.json`]: { ...played(name, [['plays', fps(60), '']]), asides: [{ when: 'before fn 1', errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] }] },
+    [`menu/${name}.json`]: menu(name),
+  });
+  const entry = (name: string, more: object) => ({ set: name, kind: 'between two rows', words, why: 'the card was closed', ...more });
+  it('keeps its set from green until it is explained and signed', () => {
+    const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', {}), entry('4-1', { decision: 800 })] });
+    const lines = greenSection(r, r);
+    expect(lines).toContain('Green now: 2-1');
+    expect(lines.filter((l) => l.includes(`before fn 1: ${words}, not explained`)).map((l) => l.trim().replace(/^- /, '').slice(0, 3))).toEqual(['1-1', '3-1']);
+    expect(under(lines, 'What went wrong on the page between two rows').map((l) => l.slice(0, 3))).toEqual(['2-1']);
+    expect(under(lines, 'Of that file, not signed').map((l) => l.slice(0, 3))).toEqual(['3-1']);
+    expect(under(lines, 'Of that file, fitting nothing').map((l) => l.slice(0, 3))).toEqual(['4-1']);
+  });
+});
+
 describe('parts that turn along where the list has them stay', () => {
   const crank = (more: object) => ({ result: 'works', turned: [[1.5, -1.5]], rates: [{ 'p2 3001': [0.5, 1], 'p3 3002': [0.00512, 0] }], stop: [[null, null]], ...more });
   const lists = [list({ stays: ['p3 3002'] })];
@@ -393,7 +413,7 @@ describe('errors on the page, and moves cut short', () => {
 
   it('names every function and pair with a thrown error, and what the page found in silence apart', () => {
     const all = text({ ...swept([error(), error({ kind: 'not drawn', words: 'a chain has no path', place: undefined, doing: undefined, times: 1, opening: true })]), 'pairs/1-1.json': { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [], errors: [{ from: 1, to: 2, ...error({ doing: 'motor' }) }] }] } });
-    expect(all).toContain('fails none), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
+    expect(all).toContain('until it is explained), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
     expect(all).toContain('(a report only), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
   });
   it('reads the floor, the roll, and what came between two rows of the Play test', () => {
@@ -408,7 +428,7 @@ describe('errors on the page, and moves cut short', () => {
   });
   it('holds them against the ref by their words, not by how often they came, and names the strokes cut short', () => {
     const all = text(swept([error({ times: 9 })], 17), swept([error()]));
-    expect(all).toContain('fails none), as at the ref: 1');
+    expect(all).toContain('until it is explained), as at the ref: 1');
     expect(all).toContain("time, and not so at the ref: 1\n  1-1 fn 1 p7, 17 moves in 1 stroke");
   });
 });

@@ -20,10 +20,10 @@ import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { noLines, PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
-import { BAR, type Blocked, blockedBy, countedFirstPlay, failedOnce, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, countedFirstPlay, type Explained, explains, failedOnce, HOLDING, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, standingFaults, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
-import { type LoopRecord, type LoopsRecord, recordFaults } from './loops.ts';
+import { type LoopRecord, type LoopsRecord, recordFaults } from './loops-record.ts';
 import { errorWords, type Heard } from './drags/page-errors.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -40,6 +40,8 @@ export interface Records {
   // The rows the Play test misjudges (data/play-misjudged.json) that still stand, and those that have lapsed.
   misjudged?: Misjudged[];
   lapsed?: Misjudged[];
+  // What stands by a set as a whole, explained and signed (data/faults-explained.json).
+  explained?: Explained[];
 }
 const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs', 'loops'] as const;
 
@@ -56,14 +58,15 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
   const file = join(folder, 'data', 'play-misjudged.json');
   const all: Misjudged[] = existsSync(file) ? read(file) : [];
   const misjudged = misjudgedAt(all, at);
-  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)) };
+  const reasons = join(folder, 'data', 'faults-explained.json');
+  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)), explained: existsSync(reasons) ? read(reasons) : [] };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
 function recordsAt(ref: string): Records {
   const folder = mkdtempSync(join(tmpdir(), 'gate-close-'));
   try {
-    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json', 'data/play-misjudged.json'];
+    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json', 'data/play-misjudged.json', 'data/faults-explained.json'];
     const there = execFileSync('git', ['ls-tree', '--name-only', ref, ...wanted], { encoding: 'utf-8' }).split('\n').filter(Boolean);
     const tar = join(folder, 'records.tar');
     execFileSync('git', ['archive', '-o', tar, ref, ...there]);
@@ -497,7 +500,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   });
   if (!counted) return null;
   for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short(NO_PLAY + f.reason));
-  const status = statusOf(record, r.viewer.get(set) ?? null, playedOf(r, set), r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
+  const status = statusOf(record, r.viewer.get(set) ?? null, playedOf(r, set), r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined, undefined, undefined, r.explained, r.loops.get(set) ?? null);
   const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : what.endsWith(IN_FIRST_PLAY) ? `${text}${IN_FIRST_PLAY}` : text));
   // A figure in words, with the load it was measured at.
   const firstLoad = (what: string) => (what.endsWith(IN_FIRST_PLAY) ? r.panel.get(set)?.functions.find((f: any) => `fn ${f.function}${IN_FIRST_PLAY}` === what)?.firstPlay.load : undefined);
@@ -509,6 +512,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   for (const why of status.menu ?? []) whole.push(short(`menu: ${why}`));
   for (const why of status.locomotion ?? []) whole.push(short(why));
   for (const why of status.pairs ?? []) whole.push(short(`pairs: ${why}`));
+  for (const why of status.standing ?? []) whole.push(short(why, 200));
   return { functions: new Map([...functions].sort(([a], [b]) => a - b)), set: whole, again };
 }
 
@@ -530,6 +534,11 @@ export function greenSection(now: Records, then: Records): string[] {
   const onlyRows = (l: Lacks) => !!l && l.functions.size > 0 && l.set.length === 0 && l.again.length === 0 && [...l.functions.values()].flat().every((what) => what.startsWith(NO_PLAY));
   const hidden = [...is.keys()].filter((set) => onlyRows(is.get(set)));
   const row = (m: Misjudged) => `${m.set} fn ${m.function}: ${m.why} (the test is mended by ${m.mend})`;
+  // What stands by a set as a whole and holds it back: what is explained, and the explanations that fit nothing any more or are not signed.
+  const stands = [...now.sets.keys()].flatMap((set) => standingFaults(playedOf(now, set), now.viewer.get(set) ?? null, now.loops.get(set)).filter((s) => HOLDING.includes(s.kind)).map((s) => ({ set, s })));
+  const fits = (e: Explained) => stands.some(({ set, s }) => explains({ ...e, decision: e.decision ?? 0 }, set, s));
+  const reason = (e: Explained) => `${e.set}, ${e.kind}: ${e.words}: ${e.why}${e.decision === undefined ? '' : ` (decision ${e.decision})`}`;
+  const explained = now.explained ?? [];
   const springs = [...green, ...again].flatMap((set) => listOf(now, set).flatMap((_, i) => (isSpring(now, set, i + 1) ? [`${set} fn ${i + 1}: ${resultsOf(now, set)[i]?.result} by the check, ${verdictOf(now, set, i + 1)}`] : [])));
   const near: string[] = [];
   const held: string[] = [];
@@ -542,7 +551,7 @@ export function greenSection(now: Records, then: Records): string[] {
     } else if (l.functions.size === 0) held.push(`${set}: ${told(set)}`);
   }
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
-  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, playedOf(now, set), now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null).bucket === 4);
+  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, playedOf(now, set), now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null, undefined, undefined, now.explained, now.loops.get(set) ?? null).bucket === 4);
   const differ = [...page.filter((set) => !green.includes(set)).map((set) => `${set}: green on the status page, not here: ${told(set)}`), ...green.filter((set) => !page.includes(set)).map((set) => `${set}: green here, not on the status page`)];
   return [
     `Green by every rule: ${green.length} now, ${before.length} at the ref.`,
@@ -552,6 +561,9 @@ export function greenSection(now: Records, then: Records): string[] {
     ...listed('Not green only because a row of the card does not play (green by the rule before gate 762)', hidden.map((set) => `${set}: ${told(set)}`)),
     ...listed('Rows that the Play test misjudges, not counted (data/play-misjudged.json)', (now.misjudged ?? []).map(row)),
     ...listed('Of that file, lapsed, as the mend is in: play the set again and take the entry out', (now.lapsed ?? []).map(row)),
+    ...listed('What went wrong on the page between two rows, explained and signed, so not counted (data/faults-explained.json)', explained.filter((e) => e.decision !== undefined && fits(e)).map(reason)),
+    ...listed('Of that file, not signed by a decision, so it explains nothing yet', explained.filter((e) => e.decision === undefined).map(reason)),
+    ...listed('Of that file, fitting nothing any more: take the entry out', explained.filter((e) => !fits(e)).map(reason)),
     ...listed('Newly green, or green but for such figures', [...green, ...again].filter((set) => !before.includes(set))),
     ...listed('Spring functions of these sets (shown here, not counted)', springs),
     ...listed('One function short of green (only sets packed for the site are tested from the menu; that others are not is left out here)', near),
@@ -669,7 +681,7 @@ export function pageSection(now: Records, then: Records): string[] {
     ...listed(`${title}, as at the ref`, [...is].filter(([where]) => was.has(where)).map(told)),
   ];
   return [
-    ...against('Errors thrown on the page (their function or pair does not pass; what came between two rows fails none)', errors(now, true), errors(then, true)),
+    ...against('Errors thrown on the page (their function or pair does not pass; what came between two rows holds its set from green until it is explained)', errors(now, true), errors(then, true)),
     ...against('What the page found wrong in silence (a report only)', errors(now, false), errors(then, false)),
     ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
   ];

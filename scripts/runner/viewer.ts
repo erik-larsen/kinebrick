@@ -14,7 +14,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
 import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
-import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs } from '../green.ts';
+import { type Aside, asidesOfBoth } from '../drags/page-errors.ts';
+import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -61,6 +62,7 @@ interface ViewerRecord {
   seconds?: number;
   functions?: Row[]; // sweep, play
   roll?: (Figures & { from?: From }) | null; // sweep
+  asides?: Aside[]; // play
   models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number; blocked?: PairLists['blocked']; once?: PairLists['once'] }[]; // menu, pairs
   passes?: boolean | null; // locomotion
   fails?: string[];
@@ -96,6 +98,13 @@ export function verdictsOf(stage: string, record: ViewerRecord): Map<string, Ver
     }
   }
   return found;
+}
+
+// What stands by a whole set in a record of the sweep or of Play and is no row's own (see standingFaults): an error between two rows,
+// a loop at fault as the model opened. By what stays the same from run to run: of a loop its name, without its figures.
+export function standingIn(stage: string, record: ViewerRecord): string[] {
+  const all = stage === 'play' ? standingFaults(record as unknown as Played, null) : stage === 'sweep' ? standingFaults(null, record as unknown as SweptSet) : [];
+  return [...new Set(all.map((s) => `${s.kind}: ${/^the page threw/.test(s.words) ? s.words : s.words.split(': ')[0]}`))].sort();
 }
 
 export interface ViewerDifference {
@@ -340,6 +349,12 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
       const [then, now] = [onceIn(was), onceIn(record)];
       const tells = !!was.models?.some((m) => m.once);
       for (const what of new Set([...then.keys(), ...now.keys()])) result.once.push({ set, what, stored: then.get(what) ?? told(verdictsOf(stage, was).get(what), tells ? 'passes' : 'passes, or failed once: it could not tell'), there: now.get(what) ?? told(verdictsOf(stage, record).get(what), 'passes'), machine });
+      // What stands by the whole set is in no row, so single rows played here would not bring it into the record.
+      const [stood, stands] = [standingIn(stage, was), standingIn(stage, record)];
+      if (stood.join() !== stands.join()) {
+        result.differ.push({ set, what: 'by no row of its own', stored: stood.join('; ') || 'nothing', there: stands.join('; ') || 'nothing', machine });
+        add({ set, row: null, why: 'something went wrong there that is no single row\'s, or no longer does' });
+      }
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
       if (untold.length) add({ set, row: null, why: 'a pair is blocked, and the stored record could not tell' });
       const earlier = framesOf(before.get(set) ?? {});
@@ -428,7 +443,9 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
   }
   functions.sort((a, b) => a.function - b.function);
   const roll = rows.includes('roll') && played.roll ? { ...played.roll, from: from(played) } : stored.roll ? { ...stored.roll, from: stored.roll.from ?? from(stored) } : stored.roll;
-  return { ...stored, functions, ...(roll === undefined ? {} : { roll }) };
+  // What came between two rows belongs to none of them, so both lists stay; only the whole set played anew clears the older one.
+  const asides = asidesOfBoth(stored.asides, played.asides);
+  return { ...stored, functions, ...(roll === undefined ? {} : { roll }), ...(asides.length ? { asides } : {}) };
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
