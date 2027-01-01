@@ -16,7 +16,7 @@ export interface LoopRecord {
   gap?: { wide: number; widest: number }; // of one that doesn't close up (loop-joints.ts)
   faults?: string[];
 }
-// A set's record. `had`: how many loops it had before, where fewer are read now; `unread`: its models that can't be read. A loop that
+// A set's record, with no loops for a set that has none: so a set that was never measured is told from it. `had`: how many loops it had before, where fewer are read now; `unread`: its models that can't be read. A loop that
 // the reading drops is measured by nothing, so the record stays and says so until the loop is back, or someone has looked and
 // taken the file away.
 export interface LoopsRecord {
@@ -25,9 +25,8 @@ export interface LoopsRecord {
   had?: number;
   unread?: string[];
 }
-export function recordOf(set: string, loops: LoopRecord[], unread: string[], was: LoopsRecord | null): LoopsRecord | null {
+export function recordOf(set: string, loops: LoopRecord[], unread: string[], was: LoopsRecord | null): LoopsRecord {
   const had = Math.max(was?.had ?? 0, was?.loops.length ?? 0);
-  if (!loops.length && !had && !unread.length) return null;
   return { set, loops, ...(had > loops.length ? { had } : {}), ...(unread.length ? { unread } : {}) };
 }
 // What is wrong with a set's record as a whole, in words.

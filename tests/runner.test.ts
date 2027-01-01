@@ -944,6 +944,12 @@ describe('the order of the viewer\'s runs in a gate', () => {
     take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 1', why: 'an audit' }], folder: join(top, 'here') }] });
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' } });
     expect(said(commit("the sweep's records"), 'play')).toBeNull();
+    // The pairs are noted too, though they are played by whole sets; the menu, whose records keep no such thing, is not.
+    for (const stage of ['pairs', 'menu']) {
+      write(`data/${stage}/1-1.json`, { commit: now, date: 'today', models: [] });
+      take({ ...run, stage, stored: new Map([['1-1', { commit: old, date: 'before', models: [] }]]), lists: [{ rows: [{ set: '1-1', row: null, why: 'an audit' }], folder: join(top, 'here') }] });
+    }
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' }, pairs: { [now]: '1-1' } });
     // No record at all: told of only where the set could have a row.
     rmSync(join(top, 'data/viewer'), { recursive: true });
     rmSync(join(top, 'data/viewer-runs.json'));

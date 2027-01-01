@@ -3,7 +3,7 @@
 // widest in the model file (scripts/loop-joints.ts). The page's half is in the Play test and the sweep, which see what is drawn
 // but seldom a whole round of it, and a loop that no row moves never.
 //
-//   npx --no-install tsx scripts/loops.ts [set...]     writes data/loops/<set>.json for each set with a loop; exits with 1 where
+//   npx --no-install tsx scripts/loops.ts [set...]     writes data/loops/<set>.json for each set; exits with 1 where
 //                                                      one fails, a model can't be read, or a set has fewer loops than its
 //                                                      record had
 
@@ -112,7 +112,6 @@ if (process.argv[1]?.endsWith('loops.ts')) {
     }
     const kept = `data/loops/${set}.json`;
     const record = recordOf(set, found, unread, existsSync(kept) ? JSON.parse(readFileSync(kept, 'utf-8')) : null);
-    if (!record) continue;
     if (found.length) sets++;
     loops += found.length;
     writeFileSync(kept, `${JSON.stringify(record, null, 1)}\n`);

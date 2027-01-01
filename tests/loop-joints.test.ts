@@ -61,9 +61,9 @@ describe("a set's record of its loops", () => {
     expect(recordFaults(recordOf('1-1', [], [], none)!)).toHaveLength(1);
     expect(recordFaults(recordOf('1-1', [loop, loop], [], none)!)).toEqual([]);
   });
-  it('names a model that is not read, and is none for a set that never had a loop', () => {
+  it('names a model that is not read, and says of a set that never had a loop that it was measured', () => {
     expect(recordFaults(recordOf('1-1', [], ['omr/1-1.mpd: no such file'], null)!)).toEqual(["can't be read: omr/1-1.mpd: no such file"]);
-    expect(recordOf('1-1', [], [], null)).toBeNull();
+    expect(recordOf('1-1', [], [], null)).toEqual({ set: '1-1', loops: [] });
   });
 });
 

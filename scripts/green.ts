@@ -135,7 +135,8 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
 // What went wrong on a set's pages, or with its loops without a page, and is no single row's or function's doing, so that none of
 // them fails for it. Until it is explained it holds the set from green (the orchestrator, 1 January 2027, after decision 789: no
 // swallowed failure goes by unexplained). `kind`: where it came; `when` tells more, in words. The floor's records are no part of
-// it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is known to be wrong.
+// it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is
+// known to be wrong: the gate's close names those sets and fails until there are none (silentOn in scripts/gate-close.ts).
 export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page';
 // `loop`: whose fault it is, for one of a loop, whose words begin with it and hold its figures.
 export type Standing = { kind: StandingKind; when: string; words: string; loop?: string };
@@ -144,7 +145,7 @@ export type Standing = { kind: StandingKind; when: string; words: string; loop?:
 // that mends it, with which the explanation lapses, or 'its words change' for a fault that stays. Only the orchestrator signs, with
 // `decision`, the number of the decision that explains it. Without that, or as `proposed`, an entry explains nothing.
 export type Explained = { set: string; kind: StandingKind; words: string; why: string; until: string; decision?: number; proposed?: true };
-const isIn = (commit: string, at: string) => spawnSync('git', ['merge-base', '--is-ancestor', commit, at]).status === 0;
+export const isIn = (commit: string, at: string) => spawnSync('git', ['merge-base', '--is-ancestor', commit, at]).status === 0;
 // The entries that still stand at a commit.
 export const explainedAt = (all: Explained[], at = 'HEAD') => all.filter((e) => !(/^[0-9a-f]{7,40}$/.test(e.until) && isIn(e.until, at)));
 export const isSigned = (e: Explained) => e.decision !== undefined && !e.proposed && !!e.until;

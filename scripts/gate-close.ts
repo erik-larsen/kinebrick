@@ -20,7 +20,7 @@ import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { noLines, PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
-import { BAR, type Blocked, blockedBy, countedFirstPlay, type Explained, explainedAt, failedOnce, fits, IN_FIRST_PLAY, isSigned, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, standingFaults, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, countedFirstPlay, type Explained, explainedAt, failedOnce, fits, IN_FIRST_PLAY, isIn, isSigned, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, standingFaults, type StandingKind, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
 import { type LoopRecord, type LoopsRecord, recordFaults } from './loops-record.ts';
@@ -43,6 +43,8 @@ export interface Records {
   // The explanations of what stands by a set as a whole (data/faults-explained.json) that still stand, and those that have lapsed.
   explained?: Explained[];
   explainedLapsed?: Explained[];
+  // Which sets the runners held against which commit, by stage (data/viewer-runs.json): their records may be older than that.
+  runs?: Record<string, Record<string, string>>;
 }
 const KINDS = ['sets', 'viewer', 'viewer-floor', 'panel', 'menu', 'locomotion', 'pairs', 'loops'] as const;
 
@@ -62,7 +64,8 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
   const reasons = join(folder, 'data', 'faults-explained.json');
   const given: Explained[] = existsSync(reasons) ? read(reasons) : [];
   const explained = explainedAt(given, at);
-  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)), explained, explainedLapsed: given.filter((e) => !explained.includes(e)) };
+  const runs = join(folder, 'data', 'viewer-runs.json');
+  return { sets: of('sets'), viewer: of('viewer'), floor: of('viewer-floor'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), loops: of('loops'), holds: existsSync(holds) ? read(holds) : [], misjudged, lapsed: all.filter((m) => !misjudged.includes(m)), explained, explainedLapsed: given.filter((e) => !explained.includes(e)), runs: existsSync(runs) ? read(runs) : {} };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
@@ -520,8 +523,35 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   return { standing, functions: new Map([...functions].sort(([a], [b]) => a - b)), set: whole, again };
 }
 
+// The commit from which on the tests keep what goes wrong by no single row's doing (standingFaults in green.ts). An older record is
+// silent about it, and its set may be green only for that.
+const KEEPS = 'd35795cd3';
+const asked = new Map<string, boolean>();
+const keeps = (commit: string) => asked.get(commit) ?? asked.set(commit, isIn(KEEPS, commit)).get(commit)!;
+// The sets that have no record yet that could show such a fault, by the kind of fault and the test that would show it. A record
+// counts by the commit it was made at, or a later one that the runners held its set against and found it the same.
+export function silentOn(r: Records, isNew = keeps): { kind: StandingKind; test: string; sets: string[] }[] {
+  const held = (stage: string, set: string) => Object.entries(r.runs?.[stage] ?? {}).some(([commit, sets]) => sets.split(' ').includes(set) && isNew(commit));
+  const tells = (stage: string, records: Map<string, any>, set: string) => records.has(set) && (isNew(records.get(set).commit ?? '') || held(stage, set));
+  const all = [...r.sets.keys()];
+  const listing = all.filter((set) => listOf(r, set).length); // the others have nothing to play
+  const play = listing.filter((set) => !tells('play', r.panel, set));
+  const sweep = listing.filter((set) => !tells('sweep', r.viewer, set));
+  const pairs = [...r.pairs.keys()].filter((set) => !tells('pairs', r.pairs, set)); // only sets packed for the site have a record
+  const silent: { kind: StandingKind; test: string; sets: string[] }[] = [
+    { kind: 'between two rows', test: 'the Play test', sets: play },
+    { kind: 'as the model opened', test: 'the Play test', sets: play },
+    { kind: 'as the model opened', test: 'the sweep', sets: sweep },
+    { kind: 'as the model opened', test: 'the pairs of rows', sets: pairs },
+    { kind: 'in the roll', test: 'the sweep', sets: sweep },
+    { kind: 'frames measured again', test: 'the sweep', sets: sweep },
+    { kind: 'without a page', test: 'scripts/loops.ts', sets: all.filter((set) => !r.loops.has(set)) },
+  ];
+  return silent.filter(({ sets }) => sets.length);
+}
+
 // 7. The green sets.
-export function greenSection(now: Records, then: Records): string[] {
+export function greenSection(now: Records, then: Records, isNew = keeps): string[] {
   const lacks = (r: Records) => new Map([...r.sets.keys()].map((set) => [set, lacksOf(r, set)]));
   const [is, was] = [lacks(now), lacks(then)];
   type Lacks = ReturnType<typeof lacksOf> | undefined;
@@ -559,9 +589,13 @@ export function greenSection(now: Records, then: Records): string[] {
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
   const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, playedOf(now, set), now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null, undefined, undefined, now.explained, now.loops.get(set) ?? null).bucket === 4);
   const differ = [...page.filter((set) => !green.includes(set)).map((set) => `${set}: green on the status page, not here: ${told(set)}`), ...green.filter((set) => !page.includes(set)).map((set) => `${set}: green here, not on the status page`)];
+  const silent = silentOn(now, isNew);
+  const unseen = new Set(silent.flatMap(({ sets }) => sets));
   return [
     `Green by every rule: ${green.length} now, ${before.length} at the ref.`,
     `Green now: ${green.join(' ')}`,
+    `Sets with no record yet that could show what goes wrong there by no single function's doing: ${unseen.size}, ${green.filter((set) => unseen.has(set)).length} of them green.${unseen.size ? ' THE GATE FAILS until there are none.' : ''}`,
+    ...listed('Of which kind, and by which test', silent.map(({ kind, test, sets }) => `${kind}, by ${test}: ${some(sets.length, 'set')}: ${sets.join(' ')}`)),
     ...listed('Green but for figures without proof, to be measured again on a quiet machine', again.map((set) => `${set}: ${told(set)}`)),
     ...listed('No longer green, and not only for such figures', before.filter((set) => !green.includes(set) && !again.includes(set)).map((set) => `${set}: ${told(set)}`)),
     ...listed('Not green only because a row of the card does not play (green by the rule before gate 762)', hidden.map((set) => `${set}: ${told(set)}`)),
@@ -639,6 +673,7 @@ export function loopsSection(now: Records, then: Records): string[] {
     for (const key of [...was.keys()]) if (key.startsWith(`${where}, the loop`) && !is.has(key)) was.delete(key);
   }
   const told = ([where, words]: [string, string]) => `${where}: ${words}`;
+  const withLoops = [...now.loops.values()].filter(({ loops }) => loops.length).length;
   const all = [...now.loops].flatMap(([set, { loops }]) => (loops as LoopRecord[]).map((l) => ({ set, l })));
   // The loops that the page was seen to move, by Play or by hand.
   const seen = new Set<string>();
@@ -647,7 +682,7 @@ export function loopsSection(now: Records, then: Records): string[] {
   for (const [where, loops] of byHand(now)) moved(where.split(' ')[0], loops);
   return [
     ...(now.loops.size ? [] : ['NO LOOP IS MEASURED: data/loops is empty or missing, scripts/loops.ts has not run on this tree. That is a fault, not a clean sheet.']),
-    `${some(all.length, 'loop')} of links in ${some(now.loops.size, 'set')}, each laid for a whole round${then.loops.size ? '' : '; not measured at the ref'}.`,
+    `${some(all.length, 'loop')} of links in ${some(withLoops, 'set')}, each laid for a whole round${then.loops.size ? '' : '; not measured at the ref'}.`,
     ...listed('Come apart, have no path, stand still or stand off their place, and not so at the ref', [...is].filter(([where]) => !was.has(where)).map(told)),
     ...listed('The same, as at the ref', [...is].filter(([where]) => was.has(where)).map(told)),
     ...listed('At the ref, and no longer so', [...was].filter(([where]) => !is.has(where)).map(told)),
@@ -726,6 +761,11 @@ function main(args: string[]) {
   section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
   section('9. CHAINS, TRACKS AND BELTS', loopsSection(now, then));
   section('10. ERRORS ON THE PAGE, AND MOVES CUT SHORT', pageSection(now, then));
+  const unseen = new Set(silentOn(now).flatMap(({ sets }) => sets)).size;
+  if (unseen) {
+    console.log(`\nTHE GATE FAILS: ${some(unseen, 'set')} with no record yet that could show a fault of the set as a whole (section 7).`);
+    process.exitCode = 1;
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

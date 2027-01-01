@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, pageSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
+import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, pageSection, playSection, readRecords, silentOn, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -295,6 +295,27 @@ describe('an error between two rows', () => {
     [`menu/${name}.json`]: menu(name),
   });
   const entry = (name: string, more: object) => ({ set: name, kind: 'between two rows', words, why: 'the card was closed', until: 'its words change', ...more });
+  it('is not looked for in a record from before the tests kept it, and such a set is named until there is none', () => {
+    const at = (name: string, commit: string) => ({ [`sets/${name}.json`]: set(name, [works]), [`viewer/${name}.json`]: { ...swept(name, [['shown', fps(60)]]), commit }, [`panel/${name}.json`]: { ...played(name, [['plays', fps(60)]]), commit }, [`menu/${name}.json`]: menu(name), [`pairs/${name}.json`]: { commit, models: [{ model: name, rows: [1], pairs: 0, fails: [] }] }, [`loops/${name}.json`]: { set: name, loops: [] } });
+    const all = { ...at('1-1', 'new'), ...at('2-1', 'old'), 'sets/5-1.json': set('5-1', []), 'loops/5-1.json': { set: '5-1', loops: [] } }; // the 5-1 has nothing to play
+    const isNew = (commit: string) => commit === 'new';
+    const runs = (stages: string[], commit = 'new') => ({ 'viewer-runs.json': Object.fromEntries(stages.map((stage) => [stage, { old: '1-1', [commit]: '2-1' }])) });
+    const told = (files: Record<string, unknown>) => silentOn(records(files), isNew).map(({ kind, test, sets }) => `${kind}, ${test}: ${sets.join(' ')}`);
+    const [play, sweep, pairs] = [['between two rows, the Play test: 2-1', 'as the model opened, the Play test: 2-1'], ['as the model opened, the sweep: 2-1', 'in the roll, the sweep: 2-1', 'frames measured again, the sweep: 2-1'], ['as the model opened, the pairs of rows: 2-1']];
+    expect(told(all).sort()).toEqual([...play, ...sweep, ...pairs].sort());
+    // Held against a commit that keeps them, by the runners: its older record is as good as a new one, but only of that test.
+    expect(told({ ...all, ...runs(['play', 'sweep', 'pairs']) })).toEqual([]);
+    expect(told({ ...all, ...runs(['play', 'sweep']) })).toEqual(pairs);
+    expect(told({ ...all, ...runs(['sweep', 'pairs']) })).toEqual(play);
+    expect(told({ ...all, ...runs(['play', 'sweep', 'pairs'], 'older') })).toHaveLength(6);
+    // No record at all: nothing can show it. Without pairs there is nothing to ask of them.
+    const { 'viewer/1-1.json': _, 'pairs/1-1.json': __, 'loops/5-1.json': ___, ...fewer } = { ...all, ...runs(['play', 'sweep', 'pairs']) } as Record<string, unknown>;
+    expect(told(fewer)).toEqual(['as the model opened, the sweep: 1-1', 'in the roll, the sweep: 1-1', 'frames measured again, the sweep: 1-1', 'without a page, scripts/loops.ts: 5-1']);
+    const r = records(all);
+    const lines = greenSection(r, r, isNew);
+    expect(lines).toContain("Sets with no record yet that could show what goes wrong there by no single function's doing: 1, 1 of them green. THE GATE FAILS until there are none.");
+    expect(under(lines, 'Of which kind, and by which test')).toContain('between two rows, by the Play test: 1 set: 2-1');
+  });
   it('keeps its set from green until it is explained and signed', () => {
     const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', { decision: 800, proposed: true }), entry('4-1', { decision: 800 })] });
     const before = records(Object.fromEntries(['1-1', '2-1', '3-1'].flatMap((name) => Object.entries({ ...one(name), [`panel/${name}.json`]: played(name, [['plays', fps(60), '']]) }))));
