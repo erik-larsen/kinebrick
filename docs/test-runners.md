@@ -129,6 +129,8 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 - **What it does:** the sets are split over the runners named, or over all that may do it. Each runner serves the viewer from its own checkout, to itself alone, and starts the script once for each set, several at once, the slowest first.
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Two more tables for the pairs.** A pair that is blocked by what the earlier row left has a verdict of its own, "blocked", and it differs too where something else blocks it now. Records from before 31 December 2026 may not list such pairs. Where the stored record could not tell, the pair stands in a table of its own and does not count as a difference. A pair that failed once and passed when played again is only reported: it passes.
+- **Chains, tracks and belts.** The sweep and Play read every loop four times a second while a row moves it, and keep in the record how wide its joints came open. A row whose loop comes apart, whose wheel turns under links that stand, or whose links open off their place does not pass, and its reason names the loop. What counts is in `scripts/loop-joints.ts`, with the one set that is held at a figure of its own.
+- **Errors on the page.** The sweep, Play and the pairs keep every error that the page threw and nobody caught, with its function and file. A row or a pair during which one was thrown does not pass.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's.
 - **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
 - **How many pages at once** is `pages` in the runner's entry, or `--processes`; 4 without either. `stages` in the entry gives another number for a single run: more pages are quicker, but in Play the frames get slower and less steady with them. A set is stopped after 60 minutes, or after `--limit`.
@@ -140,6 +142,7 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
 
 1. The locomotion test and the sweep go out, on the gate's commit.
+   Beside them `npx tsx scripts/loops.ts` lays every chain, track and belt on its path without a page and writes `data/loops/`. It fails on a loop that comes apart or can't be laid. They are committed with the sweep's records.
 2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
 3. Play goes out, on that commit.
 4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
