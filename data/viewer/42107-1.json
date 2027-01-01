@@ -236,55 +236,59 @@
     {
       "function": 2,
       "does": "In first or second gear, turning the rear wheel runs the V4 engine: the chain from the rear sprocket drives the output shaft at the swing arm's pivot, which drives the gearbox and then the crankshaft, pumping the four pistons up and down. Second gear turns the engine at a different speed from first.",
+      "held": {
+        "result": "partly",
+        "reason": "By Play the drive chain (35 links from p525) is not moved: 19 of its 35 links never leave their place while the other 16 turn with the wheels they lie on, and up to 6 gaps open, the widest 80.7 LDU where the links stand 16 apart as built, from the motor's start on (the iMac's page, three plays of three at the row's own speed on 31d1ccd31; the set is not on the menu). The same fault as the 42055's long belt: the chain's two circles stand 4 LDU out of one plane, the page lays a path only within 1, and gave up without a word. Function 7 (free wheels) turns the same chain. Held until the chain goes once round whole on a page: no link standing, and no joint more than 3 LDU over the widest in the model file (the links' mend, claude/links-laid-right, measured at 0.73 LDU)."
+      },
       "verdict": "shown",
       "fps": {
         "window": 2,
         "median": 59,
-        "worst": 54,
+        "worst": 59,
         "longestMs": 33,
-        "pressMs": 16,
+        "pressMs": 15,
         "stallMs": 33,
-        "stallAt": 561,
+        "stallAt": 526,
         "gaps200": 0,
-        "steps": 309,
-        "frames": 311,
-        "seconds": 5.4,
-        "calib": 1.08,
-        "load": 4.3,
+        "steps": 176,
+        "frames": 266,
+        "seconds": 4.5,
+        "calib": 1,
+        "load": 4.1,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T19:38:06.577Z",
-          "to": "2026-12-29T19:38:17.269Z",
+          "from": "2027-01-01T14:28:53.686Z",
+          "to": "2027-01-01T14:29:03.512Z",
           "load": [
-            4.6,
-            4.3
+            4.3,
+            4.1
           ],
           "jobs": [
-            "sweep 42022-1",
-            "turns timed, 42129-1 5, m29-new2",
-            "turns timed, 42096-1 4, m29-join2"
+            "sweep 8862-1",
+            "sweep 42063-1"
           ],
-          "othersSeconds": 27.2,
-          "othersCores": 2.5
+          "othersSeconds": 19.2,
+          "othersCores": 2
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 36
+        "ms": 49
       },
       "msOneCall": 28,
-      "msNextCall": 12,
-      "msPerStep": 6,
+      "msNextCall": 11,
+      "msPerStep": 5,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 1,
         "reach": 0,
-        "A": 1,
-        "B": 11
+        "A": 0,
+        "B": 10,
+        "back": 0
       },
       "stop": null,
       "stops": [],
@@ -294,9 +298,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 286,
+          "ms": 253,
           "msOneCall": 28,
-          "msNextCall": 12,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p288 23948": [
@@ -334,9 +338,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 247,
-          "msOneCall": 9,
-          "msNextCall": 12,
+          "ms": 209,
+          "msOneCall": 8,
+          "msNextCall": 10,
           "stops": [],
           "moved": {
             "p288 23948": [
@@ -376,68 +380,92 @@
           "seen": true,
           "cameraTurns": 0,
           "motor": false,
+          "loops": [
+            {
+              "loop": "the loop of 35 links from p525",
+              "standing": 0.39,
+              "widest": 0.39,
+              "travel": 199.53,
+              "readings": 40
+            }
+          ],
           "fps": {
             "window": 2,
             "median": 59,
-            "worst": 54,
+            "worst": 59,
             "longestMs": 33,
-            "pressMs": 16,
+            "pressMs": 15,
             "stallMs": 33,
-            "stallAt": 561,
+            "stallAt": 526,
             "gaps200": 0,
-            "steps": 309,
-            "frames": 311,
-            "seconds": 5.4,
-            "calib": 1.08,
-            "load": 4.3,
+            "steps": 176,
+            "frames": 266,
+            "seconds": 4.5,
+            "calib": 1,
+            "load": 4.1,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T19:38:06.577Z",
-              "to": "2026-12-29T19:38:17.269Z",
+              "from": "2027-01-01T14:28:53.686Z",
+              "to": "2027-01-01T14:29:03.512Z",
               "load": [
-                4.6,
-                4.3
+                4.3,
+                4.1
               ],
               "jobs": [
-                "sweep 42022-1",
-                "turns timed, 42129-1 5, m29-new2",
-                "turns timed, 42096-1 4, m29-join2"
+                "sweep 8862-1",
+                "sweep 42063-1"
               ],
-              "othersSeconds": 27.2,
-              "othersCores": 2.5
+              "othersSeconds": 19.2,
+              "othersCores": 2
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 36
+            "ms": 49
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": 0.15
+              },
+              "turned": 0.991
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": 0.03
+              },
+              "turned": -0.865
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 94.019
+              "wayOff": 94.019,
+              "follows": {
+                "along": 0.83
+              },
+              "turned": 1.058
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 94.019
+              "wayOff": 94.019,
+              "follows": {
+                "along": 0.92
+              },
+              "turned": -0.671
             }
           ],
           "controlWent": [
-            0.18,
-            138.34
+            0.1,
+            60.63
           ],
           "moved": [
             "p288 23948",
@@ -450,31 +478,31 @@
           ],
           "went": {
             "p288 23948": [
-              0.08,
-              127.49
+              0.06,
+              92.15
             ],
             "p289 94925": [
-              0.08,
-              127.49
+              0.06,
+              92.15
             ],
             "p185 2854": [
-              0.08,
-              127.49
+              0.06,
+              92.15
             ],
             "p190 2851": [
-              13.03,
+              11.15,
               0
             ],
             "p191 2851": [
-              17.27,
+              14.61,
               0
             ],
             "p192 2851": [
-              13.9,
+              12.41,
               0
             ],
             "p193 2851": [
-              17.99,
+              13.99,
               0
             ]
           },
@@ -483,10 +511,10 @@
           "stops": []
         }
       ],
-      "seconds": 15,
+      "seconds": 13,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T19:37:48.508Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:28:50.085Z",
         "machine": "darwin arm64"
       }
     },
