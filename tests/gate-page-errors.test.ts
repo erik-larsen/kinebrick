@@ -52,7 +52,8 @@ describe("a page's errors", () => {
     const was = { set: '1-1', asides: [aside('before fn 1')], openedLoops: [loop('p1')] };
     expect(withOfTheSet(was, { asides: [aside('before fn 1'), aside('before fn 2')], openedLoops: [loop('p1'), loop('p2')] })).toEqual({ set: '1-1', asides: [aside('before fn 1'), aside('before fn 2')], openedLoops: [loop('p1'), loop('p2')] });
     expect(withOfTheSet(was, {})).toEqual(was);
-    expect(withOfTheSet({ set: '1-1' }, {})).toEqual({ set: '1-1' });
+    const bare: { set: string; asides?: Aside[] } = { set: '1-1' };
+    expect(withOfTheSet(bare, {})).toEqual({ set: '1-1' });
   });
 
   it('fail a stroke only where one was thrown while it ran', () => {
