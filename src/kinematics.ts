@@ -8035,6 +8035,8 @@ export class Kinematics {
   // twice the last, until one is refused. By halves, a lever that gives way only at first took five searches to say so.
   private searchesWay = false;
   private looksPast = false;
+  private lookFell = 0; // steps of the look under way refused, or with no way on, worked in full (see scripts/looks-all.mts)
+  static lookSeen: ((look: object) => void) | null = null;
   // Told of a first step that was refused before, and is not taken again to be refused again (see turnJointNearOrigin).
   private sayRefused: ((hanging: boolean) => void) | null = null;
   // Whether a turn is worked in full at once, no working set tried first: closed on by halves it ends short, and so does
@@ -8060,6 +8062,8 @@ export class Kinematics {
     if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
     let clear = false;
     const looked: string[] = []; // for the trace
+    this.lookFell = 0;
+    const lookFrom = performance.now();
     const others: [number, number][] = [];
     const wasLet = grazes.isLet(a, b);
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
@@ -8111,6 +8115,7 @@ export class Kinematics {
       }
     }
     if (TRACE) trace({ event: clear ? 'brushed' : 'not brushed', joint, at, a, b, let: grazes.isLet(a, b), looked });
+    if (looked.length) Kinematics.lookSeen?.({ clear, joint, a, b, at: +at.toFixed(4), fell: this.lookFell, steps: looked.length, ms: Math.round(performance.now() - lookFrom) });
     if (clear) return true;
     // Let by before and still in each other, they stay let by until they are clear (see Grazes.forgetClear), no
     // deeper than GRAZE_DEEP: held here, every step was refused, the way back too, and the 8275's blade stopped at
@@ -9674,6 +9679,7 @@ export class Kinematics {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         this.refusedAt = Math.abs(step);
+        if (this.looksPast && !this.wsActive) this.lookFell++;
         // Said to be a dead point only in the least steps there are, or the second time, when the motor has asked
         // again with fresh holds: until then the next frame looks on.
         if (this.outOfTries(step)) return this.triesLeft! < -1 || Math.abs(step) <= LEAST_TURN_STEP * (1 + 1e-6) ? stop(turned) : turned;
@@ -9902,6 +9908,7 @@ export class Kinematics {
         this.lastStep = lastStep;
         turned -= step;
         ahead = null;
+        if (this.looksPast && !this.wsActive) this.lookFell++;
         // A smaller step may leave it a way to go on (the 42082's steering, whose first whole
         // step from where it was built jammed).
         if (most / 2 >= LEAST_TURN_STEP && !this.outOfTries(step)) {
