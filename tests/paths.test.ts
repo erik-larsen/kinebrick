@@ -427,6 +427,32 @@ describe('chains placed link by link', () => {
     expect(turned(b) / turned(a)).toBeCloseTo(1, 6);
   });
 
+  it("the 8835's chain stays on its fork carriage, which both its ends lean out to, and on its sprockets, as the forks go up and down", () => {
+    const { parts, mech } = model('8835-Forklift');
+    const { path, links } = mech.loops[0];
+    const built = links.map((i) => parts[i].matrix);
+    const place = loopLinks(path, built);
+    const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
+    const start = holes(built);
+    place(0).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
+    // The links with one neighbour: the chain's two ends, on the carriage.
+    const near = start.map((p) => start.flatMap((q, k) => (q !== p && q.distanceTo(p) < 20 ? [k] : [])));
+    const ends = near.flatMap((its, i) => (its.length === 1 ? [i] : []));
+    expect(ends).toHaveLength(2);
+    // How far off its sprocket's circle the furthest link above the top one, or below the bottom one, is.
+    const [top, bottom] = [...path.points].sort((a, b) => a.center.y - b.center.y);
+    const beyond = (at: Vector3[], c: typeof top, way: number) => at.filter((p) => way * (p.y - c.center.y) > 0).map((p) => Math.abs(Math.hypot(p.x - c.center.x, p.y - c.center.y) - c.radius));
+    const off = (at: Vector3[]) => Math.max(...beyond(at, top, -1), ...beyond(at, bottom, 1));
+    expect(off(start)).toBeLessThan(5);
+    for (let travel = -80; travel <= 80; travel += 5) {
+      const at = holes(place(travel));
+      for (const i of ends) expect(Math.abs(at[i].x - start[i].x)).toBeLessThan(0.1);
+      expect(at[ends[0]].distanceTo(at[ends[1]])).toBeCloseTo(start[ends[0]].distanceTo(start[ends[1]]), 3);
+      expect(off(at)).toBeLessThan(5);
+      near.forEach((its, i) => its.forEach((k) => expect(Math.abs(at[i].distanceTo(at[k]) - start[i].distanceTo(start[k]))).toBeLessThan(3)));
+    }
+  });
+
   it("the 8844 Helicopter's landing gear chain is found, on the front axle's sprocket and, 5 LDU off, on the rear leg's own 24 tooth gear: its other end goes round a gear the model places twice (see docs/ldraw-errata.md), within a tooth's depth of the real one", () => {
     const { mech } = model('8844-Helicopter');
     // The chain, and the tail rotor's rubber band.
