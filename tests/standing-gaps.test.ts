@@ -34,6 +34,50 @@ it.each([[121], [105]])('the 8880, lifted: its rear arm, left where it was swung
   expect(kin.loopOpening().most).toBeLessThan(1e-3);
 }, 120_000);
 
+// A turn back that ends between two of the poses kept on the way out closes the loops as well (see turnBackOnTrail):
+// the front arm's gap, left near its lock, closed with them, and its part p1408 went up to 1.9 LDU a frame, 11 in all.
+it.each([33, 66])('the 8880, lifted: its front arm stays where it was left as its rear arm plays, a frame each %i ms', async (ms) => {
+  const { mech, parts, kin: loaded } = await loadModel('models/8880-Super Car.mpd', false);
+  const kin = new Kinematics(mech, { ...loaded.options, lifted: true });
+  kin.scrub = loaded.scrub;
+  const ok = () => kin.atLimit() === null;
+  const frame = ((Math.PI / 2) * ms) / 1000;
+  const jointOf = (part: number) => kin.parentLink(mech.bodyOf[part])!.joint;
+  const hold = (part: number) => kin.holdWhatTheDragDoesntNeed(mech.bodyOf[part], () => kin.jointMotion(jointOf(part)) !== null, jointOf(part));
+  // A frame of it, its holds let go and taken again where it falls short, as Play does.
+  const turn = (part: number, by: number) => {
+    const went = kin.turnJoint(jointOf(part), by, ok);
+    if (Math.abs(went - by) <= 1e-9) return went;
+    kin.letGoAfterDrag();
+    hold(part);
+    return went + kin.turnJoint(jointOf(part), by - went, ok);
+  };
+  hold(105);
+  for (let went = 0; went > -0.21 + 1e-9; ) went += turn(105, Math.max(-frame, -0.21 - went));
+  kin.letGoAfterDrag();
+  const gap = kin.loopOpening().most;
+  expect(gap).toBeGreaterThan(1e-4); // what it leaves open, or this test tells nothing
+  const onCar = () => new Matrix4().copy(kin.poses[0]).invert().multiply(kin.poses[mech.bodyOf[1408]]).multiply(parts[1408].matrix).elements.slice(12, 15);
+  const left = onCar();
+  let strayed = 0;
+  let at = 0;
+  const ends: number[] = [];
+  hold(113);
+  for (const way of [1, -1, 1]) {
+    for (let n = 0; n < 200; n++) {
+      const went = turn(113, way * frame);
+      at += went;
+      strayed = Math.max(strayed, Math.hypot(...onCar().map((x, k) => x - left[k])));
+      if (Math.abs(went) < 1e-4) break;
+    }
+    ends.push(at);
+  }
+  kin.letGoAfterDrag();
+  expect(ends[0]).toBeGreaterThan(0.09);
+  expect(ends[1]).toBeLessThan(-0.7);
+  expect(strayed).toBeLessThan(0.01);
+}, 120_000);
+
 // Left on play, 1.8 LDU open, the loops' other small gaps are that play too: they close as the lever goes back.
 it.skipIf(!existsSync('omr/9396-1 Helicopter.mpd'))('the 9396, its rotor lever out on play: turned back, without the kept poses, every part comes home', async () => {
   const { mech, parts, kin: loaded } = await loadPinsAsDrawn('omr/9396-1 Helicopter.mpd');

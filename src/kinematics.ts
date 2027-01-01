@@ -6091,6 +6091,12 @@ export class Kinematics {
   // control opened them (see openedBy). Its gaps are that play spread over its own loops, and go as it goes
   // back: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
   private standingOpen(): StandingGaps {
+    const { open, most } = this.openGaps();
+    return most > DEAD_POINT_GAP && this.openedBy >= 0 && this.openedBy === this.drag.turning?.joint ? new Map() : open;
+  }
+
+  // Every one of them, whoever opened them, and how far the furthest joint of the loops is open.
+  private openGaps(): { open: StandingGaps; most: number } {
     const open: StandingGaps = new Map();
     const back = new Matrix4().extractRotation(this.poses[0]).transpose();
     let most = 0;
@@ -6108,8 +6114,7 @@ export class Kinematics {
       if (apart < STANDING_LEAST || apart > Math.max(DEAD_POINT_GAP, this.loopBudgets().get(index) ?? 0)) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
-    if (most > DEAD_POINT_GAP && this.openedBy >= 0 && this.openedBy === this.drag.turning?.joint) open.clear();
-    return open;
+    return { open, most };
   }
 
   // Whether closing the loops moved a body the step left still (closingStill), from where the step left them.
@@ -7949,6 +7954,7 @@ export class Kinematics {
     let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
     if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
     else {
+      const standing = this.openGaps().open;
       const ends = [last, before].map(({ state }) => (this.restore(state), [this.loopOpening().most, this.firmOpening()]));
       const [open, firm] = [0, 1].map((i) => Math.max(...ends.map((end) => end[i])));
       const apart = () => this.loopOpening().most > open + BLEND_GAP || this.firmOpening() > Math.max(firm, DEAD_POINT_GAP);
@@ -7957,8 +7963,16 @@ export class Kinematics {
       // any step, with the control where it was asked. The 8865 Test Car's arm p37, turned back, had them 1.8 LDU
       // open. Where they don't close, or closed stand where they may not (the 42037 Formula Off-Roader's p0, a hair
       // past a slide's end), the pose before, a step's length further back at most.
+      // What stood open as the turn back began and is still where it stood is left so, as in any step (see standingGap).
+      // The 8880 Super Car's front arm p105, worked before, stood 0.0003 LDU open near its lock: closed shut as the rear
+      // arm turned back, it jumped by up to 1.9 LDU in a frame, and ended up to 8 off (found 1 January 2027).
       if (apart()) {
-        this.closeLoops(joint);
+        this.closingStands = this.stillStanding(standing);
+        try {
+          this.closeLoops(joint);
+        } finally {
+          this.closingStands = null;
+        }
         if (apart() || (allowed && !allowed())) {
           this.restore(before.state);
           [part, to] = [0, before.at];
