@@ -315,16 +315,16 @@ const freedPins = (v: Viewer): Promise<number[]> => v.page.evaluate(() => (new U
 // natural pull was made; of these, by it on both pages the control stayed, and `none`: came home by no pull, `aimed`: by another;
 // `second`: it came home by it on the page opened afresh; `once`: it could not be made there.
 interface Control { control: string; places: number; none: number; aimed: number; second: number; once: number; notMade: string[] }
-type Way = { kind: string; amount: number; notMade?: string; cut?: string; home?: PullsHome };
+type Way = { kind: string; amount: number; n?: number; notMade?: string; cut?: string; home?: PullsHome };
 export function pullsOf(fn: { B?: unknown[] } | undefined): Control[] {
   return ((fn?.B ?? []) as { control?: unknown; drags?: Way[] }[]).filter((b) => b.drags).map((b) => {
     const c: Control = { control: String(b.control), places: 0, none: 0, aimed: 0, second: 0, once: 0, notMade: [] };
     for (const w of b.drags!) {
       const over = w.notMade ?? w.cut;
-      if (over) c.notMade.push(`push ${w.kind} ${w.amount}: ${over} in the way`);
+      if (over) c.notMade.push(`push ${w.kind} ${w.n ?? w.amount}: ${over} in the way`);
       for (const p of w.home?.pulls ?? []) {
-        if (p.notMade) c.notMade.push(`pull after ${w.kind} ${w.amount}: ${p.notMade}`);
-        if (p.holds !== undefined) c.notMade.push(`pull after ${w.kind} ${w.amount}: the hand held ${p.holds < 0 ? 'nothing' : `p${p.holds}`}`);
+        if (p.notMade) c.notMade.push(`pull after ${w.kind} ${w.n ?? w.amount}: ${p.notMade}`);
+        if (p.holds !== undefined) c.notMade.push(`pull after ${w.kind} ${w.n ?? w.amount}: the hand held ${p.holds < 0 ? 'nothing' : `p${p.holds}`}`);
       }
       const first = sorted(w.home?.pulls ?? []);
       if (first) c.places++;

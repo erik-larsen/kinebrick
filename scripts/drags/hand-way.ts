@@ -78,17 +78,18 @@ export const handSaid = async (v: Viewer): Promise<Follows> => {
 // Only a straight stroke tells the first: one round the control circles its middle on the screen, which need not be where
 // its axle is (the 42000's p585 and p588). Nor one on a knob seen edge-on, which goes the other way by right.
 // Controls worked together are pulled by a stroke of their own, which is not watched.
-type Way = { kind: string; amount: number; follows?: Follows; turned?: number | null };
+// `n`: which of the four fixed pushes. A push is held against the same push of the earlier record, or against none.
+type Way = { kind: string; amount: number; n?: number; follows?: Follows; turned?: number | null };
 type Fn = { B?: unknown[] } | undefined;
 const waysOf = (fn: Fn) => ((fn?.B ?? []) as { control?: unknown; drags?: Way[] }[]).flatMap((b) => (b.drags ?? []).map((way) => ({ control: String(b.control), way })));
 export function handLines(name: string, now: Fn, then: Fn): { against: string[]; otherWay: string[] } {
   const lines = { against: [] as string[], otherWay: [] as string[] };
   const before = waysOf(then);
   for (const { control, way } of waysOf(now)) {
-    const what = `${name}: ${control.split(' ')[0]}, ${way.kind} ${way.amount}`;
+    const what = `${name}: ${control.split(' ')[0]}, ${way.kind} ${way.n ?? way.amount}`;
     const { along = null, edgeOn } = way.follows ?? {};
     if (way.kind !== 'round' && !edgeOn && along !== null && along < AGAINST) lines.against.push(`${what}: goes against the hand (${along})`);
-    const was = before.find((b) => b.control === control && b.way.kind === way.kind && b.way.amount === way.amount)?.way;
+    const was = before.find((b) => b.control === control && b.way.kind === way.kind && b.way.amount === way.amount && b.way.n === way.n)?.way;
     if (way.turned && was?.turned && way.turned * was.turned < 0) lines.otherWay.push(`${what}: its joint turned ${way.turned}, had ${was.turned}; with the hand ${along ?? 'not seen'}, had ${was.follows?.along ?? 'not seen'}`);
   }
   return lines;

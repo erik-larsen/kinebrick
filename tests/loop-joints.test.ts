@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, ofThisRow, shared, widestOf } from '../scripts/loop-joints.ts';
+import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, ofThisRow, openedLoops, shared, widestOf } from '../scripts/loop-joints.ts';
 import { loopsOf } from '../scripts/loops.ts';
+import { recordFaults, recordOf } from '../scripts/loops-record.ts';
 
 // A chain of `n` links of 3711 (the next link's hole is 16 LDU along its z) round a circle, turned on by `by` of a link.
 const ring = (n: number, by = 0): Matrix4[] => {
@@ -37,12 +38,32 @@ describe("a loop's joints", () => {
     const open = chain(ring(20).slice(0, 15), true);
     expect(open.joints).toHaveLength(14);
     expect(open.standing).toBeLessThan(1e-9);
+    expect(open.gap!.wide).toBeGreaterThan(16);
   });
 
   it('two pins at one hole show a link that the file lacks or doubles', () => {
     const places = ring(20);
     places[7] = places[6].clone();
     expect(shared(chain(places).joints)).toBeGreaterThan(0);
+  });
+});
+
+// A loop that the reading drops is measured by nothing: it must not pass for that.
+describe("a set's record of its loops", () => {
+  const loop = { file: 'omr/1-1.mpd', loop: 0, links: 44, first: 'p5 57518.dat', standing: 0, widest: 0, at: 0 };
+  it('says so for as long as it has fewer than it had', () => {
+    const two = recordOf('1-1', [loop, loop], [], null)!;
+    expect(recordFaults(two)).toEqual([]);
+    const one = recordOf('1-1', [loop], [], two)!;
+    expect(recordFaults(one)).toEqual(['1 of its 2 loops of links is read no more']);
+    const none = recordOf('1-1', [], [], one)!;
+    expect(recordFaults(none)).toEqual(['2 of its 2 loops of links are read no more']);
+    expect(recordFaults(recordOf('1-1', [], [], none)!)).toHaveLength(1);
+    expect(recordFaults(recordOf('1-1', [loop, loop], [], none)!)).toEqual([]);
+  });
+  it('names a model that is not read, and is none for a set that never had a loop', () => {
+    expect(recordFaults(recordOf('1-1', [], ['omr/1-1.mpd: no such file'], null)!)).toEqual(["can't be read: omr/1-1.mpd: no such file"]);
+    expect(recordOf('1-1', [], [], null)).toBeNull();
   });
 });
 
@@ -57,6 +78,18 @@ describe('a loop fails', () => {
     expect(loopFaults('1-1', { ...whole, rider: { part: 7, link: 2, off: 3.1 } })).toEqual(['p7 comes 3.1 LDU off its place on the link p2']);
     expect(loopFaults('1-1', { ...whole, rider: { part: 7, link: 2, off: 2.9 } })).toEqual([]);
     expect(loopFaults('1-1', { ...whole, rim: 15, went: 0 })).toEqual([]); // not a whole link yet
+  });
+  it('by a figure that is no number, by its name, and by a reading that had none', () => {
+    expect(loopFaults('1-1', { ...whole, widest: NaN })).toEqual(['no number for its widest joint']);
+    expect(loopFaults('1-1', { ...whole, off: NaN })).toEqual(['no number for its place as the model opens']);
+    expect(loopFaults('1-1', { ...whole, standing: NaN })).toEqual(['no number for its joints in the model file']);
+    expect(loopFaults('1-1', { ...whole, rider: { part: 7, link: 2, off: NaN } })).toEqual(['no number for its carried part']);
+    expect(loopFaults('1-1', { ...whole, rim: Infinity, went: 200 })).toContain("no number for its wheel's turn");
+    expect(loopFaults('1-1', { ...whole, lost: 1 })).toEqual(['a place of it was no number in 1 reading']);
+  });
+  it("by the gap of one that doesn't close up, held at the file's width of it", () => {
+    expect(loopFaults('1-1', { ...whole, gap: { wide: 5.4, widest: 8.3 } })).toEqual([]);
+    expect(loopFaults('1-1', { ...whole, gap: { wide: 5.4, widest: 8.5 } })).toEqual(['its gap comes open by 8.5 LDU, 5.4 in the model file']);
   });
   it('further than its own figure where its model file is at fault', () => {
     const { over } = KNOWN['42095-1'];
@@ -130,6 +163,36 @@ describe('read on the page', () => {
     expect(faults(behind.turn(3, [...ring(20, 3), on(0)]))).toEqual([expect.stringMatching(/^p21 comes \d+\.\d LDU off its place on the link p5$/)]);
   });
 
+  it('one of whose links a pose is no number has, though the next reading is whole again', () => {
+    const p = page(ring(20));
+    p.begin();
+    p.turn(1, ring(20, 1).map((m, i) => (i === 3 ? m.clone().setPosition(NaN, 0, 0) : m)));
+    const seen = p.turn(2, ring(20, 2));
+    expect(seen.widest).toBeLessThan(1e-6);
+    expect(faults(seen)).toEqual(['a place of it was no number in 1 reading']);
+    p.k.kin.jointAngles[0] = NaN;
+    p.loops.read();
+    expect(faults(p.loops.seen()[0])).toEqual(['a place of it was no number in 2 readings']);
+  });
+
+  it('one that the page finds no more has, once its mechanism is read afresh', () => {
+    const p = page(ring(20));
+    p.begin();
+    p.k.mech = { ...p.k.mech, loops: [] };
+    p.loops.read();
+    expect(faults(p.loops.seen()[0])).toEqual(['the page, its mechanism read afresh, finds it no more']);
+  });
+
+  it('one whose gap comes open has, though all its joints stay closed', () => {
+    const file = ring(20).slice(0, 19);
+    const p = page(file);
+    p.loops.begin([{ ...chain(file, true), links: file.map((_, i) => i + 1) }]);
+    expect(faults(p.loops.seen()[0])).toEqual([]);
+    p.k.places = [new Matrix4(), ...ring(22).slice(0, 19)]; // the same links, less bent
+    p.loops.read();
+    expect(faults(p.loops.seen()[0])).toEqual([expect.stringMatching(/^its gap comes open by/)]);
+  });
+
   it('a mechanism read afresh begins again, its loop half-way between two places', () => {
     const p = page(ring(20));
     p.begin();
@@ -159,6 +222,14 @@ describe('a row or a stroke names the loops it moved', () => {
     const still = { ...seen, rim: 0, went: 0, travel: 0 };
     expect(movedLoops('1-1', [read], [still])).toEqual([]);
     expect(loopWords(movedLoops('1-1', [read], [{ ...still, widest: 30 }]))).toHaveLength(1);
+  });
+
+  it('and one that opened off its place is named for the set, though no row moves it', () => {
+    const still = { ...seen, rim: 0, went: 0, travel: 0 };
+    expect(movedLoops('1-1', [read], [still])).toEqual([]);
+    expect(openedLoops('1-1', [read], [still])).toEqual([{ loop: 'the loop of 20 links from p30', faults: ['a link stands 2.0 LDU off its place in the file as the model opens'] }]);
+    expect(openedLoops('1-1', [read], [{ ...still, off: 0 }])).toEqual([]);
+    expect(openedLoops('1-1', [read], [])).toHaveLength(1);
   });
 
   it('a loop torn by the row before is that row\'s failure alone', () => {
