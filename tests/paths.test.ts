@@ -217,6 +217,17 @@ describe('paths', () => {
     expect([...ridersOf(parts, [{ links }], loose.filter((i) => i !== beam), library).values()].flat()).not.toContain(beam);
   });
 
+  const TRACKS = 'omr/42069-1 Extreme Adventure.mpd';
+  it.skipIf(!existsSync(TRACKS))("the 42069's rubber pads ride on every second link, though its file has names of its own for both", () => {
+    const parts = partsIn(TRACKS, '42069 - technicChainTread38Closed-1.ldr');
+    const links = parts.flatMap((p, i) => (p.path ? [i] : []));
+    const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
+    expect([links.length, loose.length]).toEqual([25, 13]);
+    const riders = ridersOf(parts, [{ links }], loose, libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8'))));
+    expect([...riders.keys()].map((link) => links.indexOf(link)).sort((a, b) => a - b)).toEqual([...Array(13).keys()].map((i) => 2 * i));
+    for (const on of riders.values()) expect(on.map((i) => parts[i].name)).toEqual(['42069 - 24375.dat']);
+  });
+
   it('goes through a point that is no circle, where it is the path of links', () => {
     const points = parseLdr(MPD)[0].path!.points;
     const bent = [points[0], { ...points[1], circle: false }];
