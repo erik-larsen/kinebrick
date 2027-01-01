@@ -137,9 +137,11 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
 // swallowed failure goes by unexplained). `kind`: where it came; `when` tells more, in words. The floor's records are no part of
 // it, nor what the page finds in silence; and where a record is missing or older than these fields, nothing is known to be wrong.
 export type StandingKind = 'between two rows' | 'as the model opened' | 'in the roll' | 'frames measured again' | 'without a page';
-export type Standing = { kind: StandingKind; when: string; words: string };
-// An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault. `until`: the commit that
-// mends it, with which the explanation lapses, or 'its words change' for a fault that stays. Only the orchestrator signs, with
+// `loop`: whose fault it is, for one of a loop, whose words begin with it and hold its figures.
+export type Standing = { kind: StandingKind; when: string; words: string; loop?: string };
+// An explanation (data/faults-explained.json), for one set, one kind and the very words of the fault; of a loop's fault it covers
+// the figure it names and anything under that, as the figure is a little another on each machine (see covers). `until`: the commit
+// that mends it, with which the explanation lapses, or 'its words change' for a fault that stays. Only the orchestrator signs, with
 // `decision`, the number of the decision that explains it. Without that, or as `proposed`, an entry explains nothing.
 export type Explained = { set: string; kind: StandingKind; words: string; why: string; until: string; decision?: number; proposed?: true };
 const isIn = (commit: string, at: string) => spawnSync('git', ['merge-base', '--is-ancestor', commit, at]).status === 0;
@@ -149,12 +151,12 @@ export const isSigned = (e: Explained) => e.decision !== undefined && !e.propose
 type LoopFault = { loop: string; faults?: string[] };
 export function standingFaults(panel: Played | null, sweep: Swept | null, loops?: LoopsRecord | null, pairs?: Pairs | null): Standing[] {
   const out = new Map<string, Standing>();
-  const add = (kind: StandingKind, when: string, words: string) => void out.set(`${kind}, ${when}: ${words}`, { kind, when, words });
+  const add = (kind: StandingKind, when: string, words: string, loop?: string) => void out.set(`${kind}, ${when}: ${words}`, { kind, when, words, ...(loop ? { loop } : {}) });
   const thrown = (kind: StandingKind, when: string, errors: Heard[] = []) => {
     for (const e of errors) if (e.kind === 'thrown') e.opening ? add('as the model opened', 'as the model opened', errorWords(e)) : add(kind, when, errorWords(e));
   };
   const torn = (kind: StandingKind, when: string, all: LoopFault[] = []) => {
-    for (const l of all) if (l.faults?.length) add(kind, when, `${l.loop}: ${l.faults.join('; ')}`);
+    for (const l of all) for (const fault of l.faults ?? []) add(kind, when, `${l.loop}: ${fault}`, l.loop);
   };
   for (const { when, errors } of panel?.asides ?? []) thrown('between two rows', when, errors);
   for (const m of pairs?.models ?? []) thrown('as the model opened', 'as the model opened', m.errors?.filter((e) => e.opening));
@@ -174,7 +176,17 @@ export function standingFaults(panel: Played | null, sweep: Swept | null, loops?
   }
   return [...out.values()];
 }
-export const fits = (e: Explained, set: string, s: Standing) => e.set === set && e.kind === s.kind && e.words === s.words;
+// Whether the words of an explained fault of a loop cover those of one seen now: the same loop, the same sort of fault with the same
+// part, and no figure larger than the one explained. How far the row turned a wheel whose links stand still is no measure of that fault.
+const FIGURE = /(?<![\w.])\d+(?:\.\d+)?/g;
+export function covers(said: string, seen: string, loop: string): boolean {
+  if (![said, seen].every((words) => words.startsWith(`${loop}: `))) return false;
+  const [a, b] = [said, seen].map((words) => words.slice(loop.length + 2).replace(/\breadings\b/, 'reading'));
+  if (a.replace(FIGURE, '#') !== b.replace(FIGURE, '#')) return false;
+  const [most, is] = [a, b].map((words) => (words.match(FIGURE) ?? []).map(Number));
+  return b.startsWith('its wheel turned') || is.every((v, i) => v <= most[i]);
+}
+export const fits = (e: Explained, set: string, s: Standing) => e.set === set && e.kind === s.kind && (s.loop ? covers(e.words, s.words, s.loop) : e.words === s.words);
 // Why a set is held back so, in words, or null.
 export function standingWhy(set: string, all: Standing[], explained: Explained[]): string[] | null {
   const open = all.filter((s) => !explained.some((e) => isSigned(e) && fits(e, set, s)));

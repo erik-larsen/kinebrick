@@ -14,7 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
 import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
-import { type Aside, asidesOfBoth } from '../drags/page-errors.ts';
+import { type Aside, withOfTheSet } from '../drags/page-errors.ts';
 import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
 import { STAGES } from './runner.ts';
 
@@ -62,7 +62,10 @@ interface ViewerRecord {
   seconds?: number;
   functions?: Row[]; // sweep, play
   roll?: (Figures & { from?: From }) | null; // sweep
+  rollFirst?: (Figures & { from?: From }) | null; // sweep: a slow roll measured again, its first figures and its second
+  rollAgain?: (Figures & { from?: From }) | null;
   asides?: Aside[]; // play
+  openedLoops?: { model: string; loop: string; faults: string[] }[]; // play
   models?: { model: string; error?: string; rows: unknown[]; fails?: { from: number; to: number; why: string }[]; pairs?: number; blocked?: PairLists['blocked']; once?: PairLists['once'] }[]; // menu, pairs
   passes?: boolean | null; // locomotion
   fails?: string[];
@@ -443,9 +446,11 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
   }
   functions.sort((a, b) => a.function - b.function);
   const roll = rows.includes('roll') && played.roll ? { ...played.roll, from: from(played) } : stored.roll ? { ...stored.roll, from: stored.roll.from ?? from(stored) } : stored.roll;
-  // What came between two rows belongs to none of them, so both lists stay; only the whole set played anew clears the older one.
-  const asides = asidesOfBoth(stored.asides, played.asides);
-  return { ...stored, functions, ...(roll === undefined ? {} : { roll }), ...(asides.length ? { asides } : {}) };
+  const { rollFirst, rollAgain, ...rest } = stored;
+  // A roll played anew brings both measures of its own, or none.
+  const measures = rows.includes('roll') && played.roll ? { rollFirst: played.rollFirst, rollAgain: played.rollAgain } : { rollFirst, rollAgain };
+  const both = Object.fromEntries(Object.entries(measures).filter(([, v]) => v !== undefined));
+  return withOfTheSet({ ...rest, functions, ...(roll === undefined ? {} : { roll }), ...both }, played);
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
@@ -456,6 +461,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   const folder = join(o.checkout, 'data', STAGES[stage].records);
   const machine = `${process.platform} ${process.arch}`;
   const changed: string[] = [];
+  const ofSets: string[] = []; // what stands by a whole set, where that is another now
   const audit: string[] = [];
   const problems: string[] = [];
   let played = 0;
@@ -490,7 +496,11 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
         if (apart) audit.push(`${set}${h.row ? ` ${h.row}: ${h.there} on the runner, ${is} here` : ': not as on the runner'}`);
       }
       for (const d of differences(stage, set, was ?? {}, here, '').differ) if (whole || (verdicts.has(d.what) && its.some((h) => h.row === d.what)) || !byRow) changed.push(`${set} ${d.what}: ${was ? `${d.stored}, now ` : ''}${d.there}`);
-      if (byRow) writeFileSync(file, `${JSON.stringify(whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine), null, 2)}\n`);
+      const kept = !byRow || whole || !now ? here : takeRows(now, here, its.map((h) => h.row!), machine);
+      // What stands by the whole set is in no row's verdict, so it is told for itself.
+      const [stood, stands] = [standingIn(stage, was ?? {}), standingIn(stage, kept)].map((all) => all.join('; ') || 'nothing');
+      if (stood !== stands) ofSets.push(`${set}: ${stood}, now ${stands}`);
+      if (byRow) writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
     }
   }
   // With what was played here, these sets are held against the run's commit (see HELD).
@@ -509,6 +519,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
   };
   list('Changed:', changed);
+  list('What stands by a whole set and is no single row\'s, changed:', ofSets);
   if (stage === 'sweep' && changed.length) lines.push('', "Play's, the menu's and the pairs' rows hang on the sweep's verdicts: run those with these records committed.");
   lines.push('', `Audit: ${audited} played, ${audit.length} not as on the runner.`);
   list('A finding, which widens the audit (share … --audit 0.3):', audit);
