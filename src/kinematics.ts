@@ -7926,10 +7926,12 @@ export class Kinematics {
     );
   }
 
-  // As much of a turn as goes back along the trail (0 where there is none, or it no longer holds).
+  // As much of a turn as goes back along the trail (0 where there is none, or it no longer holds). Nor where one pose is all
+  // that is left of it, the one the springs came home to (see springsBackOnTrail): there is no way back from there, and
+  // a turn the other way is a turn of its own.
   private turnBackOnTrail(joint: number, angle: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
-    if (!trail?.onPlay || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
+    if (!trail?.onPlay || trail.poses.length < 2 || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
     const from = this.stepState();
     const openBefore = this.loopOpening().most;
     const poses = trail.poses.slice();
