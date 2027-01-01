@@ -412,6 +412,21 @@ describe('chains placed link by link', () => {
     expect(parseModel(handChain(3)).paths).toEqual([]);
   });
 
+  it('runs a chain left a link short, with nothing hooked to it, right round, its gap with it', () => {
+    const { parts, paths } = parseModel(handChain(1));
+    const built = parts.filter((p) => p.path === paths[0]).map((p) => p.matrix);
+    const place = loopLinks(paths[0], built);
+    const round = new LoopPath(paths[0].points).length;
+    place(round).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
+    const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
+    // Each link keeps its neighbours, wherever the chain has run to.
+    const near = holes(built).map((p, i, all) => all.flatMap((q, k) => (k !== i && q.distanceTo(p) < 20 ? [k] : [])));
+    for (let travel = 0; travel < round; travel += 7) {
+      const at = holes(place(travel));
+      near.forEach((its, i) => its.forEach((k) => expect(at[i].distanceTo(at[k])).toBeLessThan(20)));
+    }
+  });
+
   it("the 8835 Forklift's chain turns its top sprocket with the bottom one, which the crank drives", () => {
     const { parts, mech } = model('8835-Forklift');
     expect(mech.loops).toHaveLength(1);
@@ -430,9 +445,10 @@ describe('chains placed link by link', () => {
   // The forks take it from -117 to 150 LDU on the page (Play to both ends, 1 January 2027).
   it("the 8835's chain stays on its fork carriage, which both its ends lean out to, and on its sprockets, over all of the forks' way", () => {
     const { parts, mech } = model('8835-Forklift');
-    const { path, links } = mech.loops[0];
+    const { path, links, hooks } = mech.loops[0];
+    expect(hooks).toHaveLength(1);
     const built = links.map((i) => parts[i].matrix);
-    const place = loopLinks(path, built);
+    const place = loopLinks(path, built, true);
     const hole = (m: Matrix4) => new Vector3().setFromMatrixPosition(m);
     const pin = (m: Matrix4) => new Vector3(0, 0, 16).applyMatrix4(m);
     const nearest = (list: Vector3[], p: Vector3) => list.reduce((best, q, i) => (q.distanceTo(p) < list[best].distanceTo(p) ? i : best), 0);
