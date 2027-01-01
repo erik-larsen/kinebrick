@@ -192,6 +192,7 @@ export interface LoopMoved {
   travel: number; // LDU along its path, out and back together
   readings: number;
   faults?: string[];
+  tornBy?: number; // in a play after another row: that row, whose own plays fail by this loop already
 }
 // Those of the loops read that it moved, half a link at least, by their links or their wheels; and any whose joints came open.
 export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<LoopSeen> & { loop: number; widest: number; travel: number; readings: number })[]): LoopMoved[] {
@@ -207,6 +208,12 @@ export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<Loo
 }
 
 // What is wrong with the loops that moved, in words, each once.
+// The loops of a play after another row: one that the earlier row's own plays tore is that row's failure, not this one's too.
+export const ofThisRow = (loops: LoopMoved[], earlier: number, its: LoopMoved[]) => loops.map((l) => {
+  if (!l.faults || !its.some((x) => x.loop === l.loop && x.faults)) return l;
+  const { faults: _, ...rest } = l;
+  return { ...rest, tornBy: earlier };
+});
 export const loopWords = (loops: LoopMoved[]) => [...new Set(loops.flatMap((l) => (l.faults ? [`${l.loop}: ${l.faults.join('; ')}`] : [])))];
 
 // What the page is to read of its loops: from the parts' names and their places in the file (kinebrick.parts), and the loops as

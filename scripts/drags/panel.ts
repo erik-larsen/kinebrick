@@ -83,7 +83,7 @@ import type { Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
-import { type LoopMoved, loopWords } from '../loop-joints.ts';
+import { type LoopMoved, loopWords, ofThisRow } from '../loop-joints.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 const HOME_MOST = 0.5; // LDU or degrees: a control that ended further from where it began did not come home
@@ -496,6 +496,11 @@ for (const [set, model, panel] of models) {
         if (stage2 >= 0 && !isStage2 && done.every((x) => !x.reason)) for (let k = 0; k < (process.env.KB_PANEL_REPLAY === '1' ? 2 : 1); k++) {
           const after = await run(viewer, panel, i, stage2);
           after.after = panel.rows[stage2].n;
+          const its = results.find((r) => r.set === set && r.model === model && r.n === after.after)?.runs.slice(0, 2).flatMap((r) => r.loops ?? []) ?? [];
+          if (after.loops) {
+            after.loops = ofThisRow(after.loops, after.after, its);
+            after.reason = reasonOf(after);
+          }
           if (after.reason) after.reason = `after row ${panel.rows[stage2].n}, ${after.reason}`;
           done.push(after);
         }

@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, shared, widestOf } from '../scripts/loop-joints.ts';
+import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, ofThisRow, shared, widestOf } from '../scripts/loop-joints.ts';
 import { loopsOf } from '../scripts/loops.ts';
 
 // A chain of `n` links of 3711 (the next link's hole is 16 LDU along its z) round a circle, turned on by `by` of a link.
@@ -145,6 +145,12 @@ describe('a row or a stroke names the loops it moved', () => {
     const still = { ...seen, rim: 0, went: 0, travel: 0 };
     expect(movedLoops('1-1', [read], [still])).toEqual([]);
     expect(loopWords(movedLoops('1-1', [read], [{ ...still, widest: 30 }]))).toHaveLength(1);
+  });
+
+  it('a loop torn by the row before is that row\'s failure alone', () => {
+    const [torn] = movedLoops('1-1', [read], [seen]), other = { ...torn, loop: 'the loop of 9 links from p1' };
+    expect(ofThisRow([torn, other], 2, [torn])).toEqual([{ ...torn, faults: undefined, tornBy: 2 }, other].map((l) => JSON.parse(JSON.stringify(l))));
+    expect(ofThisRow([torn], 2, [{ ...torn, faults: undefined }])).toEqual([torn]);
   });
 });
 
