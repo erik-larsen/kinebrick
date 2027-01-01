@@ -166,11 +166,12 @@ describe('paths', () => {
     expect(half[1].distanceTo(new Vector3(20, -50, 50))).toBeLessThan(1e-6);
   });
 
-  // A chain's or track's links, in its own submodel.
+  // A chain's or track's links, its submodel placed by a main file: the path that LDCad gives a submodel is only read where
+  // another file places it.
   const BELT = 'omr/42055-1 Bucket Wheel Excavator.mpd';
   const linksIn = (file: string, submodel: string) => {
     const text = readFileSync(file, 'utf-8').replace(/\r/g, '');
-    return parseLdr(text.slice(text.indexOf(`0 FILE ${submodel}\n`))).filter((p) => p.path);
+    return parseLdr(`0 FILE main.ldr\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${submodel}\n${text.slice(text.indexOf(`0 FILE ${submodel}\n`))}`).filter((p) => p.path);
   };
 
   // `open`: how wide (LDU) a joint may come open, where the widest as built is: 6.3 and 0.8 in the 42055's first two tracks, each
@@ -185,6 +186,7 @@ describe('paths', () => {
   ])('the links stay hinged to each other as they run: %s, %s', (file, submodel, links, open) => {
     const parts = linksIn(file, submodel);
     expect(parts).toHaveLength(links);
+    expect(!!parts[0].path!.byHand).toBe(submodel.endsWith('38Closed-3.ldr')); // the others have LDCad's path
     const built = parts.map((p) => p.matrix);
     const place = loopLinks(parts[0].path!, built);
     const reach = linkKind(parts[0].name)!.pin.z;
