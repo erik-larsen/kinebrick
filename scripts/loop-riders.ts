@@ -5,6 +5,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { findConnections } from '../src/inference/fits.ts';
 import { worldCylinders } from '../src/inference/shared.ts';
+import { linkKind } from '../src/ldr.ts';
 import { readParts } from './load-model.ts';
 
 // A part and the link that carries it, both by their numbers in the model. `near`: nothing joins it to a link, and it goes with
@@ -21,10 +22,13 @@ export interface LoopOfLinks {
 }
 
 const LOAD = 12; // more parts than this joined together are no load of a link: the link hangs on the model there
+const REACH = 60; // LDU: how far from its link's own place a part may stand and still be taken to belong to it
+const ALIKE = 4; // so many parts that stand alike on their links are no chance
 const ON_AXLE = 6; // LDU: a part this near a circle's axle is the wheel there
 
 // `beside`: the parts each part is joined to.
 export function ridersOf(loop: LoopOfLinks, allLinks: Set<number>, names: string[], places: Matrix4[], beside: Set<number>[]): Rider[] {
+  if (!loop.links.length) return []; // a band drawn without parts of its own
   const origin = (p: number) => new Vector3().setFromMatrixPosition(places[p]);
   const wheel = (p: number) => loop.circles.some(({ center, axis }) => {
     const d = origin(p).sub(center);
@@ -58,7 +62,6 @@ export function ridersOf(loop: LoopOfLinks, allLinks: Set<number>, names: string
     const part = load.reduce((a, b) => (beside[b].size > beside[a]?.size ? b : a), load[0]);
     if (load.length && !like.has(key(load))) like.set(key(load), { part, held: origin(part).applyMatrix4(places[link].clone().invert()) });
   }
-  if (!like.size) return riders;
   const kinds = new Set([...like.values()].map(({ part }) => names[part]));
   names.forEach((name, p) => {
     if (!kinds.has(name) || taken.has(p) || allLinks.has(p)) return;
@@ -73,6 +76,37 @@ export function ridersOf(loop: LoopOfLinks, allLinks: Set<number>, names: string
       riders.push({ part, link, near: true });
     }
   });
+  const alone = (p: number) => !beside[p].size && !taken.has(p) && !allLinks.has(p) && !wheel(p);
+  // A link of another kind in the chain (the 8835's 44th): it belongs to the one whose pin it hangs on.
+  const pin = linkKind(names[loop.links[0]])?.pin;
+  if (pin) names.forEach((name, p) => {
+    if (!alone(p) || !linkKind(name)) return;
+    const far = (link: number) => pin.clone().applyMatrix4(places[link]).distanceTo(origin(p));
+    const link = loop.links.reduce((a, b) => (far(b) < far(a) ? b : a));
+    if (far(link) > 4) return;
+    taken.add(p);
+    riders.push({ part: p, link, near: true });
+  });
+  // Parts of one kind joined to nothing that stand alike on their links, a link for each: they belong to them (the 42069's 52
+  // rubber pads, which its file has under a name of its own that no table of connections knows).
+  const alike: { name: string; on: Matrix4; these: Rider[] }[] = [];
+  const same = (a: Matrix4, b: Matrix4) => a.elements.every((x, i) => Math.abs(x - b.elements[i]) < (i < 12 ? 0.1 : 1));
+  names.forEach((name, p) => {
+    if (!alone(p)) return;
+    for (const link of loop.links) {
+      if (origin(link).distanceTo(origin(p)) > REACH) continue;
+      const on = places[link].clone().invert().multiply(places[p]);
+      const group = alike.find((g) => g.name === name && same(g.on, on));
+      if (group) group.these.push({ part: p, link, near: true });
+      else alike.push({ name, on, these: [{ part: p, link, near: true }] });
+    }
+  });
+  for (const { these } of alike.sort((a, b) => b.these.length - a.these.length)) {
+    const left = these.filter((x) => !taken.has(x.part));
+    if (left.length < ALIKE) continue;
+    for (const x of left) taken.add(x.part);
+    riders.push(...left);
+  }
   return riders;
 }
 

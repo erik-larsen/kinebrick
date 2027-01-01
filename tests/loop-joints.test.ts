@@ -176,14 +176,17 @@ describe('the loops of real sets hold together for a whole round', () => {
     ['42107-1', 'omr/42107-1 Ducati Panigale V4 R.mpd', 1],
     ['8419-1', 'omr/8419-1 Excavator.mpd', 2],
     ['42095-1', 'omr/42095-1 Remote-Controlled Stunt Racer.mpd', 2],
+    ['42069-1', 'omr/42069-1 Extreme Adventure.mpd', 4],
+    ['8835-1', 'models/8835-Forklift.mpd', 1],
   ])('%s', async (set, file, count) => {
     if (!existsSync(file)) return;
     const loops = await loopsOf(set, file);
     expect(loops).toHaveLength(count);
     expect(loops.flatMap((l) => l.faults ?? [])).toEqual([]);
-    // The 42055's long belt has a beam on two pins on every sixth link, eleven of them, and its file fits three to no link.
+    // The 42055's long belt has a beam on two pins on every sixth link, eleven of them, and its file fits three to no link. The 42069's
+    // four tracks have 13 rubber pads each, and the 8835's chain one link of another kind.
     const carried = loops.flatMap((l) => l.carries ?? []);
-    expect([carried.length, carried.filter((w) => w.includes('joined to nothing')).length]).toEqual(set === '42055-1' ? [33, 9] : [0, 0]);
+    expect([carried.length, carried.filter((w) => w.includes('joined to nothing')).length]).toEqual({ '42055-1': [33, 9], '42069-1': [52, 52], '8835-1': [1, 1] }[set] ?? [0, 0]);
     if (set === '42055-1') expect(new Set(carried.map((w) => Number(/on p(\d+)/.exec(w)![1])))).toEqual(new Set(Array.from({ length: 11 }, (_, i) => 2774 + 6 * i)));
   }, 60_000);
 });
