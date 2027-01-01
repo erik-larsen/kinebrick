@@ -10,6 +10,7 @@ import { type AirPairing, pairTraces } from './inference/air.ts';
 import type { Kinematics } from './kinematics.ts';
 import type { PlacedPart } from './ldr.ts';
 import type { Mechanism } from './mechanism.ts';
+import { throwOn } from './page-errors.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from './valves.ts';
 
 // How fast the air drives a cylinder, in LDU a second: its whole stroke (68 LDU for the 2 x 2 x 5
@@ -106,6 +107,18 @@ export class AirPlay {
     const r = kin.driveSlides(active.map((d) => ({ joint: d.joint, way: d.way })), AIR_RATE * seconds, allowed);
     for (const s of r.stopped) this.going.delete(s.joint);
     return r.went.reduce((sum, w) => sum + Math.abs(w), 0);
+  }
+
+  // frame(), for the page: where a step throws, the model is put back where it stood, and the error goes on. Where it stood is
+  // noted only as a step is to run: while the air rests, which is nearly always, a frame costs what it did without.
+  frameOrBack(kin: Kinematics, seconds: number, allowed: () => boolean = () => true): number {
+    if (!this.set(kin).length || seconds <= 0) return 0;
+    const stood = kin.snapshot();
+    try {
+      return this.frame(kin, seconds, allowed);
+    } catch (err) {
+      throwOn(err, () => kin.restore(stood));
+    }
   }
 
   // The drive run to its end at once, frame after frame of `seconds` (as the page's frames would

@@ -60,15 +60,22 @@ export function chainHooks(parts: PlacedPart[], bodyOf: number[], joints: Joint[
     let path: LoopPath;
     try {
       path = new LoopPath(loop.path.points);
-    } catch {
+    } catch (err) {
+      loop.unhooked = (err as Error).message;
       continue;
     }
     const middle = ends[0].clone().add(ends[1]).multiplyScalar(0.5);
     const s = path.nearest(middle);
     const run = path.runAt(s);
-    if (!run) continue;
+    if (!run) {
+      loop.unhooked = 'the gap between its ends is round a wheel';
+      continue;
+    }
     const wheel = loop.wheels.reduce((best, w, k) => ((w.point === run.from || w.point === run.to) && (best < 0 || steps[w.mount] > steps[loop.wheels[best].mount]) ? k : best), -1);
-    if (wheel < 0) continue;
+    if (wheel < 0) {
+      loop.unhooked = 'no wheel was found at either end of the run its gap is on';
+      continue;
+    }
     const frame = path.frameAt(s);
     const from = new Vector3().setFromMatrixPosition(frame);
     const along = new Vector3().setFromMatrixColumn(frame, 0);

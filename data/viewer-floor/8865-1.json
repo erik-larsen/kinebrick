@@ -1,9 +1,8 @@
 {
-  "madeOn": "imac-pro: its verdicts count, its frame figures are that machine's",
   "set": "8865-1",
-  "commit": "99933c4ef",
-  "date": "2027-01-01T01:35:17.981Z",
-  "load": 3.9,
+  "commit": "71a6a5b65",
+  "date": "2027-01-01T16:39:25.786Z",
+  "load": 7.1,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
   "mode": {
     "a": false,
@@ -14,7 +13,7 @@
   },
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "parts": 868,
-  "seconds": 229,
+  "seconds": 104,
   "functions": [
     {
       "function": 5,
@@ -23,49 +22,52 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 28,
-        "longestMs": 167,
-        "pressMs": 60,
-        "stallMs": 167,
-        "stallAt": 8042,
+        "worst": 55,
+        "longestMs": 50,
+        "pressMs": 36,
+        "stallMs": 50,
+        "stallAt": 3027,
         "gaps200": 0,
         "steps": 63,
-        "frames": 1617,
-        "seconds": 28.8,
-        "calib": 3.59,
-        "load": 11.8,
-        "cores": 20,
-        "pages": 4,
-        "loaded": true,
+        "frames": 669,
+        "seconds": 11.4,
+        "calib": 1.13,
+        "load": 6.8,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
         "beside": {
-          "from": "2027-01-01T01:35:27.741Z",
-          "to": "2027-01-01T01:36:06.983Z",
+          "from": "2027-01-01T16:39:29.091Z",
+          "to": "2027-01-01T16:39:48.281Z",
           "load": [
-            6.3,
-            11.8
+            7.3,
+            6.8
           ],
-          "jobs": [],
-          "othersSeconds": 246.4,
-          "othersCores": 6.3
+          "jobs": [
+            "sweep 8466-1",
+            "sweep 42115-1"
+          ],
+          "othersSeconds": 78.9,
+          "othersCores": 4.1
         }
       },
       "letGo": {
-        "worst": 47,
-        "longestMs": 150,
-        "ms": 265
+        "worst": 59,
+        "longestMs": 33,
+        "ms": 69
       },
       "why": "A: none not moved; B: the control not moved by hand",
-      "msOneCall": 1,
+      "msOneCall": 0,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 14,
+        "open": 5,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
+        "reach": 1,
         "A": 0,
-        "B": 69,
-        "back": 8
+        "B": 33,
+        "back": 5
       },
       "stop": null,
       "stops": [],
@@ -75,8 +77,8 @@
           "way": 1,
           "asked": 0.44,
           "went": 0,
-          "ms": 1,
-          "msOneCall": 1,
+          "ms": 0,
+          "msOneCall": 0,
           "msNextCall": 0,
           "stops": [],
           "moved": {}
@@ -124,47 +126,55 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 28,
-            "longestMs": 167,
-            "pressMs": 60,
-            "stallMs": 167,
-            "stallAt": 8042,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 36,
+            "stallMs": 50,
+            "stallAt": 3027,
             "gaps200": 0,
             "steps": 63,
-            "frames": 1617,
-            "seconds": 28.8,
-            "calib": 3.59,
-            "load": 11.8,
-            "cores": 20,
-            "pages": 4,
-            "loaded": true,
+            "frames": 669,
+            "seconds": 11.4,
+            "calib": 1.13,
+            "load": 6.8,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
             "beside": {
-              "from": "2027-01-01T01:35:27.741Z",
-              "to": "2027-01-01T01:36:06.983Z",
+              "from": "2027-01-01T16:39:29.091Z",
+              "to": "2027-01-01T16:39:48.281Z",
               "load": [
-                6.3,
-                11.8
+                7.3,
+                6.8
               ],
-              "jobs": [],
-              "othersSeconds": 246.4,
-              "othersCores": 6.3
+              "jobs": [
+                "sweep 8466-1",
+                "sweep 42115-1"
+              ],
+              "othersSeconds": 78.9,
+              "othersCores": 4.1
             }
           },
           "letGo": {
-            "worst": 50,
-            "longestMs": 117,
-            "ms": 211
+            "worst": 59,
+            "longestMs": 33,
+            "ms": 69
           },
           "shift": [],
           "drags": [
             {
               "kind": "push",
               "amount": 1,
+              "n": 1,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  0.0004692630594045291
+                  0.0004686171824415517
                 ],
                 "pulls": [],
                 "atHome": true
@@ -173,11 +183,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 2,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  -0.0003174192027846787
+                  -0.0003178358271761834
                 ],
                 "pulls": [],
                 "atHome": true
@@ -186,11 +201,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 3,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  -0.00032952142798614554
+                  -0.00032988097061095956
                 ],
                 "pulls": [],
                 "atHome": true
@@ -199,11 +219,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 4,
+              "follows": {
+                "along": 0.55
+              },
+              "turned": 0.001,
               "home": {
                 "out": [
                   0,
                   0,
-                  0.0010607059413825226
+                  0.001067581100887253
                 ],
                 "pulls": [],
                 "atHome": true
@@ -232,47 +257,55 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 31,
-            "longestMs": 150,
-            "pressMs": 37,
-            "stallMs": 150,
-            "stallAt": 6142,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 14,
+            "stallMs": 50,
+            "stallAt": 2291,
             "gaps200": 0,
             "steps": 54,
-            "frames": 1511,
-            "seconds": 26.5,
-            "calib": 3.6,
-            "load": 14.6,
-            "cores": 20,
-            "pages": 4,
-            "loaded": true,
+            "frames": 636,
+            "seconds": 10.8,
+            "calib": 1.17,
+            "load": 7.3,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
             "beside": {
-              "from": "2027-01-01T01:36:13.996Z",
-              "to": "2027-01-01T01:36:51.096Z",
+              "from": "2027-01-01T16:39:50.861Z",
+              "to": "2027-01-01T16:40:09.211Z",
               "load": [
-                11.7,
-                14.6
+                6.9,
+                7.3
               ],
-              "jobs": [],
-              "othersSeconds": 254.9,
-              "othersCores": 6.9
+              "jobs": [
+                "sweep 8466-1",
+                "sweep 42115-1"
+              ],
+              "othersSeconds": 82.6,
+              "othersCores": 4.5
             }
           },
           "letGo": {
-            "worst": 47,
-            "longestMs": 150,
-            "ms": 265
+            "worst": 58,
+            "longestMs": 33,
+            "ms": 79
           },
           "shift": [],
           "drags": [
             {
               "kind": "push",
               "amount": 1,
+              "n": 1,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  -0.00023550062409956465
+                  -0.00023525176340583867
                 ],
                 "pulls": [],
                 "atHome": true
@@ -281,11 +314,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 2,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  0.0002928338030589945
+                  0.0002932228029807801
                 ],
                 "pulls": [],
                 "atHome": true
@@ -294,11 +332,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 3,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.001,
               "home": {
                 "out": [
                   0,
                   0,
-                  -0.0011465815441592685
+                  -0.0011321210327222553
                 ],
                 "pulls": [],
                 "atHome": true
@@ -307,11 +350,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 4,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
               "home": {
                 "out": [
                   0,
                   0,
-                  0.00015474639230167404
+                  0.00015493807797057813
                 ],
                 "pulls": [],
                 "atHome": true
@@ -333,7 +381,7 @@
           ]
         }
       ],
-      "seconds": 93
+      "seconds": 43
     },
     {
       "function": 6,
@@ -341,49 +389,52 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 13,
-        "worst": 7,
-        "longestMs": 250,
-        "pressMs": 66,
-        "stallMs": 250,
-        "stallAt": 22551,
-        "gaps200": 1,
-        "steps": 461,
-        "frames": 2052,
-        "seconds": 67.3,
-        "calib": 3.62,
-        "load": 15.2,
-        "cores": 20,
-        "pages": 4,
-        "loaded": true,
+        "median": 43,
+        "worst": 23,
+        "longestMs": 133,
+        "pressMs": 50,
+        "stallMs": 133,
+        "stallAt": 8232,
+        "gaps200": 0,
+        "steps": 504,
+        "frames": 1037,
+        "seconds": 24.5,
+        "calib": 1.16,
+        "load": 7.8,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
         "beside": {
-          "from": "2027-01-01T01:37:00.707Z",
-          "to": "2027-01-01T01:38:21.222Z",
+          "from": "2027-01-01T16:40:12.570Z",
+          "to": "2027-01-01T16:40:47.160Z",
           "load": [
-            14.9,
-            15.2
+            7.3,
+            7.8
           ],
-          "jobs": [],
-          "othersSeconds": 527.7,
-          "othersCores": 6.6
+          "jobs": [
+            "sweep 42115-1",
+            "sweep 8880-1"
+          ],
+          "othersSeconds": 181.6,
+          "othersCores": 5.2
         }
       },
       "letGo": {
-        "worst": 45,
-        "longestMs": 183,
-        "ms": 300
+        "worst": 56,
+        "longestMs": 50,
+        "ms": 118
       },
       "msOneCall": 1,
       "msNextCall": 0,
       "msPerStep": null,
       "time": {
-        "open": 13,
+        "open": 4,
         "collisions": 0,
         "first": 0,
-        "reach": 2,
+        "reach": 1,
         "A": 0,
-        "B": 115,
-        "back": 5
+        "B": 47,
+        "back": 9
       },
       "stop": null,
       "stops": [],
@@ -541,48 +592,56 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 13,
-            "worst": 7,
-            "longestMs": 250,
-            "pressMs": 66,
-            "stallMs": 250,
-            "stallAt": 22551,
-            "gaps200": 1,
-            "steps": 461,
-            "frames": 2052,
-            "seconds": 67.3,
-            "calib": 3.62,
-            "load": 15.2,
-            "cores": 20,
-            "pages": 4,
-            "loaded": true,
+            "median": 43,
+            "worst": 23,
+            "longestMs": 133,
+            "pressMs": 50,
+            "stallMs": 133,
+            "stallAt": 8232,
+            "gaps200": 0,
+            "steps": 504,
+            "frames": 1037,
+            "seconds": 24.5,
+            "calib": 1.16,
+            "load": 7.8,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
             "beside": {
-              "from": "2027-01-01T01:37:00.707Z",
-              "to": "2027-01-01T01:38:21.222Z",
+              "from": "2027-01-01T16:40:12.570Z",
+              "to": "2027-01-01T16:40:47.160Z",
               "load": [
-                14.9,
-                15.2
+                7.3,
+                7.8
               ],
-              "jobs": [],
-              "othersSeconds": 527.7,
-              "othersCores": 6.6
+              "jobs": [
+                "sweep 42115-1",
+                "sweep 8880-1"
+              ],
+              "othersSeconds": 181.6,
+              "othersCores": 5.2
             }
           },
           "letGo": {
-            "worst": 45,
-            "longestMs": 183,
-            "ms": 300
+            "worst": 56,
+            "longestMs": 50,
+            "ms": 118
           },
           "shift": [],
           "drags": [
             {
               "kind": "push",
               "amount": 1,
+              "n": 1,
+              "follows": {
+                "along": 0.99
+              },
+              "turned": -0.232,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  0.017629700890824853
+                  0.022991694879860722
                 ],
                 "pulls": [],
                 "atHome": true
@@ -591,11 +650,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 2,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.024,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  0.0008593456969134595
+                  0.0008546733223541431
                 ],
                 "pulls": [],
                 "atHome": true
@@ -604,11 +668,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 3,
+              "follows": {
+                "along": 0.9
+              },
+              "turned": -0.444,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  -0.004714093964267811
+                  -0.004623451162153028
                 ],
                 "pulls": [],
                 "atHome": true
@@ -617,11 +686,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 4,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.024,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  0.0004898078282327906
+                  0.0004905006922451264
                 ],
                 "pulls": [],
                 "atHome": true
@@ -643,11 +717,11 @@
           "went": {
             "p901 3740": [
               34.86,
-              108.12
+              126.04
             ],
             "p905 3740": [
               34.86,
-              117.07
+              135.82
             ],
             "p257 4254 against p920 4255": [
               21.02,
@@ -689,47 +763,56 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 15,
-            "longestMs": 167,
-            "pressMs": 73,
-            "stallMs": 167,
-            "stallAt": 5975,
+            "worst": 53,
+            "longestMs": 50,
+            "pressMs": 16,
+            "stallMs": 50,
+            "stallAt": 2328,
             "gaps200": 0,
             "steps": 52,
-            "frames": 1482,
-            "seconds": 27.1,
-            "calib": 3.59,
-            "load": 15.4,
-            "cores": 20,
-            "pages": 4,
-            "loaded": true,
+            "frames": 657,
+            "seconds": 11.1,
+            "calib": 1.07,
+            "load": 7.6,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
             "beside": {
-              "from": "2027-01-01T01:38:27.809Z",
-              "to": "2027-01-01T01:39:06.713Z",
+              "from": "2027-01-01T16:40:49.445Z",
+              "to": "2027-01-01T16:41:09.915Z",
               "load": [
-                16,
-                15.4
+                7.9,
+                7.6
               ],
-              "jobs": [],
-              "othersSeconds": 237.2,
-              "othersCores": 6.1
+              "jobs": [
+                "sweep 42115-1",
+                "sweep 8880-1",
+                "sweep 8272-1"
+              ],
+              "othersSeconds": 96.9,
+              "othersCores": 4.7
             }
           },
           "letGo": {
-            "worst": 49,
-            "longestMs": 117,
-            "ms": 221
+            "worst": 59,
+            "longestMs": 33,
+            "ms": 69
           },
           "shift": [],
           "drags": [
             {
               "kind": "push",
               "amount": 1,
+              "n": 1,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.035,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  0.000750209160167849
+                  0.0007540339062655551
                 ],
                 "pulls": [],
                 "atHome": true
@@ -738,11 +821,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 2,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.018,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  -0.00047281798528785537
+                  -0.0004923547897584189
                 ],
                 "pulls": [],
                 "atHome": true
@@ -751,11 +839,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 3,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.023,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  -0.0004129882023736935
+                  -0.0004448301021910674
                 ],
                 "pulls": [],
                 "atHome": true
@@ -764,11 +857,16 @@
             {
               "kind": "push",
               "amount": 1,
+              "n": 4,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.046,
               "home": {
                 "out": [
                   0.01,
                   0.01,
-                  0.0006298835497431733
+                  0.0006388518695921837
                 ],
                 "pulls": [],
                 "atHome": true
@@ -823,7 +921,7 @@
         }
       ],
       "judgedByHand": "judged by hand: the viewer's turn does not turn this control",
-      "seconds": 136
+      "seconds": 61
     }
   ]
 }

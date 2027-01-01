@@ -1,9 +1,8 @@
 {
-  "madeOn": "linux-pc: its verdicts count, its frame figures are that machine's",
   "set": "42113-1",
-  "commit": "99933c4ef",
-  "date": "2027-01-01T01:35:11.080Z",
-  "load": 1.8,
+  "commit": "71a6a5b65",
+  "date": "2027-01-01T16:34:17.441Z",
+  "load": 7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
   "mode": {
     "a": false,
@@ -14,61 +13,64 @@
   },
   "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "parts": 1628,
-  "seconds": 42,
+  "seconds": 33,
   "functions": [
     {
       "function": 4,
       "does": "With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage.",
       "verdict": "shown",
       "fps": {
-        "median": 18,
-        "worst": 11,
-        "longestMs": 267,
-        "pressMs": 84,
-        "stallMs": 267,
+        "median": 42,
+        "worst": 34,
+        "longestMs": 117,
+        "pressMs": 53,
+        "stallMs": 117,
         "stallAt": 8,
-        "gaps200": 1,
-        "steps": 186,
-        "frames": 188,
-        "seconds": 10.6,
-        "calib": 2.69,
-        "load": 11.1,
-        "cores": 16,
-        "pages": 8,
-        "loaded": true,
+        "gaps200": 0,
+        "steps": 416,
+        "frames": 417,
+        "seconds": 10.3,
+        "calib": 1.05,
+        "load": 8.6,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
         "beside": {
-          "from": "2027-01-01T01:35:41.911Z",
-          "to": "2027-01-01T01:35:52.560Z",
+          "from": "2027-01-01T16:34:39.639Z",
+          "to": "2027-01-01T16:34:50.027Z",
           "load": [
-            9.6,
-            11.1
+            8.5,
+            8.6
           ],
-          "jobs": [],
-          "othersSeconds": 113,
-          "othersCores": 10.6
+          "jobs": [
+            "sweep 42083-1",
+            "sweep 42069-1"
+          ],
+          "othersSeconds": 48.1,
+          "othersCores": 4.6
         }
       },
       "decidedBy": [
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.42 degrees, 0.66 predicted (rate 0.000995, turn 11.63)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.42 degrees, 0.66 predicted (rate 0.000995, turn 11.63)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.59)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.41 degrees, 0.66 predicted (rate 0.000995, turn 11.59)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p95 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p120 41677 turned 0.57 degrees, 0.66 predicted (rate 0.000995, turn 11.55)"
       ],
       "msOneCall": null,
-      "msPerStep": 27,
+      "msPerStep": 25,
       "time": {
-        "open": 10,
+        "open": 4,
         "collisions": 0,
-        "first": 2,
-        "reach": 1,
-        "A": 18,
-        "B": 11,
+        "first": 1,
+        "reach": 0,
+        "A": 16,
+        "B": 10,
         "back": 0
       },
       "stop": {
         "control": "p769 22169",
         "way": -1,
-        "went": 11.55,
+        "went": 11.549,
         "asked": 17.7,
         "by": [
           "79/99",
@@ -84,26 +86,26 @@
           "control": "p769 22169",
           "way": 1,
           "asked": 11.55,
-          "went": -11.626,
-          "ms": 9025,
+          "went": -11.586,
+          "ms": 8058,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p884 92696": [
-              3.55,
-              0.41
+              3.54,
+              0.4
             ],
             "p95 41677": [
               0,
-              0.42
+              0.41
             ],
             "p120 41677": [
               0,
-              0.42
+              0.41
             ],
             "p343 41677": [
               0,
-              1.49
+              1.48
             ]
           }
         },
@@ -111,8 +113,8 @@
           "control": "p769 22169",
           "way": -1,
           "asked": 17.7,
-          "went": 11.55,
-          "ms": 8962,
+          "went": 11.549,
+          "ms": 8361,
           "msOneCall": null,
           "stops": [
             "79/99",
@@ -145,38 +147,41 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 18,
-            "worst": 11,
-            "longestMs": 267,
-            "pressMs": 84,
-            "stallMs": 267,
+            "median": 42,
+            "worst": 34,
+            "longestMs": 117,
+            "pressMs": 53,
+            "stallMs": 117,
             "stallAt": 8,
-            "gaps200": 1,
-            "steps": 186,
-            "frames": 188,
-            "seconds": 10.6,
-            "calib": 2.69,
-            "load": 11.1,
-            "cores": 16,
-            "pages": 8,
-            "loaded": true,
+            "gaps200": 0,
+            "steps": 416,
+            "frames": 417,
+            "seconds": 10.3,
+            "calib": 1.05,
+            "load": 8.6,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
             "beside": {
-              "from": "2027-01-01T01:35:41.911Z",
-              "to": "2027-01-01T01:35:52.560Z",
+              "from": "2027-01-01T16:34:39.639Z",
+              "to": "2027-01-01T16:34:50.027Z",
               "load": [
-                9.6,
-                11.1
+                8.5,
+                8.6
               ],
-              "jobs": [],
-              "othersSeconds": 113,
-              "othersCores": 10.6
+              "jobs": [
+                "sweep 42083-1",
+                "sweep 42069-1"
+              ],
+              "othersSeconds": 48.1,
+              "othersCores": 4.6
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            858.322
+            874.258
           ],
           "moved": [
             "p884 92696",
@@ -184,20 +189,20 @@
           ],
           "went": {
             "p884 92696": [
-              4.56,
-              0.51
+              4.64,
+              0.52
             ],
             "p95 41677": [
               0,
-              0.71
+              0.74
             ],
             "p120 41677": [
               0,
-              0.71
+              0.74
             ],
             "p343 41677": [
               0,
-              2.18
+              2.24
             ]
           },
           "staysWent": {},
@@ -209,14 +214,14 @@
         {
           "control": "p769 22169",
           "judged": "stands",
-          "why": "stopped at -11.55 rad (79/99, 76/124); kinds electric-motor, function-selector, linear-actuator: landing gear, crank-and-link: landing gear"
+          "why": "stopped at -11.549 rad (79/99, 76/124); kinds electric-motor, function-selector, linear-actuator: landing gear, crank-and-link: landing gear"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 42
+      "seconds": 33
     }
   ]
 }
