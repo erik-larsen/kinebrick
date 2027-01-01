@@ -16,7 +16,7 @@ export function linksOf(mech: Mechanism, loop: number, starts: Matrix4[]): { bod
   let why = 'no wheel was found for it';
   if (wheels.length) {
     try {
-      return { body: wheels[0].mount, at: loopLinks(path.points, built, path.byHand && path.halfWidth !== undefined, path.middle), why: null };
+      return { body: wheels[0].mount, at: loopLinks(path, built), why: null };
     } catch (err) {
       why = (err as Error).message;
     }

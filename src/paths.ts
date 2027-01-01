@@ -6,7 +6,7 @@
 // where the path was at its start to where the path is that far on, turned with it.
 
 import { Matrix4, Vector2, Vector3 } from 'three';
-import { PathPoint } from './ldr.ts';
+import { PathPoint, type PlacedPath } from './ldr.ts';
 
 // One piece of the path: an arc round a circle, or a straight run.
 interface Piece {
@@ -139,16 +139,6 @@ export class LoopPath {
     return null;
   }
 
-  // As frameAt, but turned to lie along the line to (or, with `reach` below 0, from) the path's point `reach` LDU further on.
-  frameAlong(s: number, reach: number): Matrix4 {
-    const frame = this.frameAt(s);
-    if (!reach) return frame;
-    const at = new Vector3().setFromMatrixPosition(frame);
-    const x = new Vector3().setFromMatrixPosition(this.frameAt(s + reach)).sub(at).multiplyScalar(Math.sign(reach));
-    x.addScaledVector(this.axis, -x.dot(this.axis)).normalize();
-    return new Matrix4().makeBasis(x, new Vector3().crossVectors(this.axis, x), this.axis).setPosition(at);
-  }
-
   // How far along the path the point nearest `p` is (to within a quarter of an LDU).
   nearest(p: Vector3): number {
     let best = 0;
@@ -161,38 +151,59 @@ export class LoopPath {
   }
 }
 
-// A loop's links, and where each goes as the loop moves round: placeLinks(travel) gives each
-// link's placement (link -> model coordinates, as the model was loaded) once the loop has moved
-// `travel` LDU along its path.
+// A loop's links, and where each goes as the loop moves round: loopLinks(path, links)(travel) gives each link's placement
+// (link -> model coordinates, as the model was loaded) once the loop has moved `travel` LDU along its path.
 //
-// With `evenly` (a track placed link by link, see PlacedPath's byHand), the links are laid on the
-// path a share of its length apart, in their order round it from the first, each turned on the
-// path as it was where it was placed: a track placed by hand isn't quite on the path its circles
-// make once they are on their wheels, and each link kept where it was against the path would
-// open gaps as the links go round (the 9391 Crawler Crane's, nearly 8 LDU). `middle`: the point of
-// each link that is on the path, in the link's coordinates (see PlacedPath's middle).
-// The path leans with its circles: a track placed link by link need not lie in one plane (the 42055's belt goes 2 LDU
-// sideways over its 900, which put its circles 1.3 out of the plane of the axis that fits its links, and it had no path).
-// A link is hinged to the next one, so it lies along the line from its own point on the path to the point one link further
-// on, or back, as its part is made: it tilts as it goes round a bend. Turned on the path at its own point only, each
-// would keep the tilt it was built with: the 42055's crawlers ran with the links of a bend askew on the straight, up to 29
-// degrees, and with flat ones round the bend, their joints up to 18.5 LDU open (found 31 December 2026).
-// Throws where the circles make no path (see loop-links.ts).
-export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): (travel: number) => Matrix4[] {
-  const path = new LoopPath(points, true);
-  const along = links.map((m) => path.nearest(middle.clone().applyMatrix4(m)));
-  const reach = linkReach(path, along, links);
-  const lies = (s: number) => path.frameAlong(s, reach);
-  if (evenly) {
-    const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);
-    const turned = links.map((m, i) => lies(along[i]).invert().multiply(m).setPosition(0, 0, 0).multiply(new Matrix4().makeTranslation(-middle.x, -middle.y, -middle.z)));
-    const start = along[order[0]];
-    order.forEach((i, k) => (along[i] = start + (k * path.length) / links.length));
-    return (travel) => turned.map((rel, i) => lies(along[i] + travel).multiply(rel));
-  }
-  // Each link relative to the path where it starts.
-  const relative = links.map((m, i) => lies(along[i]).invert().multiply(m));
-  return (travel) => relative.map((rel, i) => lies(along[i] + travel).multiply(rel));
+// Each link moves on to where the file has the next one. The links as built need not be on the path that the circles make: a
+// chain sags or bulges between its wheels (the 8838's by 9 LDU, the 8259's tracks by 12), a track placed link by link is only
+// roughly on its wheels, and one that doesn't quite close has a seam. All that belongs to the place, not to the link that is
+// there now. Kept with the links, a bulge would go round with them and open their joints on the bends (the 8838's by 10 LDU).
+//
+// And a link is hinged to the next one, so it lies along the line from its own point to the point one link further on, or
+// back, as its part is made, and tilts as it goes round a bend. With the tilt it was built with, the 42055's crawlers ran
+// with links askew on the straight, up to 29 degrees, their joints up to 18.5 LDU open (found 31 December 2026).
+//
+// A chain that doesn't close up (see PlacedPath's ends) goes by its travel alone: its gap moves with what closes it.
+// The path leans with its circles: a loop need not lie in one plane (the 42055's belt goes 2 LDU sideways over its 900, the
+// 42107's chain 4 over its 200, and neither had a path). Throws where the circles make no path (see loop-links.ts).
+export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, links: Matrix4[]): (travel: number) => Matrix4[] {
+  const line = new LoopPath(path.points, true);
+  const n = links.length;
+  const points = links.map((m) => (path.middle ?? new Vector3()).clone().applyMatrix4(m));
+  const along = points.map((p) => line.nearest(p));
+  // The links in their order round the loop: how far along the path each is, and how far off it, in the path's coordinates there.
+  const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);
+  const at = order.map((i) => along[i]);
+  const off = order.map((i) => points[i].clone().applyMatrix4(line.frameAt(along[i]).invert()));
+  const next = (k: number) => (k + 1 < n ? at[k + 1] : at[0] + line.length);
+  const wrap = (x: number, round: number) => ((x % round) + round) % round;
+  // The line that the links were built on, `s` LDU along the path.
+  const pointAt = (s: number) => {
+    const from = at[0] + wrap(s - at[0], line.length);
+    let k = n - 1;
+    while (k > 0 && at[k] > from) k--;
+    const share = next(k) > at[k] ? (from - at[k]) / (next(k) - at[k]) : 0;
+    return off[k].clone().lerp(off[(k + 1) % n], share).applyMatrix4(line.frameAt(s));
+  };
+  // A link's own point there, turned along the line to (`reach` below 0: from) the point `reach` LDU further on; 0: along the path.
+  const lies = (s: number, reach: number): Matrix4 => {
+    const frame = line.frameAt(s);
+    const here = pointAt(s);
+    if (!reach) return frame.setPosition(here);
+    const axis = new Vector3().setFromMatrixColumn(frame, 2);
+    const x = pointAt(s + reach).sub(here).multiplyScalar(Math.sign(reach));
+    x.addScaledVector(axis, -x.dot(axis)).normalize();
+    return new Matrix4().makeBasis(x, new Vector3().crossVectors(axis, x), axis).setPosition(here);
+  };
+  const reach = linkReach(line.length, at, links, (i, r) => lies(along[i], r));
+  const relative = links.map((m, i) => lies(along[i], reach).invert().multiply(m));
+  const rank = links.map((_, i) => order.indexOf(i));
+  // Where the place number `u` is, between the links' places as built where it is no whole number.
+  const placeOf = (u: number) => {
+    const k = Math.min(n - 1, Math.floor(wrap(u, n)));
+    return at[k] + (next(k) - at[k]) * (wrap(u, n) - k);
+  };
+  return (travel) => relative.map((rel, i) => lies(path.ends ? along[i] + travel : placeOf(rank[i] + (travel * n) / line.length), reach).multiply(rel));
 }
 
 // How much more alike the links must lie along the line to a neighbour than along the path itself to be laid by it: all are
@@ -201,15 +212,15 @@ const MORE_ALIKE = 1e-4;
 
 // How far along the path from a link's own point its other hinge is: one link on (+), one back (-), or 0 where it lies along
 // the path itself (a rubber tread's segment, held at its middle). Told by the links as built, for any part: whichever way
-// they lie most alike against. 1 for links that all lie the same, less the more they differ.
-function linkReach(path: LoopPath, along: number[], links: Matrix4[]): number {
-  const sorted = [...along].sort((a, b) => a - b);
-  const gaps = sorted.map((s, k) => (k ? s - sorted[k - 1] : s + path.length - sorted[sorted.length - 1])).filter((gap) => gap > 1).sort((a, b) => a - b);
+// they lie most alike against. 1 for links that all lie the same, less the more they differ. `at`: how far along each link is,
+// in order; `lies`: how link i would lie with such a reach.
+function linkReach(length: number, at: number[], links: Matrix4[], lies: (i: number, reach: number) => Matrix4): number {
+  const gaps = at.map((s, k) => (k ? s - at[k - 1] : s + length - at[at.length - 1])).filter((gap) => gap > 1).sort((a, b) => a - b);
   const pitch = gaps[gaps.length >> 1] ?? 0;
-  if (!pitch || pitch > path.length / 4) return 0;
+  if (!pitch || pitch > length / 4) return 0;
   const alike = (reach: number) => {
     const sum = new Array<number>(16).fill(0);
-    links.forEach((m, i) => path.frameAlong(along[i], reach).setPosition(0, 0, 0).invert().multiply(m).elements.forEach((x, k) => (sum[k] += x)));
+    links.forEach((m, i) => lies(i, reach).invert().multiply(m).elements.forEach((x, k) => (sum[k] += x)));
     return Math.hypot(...[0, 1, 2, 4, 5, 6, 8, 9, 10].map((k) => sum[k])) / (Math.sqrt(3) * links.length);
   };
   const [on, back] = [alike(pitch), alike(-pitch)];

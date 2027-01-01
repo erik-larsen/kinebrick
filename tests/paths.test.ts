@@ -3,7 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { parseLdr, parseModel } from '../src/ldr.ts';
+import { linkKind, parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
 import { linksOf } from '../src/loop-links.ts';
@@ -158,7 +158,7 @@ describe('paths', () => {
 
   it('moves its links along it, each keeping its place on the path', () => {
     const parts = parseLdr(MPD);
-    const place = loopLinks(parts[0].path!.points, parts.map((p) => p.matrix));
+    const place = loopLinks(parts[0].path!, parts.map((p) => p.matrix));
     const at = (s: number) => place(s).map((m) => new Vector3().setFromMatrixPosition(m));
     // Half way round, the two links have swapped places.
     const half = at(2 * Math.PI * 10 + 100);
@@ -166,29 +166,33 @@ describe('paths', () => {
     expect(half[1].distanceTo(new Vector3(20, -50, 50))).toBeLessThan(1e-6);
   });
 
-  // The belt that carries the 42055's coal to its turntable: 66 links placed one by one, 2 LDU further out at one end than
-  // at the other.
+  // A chain's or track's links, in its own submodel.
   const BELT = 'omr/42055-1 Bucket Wheel Excavator.mpd';
-  const trackOf42055 = (n: number) => {
-    const text = readFileSync(BELT, 'utf-8').replace(/\r/g, '');
-    const from = text.indexOf(`0 FILE 42055 - technicChainTread38Closed-${n}.ldr\n`);
-    return parseLdr(text.slice(from, text.indexOf('\n0 FILE ', from) + 1 || undefined)).filter((p) => p.path);
+  const linksIn = (file: string, submodel: string) => {
+    const text = readFileSync(file, 'utf-8').replace(/\r/g, '');
+    return parseLdr(text.slice(text.indexOf(`0 FILE ${submodel}\n`))).filter((p) => p.path);
   };
 
-  // Its crawler's links have 6.3 LDU between one's pin and the next one's hole at one joint as built, the other belt's 0.8.
-  it.skipIf(!existsSync(BELT)).each([
-    [1, 44, 8],
-    [2, 50, 2.5],
-    [3, 66, 4],
-  ])("the links of the 42055's track %i stay hinged to each other as it runs", (n, links, open) => {
-    const parts = trackOf42055(n);
+  // `open`: how wide (LDU) a joint may come open, where the widest as built is: 6.3 and 0.8 in the 42055's first two tracks, each
+  // with a seam; 0.4 in the 42107's chain, which leans; and 0.1 in the 8838's, which sags, and the 8259's tracks, which bulge.
+  it.skipIf(!existsSync('omr')).each([
+    [BELT, '42055 - technicChainTread38Closed-1.ldr', 44, 7.3],
+    [BELT, '42055 - technicChainTread38Closed-2.ldr', 50, 1.8],
+    [BELT, '42055 - technicChainTread38Closed-3.ldr', 66, 1.8],
+    ['omr/42107-1 Ducati Panigale V4 R.mpd', '42107 - technicChainClosed-1.ldr', 35, 1.4],
+    ['omr/8838-1 Shock Cycle.mpd', '8838 - technicChainClosed-3.ldr', 30, 1.1],
+    ['omr/8259-1 Mini Bulldozer.mpd', '8259 - technicChainTread17Closed-1.ldr', 26, 1.1],
+  ])('the links stay hinged to each other as they run: %s, %s', (file, submodel, links, open) => {
+    const parts = linksIn(file, submodel);
     expect(parts).toHaveLength(links);
     const built = parts.map((p) => p.matrix);
-    const place = loopLinks(parts[0].path!.points, built, !!parts[0].path!.byHand);
+    const place = loopLinks(parts[0].path!, built);
+    const reach = linkKind(parts[0].name)!.pin.z;
     const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
-    // By each link's direction alone: the file draws the crawler's links a fifth longer than they are.
-    const pins = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m).addScaledVector(new Vector3().setFromMatrixColumn(m, 2).normalize(), -30));
-    // Which link takes each one's pin: the nearest as built.
+    // By each link's direction alone: the file draws the 42055's crawler's links a fifth longer than they are.
+    const pins = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m).addScaledVector(new Vector3().setFromMatrixColumn(m, 2).normalize(), reach));
+    // Standing, each is where the file has it; and which takes each one's pin is the nearest there.
+    place(0).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
     const next = pins(built).map((p) => holes(built).reduce((best, h, i, all) => (h.distanceTo(p) < all[best].distanceTo(p) ? i : best), 0));
     for (let travel = -660; travel <= 660; travel += 11) {
       const now = place(travel);
@@ -197,23 +201,8 @@ describe('paths', () => {
     }
   });
 
-  it.skipIf(!existsSync(BELT))("the 42055's belt, which leans, runs round whole", () => {
-    const parts = trackOf42055(3);
-    expect(parts).toHaveLength(66);
-    const { points } = parts[0].path!;
-    expect(() => new LoopPath(points)).toThrow('not in one plane');
-    const place = loopLinks(points, parts.map((p) => p.matrix), true);
-    const at = (travel: number) => place(travel).map((m) => new Vector3().setFromMatrixPosition(m));
-    const built = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
-    // As built, each is where the file has it, within a few LDU, and no more than half one sideways.
-    at(0).forEach((p, i) => {
-      expect(p.distanceTo(built[i])).toBeLessThan(4);
-      expect(Math.abs(p.z - built[i].z)).toBeLessThan(0.5);
-    });
-    for (let travel = -200; travel <= 200; travel += 7) {
-      const now = at(travel);
-      now.forEach((p, i) => expect(p.distanceTo(now[(i + 1) % now.length])).toBeLessThan(31));
-    }
+  it.skipIf(!existsSync(BELT))("only a loop's links may lie out of one plane: a band round the circles of the 42055's belt has no path", () => {
+    expect(() => new LoopPath(linksIn(BELT, '42055 - technicChainTread38Closed-3.ldr')[0].path!.points)).toThrow('not in one plane');
   });
 
   it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {
