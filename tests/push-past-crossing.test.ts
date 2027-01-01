@@ -104,4 +104,26 @@ describe('a push goes on wherever its steps end', () => {
       expect(angle()).toBeGreaterThan(end);
     }
   }, 120_000);
+
+  // The way asked for at a step's end is the next step's, and is not asked for again.
+  it.skipIf(!existsSync(CYCLE))('and asks its way once a step, but afresh where the model was moved between (the 8838)', async () => {
+    const { kin, going, push } = await pushed(CYCLE, 167);
+    going.dir.negate(); // away from its near end
+    let asked = 0;
+    const ask = kin.jointMotionForAim.bind(kin);
+    kin.jointMotionForAim = (...of: Parameters<typeof ask>) => (asked++, ask(...of));
+    const asks = () => [asked, (asked = 0)][0];
+    expect(push(0.25).how).toBe('moved');
+    asks();
+    for (let i = 0; i < 6; i++) {
+      expect(push(0.25).how).toBe('moved');
+      expect(asks()).toBe(1);
+    }
+    const there = kin.snapshot();
+    push(0.25);
+    asks();
+    kin.restore(there);
+    expect(push(0.25).how).toBe('moved');
+    expect(asks()).toBe(2);
+  }, 60_000);
 });
