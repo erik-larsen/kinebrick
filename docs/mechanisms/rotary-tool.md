@@ -4,7 +4,7 @@ The drive spins a working tool: a bucket wheel, drill, saw, auger, brush or mixe
 
 First appears in 2016, in [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator): The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back.
 
-Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 3 works.
+Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 2 works, 1 partly.
 
 ## By decade
 
@@ -26,7 +26,7 @@ Each detail by the set it first appears in.
 
 **2016, [42055 Bucket Wheel Excavator](https://erik-larsen.github.io/kinebrick/?model=42055-1%20Bucket%20Wheel%20Excavator)**
 
-- *bucket wheel:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (works)
+- *bucket wheel:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (partly)
 
 **2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck)**
 

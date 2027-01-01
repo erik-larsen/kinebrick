@@ -36,8 +36,10 @@
 //
 // The frame measure (the orchestrator's ruling of 2026-12-10, Erik's bar of 10 frames a second): each
 // run's frames from the Play click to the end of its PLAY_S seconds, the click's own freeze as pressMs
-// (see FrameFigures in drag.ts), kept in the run; the row's `fps` is the better of its two runs' (load
-// only slows a frame). A row not done in ROW_LIMIT_S (both runs, and the run after a stage 2 row) does
+// (see FrameFigures in drag.ts), kept in the run. The first run's are kept apart, as `firstPlay`, and the row's `fps`
+// comes from the plays after it: from the second run alone, or where that is not enough from three or nine (see
+// row-figure.ts). Such further plays are for the frames only: they are kept in `further`, and one that would fail
+// changes no verdict, and is printed in a list at the end. A row not done in ROW_LIMIT_S (both runs, and the run after a stage 2 row) does
 // not play, "too slow", with its time, and the test goes on in the model opened afresh: the 8110's
 // rows held a run for 48 minutes.
 //
@@ -64,6 +66,10 @@
 // --site: the models packed for the site (models/); --all: every model with a panel. The record of a
 // set is written once all its models are done, to KB_PANEL_OUT (a folder) or data/panel. Prints a
 // line for each run and a table at the end.
+// KB_PANEL_OPENED=1: another run, for the first play alone (decision 788: it counts against the bar). Each row that plays
+// by its record is played once, as a visitor meets it: in the model opened afresh, right after that is ready, with no Reset
+// before; and where that is slow, twice more so (see openedPlays in row-figure.ts). Only its `firstPlay` goes into its record, marked `opened` with the commit and the time, and the rest stays as
+// it is. A row that this commit has measured so already is left out, so that a run cut short goes on where it was.
 // KB_PANEL_ONLY=<file.json>: only these rows, a list of "<set> <function>" as the sweep's KB_SWEEP_ONLY;
 // a set's record is then not whole, so it needs KB_PANEL_OUT.
 import { execSync } from 'node:child_process';
@@ -71,9 +77,11 @@ import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
-import { betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, type FrameFigures, type Stall, type Viewer } from './drag.ts';
+import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
+import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
+import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
@@ -99,11 +107,14 @@ const SAMPLE_GAPS = [0, -80, 80, -40, 40]; // ms, added in turn
 const RPM = 60;
 const ANSWER_MS = 120_000;
 const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240); // and ROUNDS_MS more for each run of ROUNDS rounds
+// The most one further play for the frames takes (see row-figure.ts): an air row's own limit, and its first steps.
+const FURTHER_LIMIT_S = 150;
 const MODE = `rpm=${RPM} or the row's own where that is more, option=paneltest, sampled every ${SAMPLE_MS + Math.min(...SAMPLE_GAPS)} to ${SAMPLE_MS + Math.max(...SAMPLE_GAPS)} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; a pushed row with ends on till ${ROUNDS} rounds, at most ${ROUNDS_MS / 1000} s; ${ANSWER_MS / 1000} s for the page to answer a click`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const only: Set<string> | null = process.env.KB_PANEL_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_PANEL_ONLY, 'utf8'))) : null;
-if (only && !process.env.KB_PANEL_OUT) {
+const opened = process.env.KB_PANEL_OPENED === '1';
+if (only && !process.env.KB_PANEL_OUT && !opened) {
   console.error('KB_PANEL_ONLY plays some rows of a set only: give KB_PANEL_OUT=<dir>, so that no record in data/panel is written over');
   process.exit(1);
 }
@@ -182,8 +193,9 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `rounds`: a pushed row's rounds (see push-rounds.ts): where each control turned back, in radians, against how far
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
-type RunResult = { rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
-type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
+// `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
+type RunResult = { waits?: number[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 
 // Why a run fails, the first that holds, or null where it passes.
@@ -201,6 +213,9 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : r.paused >= MOVED ? 'it moved while paused'
   : !r.alone ? 'another row went on playing'
   : null;
+
+// The set's record as it is stored, whatever folder this run writes to.
+const stored = (set: string) => (existsSync(`data/panel/${set}.json`) ? read(`data/panel/${set}.json`) : null) as { functions: { function: number; fps?: Partial<RowFigure> & { worst: number }; firstPlay?: FirstPlay }[] } | null;
 
 // How far the check turned each control of a function, from the set's record.
 const turnedByCheck = (set: string, n: number) => read(`data/sets/${set}.json`).generated?.functions?.[n - 1]?.turned as [number, number][] | undefined;
@@ -229,15 +244,31 @@ async function playRounds(v: Viewer, i: number, first: number, pushed: PushedCon
   };
 }
 
+// How long the row last played has waited each time for a reading (see shiftReads in main.ts), in seconds: a page that
+// waits stays live, so its frames do not show it.
+const waitsOf = async (v: Viewer): Promise<number[]> => {
+  const { waited, waiting } = (await timed(v.page.evaluate('window.kinebrick.shiftWaits()'))) as { waited: number[]; waiting: number };
+  return [...waited, ...(waiting ? [waiting] : [])].map((ms) => Math.round(ms / 100) / 10);
+};
+// The plays of a row that waited so, for its record: which play, and each wait.
+const waitsIn = ({ runs, further }: RowResult): Waited[] => [
+  ...runs.map((r, k) => ({ play: r.after !== undefined ? `after fn ${r.after}` : k === 0 ? 'first' : 'second', s: r.waits ?? [] })),
+  ...further.map((r, k) => ({ play: `further ${k + 1}`, s: r.waits ?? [] })),
+].filter(({ s }) => s.length);
+
 // `before`: a row played first for a moment, with no Reset between (decision 716: Play on another
 // row puts back what a stage 2 row set, and only that; the row is then measured from where the
 // earlier row left the model, see below).
-async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise<RunResult> {
+// `framesOnly`: a further play, for its frames (see row-figure.ts), which a pushed row's rounds come after.
+// `afresh`: the model was opened for this play, so nothing is to be put back.
+async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOnly = false, afresh = false): Promise<RunResult> {
   const row = panel.rows[i];
-  const pushed = before === undefined ? pushedControls(row, turnedByCheck(panel.set, row.n)) : [];
+  const pushed = before === undefined && !framesOnly ? pushedControls(row, turnedByCheck(panel.set, row.n)) : [];
   freeze = 0;
-  await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
-  await wait(v, 300);
+  if (!afresh) {
+    await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
+    await wait(v, 300);
+  }
   // A control that is a part of the frame cannot move against the frame (the 8851's cab, which a
   // hand slews on the undercarriage, 15 December 2026), so where the row lists its control as a
   // part that moves against another, the control is measured against that part.
@@ -334,7 +365,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
       if (more && Date.now() - started < TURNS_MS) continue;
     }
     if (!row.air) {
-      if (t + 1 >= (PLAY_S * 1000) / SAMPLE_MS) break;
+      // While it waits for a reading nothing of it moves: that time is played on top.
+      if (t + 1 >= (PLAY_S * 1000) / SAMPLE_MS && (t + 1) * SAMPLE_MS >= PLAY_S * 1000 + (await waitsOf(v)).reduce((sum, w) => sum + w * 1000, 0)) break;
       continue;
     }
     // An air row: till both its waits for the air are done, it stops, or AIR_PLAY_MS.
@@ -354,7 +386,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     for (const [k, most] of shown.entries()) c.showed[k] = Math.max(c.showed[k], most);
     c.moved = Math.max(c.moved, c.own ? own : Math.max(...c.showed));
   }
-  const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
+  const fps = frameFigures((await v.takeFrames()).map(withoutWaits), v.calibMs, 1);
+  const waits = await waitsOf(v);
   const rounds = pushed.length ? await playRounds(v, i, row.control, pushed, started) : null;
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -395,6 +428,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
     ...(rounds ? { rounds } : {}),
+    ...(waits.length ? { waits } : {}),
     ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
@@ -408,17 +442,70 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
 const writeRecord = (set: string) => {
   const rows = results.filter((r) => r.set === set);
   if (!rows.length) return;
+  // A first play measured in the model opened afresh (KB_PANEL_OPENED) is the one that counts, and stays till it is measured
+  // so again: this run's own first play came after other rows.
+  const before = stored(set)?.functions ?? [];
+  const openedBefore = (r: RowResult) => { const was = before.find((f) => f.function === r.n)?.firstPlay; return was?.opened ? { firstPlay: was } : null; };
   const record: PanelRecord & { stalls: string } = {
     set,
     commit,
     date: new Date().toISOString(),
     mode: MODE,
     stalls: STALLS_NOT_JUDGED,
-    functions: rows.map((r) => ({ function: r.n, model: r.model, verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs })),
+    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r).length ? { waits: waitsIn(r) } : {}), verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(openedBefore(r) ?? (r.firstPlay ? { firstPlay: r.firstPlay } : {})), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs, ...(r.further.length ? { further: r.further } : {}) })),
   };
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
 };
+
+// A row's first play in the model opened for it, put into its stored record (see KB_PANEL_OPENED above): of one play, or the
+// middle one of three where it is slow (see openedPlays in row-figure.ts), whose figures all stay in the record.
+const firstPlays: { row: string; worst: number | null }[] = [];
+async function playOpened(set: string, model: string, panel: Panel, i: number, ready: () => Promise<Viewer>) {
+  const row = panel.rows[i];
+  const file = `${outDir}/${set}.json`;
+  const from = existsSync(file) ? file : `data/panel/${set}.json`;
+  const record = existsSync(from) ? read(from) : null;
+  const f = record?.functions.find((x: any) => x.function === row.n && x.model === model);
+  if (!f?.verdict.startsWith('plays') || f.firstPlay?.opened?.commit === commit) return;
+  const name = `${set} fn${row.n} ${row.name}`;
+  const once = async () => {
+    const began = Date.now();
+    let v: Viewer | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      v = await ready();
+      const [viewer, took] = [v, Math.round((Date.now() - began) / 1000)];
+      const r = await Promise.race([run(viewer, panel, i, undefined, true, true), new Promise<null>((done) => { timer = setTimeout(() => done(null), ROW_LIMIT_S * 1000); })]);
+      if (!r?.fps || r.reason) throw new Error(r ? (r.reason ?? 'no frames') : `not done in ${ROW_LIMIT_S} s`);
+      console.log(`${name}: first play ${r.fps.worst} in its worst second, middle ${r.fps.median}, longest frame ${r.fps.longestMs} ms, press ${r.fps.pressMs} ms, load ${r.fps.load}${r.waits ? `, waited ${r.waits.join(' and ')} s` : ''}; open in ${took} s, done in ${Math.round((Date.now() - began) / 1000)} s`);
+      return { ...r.fps, ...(r.waits ? { waited: r.waits } : {}) };
+    } finally {
+      clearTimeout(timer);
+      await v?.close().catch(() => {});
+    }
+  };
+  try {
+    const plays: Awaited<ReturnType<typeof once>>[] = [];
+    let counted: typeof plays | null = null;
+    while (!counted) {
+      if (plays.length === OPENED_MOST) throw new Error(`the machine was too busy in ${plays.filter((x) => x.load > MOST_LOAD).length} of ${plays.length} plays`);
+      progress(`${set} fn${row.n} ${row.name}, opened for its first play, ${plays.length + 1}`);
+      plays.push(await once());
+      counted = openedPlays(plays);
+    }
+    const figure = rowFigure(counted)!;
+    const each = counted.map(({ worst, median, longestMs, pressMs, load, waited }) => ({ worst, median, longestMs, pressMs, load, ...(waited ? { waited } : {}) }));
+    f.firstPlay = { ...figure, opened: { commit, date: new Date().toISOString(), each } };
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
+    firstPlays.push({ row: name, worst: figure.worst });
+    if (counted.length > 1) console.log(`${name}: the middle one of ${counted.length} counts: ${figure.worst}`);
+  } catch (e) {
+    firstPlays.push({ row: name, worst: null });
+    console.log(`${name}: no first play kept: ${(e as Error).message.split('\n')[0]}`);
+  }
+}
 
 let lastSet: string | null = null;
 for (const [set, model, panel] of models) {
@@ -434,6 +521,10 @@ for (const [set, model, panel] of models) {
     return v;
   };
   let v: Viewer | null = null;
+  if (opened) {
+    for (const [i, row] of panel.rows.entries()) if (!only || only.has(`${set} ${row.n}`)) await playOpened(set, model, panel, i, ready);
+    continue;
+  }
   try {
     for (const [i, row] of panel.rows.entries()) {
       if (only && !only.has(`${set} ${row.n}`)) continue;
@@ -490,15 +581,34 @@ for (const [set, model, panel] of models) {
       // The runs after a stage 2 row, if any, must pass too.
       const reason = twice ?? runs.slice(2).find((r) => r.reason)?.reason ?? null;
       const slowest = runs.reduce((a, b) => ((b.freezeMs ?? 0) > (a.freezeMs ?? 0) ? b : a));
-      // The row's frames: the better of its two runs' (load only slows a frame).
-      const fps = betterFigures(runs[0]?.fps ?? null, runs[1]?.fps ?? null);
+      // The row's frames (see row-figure.ts), with further plays where its second run is not enough.
+      const firstPlay = runs[0]?.fps ?? null;
+      const later = runs[1]?.fps ? [runs[1].fps] : [];
+      const further: RunResult[] = [];
+      const known = wasMixed(stored(set)?.functions.find((f) => f.function === row.n)?.fps);
+      while (v && !reason && firstPlay && later.length && later.length < playsNeeded(firstPlay, later, known)) {
+        progress(`${set} fn${row.n} ${row.name}, play ${later.length + 2} for its frames`);
+        const [open, budget] = [v, FURTHER_LIMIT_S * 1000];
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const got = await Promise.race([run(open, panel, i, undefined, true).catch(() => null), new Promise<null>((done) => { timer = setTimeout(() => done(null), budget); })]);
+        clearTimeout(timer);
+        if (got) further.push(got);
+        if (got?.fps) later.push(got.fps);
+        else {
+          // Too slow, or the viewer stopped answering: the row keeps the plays it has, and the next opens the model afresh.
+          console.log(`${set} fn${row.n}: a further play for its frames gave none; its figure is from ${later.length}`);
+          await v.close().catch(() => {});
+          v = null;
+        }
+      }
+      const fps = rowFigure(later);
       const third = betterFigures(runs[2]?.fps ?? null, runs[3]?.fps ?? null);
       const afterAnother = third && runs[2].after !== undefined ? { after: runs[2].after, ...(runs[2].fps && runs[3]?.fps ? { twice: true as const } : {}), ...third } : null;
-      const stall = longestStall(runs.map((x) => x.fps));
-      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, afterAnother, stall, seconds: Math.round((Date.now() - rowStarted) / 1000) };
+      const stall = longestStall([...runs, ...further].map((x) => x.fps));
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, firstPlay, further, afterAnother, stall, seconds: Math.round((Date.now() - rowStarted) / 1000) };
       results.push(r);
       const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}${x.putBack ? `, put back before ${JSON.stringify(x.putBack)}` : ''}${x.eachFrame ? `, stays frame by frame ${JSON.stringify(x.eachFrame)}` : ''}${x.controls ? `, controls ${JSON.stringify(x.controls.played.map((c) => [c.part, c.moved, c.shows]))}${x.controls.all ? '' : ' (not all)'}` : ''}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
-      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms; ` : ''}${r.stall ? `longest stall ${r.stall.stallMs} ms, ${r.stall.stallAt} ms from the click; ` : ''}${r.afterAnother ? `after row ${r.afterAnother.after} worst second ${r.afterAnother.worst}; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
+      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms${r.fps.plays.of > 1 ? ` (${r.fps.plays.under} of ${r.fps.plays.of} plays under ${BAR_FPS})` : ''}; ` : ''}${r.firstPlay ? `first play ${r.firstPlay.worst}; ` : ''}${r.stall ? `longest stall ${r.stall.stallMs} ms, ${r.stall.stallAt} ms from the click; ` : ''}${r.afterAnother ? `after row ${r.afterAnother.after} worst second ${r.afterAnother.worst}; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
       if (out) appendFileSync(out, JSON.stringify(r) + '\n');
     }
   } catch (e) {
@@ -506,6 +616,13 @@ for (const [set, model, panel] of models) {
   } finally {
     await v?.close();
   }
+}
+if (opened) {
+  const under = firstPlays.filter((x) => x.worst !== null && x.worst < BAR_FPS);
+  const none = firstPlays.filter((x) => x.worst === null);
+  console.log(`\nfirst plays ${firstPlays.length}; under ${BAR_FPS}: ${under.length}; none kept: ${none.length}`);
+  for (const x of [...under, ...none]) console.log(`  ${x.row}: ${x.worst ?? 'none kept'}`);
+  process.exit(0);
 }
 if (lastSet !== null) writeRecord(lastSet);
 
@@ -530,5 +647,13 @@ const swung = results.flatMap((r) => {
   const parts = r.runs.flatMap((x) => (x.eachFrame ?? []).filter(([, most]) => most >= MOVED).map(([p, most, frames]) => `p${p} by ${most} in ${frames} frames`));
   return r.plays && parts.length ? [`  ${r.set} function ${r.n}: ${parts.join(', ')}`] : [];
 });
+// The rows that stood still for a while, their page live, as the mechanism was read afresh (see waitsOf).
+const waiting = results.flatMap((r) => waitsIn(r).map(({ play, s }) => `  ${r.set} function ${r.n}, ${play} play: ${s.join(', ')} s`));
+console.log(`plays that waited for a reading of the mechanism (a report only): ${waiting.length}`);
+for (const line of waiting) console.log(line);
 console.log(`rows that play, with a part listed to stay that went ${MOVED} or more in some frame (a report only): ${swung.length}`);
 for (const line of swung) console.log(line);
+// Further plays for the frames that would not have passed: the first runs' verdict stands.
+const further = results.flatMap((r) => r.further.flatMap((x, k) => (x.reason ? [`  ${r.set} function ${r.n}, further play ${k + 1} of ${r.further.length}: ${x.reason}`] : [])));
+console.log(`further plays for the frames: ${results.reduce((n, r) => n + r.further.length, 0)} in ${count((r) => r.further.length > 0)} rows; not passing, with the verdict left as it is (a report only): ${further.length}`);
+for (const line of further) console.log(line);

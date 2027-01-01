@@ -358,117 +358,236 @@
     {
       "function": 2,
       "model": "omr/42068-1 Airport Rescue Vehicle.mpd",
+      "waits": [
+        {
+          "play": "after fn 3",
+          "s": [
+            0.1
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 126,
-      "load": 9.1,
+      "freezeMs": 97,
+      "load": 1.9,
       "fps": {
         "median": 60,
         "worst": 56,
-        "longestMs": 67,
-        "pressMs": 34,
-        "stallMs": 67,
-        "stallAt": 10,
+        "longestMs": 83,
+        "pressMs": 36,
+        "stallMs": 83,
+        "stallAt": 7,
         "gaps200": 0,
-        "steps": 397,
-        "frames": 397,
-        "seconds": 6.7,
-        "calib": 0.99,
-        "load": 9.5,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T22:11:59.085Z",
-          "to": "2026-12-29T22:12:05.812Z",
+          "from": "2027-01-01T04:19:18.848Z",
+          "to": "2027-01-01T04:19:24.291Z",
           "load": [
-            9.1,
-            9.5
+            1.9,
+            1.9
           ],
-          "jobs": [
-            "42131-1 function 6",
-            "the 42099's wheel in random steps",
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 5, step part 0.25, cut-off 0.0003"
+          "jobs": [],
+          "othersSeconds": 2.9,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 53,
+        "longestMs": 133,
+        "pressMs": 66,
+        "stallMs": 133,
+        "stallAt": 15,
+        "gaps200": 0,
+        "steps": 317,
+        "frames": 318,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T04:19:11.372Z",
+          "to": "2027-01-01T04:19:16.807Z",
+          "load": [
+            2,
+            1.9
           ],
-          "othersSeconds": 47.3,
-          "othersCores": 7
+          "jobs": [],
+          "othersSeconds": 1.7,
+          "othersCores": 0.3
         }
       },
       "afterAnother": {
         "after": 3,
         "median": 60,
-        "worst": 52,
-        "longestMs": 117,
-        "pressMs": 6,
-        "stallMs": 117,
+        "worst": 50,
+        "longestMs": 83,
+        "pressMs": 7,
+        "stallMs": 83,
         "stallAt": 21,
         "gaps200": 0,
-        "steps": 409,
-        "frames": 395,
-        "seconds": 6.7,
-        "calib": 0.99,
-        "load": 9,
+        "steps": 349,
+        "frames": 370,
+        "seconds": 6.3,
+        "calib": 0.98,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T22:12:09.661Z",
-          "to": "2026-12-29T22:12:16.445Z",
+          "from": "2027-01-01T04:19:28.416Z",
+          "to": "2027-01-01T04:19:34.774Z",
           "load": [
-            9.2,
-            9
+            1.7,
+            1.7
           ],
-          "jobs": [
-            "42131-1 function 6",
-            "the 42099's wheel in random steps",
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 5, step part 0.25, cut-off 0.0003"
-          ],
-          "othersSeconds": 41.3,
-          "othersCores": 6.1
+          "jobs": [],
+          "othersSeconds": 2.7,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 117,
-        "stallAt": 21,
+        "stallMs": 133,
+        "stallAt": 15,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T22:12:09.661Z",
-          "to": "2026-12-29T22:12:16.445Z",
+          "from": "2027-01-01T04:19:11.372Z",
+          "to": "2027-01-01T04:19:16.807Z",
           "load": [
-            9.2,
-            9
+            2,
+            1.9
           ],
-          "jobs": [
-            "42131-1 function 6",
-            "the 42099's wheel in random steps",
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 5, step part 0.25, cut-off 0.0003"
-          ],
-          "othersSeconds": 41.3,
-          "othersCores": 6.1
+          "jobs": [],
+          "othersSeconds": 1.7,
+          "othersCores": 0.3
         }
       },
-      "seconds": 28,
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 173.3,
+          "controlMoved": 166.7,
           "moves": [
             [
               52,
-              173.3
+              166.7
             ],
             [
               4,
-              171.5
+              178.7
             ],
             [
               493,
-              171.5
+              178.7
             ],
             [
               496,
-              19.9
+              20
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 1067,
+                "moved": 179.3,
+                "shows": [
+                  [
+                    52,
+                    179.3
+                  ],
+                  [
+                    4,
+                    179.7
+                  ],
+                  [
+                    493,
+                    179.7
+                  ],
+                  [
+                    496,
+                    20
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              1067,
+              7.95
+            ],
+            [
+              1073,
+              7.95
+            ]
+          ],
+          "freezeMs": 97,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 53,
+            "longestMs": 133,
+            "pressMs": 66,
+            "stallMs": 133,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 317,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T04:19:11.372Z",
+              "to": "2027-01-01T04:19:16.807Z",
+              "load": [
+                2,
+                1.9
+              ],
+              "jobs": [],
+              "othersSeconds": 1.7,
+              "othersCores": 0.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.2,
+          "moves": [
+            [
+              52,
+              164.2
+            ],
+            [
+              4,
+              178.2
+            ],
+            [
+              493,
+              178.2
+            ],
+            [
+              496,
+              20
             ]
           ],
           "stays": [],
@@ -488,105 +607,6 @@
                   ],
                   [
                     4,
-                    179.9
-                  ],
-                  [
-                    493,
-                    179.9
-                  ],
-                  [
-                    496,
-                    20
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              1067,
-              9.67
-            ],
-            [
-              1073,
-              9.67
-            ]
-          ],
-          "freezeMs": 126,
-          "load": 9.1,
-          "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 83,
-            "pressMs": 33,
-            "stallMs": 83,
-            "stallAt": 11,
-            "gaps200": 0,
-            "steps": 384,
-            "frames": 385,
-            "seconds": 6.5,
-            "calib": 0.99,
-            "load": 9.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T22:11:50.516Z",
-              "to": "2026-12-29T22:11:57.065Z",
-              "load": [
-                8.8,
-                9.1
-              ],
-              "jobs": [
-                "42131-1 function 8",
-                "the 42099's wheel in random steps",
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 5, step part 0.25, cut-off 0.0003"
-              ],
-              "othersSeconds": 42.4,
-              "othersCores": 6.5
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 171.1,
-          "moves": [
-            [
-              52,
-              171.6
-            ],
-            [
-              4,
-              170.2
-            ],
-            [
-              493,
-              170.2
-            ],
-            [
-              496,
-              19.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 1067,
-                "moved": 179.8,
-                "shows": [
-                  [
-                    52,
-                    179.8
-                  ],
-                  [
-                    4,
                     179.7
                   ],
                   [
@@ -605,68 +625,63 @@
           "turned": [
             [
               1067,
-              9.97
+              8.05
             ],
             [
               1073,
-              9.97
+              8.05
             ]
           ],
-          "freezeMs": 72,
-          "load": 9.2,
+          "freezeMs": 65,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 56,
-            "longestMs": 67,
-            "pressMs": 34,
-            "stallMs": 67,
-            "stallAt": 10,
+            "longestMs": 83,
+            "pressMs": 36,
+            "stallMs": 83,
+            "stallAt": 7,
             "gaps200": 0,
-            "steps": 397,
-            "frames": 397,
-            "seconds": 6.7,
-            "calib": 0.99,
-            "load": 9.5,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.98,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:11:59.085Z",
-              "to": "2026-12-29T22:12:05.812Z",
+              "from": "2027-01-01T04:19:18.848Z",
+              "to": "2027-01-01T04:19:24.291Z",
               "load": [
-                9.1,
-                9.5
+                1.9,
+                1.9
               ],
-              "jobs": [
-                "42131-1 function 6",
-                "the 42099's wheel in random steps",
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 5, step part 0.25, cut-off 0.0003"
-              ],
-              "othersSeconds": 47.3,
-              "othersCores": 7
+              "jobs": [],
+              "othersSeconds": 2.9,
+              "othersCores": 0.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 176,
+          "controlMoved": 166.3,
           "moves": [
             [
               52,
-              177.3
+              165.3
             ],
             [
               4,
-              175
+              179.6
             ],
             [
               493,
-              175
+              179.6
             ],
             [
               496,
-              19.8
+              20
             ]
           ],
           "stays": [],
@@ -678,19 +693,19 @@
             "played": [
               {
                 "part": 1067,
-                "moved": 180,
+                "moved": 179.7,
                 "shows": [
                   [
                     52,
-                    180
+                    179.7
                   ],
                   [
                     4,
-                    179.8
+                    180
                   ],
                   [
                     493,
-                    179.2
+                    180
                   ],
                   [
                     496,
@@ -701,49 +716,47 @@
             ],
             "all": true
           },
+          "waits": [
+            0.1
+          ],
           "turned": [
             [
               1067,
-              9.66
+              8.08
             ],
             [
               1073,
-              9.66
+              8.08
             ]
           ],
-          "freezeMs": 78,
-          "load": 8.7,
+          "freezeMs": 66,
+          "load": 1.7,
           "fps": {
             "median": 60,
-            "worst": 52,
-            "longestMs": 117,
-            "pressMs": 6,
-            "stallMs": 117,
+            "worst": 50,
+            "longestMs": 83,
+            "pressMs": 7,
+            "stallMs": 83,
             "stallAt": 21,
             "gaps200": 0,
-            "steps": 409,
-            "frames": 395,
-            "seconds": 6.7,
-            "calib": 0.99,
-            "load": 9,
+            "steps": 349,
+            "frames": 370,
+            "seconds": 6.3,
+            "calib": 0.98,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:12:09.661Z",
-              "to": "2026-12-29T22:12:16.445Z",
+              "from": "2027-01-01T04:19:28.416Z",
+              "to": "2027-01-01T04:19:34.774Z",
               "load": [
-                9.2,
-                9
+                1.7,
+                1.7
               ],
-              "jobs": [
-                "42131-1 function 6",
-                "the 42099's wheel in random steps",
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 5, step part 0.25, cut-off 0.0003"
-              ],
-              "othersSeconds": 41.3,
-              "othersCores": 6.1
+              "jobs": [],
+              "othersSeconds": 2.7,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -751,8 +764,8 @@
         }
       ],
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T22:14:12.885Z",
+        "commit": "31d1ccd31",
+        "date": "2027-01-01T04:19:36.425Z",
         "machine": "darwin arm64"
       }
     },

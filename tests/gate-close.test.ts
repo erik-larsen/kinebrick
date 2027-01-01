@@ -149,6 +149,35 @@ describe("the gate's report", () => {
     expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
   });
 
+  it('names the plays that stood still for a second or more, and holds them against no set', () => {
+    const r = records({
+      'sets/6-1.json': set('6-1', [works, works]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: fps(60), waits: [{ play: 'first', s: [1.4, 0.3, 1] }, { play: 'second', s: [0.9] }] }, { function: 2, verdict: 'plays', load: 3, fps: fps(60) }] },
+      'menu/6-1.json': menu('6-1'),
+    });
+    const lines = framesSection(r, then);
+    expect(under(lines, 'Plays that stood still for 1 s or more, their page live, while the mechanism was read afresh (held against no set)')).toEqual(['6-1 fn 1, first play: 1.4 and 1 s']);
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+  });
+
+  it('names the rows under the bar in their first play, and those with plays on both sides of it', () => {
+    const r = records({
+      'sets/6-1.json': set('6-1', [works, works]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: { ...fps(12), plays: { of: 3, under: 0 } }, firstPlay: { ...fps(0), longestMs: 1383, waited: [2.6, 2.1], plays: { of: 3, under: 2 }, opened: { commit: 'x', date: '2027-01-01', each: [{ worst: 0, load: 3 }, { worst: 11, load: 4 }, { worst: 0, load: 3 }] } }, waits: [{ play: 'first', s: [0.7] }, { play: 'second', s: [0.4] }] }, { function: 2, verdict: 'plays', load: 3, fps: { ...fps(26), plays: { of: 9, under: 1 } }, firstPlay: { ...fps(4), longestMs: 183 } }] },
+      'menu/6-1.json': menu('6-1'),
+    });
+    const lines = framesSection(r, then);
+    expect(under(lines, 'Rows under 10 in their first play, the model opened afresh for it (counted against their set, but where it is no proof)')).toEqual(['6-1 fn 1: 0, longest frame 1383 ms; waited 2.6 and 2.1 s; its figure 12']);
+    expect(under(lines, 'Rows with first plays on both sides of the bar, the model opened afresh for each')).toEqual(['6-1 fn 1: 0 at load 3, 11 at load 4, 0 at load 3; it counts as 0']);
+    // The other's came after other rows had played: shown apart, and not held against the set below.
+    expect(under(lines, "Rows under 10 in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)")).toEqual(['6-1 fn 2: 4, longest frame 183 ms; no wait; its figure 26']);
+    expect(lines).toContain('Rows whose first play is not yet measured (counted against no set): 1 of 2, in 1 sets.');
+    expect(under(lines, 'Rows with plays on both sides of the bar')).toEqual(['6-1 fn 2: 1 of 9 plays under 10; its figure 26']);
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], again: [] });
+  });
+
   it('has such a row played again only where it decides green', () => {
     const section = (second: object, more: Record<string, unknown>, first = fps(60)) => playSection(records({
       'sets/6-1.json': set('6-1', [works, second]),
@@ -272,5 +301,41 @@ describe('parts that turn along where the list has them stay', () => {
   });
   it('are not told of a row that does not work', () => {
     expect(lines(crank({ result: 'partly' }))).toEqual([]);
+  });
+});
+
+describe('what the sweep finds on the floor', () => {
+  const lifted = { 'sets/9-1.json': set('9-1', [works, works]), 'viewer/9-1.json': swept('9-1', [['shown', fps(60)], ['shown', fps(60)]]) };
+  const went = [0, 50, 0.9];
+  const stuck = [{ by: 'straight', home: 0.02 }];
+  const floor = { madeOn: 'linux-pc: its verdicts count', set: '9-1', commit: 'abc1234', functions: [
+    { function: 1, verdict: 'shown', B: [{ control: 'p177 59443', drags: [{ kind: 'round', amount: 1.5, home: { out: went, pulls: stuck, again: { out: went, pulls: stuck } } }] }] },
+    { function: 2, verdict: 'not shown', why: 'B: no listed part moved by hand' },
+  ] };
+  const [without, played] = [records(lifted), records({ ...lifted, 'viewer-floor/9-1.json': floor })];
+  it('is printed as a report, against what the sweep shows lifted', () => {
+    const lines = sweepSection(played, without).join('\n');
+    expect(lines).toContain('ON THE FLOOR (a report only): 2 functions that the sweep plays lifted, played at abc1234.');
+    expect(lines).toContain('9-1 fn 2: not shown: B: no listed part moved by hand (on linux-pc)');
+    expect(lines).toContain('9-1 function 1: p177 does not come back from 1 of 1 places, not pulled back before (on linux-pc)');
+    expect(sweepSection(without, without).join('\n')).toContain('ON THE FLOOR: not played.');
+  });
+  it('names the main machine where a record names none', () => {
+    const { madeOn, ...own } = floor;
+    expect(sweepSection(records({ ...lifted, 'viewer-floor/9-1.json': own }), without).join('\n')).toContain('9-1 fn 2: not shown: B: no listed part moved by hand (on the main machine)');
+  });
+  it('is not told again where the record is still the one of the gate before', () => {
+    const lines = sweepSection(played, played).join('\n');
+    expect(lines).toContain('ON THE FLOOR: not played.');
+    expect(lines).toContain('Not played on the floor again since the ref: 1 set.');
+    expect(lines).not.toContain('9-1 fn 2: not shown');
+  });
+  it('is read by no verdict: the other sections say the same with it as without it', () => {
+    for (const section of [checkSection, framesSection, locomotionSection, greenSection]) expect(section(played, without)).toEqual(section(without, without));
+    expect(playSection(played, without, [])).toEqual(playSection(without, without, []));
+    expect(menuSection(played, without, null, null)).toEqual(menuSection(without, without, null, null));
+    const ownLines = (lines: string[]) => lines.slice(0, lines.findIndex((l) => l.startsWith('ON THE FLOOR')));
+    expect(ownLines(sweepSection(played, without))).toEqual(ownLines(sweepSection(without, without)));
+    expect(ownLines(sweepSection(played, without)).length).toBeGreaterThan(2);
   });
 });

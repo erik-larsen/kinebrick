@@ -31,9 +31,9 @@ export const whole = (mech: Mechanism) => JSON.stringify(mech, (_, v) => (v inst
 // The helper's own code, its messages copied both ways as between a page and a worker.
 type Helper = { send: (message: unknown) => void; on: (message: any) => void };
 // `load`: loads that code afresh, as it keeps the model it was told of.
-type Load = () => Promise<unknown>;
-const loadAfresh: Load = () => import(`../src/pinWorker.ts?${Math.random()}`);
-async function startHelper(load: Load): Promise<Helper> {
+export type Load = () => Promise<unknown>;
+export const loadAfresh: Load = () => import(`../src/pinWorker.ts?${Math.random()}`);
+export async function startHelper(load: Load): Promise<Helper> {
   const helper: Helper = { send: () => {}, on: () => {} };
   const self: { onmessage?: (event: { data: unknown }) => void; postMessage: (message: unknown) => void } = { postMessage: (message) => helper.on(structuredClone(message)) };
   (globalThis as any).self = self;
@@ -44,7 +44,7 @@ async function startHelper(load: Load): Promise<Helper> {
 
 // Which files the model's text places are drawn shapes, and which parts are read as their pieces, as the page's
 // packer finds them (packModel in src/pack.ts) and as readParts reads them.
-function primitivesAndPieces(text: string, roles: Record<string, string>) {
+export function primitivesAndPieces(text: string, roles: Record<string, string>) {
   const [drawn, pieces]: [Set<string>, Record<string, string[]>] = [new Set(json('packed/primitives.json')), json('packed/pieces.json')];
   const embedded = embeddedParts(text);
   const library = (n: string) => ['ldraw/parts/', 'ldraw/p/'].map((dir) => dir + n).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf-8'))[0] ?? null;

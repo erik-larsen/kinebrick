@@ -139,6 +139,12 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     item.onpointerenter = (e) => e.pointerType !== 'touch' && hooks.hover(row);
     item.onpointerleave = () => hooks.hover(null);
     item.append(button, name, note);
+    if (row.byPlay) {
+      const aside = document.createElement('div');
+      aside.className = 'aside';
+      aside.textContent = 'Goes by Play; not by hand yet';
+      item.append(aside);
+    }
     list.append(item);
     buttons.set(row, button);
     notes.set(row, note);
