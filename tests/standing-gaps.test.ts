@@ -1,7 +1,7 @@
 // A drag may leave its own linkage a hair open, where that nearly locks: the 8880's rear arm p113, 0.0003 LDU.
 // Dragging a front arm next closed that gap too, by moving the rear arm, which rests: 0.73 LDU, and its half
 // shaft (p1406) 1.61 by p121; 0.10 and 0.22 by p105.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -76,6 +76,31 @@ it.each([33, 66])('the 8880, lifted: its front arm stays where it was left as it
   expect(ends[0]).toBeGreaterThan(0.09);
   expect(ends[1]).toBeLessThan(-0.7);
   expect(strayed).toBeLessThan(0.01);
+}, 120_000);
+
+// Near its lock the front arm may stand 0.001 LDU open, and the rear arms, as they swing, steer the front wheels' links by
+// 9e-5 of their own motion: so little that the gap is not theirs to close, and yet enough that after two steps it counted
+// as moved. The third step closed it, and p1408 jumped by half an LDU, 0.92 in four frames and up to 5 in a play. The state is the
+// page's own, as function 8 began to play there after function 7 (1 January 2027): in Node function 7 leaves no such gap.
+it('the 8880, lifted: its front arm, left near its lock as the page left it, stays there as its rear arm plays', async () => {
+  const { mech, parts, kin: loaded } = await loadModel('models/8880-Super Car.mpd', false);
+  const kin = new Kinematics(mech, { ...loaded.options, lifted: true });
+  kin.scrub = loaded.scrub;
+  const left: { joint: number; turns: number[]; angles: [number, number][]; roots: [number, number[]][] } = JSON.parse(readFileSync('tests/fixtures/8880-front-arm-near-lock.json', 'utf8'));
+  const rear = [113, 129].find((part) => kin.parentLink(mech.bodyOf[part])?.joint === left.joint)!;
+  expect(rear).toBeDefined(); // or the state's numbers are of another reading of the model
+  const state = kin.snapshot();
+  for (const [body, pose] of left.roots) state.roots.set(body, new Matrix4().fromArray(pose));
+  for (const [joint, angle] of left.angles) state.jointAngles[joint] = angle;
+  kin.restore(state);
+  expect(kin.loopOpening().most).toBeGreaterThan(8e-4); // open as on the page, or this test tells nothing
+  expect(kin.loopOpening().most).toBeLessThan(2e-3);
+  const onCar = () => new Matrix4().copy(kin.poses[0]).invert().multiply(kin.poses[mech.bodyOf[1408]]).multiply(parts[1408].matrix).elements.slice(12, 15);
+  const was = onCar();
+  kin.holdWhatTheDragDoesntNeed(mech.bodyOf[rear], () => kin.jointMotion(left.joint) !== null, left.joint);
+  for (const angle of left.turns) expect(kin.turnJoint(left.joint, angle, () => kin.atLimit() === null)).toBeCloseTo(angle, 9);
+  kin.letGoAfterDrag();
+  expect(Math.hypot(...onCar().map((x, k) => x - was[k]))).toBeLessThan(0.01);
 }, 120_000);
 
 // Left on play, 1.8 LDU open, the loops' other small gaps are that play too: they close as the lever goes back.
