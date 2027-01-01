@@ -144,12 +144,12 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a step that throws e
   send('pointerdown', 0);
   kin.turnJoint = partOfTheWayThen(() => (kin.restore = failsToo));
   send('pointermove', 5);
-  expect(listed(draw)).toEqual([['a step that throws', 'drag'], ['the clean-up throws too', 'drag']]);
+  expect.soft(listed(draw)).toEqual([['a step that throws', 'drag'], ['the clean-up throws too', 'drag']]);
   expect(hand.dragBusy()).toBe(false);
   kin.restore = restore;
   kin.turnJoint = partOfTheWayThen(() => (kin.letGoAfterDrag = failsToo));
   send('pointermove', 8);
-  expect(listed(() => send('pointerup', 8))).toEqual([['a step that throws', 'drag'], ['the clean-up throws too', 'let go']]);
+  expect.soft(listed(() => send('pointerup', 8))).toEqual([['a step that throws', 'drag'], ['the clean-up throws too', 'let go']]);
   expect([hand.dragState(), hand.dragBusy(), controls.enabled]).toEqual([null, false, true]);
   Object.assign(kin, { turnJoint, letGoAfterDrag });
   kin.letGoAfterDrag();
@@ -168,11 +168,44 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a step that throws e
   hand.startMotor(PART, camera.position.clone(), true);
   kin.turnJoint = partOfTheWay;
   s.onMotorChanged = failsToo;
-  expect(listed(() => hand.runMotor(0.05))).toEqual([['a step that throws', 'motor'], ['the clean-up throws too', 'motor']]);
+  expect.soft(listed(() => hand.runMotor(0.05))).toEqual([['a step that throws', 'motor'], ['the clean-up throws too', 'motor']]);
   expect(hand.motorRunning()).toBe(false);
   s.onMotorChanged = nothing;
   hand.runMotor(0.05);
   kin.turnJoint = turnJoint;
+
+  // The card's first steps, turned in pieces: the cause is heard where the letting go throws too. Cut off between two
+  // pieces, as by a Reset, they let go of their holds all the same.
+  kin.turnJoint = partOfTheWayThen(() => (kin.letGoAfterDrag = failsToo));
+  expect.soft(listed(() => hand.turnPart(PART, 0.05, camera.position))).toEqual([['a step that throws', 'other'], ['the clean-up throws too', 'other']]);
+  Object.assign(kin, { turnJoint, letGoAfterDrag });
+  kin.letGoAfterDrag();
+  kin.restore(before);
+  const steps = hand.turnPartSteps(PART, 0.05, camera.position, 0.01);
+  expect(steps.next().done).toBe(false);
+  const letsGo = vi.spyOn(kin, 'letGoAfterDrag');
+  steps.return(0);
+  expect(letsGo).toHaveBeenCalledTimes(1);
+  letsGo.mockRestore();
+  kin.restore(before);
+
+  // Asked whether the scrub is why, where a worm is said to hold the part: the cause is heard, and the scrub allowed is
+  // what it was.
+  const { holdWhatTheDragDoesntNeed, jointMotion, scrub, scrubNeeded } = kin;
+  let asked = 0;
+  kin.holdWhatTheDragDoesntNeed = () => {
+    if (++asked === 1) {
+      kin.scrubNeeded = 0;
+      return true;
+    }
+    kin.letGoAfterDrag = failsToo;
+    return fails();
+  };
+  kin.jointMotion = () => null;
+  expect.soft(listed(() => hand.startMotor(PART, camera.position.clone(), true))).toEqual([['a step that throws', 'other'], ['the clean-up throws too', 'other']]);
+  expect([asked, kin.scrub, kin.scrubNeeded]).toEqual([2, scrub, 0]);
+  Object.assign(kin, { holdWhatTheDragDoesntNeed, jointMotion, letGoAfterDrag, scrubNeeded });
+  kin.letGoAfterDrag();
 
   // Taken again, it turns.
   frames.length = 0;
