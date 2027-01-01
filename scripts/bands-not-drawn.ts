@@ -5,12 +5,17 @@
 //
 //   npx tsx scripts/bands-not-drawn.ts 42064-1
 //
+// For one that makes no path as built, how far what it is hooked round moves apart as each row is worked ("pegs": the most
+// that one of its circles' middles goes from its place against what the first circle is on): only there does a band left as
+// its file draws it look wrong.
+//
 // Each band as the model is loaded, and then at every tenth of a radian as each row's control is turned each way as far as
 // its check turned it (40 steps at most). A line for each band, and one of JSON for the set, after "JSON ". Nothing is
 // stored. From the model as loaded: a row whose lever must be set first may move no band here and one on the page, and a
 // control that slides is named as not tried.
 
 import { existsSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import type { Kinematics } from '../src/kinematics.ts';
 import { type Mechanism, motorRunPart } from '../src/mechanism.ts';
 import { LoopPath } from '../src/paths.ts';
@@ -39,6 +44,13 @@ function why(mech: Mechanism, kin: Kinematics, band: number): string | null {
   }
 }
 
+// How far a band's circles have moved against the first one's body, in LDU: the most of any.
+function pegsMoved(mech: Mechanism, kin: Kinematics, band: number): number {
+  const { path, carriers } = mech.loops[band];
+  const back = kin.poses[carriers[0]].clone().invert();
+  return Math.max(...path.points.map((p, k) => p.center.clone().applyMatrix4(back.clone().multiply(kin.poses[carriers[k]])).distanceTo(p.center)));
+}
+
 for (const set of process.argv.slice(2)) {
   const { curated, generated } = json(`data/sets/${set}.json`);
   const played = new Map<number, string>((json(`data/panel/${set}.json`)?.functions ?? []).map((f: any) => [f.function, f.verdict]));
@@ -56,6 +68,7 @@ for (const set of process.argv.slice(2)) {
     if (!bands.length) continue;
     const lost = new Map<number, object[]>(bands.map((k) => [k, []]));
     const asBuilt = new Map(bands.map((k) => [k, why(mech, kin, k)]));
+    const pegs = new Map<number, Map<string, number>>(bands.map((k) => [k, new Map()]));
     const notTried: string[] = [];
     curated.functions.forEach((fn: any, i: number) => {
       if ((fn.model ?? curated.model) !== model || fn.skip) return;
@@ -76,6 +89,10 @@ for (const set of process.argv.slice(2)) {
               const went = kin.turnJoint(link.joint, asked);
               at += went;
               for (const k of bands) {
+                if (asBuilt.get(k)) {
+                  const row = `function ${i + 1}, p${part}`;
+                  pegs.get(k)!.set(row, Math.max(pegs.get(k)!.get(row) ?? 0, round(pegsMoved(mech, kin, k))));
+                }
                 const words = seen.has(k) || asBuilt.get(k) ? null : why(mech, kin, k);
                 if (!words) continue;
                 seen.add(k);
@@ -93,9 +110,9 @@ for (const set of process.argv.slice(2)) {
     });
     for (const k of bands) {
       const loop = mech.loops[k];
-      const entry = { model, loop: k, skin: loop.path.skin, circles: loop.path.points.length, wheels: loop.wheels.length, asBuilt: asBuilt.get(k), lost: lost.get(k), menu: working.some((name) => name.startsWith(`${set} `) || name === set) };
+      const entry = { model, loop: k, skin: loop.path.skin, circles: loop.path.points.length, wheels: loop.wheels.length, asBuilt: asBuilt.get(k), lost: lost.get(k), pegs: Object.fromEntries([...pegs.get(k)!].filter(([, moved]) => moved > 0.1)), bodies: new Set(loop.carriers).size, menu: working.includes(basename(model).replace(/\.[^.]+$/, '')) };
       found.push(entry);
-      console.log(`${set} band ${k}: ${entry.circles} circles on ${entry.wheels} wheels: ${entry.asBuilt ? `NOT DRAWN as built: ${entry.asBuilt}` : entry.lost!.length ? `NOT DRAWN ON: ${JSON.stringify(entry.lost)}` : 'drawn'}; in the menu: ${entry.menu}`);
+      console.log(`${set} band ${k}: ${entry.circles} circles on ${entry.wheels} wheels: ${entry.asBuilt ? `NOT DRAWN as built: ${entry.asBuilt}; hooked to ${entry.bodies} bodies, which move apart (LDU): ${JSON.stringify(entry.pegs)}` : entry.lost!.length ? `NOT DRAWN ON: ${JSON.stringify(entry.lost)}` : 'drawn'}; in the menu: ${entry.menu}`);
     }
     if (notTried.length) found.push({ model, notTried });
     for (const words of notTried) console.log(`${set}: not tried: ${words}`);
