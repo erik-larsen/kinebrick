@@ -46,7 +46,7 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
-import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve, WENT_WRONG } from './interaction.ts';
+import { DEFAULT_RPM, InteractionSetup, NO_HELPER, setUpInteraction, type Valve, WENT_WRONG } from './interaction.ts';
 import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
@@ -102,7 +102,7 @@ import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
 import { applyJoins, type Joins, joinSetOf } from './joins.ts';
-import { noteThrown, type PageError, PageErrors } from './page-errors.ts';
+import { type Kind, noteThrown, type PageError, PageErrors, type UnderWay } from './page-errors.ts';
 // Each set's joins made by hand (src/joins.ts), by file name.
 const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
@@ -876,7 +876,7 @@ async function start() {
   let helperMayStart = false; // once the first collision pass has its answer (see startPinWorker)
   let helperReady = false; // told to get ready for questions about pins (see readRowsAhead)
   let asked = 0;
-  const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | null) => void>();
+  const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | 'helper' | null) => void>();
   // Started once the first collision pass has its answer (see read), so the two helpers don't
   // share the machine (on the 42114, each made the other's work twice as slow), or at once if a
   // drag asks for pins before then.
@@ -885,6 +885,7 @@ async function start() {
     try {
       pinWorker = new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
     } catch {
+      silentFault('no helper', 'the helper for pins and readings could not be started');
       return;
     }
     pinWorker.onmessage = (e: MessageEvent) => {
@@ -928,12 +929,13 @@ async function start() {
       answers.delete(e.data.ask);
       setTimeout(readRowsAhead, 0);
     };
-    pinWorker.onerror = () => {
+    pinWorker.onerror = (e) => {
+      silentFault('no helper', `the helper for pins and readings failed${e.message ? `: ${e.message}` : ''}`);
       pinWorker = null;
       helperReady = false;
       aside.clear();
       endShiftWait();
-      for (const answer of answers.values()) answer([]);
+      for (const answer of answers.values()) answer([], 'helper');
       answers.clear();
     };
     // What the parts touch as built, told at once where the kept collision pass has it; else the helper asks.
@@ -964,12 +966,15 @@ async function start() {
       kin.drag = holds;
     }
   };
+  // A question about pins was answered with none as its helper failed: the line of the row that plays says so (see `start`).
+  let helperFailed = false;
+  const unanswered = (why: 'more' | 'joints' | 'helper' | null | undefined) => void (helperFailed ||= why === 'helper');
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean, worm = false) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
-      if (!pinWorker) return resolve([]);
+      if (!pinWorker) return unanswered('helper'), resolve([]);
       asked++;
-      answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
+      answers.set(asked, (pins, why) => (unanswered(why), resolve(pins.filter((pin) => !freed.has(pin)))));
       pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, worm, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
   // Whether Play works a row's control as the model is read: it hangs on a joint, needs not turn a worm from
@@ -1002,11 +1007,11 @@ async function start() {
   const pinsToShift = (part: number) =>
     slidMoved
       ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching, lasting), part)))
-      : new Promise<{ pins: number[]; why: 'more' | 'joints' | null }>((resolve) => {
+      : new Promise<{ pins: number[]; why: 'more' | 'joints' | 'helper' | null }>((resolve) => {
       startPinWorker();
-      if (!pinWorker) return resolve({ pins: [], why: 'more' });
+      if (!pinWorker) return unanswered('helper'), resolve({ pins: [], why: 'helper' });
       asked++;
-      answers.set(asked, (pins, why) => resolve({ pins: pins.filter((pin) => !freed.has(pin)), why: why ?? null }));
+      answers.set(asked, (pins, why) => (unanswered(why), resolve({ pins: pins.filter((pin) => !freed.has(pin)), why: why ?? null })));
       pinWorker.postMessage({ ask: asked, part, freed: [...freed], shift: true });
     });
   // Frees friction pins, working the mechanism out afresh from the parts as built, as a shift
@@ -1063,6 +1068,19 @@ async function start() {
   // `motor`: a motor waits, not a first step nor a row's start; `then`: what goes on once it is over (see pinsReads).
   let shiftWait: { key: string; since: number; motor: boolean; then?: () => void } | null = null;
   let shiftWaited: number[] = [];
+  // What is wrong and throws nothing: kept with the errors (see src/page-errors.ts), and told in the console the first time.
+  let underWay: () => Partial<UnderWay> = () => ({}); // set once the model can be played with
+  const silentFault = (kind: Exclude<Kind, 'thrown'>, words: string, part: number | null = null) => {
+    if (pageErrors.found(kind, words, { ...underWay(), part })) console.warn(`kinebrick, ${kind}: ${words}`);
+  };
+  // The bands and strings that can't be drawn where they now are: drawn at every frame, each is told once until it can be
+  // again, or the mechanism is read afresh.
+  const undrawn = new Set<string>();
+  const drawnWell = (name: string, why: string | null, part: number | null) => {
+    if (!why) return void undrawn.delete(name);
+    if (!undrawn.has(name)) silentFault('not drawn', `${name}: ${why}`, part);
+    undrawn.add(name);
+  };
   let rowSays: (text: string | null) => void = () => {}; // the row last played, its line: null, what it said before
   const endShiftWait = () => {
     if (!shiftWait) return;
@@ -1273,12 +1291,6 @@ async function start() {
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
   let placeLinks: (ReturnType<typeof linksOf> | null)[] = [];
-  // Said in the console once, though the mechanism is read many times.
-  const said = new Set<string>();
-  const sayOnce = (words: string) => {
-    if (!said.has(words)) console.warn(words);
-    said.add(words);
-  };
   let axes = new Group();
   axes.visible = OPTIONS.includes('axes');
   ldrawSpace.add(axes);
@@ -1464,9 +1476,13 @@ async function start() {
     placeLinks = mech.loops.map((loop, l) => {
       if (!loop.links.length) return null; // a rubber band: see showBands
       const placed = linksOf(mech, l, partObjects.map((obj) => obj.userData.startMatrix));
-      if (placed.why) sayOnce(`kinebrick: the loop of ${loop.links.length} links from p${loop.links[0]} ${parts[loop.links[0]].name} stands still: ${placed.why}`);
+      if (placed.why) silentFault('not drawn', `the loop of ${loop.links.length} links from p${loop.links[0]} ${parts[loop.links[0]].name} stands still: ${placed.why}`, loop.links[0]);
       return placed;
     });
+    undrawn.clear();
+    for (const { path, links, unhooked } of mech.loops) {
+      if (unhooked) silentFault('no hook', `what hangs on the chain from p${links[0]} ${path.skin} is not carried along: ${unhooked}`, links[0] ?? null);
+    }
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1547,7 +1563,8 @@ async function start() {
               worker.terminate();
               resolve(e.data.near);
             };
-            worker.onerror = () => {
+            worker.onerror = (e) => {
+              silentFault('no helper', `the helper for the collision pass failed, and the page tests the pairs itself${e.message ? `: ${e.message}` : ''}`);
               worker.terminate();
               onPage();
             };
@@ -1556,6 +1573,7 @@ async function start() {
             const transfer = arrays.flatMap((s) => s.meshes.flatMap((m) => [m.position.buffer, ...(m.index ? [m.index.buffer] : [])]));
             worker.postMessage({ shapes: arrays, pairs, matrices: placedAt.map((m) => m.toArray()) }, transfer);
           } catch {
+            silentFault('no helper', 'the helper for the collision pass could not be started, and the page tests the pairs itself');
             onPage();
           }
         });
@@ -1719,7 +1737,8 @@ async function start() {
         strings[i] = new Mesh(undefined, material);
         ldrawSpace.add(strings[i]);
       }
-      const points = kin.stringPoints(i);
+      const { points, straight } = kin.stringDrawn(i);
+      drawnWell(`string ${i}`, straight ? null : 'no straight run between two pulleys', partOn(s.start?.body));
       const path = new CurvePath<Vector3>();
       for (let k = 1; k < points.length; k++) path.add(new LineCurve3(points[k - 1], points[k]));
       strings[i].geometry.dispose();
@@ -1790,6 +1809,7 @@ async function start() {
   // Loop.carriers), rather than as the pieces LDCad drew it with for where they were in the model
   // file, which are hidden. A band whose circles don't lie in one plane keeps its pieces.
   const bands: Mesh[] = [];
+  const partOn = (body: number | undefined) => (body === undefined || !mech.bodyOf.includes(body) ? null : mech.bodyOf.indexOf(body));
   function showBands() {
     mech.loops.forEach((loop, i) => {
       if (loop.links.length) return;
@@ -1800,9 +1820,11 @@ async function start() {
       let path: LoopPath;
       try {
         path = new LoopPath(points);
-      } catch {
+      } catch (err) {
+        drawnWell(`rubber band ${i}`, (err as Error).message, partOn(loop.carriers[0]));
         return;
       }
+      drawnWell(`rubber band ${i}`, null, null);
       if (!bands[i]) {
         const drawn = shapeObjects.filter((_, k) => drawnShapes[k].path === loop.path);
         drawn.forEach((obj) => (obj.visible = false));
@@ -2345,6 +2367,7 @@ async function start() {
   const ROW_MOVED = 0.1;
   let rowHovered = false;
   let playingRow: PanelRow | null = null;
+  underWay = () => ({ doing: interaction.dragBusy() ? 'drag' : interaction.motorPart() >= 0 ? 'motor' : 'other', row: playingRow?.n ?? null });
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
@@ -2982,7 +3005,10 @@ async function start() {
         shiftWaited = [];
         // What the row's line says, for after a wait for a shift's reading (see shiftReads): not told while it waits.
         let said: Parameters<typeof tellRow> = [''];
+        // And where it stops or can't start once the helper for the pins has failed, that too.
+        helperFailed = false;
         const tell: typeof tellRow = (...now) => {
+          if (helperFailed && now[0] && !now[1]) now = [`${now[0]}. ${NO_HELPER}`, ...now.slice(1)] as typeof now;
           said = now;
           if (!shiftWait) tellRow(...now);
         };

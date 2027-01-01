@@ -13,10 +13,14 @@ export interface UnderWay {
   owed: number | null; // how far the drag had still to turn it
   row: number | null; // the Mechanisms card's row that was playing
 }
+// What is wrong: an error was thrown; or, in silence, a chain, track, rubber band or string can't be drawn as it runs, a chain
+// has no hook for what hangs on it, or a helper beside the page could not be started, or failed.
+export type Kind = 'thrown' | 'not drawn' | 'no hook' | 'no helper';
 export interface PageError extends UnderWay {
+  kind: Kind;
   at: number; // performance.now() when it was first heard, and when last
   last: number;
-  times: number; // an error that comes again at every frame is one entry
+  times: number; // an error that comes again at every frame is one entry; a silent fault counts once a reading or try, not a frame
   words: string;
   place: string | null; // the function and the file, as placeOf has them
   stack: string | null;
@@ -52,13 +56,27 @@ export class PageErrors {
     const stack = err instanceof Error && err.stack ? err.stack : null;
     const place = placeOf(stack) ?? (from.file ? `${fileOf(from.file)}:${from.line ?? 0}` : null);
     const was = (typeof err === 'object' && err !== null && noted.get(err)) || NOTHING;
-    const same = this.list.find((e) => e.words === words && e.place === place && e.doing === was.doing && e.part === was.part);
+    const same = this.list.find((e) => e.kind === 'thrown' && e.words === words && e.place === place && e.doing === was.doing && e.part === was.part);
     if (same) {
       same.times++;
       same.last = now;
       return null;
     }
-    const entry: PageError = { at: now, last: now, times: 1, words, place, stack, ...was };
+    const entry: PageError = { kind: 'thrown', at: now, last: now, times: 1, words, place, stack, ...was };
+    this.list.push(entry);
+    return entry;
+  }
+
+  // Takes in a fault that throws nothing, as one reading or try met it. `words`: without measured figures, as the gate's
+  // scripts know a fault again by them. The new entry, or null where it only came again.
+  found(kind: Exclude<Kind, 'thrown'>, words: string, was: Partial<UnderWay> = {}, now = performance.now()): PageError | null {
+    const same = this.list.find((e) => e.kind === kind && e.words === words);
+    if (same) {
+      same.times++;
+      same.last = now;
+      return null;
+    }
+    const entry: PageError = { kind, at: now, last: now, times: 1, words, place: null, stack: null, ...NOTHING, ...was };
     this.list.push(entry);
     return entry;
   }

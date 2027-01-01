@@ -7,7 +7,7 @@ import { parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
 import { linksOf } from '../src/loop-links.ts';
-import { LoopPath, loopLinks } from '../src/paths.ts';
+import { LoopPath, loopLinks, stringLayout } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
 
 const table: ConnectionTable = JSON.parse(readFileSync('data/connections.json', 'utf-8'));
@@ -189,6 +189,12 @@ describe('paths', () => {
       const now = at(travel);
       now.forEach((p, i) => expect(p.distanceTo(now[(i + 1) % now.length])).toBeLessThan(31));
     }
+  });
+
+  it('a string says where no straight run fits between two pulleys', () => {
+    const z = new Vector3(0, 0, 1);
+    const over = (x: number) => stringLayout([{ center: new Vector3(), radius: 20, turn: 1 }, { center: new Vector3(x, 0, 0), radius: 5, turn: 1 }], z).straight;
+    expect([over(60), over(10)]).toEqual([true, false]);
   });
 
   it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {

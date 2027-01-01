@@ -203,7 +203,8 @@ export interface StringCircle {
 // and as its crane's arm swung, that fell to 0 and then read as 6.28, 46 LDU of string more. So each is
 // taken within half a turn of what it was as built (see StringCircle.near). Its limit: a string off its
 // pulley still turns it and is drawn a little crooked, which is fine for a few tenths of a radian.
-export function stringLayout(circles: StringCircle[], axis: Vector3): { points: Vector3[]; length: number; upTo: number[]; sweeps: number[] } {
+// `straight`: false where no straight run fits between two circles that overlap: it goes from middle to middle there.
+export function stringLayout(circles: StringCircle[], axis: Vector3): { points: Vector3[]; length: number; upTo: number[]; sweeps: number[]; straight: boolean } {
   const from = circles.findIndex((c) => !c.inside);
   if (from > 0) {
     const rest = stringLayout(circles.slice(from), axis);
@@ -222,6 +223,7 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
   });
   const lift = (p: Vector2) => origin.clone().addScaledVector(u, p.x).addScaledVector(v, p.y);
   // The straight run from each circle to the next (as for a loop, see LoopPath).
+  let straight = true;
   const runs = flat.slice(0, -1).map((a, i) => {
     const b = flat[i + 1];
     const d = b.c.clone().sub(a.c);
@@ -233,6 +235,7 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
       const t = new Vector2(-m.y, m.x);
       if (d.dot(t) > 0) return { from: a.c.clone().addScaledVector(m, a.turn * a.r), to: b.c.clone().addScaledVector(m, b.turn * b.r) };
     }
+    straight = false;
     return { from: a.c.clone(), to: b.c.clone() };
   });
   const points: Vector3[] = [lift(runs[0].from)];
@@ -264,5 +267,5 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
     }
   });
   sweeps.push(0);
-  return { points, length, upTo, sweeps };
+  return { points, length, upTo, sweeps, straight };
 }
