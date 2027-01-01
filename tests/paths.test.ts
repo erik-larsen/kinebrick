@@ -201,6 +201,13 @@ describe('paths', () => {
     }
   });
 
+  it('goes through a point that is no circle, where it is the path of links', () => {
+    const points = parseLdr(MPD)[0].path!.points;
+    const bent = [points[0], { ...points[1], circle: false }];
+    const nearest = (path: LoopPath) => new Vector3().setFromMatrixPosition(path.frameAt(path.nearest(points[1].center))).distanceTo(points[1].center);
+    expect([nearest(new LoopPath(bent, true)), nearest(new LoopPath(bent))].map(Math.round)).toEqual([0, 20]);
+  });
+
   it.skipIf(!existsSync(BELT))("only a loop's links may lie out of one plane: a band round the circles of the 42055's belt has no path", () => {
     expect(() => new LoopPath(linksIn(BELT, '42055 - technicChainTread38Closed-3.ldr')[0].path!.points)).toThrow('not in one plane');
   });

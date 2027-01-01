@@ -40,7 +40,8 @@ export class LoopPath {
   private axis: Vector3;
 
   // The path round circles (all with parallel axes, in one plane), or throws if they aren't. With `leans`, each circle
-  // keeps its own place along the axis, and each straight run goes evenly from one's to the next's.
+  // keeps its own place along the axis, and each straight run goes evenly from one's to the next's;
+  // and a point that is no circle is gone through (LDCad gives it a radius too, 20 mostly, which its curve has no use for).
   constructor(points: PathPoint[], leans = false) {
     this.axis = points[0].axis.clone().normalize();
     this.origin = points[0].center.clone();
@@ -53,7 +54,7 @@ export class LoopPath {
       const out = d.dot(this.axis);
       if (Math.abs(out) > (leans ? LEAN : IN_PLANE) || Math.abs(Math.abs(p.axis.dot(this.axis)) - 1) > 1e-3) throw new Error('A loop whose circles are not in one plane');
       // Which way the path goes round, about the path's axis rather than the circle's own.
-      return { c: new Vector2(d.dot(this.u), d.dot(this.v)), r: p.radius, turn: p.turn * Math.sign(p.axis.dot(this.axis)), out: leans ? out : 0 };
+      return { c: new Vector2(d.dot(this.u), d.dot(this.v)), r: leans && !p.circle ? 0 : p.radius, turn: p.turn * Math.sign(p.axis.dot(this.axis)), out: leans ? out : 0 };
     });
     // The straight run from each circle to the next: its direction t, leaving circle 1 at
     // c1 + turn1 r1 m and meeting circle 2 at c2 + turn2 r2 m, where m is t turned a right angle
