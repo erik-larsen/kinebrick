@@ -112,8 +112,8 @@ export class AirPlay {
   // frame(), for the page: where a step throws, the model is put back where it stood, and the error goes on. Where it stood is
   // noted only as a step is to run: while the air rests, which is nearly always, a frame costs what it did without.
   frameOrBack(kin: Kinematics, seconds: number, allowed: () => boolean = () => true): number {
-    if (!this.set(kin).length || seconds <= 0) return 0;
     const stood = kin.snapshot();
+    if (!this.set(kin).length || seconds <= 0) return 0;
     try {
       return this.frame(kin, seconds, allowed);
     } catch (err) {
