@@ -58,7 +58,7 @@ import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
 import type { PanelRow } from './panel-rows.ts';
-import { type Doing, noteThrown, type UnderWay } from './page-errors.ts';
+import { type Doing, noteThrown, throwOn, type UnderWay } from './page-errors.ts';
 import { Carried, RowAsker, type RowsAt, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
@@ -1691,9 +1691,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // A step that throws
 
   // Works `run`, in which the solver moves the model. Where it throws, the model is put back where it stood before, `over`
-  // leaves nothing under way that would throw again, and the error goes on: nothing here hides it, and the page hears it as
-  // one that nobody caught, with what was under way (see page-errors.ts).
-  function watched(doing: Doing, was: Partial<UnderWay>, run: () => void, over: () => void) {
+  // leaves nothing under way that would throw again, and the error goes on: nothing here hides it, not where putting back or
+  // `over` throws too, and the page hears it as one that nobody caught, with what was under way (see page-errors.ts).
+  function watched(doing: Doing, was: Partial<UnderWay>, run: () => void, ...over: (() => void)[]) {
     const { kin } = s;
     const stood = kin.snapshot();
     try {
@@ -1701,9 +1701,8 @@ export function setUpInteraction(s: InteractionSetup) {
     } catch (err) {
       const joint = was.joint !== undefined && was.joint !== null && was.joint >= 0 ? was.joint : null;
       noteThrown(err, { ...was, doing, joint, angle: joint === null ? null : stood.jointAngles[joint], row: s.rowPlayed?.() ?? null });
-      if (s.kin === kin) kin.restore(stood); // not where it was read afresh meanwhile
-      over();
-      throw err;
+      const back = () => s.kin === kin && kin.restore(stood); // not where it was read afresh meanwhile
+      throwOn(err, back, ...over);
     }
   }
 
@@ -2264,14 +2263,10 @@ export function setUpInteraction(s: InteractionSetup) {
   // A step that throws stops it, with its reason.
   function runMotor(seconds: number) {
     if (motorPart < 0 || drag || motorPaused) return;
-    watched('motor', { part: motorPart, joint: s.kin.parentLink(bodyAt(motorPart))?.joint }, () => runMotorOn(seconds), () => {
-      try {
-        endMotor(`Stopped: ${WENT_WRONG.toLowerCase()}`);
-      } finally {
-        motorPart = -1; // also where the stopping throws: kept, it would throw again each frame
-      }
-      s.onMoved();
-    });
+    watched('motor', { part: motorPart, joint: s.kin.parentLink(bodyAt(motorPart))?.joint }, () => runMotorOn(seconds),
+      () => endMotor(`Stopped: ${WENT_WRONG.toLowerCase()}`),
+      () => (motorPart = -1), // also where the stopping throws: kept, it would throw again each frame
+      () => s.onMoved());
   }
   function runMotorOn(seconds: number) {
     const begun = performance.now();
@@ -2880,23 +2875,24 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     if (!drag) return;
     const d = drag;
-    try {
-      letGoOf(d);
-    } catch (err) {
-      noteThrown(err, { doing: 'let go', part: d.part, joint: d.joint >= 0 ? d.joint : null });
-      showMessage('Something went wrong as this was let go', d.lastX, d.lastY);
-      throw err;
-    } finally {
-      // Out of the hand, and the camera the pointer's again, whatever the solver threw.
+    // Out of the hand, and the camera the pointer's again, whatever the solver threw.
+    const out = () => {
+      drag = null;
+      arrow.visible = false;
+      s.controls.enabled = pressing === null;
       if (canvas.hasPointerCapture(d.pointerId)) canvas.releasePointerCapture(d.pointerId);
       if (d.arc) {
         s.ldrawSpace.remove(d.arc);
         d.arc.traverse((o) => (o as Mesh).geometry?.dispose());
       }
-      drag = null;
-      arrow.visible = false;
-      s.controls.enabled = pressing === null;
+    };
+    try {
+      letGoOf(d);
+    } catch (err) {
+      noteThrown(err, { doing: 'let go', part: d.part, joint: d.joint >= 0 ? d.joint : null });
+      throwOn(err, out, () => showMessage('Something went wrong as this was let go', d.lastX, d.lastY));
     }
+    out();
     const turned = d.joint >= 0 ? s.kin.jointAngles[d.joint] - d.startAngle : 0;
     if (Math.abs(turned) > 1e-9) s.onTurned(d.part, turned);
     s.onDragEnded();
@@ -3368,16 +3364,17 @@ export function setUpInteraction(s: InteractionSetup) {
     letGo(e.pointerId);
     // A last movement not yet worked through (let go within a frame of it) is, first.
     if (coasting) return; // a drag already let go
-    // Where that throws, the part is let go all the same, and does not coast.
-    let threw = true;
+    const held = () => e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId;
     try {
       if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
-      threw = false;
-    } finally {
-      if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
-        if (threw || !(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
-        hover(e); // the open hand again, or the normal pointer
-      }
+    } catch (err) {
+      // The part is let go all the same, and does not coast.
+      if (held()) throwOn(err, endDrag, () => hover(e));
+      throw err;
+    }
+    if (held()) {
+      if (!(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
+      hover(e); // the open hand again, or the normal pointer
     }
   });
   canvas.addEventListener('pointercancel', (e) => {
