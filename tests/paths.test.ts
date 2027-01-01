@@ -7,7 +7,7 @@ import { linkKind, parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
 import { linksOf, ridersOf } from '../src/loop-links.ts';
-import { LoopPath, loopLinks } from '../src/paths.ts';
+import { LoopPath, loopLinks, stringLayout } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
 
 const table: ConnectionTable = JSON.parse(readFileSync('data/connections.json', 'utf-8'));
@@ -237,6 +237,14 @@ describe('paths', () => {
 
   it.skipIf(!existsSync(BELT))("only a loop's links may lie out of one plane: a band round the circles of the 42055's belt has no path", () => {
     expect(() => new LoopPath(linksIn(BELT, '42055 - technicChainTread38Closed-3.ldr')[0].path!.points)).toThrow('not in one plane');
+  });
+
+  it('a string says where no straight run fits between two pulleys', () => {
+    const z = new Vector3(0, 0, 1);
+    const over = (x: number, y: number) => stringLayout([{ center: new Vector3(), radius: 20, turn: 1 }, { center: new Vector3(x, y, 0), radius: 5, turn: 1 }], z).straight;
+    expect([over(60, 0), over(0, 60)]).toEqual([true, true]);
+    // Whichever way they lie: along the one axis rounding gave a run of no length.
+    expect([over(10, 0), over(0, 10), over(-10, 0), over(6, 8)]).toEqual([false, false, false, false]);
   });
 
   it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {
