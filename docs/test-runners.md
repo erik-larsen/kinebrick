@@ -142,14 +142,16 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
 
 1. The locomotion test and the sweep go out, on the gate's commit.
-   Beside them `npx tsx scripts/loops.ts` lays every chain, track and belt on its path without a page and writes `data/loops/`. It fails on a loop that comes apart or can't be laid, and on a set that has fewer loops than its record had: such a record stays as it is until someone has looked and taken the file away. They are committed with the sweep's records.
+   Beside them `npx tsx scripts/loops.ts` lays every chain, track and belt on its path without a page and writes `data/loops/`, a record for every set, also for one without any. It fails on a loop that comes apart or can't be laid, and on a set that has fewer loops than its record had: such a record stays as it is until someone has looked and taken the file away. They are committed with the sweep's records.
 2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
 3. Play goes out, on that commit.
 4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
    What goes wrong there and is no single row's own (an error between two rows, or as the model opens) fails none of them, but it keeps its set from green until it is explained. So does a fault in the roll, one that came only as the frames were measured again, and one in `data/loops`. The explanation goes into `data/faults-explained.json` with the fault's own words (a loop's figure covers that figure and anything under it), and with `until`: the commit that mends it. A session may propose one (`proposed`); it counts once the orchestrator has signed it with the number of a decision.
 5. The menu and the pairs are played, on that commit. They are short, and by default stay on the main machine.
 
-`data/viewer-runs.json` says which sets were held against which commit. It is needed because a row that the runners found the same keeps its older record.
+`data/viewer-runs.json` says which sets were held against which commit, in the sweep, in Play and, where the runners play them, in the pairs. It is needed because a row that the runners found the same keeps its older record.
+
+The gate's close (`scripts/gate-close.ts`) also reads from it which sets have no record yet that could show a fault of the set as a whole. It names them in its section of the green sets, for each kind of fault, and fails until there are none.
 
 The dispatcher looks whether the step before was taken. If its records were made at a commit with other code (anything under `src/`, or the script of that run), it says so when Play, the menu or the pairs start, and again at the top of their report, with how many rows or switches those records leave out at most. The run goes on all the same, and ends as one to look at: stop it, take the step before, and start again.
 

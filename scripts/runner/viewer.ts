@@ -503,8 +503,9 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
       if (byRow) writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`);
     }
   }
-  // With what was played here, these sets are held against the run's commit (see HELD).
-  if (byRow && o.commit && o.sets) {
+  // With what was played here, these sets are held against the run's commit (see HELD). The pairs too, as their older records
+  // would otherwise not tell that the run looked for errors as the model opened.
+  if ((byRow || stage === 'pairs') && o.commit && o.sets) {
     const left = new Set(problems.map((p) => p.split(/[ :]/)[0]));
     const file = join(o.checkout, HELD);
     const held: Held = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
