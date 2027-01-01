@@ -146,7 +146,7 @@ describe("the gate's report", () => {
     expect([...lacksOf(files({ ...fps(4), twice: true }), '6-1')!.functions]).toEqual([[1, ['4 frames in the worst second (at load 3) after fn 2']]]);
     // Twice under load is no proof still; over the bar, once is enough.
     expect(listed({ ...fps(4, 15), twice: true })).toHaveLength(1);
-    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
   });
 
   it('names the plays that stood still for a second or more, and holds them against no set', () => {
@@ -158,7 +158,7 @@ describe("the gate's report", () => {
     });
     const lines = framesSection(r, then);
     expect(under(lines, 'Plays that stood still for 1 s or more, their page live, while the mechanism was read afresh (held against no set)')).toEqual(['6-1 fn 1, first play: 1.4 and 1 s']);
-    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
   });
 
   it('names the rows under the bar in their first play, and those with plays on both sides of it', () => {
@@ -175,7 +175,7 @@ describe("the gate's report", () => {
     expect(under(lines, "Rows under 10 in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)")).toEqual(['6-1 fn 2: 4, longest frame 183 ms; no wait; its figure 26']);
     expect(lines).toContain('Rows whose first play is not yet measured (counted against no set): 1 of 2, in 1 sets.');
     expect(under(lines, 'Rows with plays on both sides of the bar')).toEqual(['6-1 fn 2: 1 of 9 plays under 10; its figure 26']);
-    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], again: [] });
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], standing: [], again: [] });
   });
 
   it('has such a row played again only where it decides green', () => {
@@ -245,7 +245,7 @@ describe("the gate's report", () => {
   });
 
   it('leaves a spring function out of green, and says what each other set lacks', () => {
-    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
     // Two things are wrong with it, by function: a row that does not play, and a function that is not shown.
@@ -304,7 +304,7 @@ describe('an error between two rows', () => {
     expect(under(lines, 'No longer green').map((l) => l.slice(0, 3))).toEqual(['1-1', '3-1']);
     expect(under(lines, 'Such faults that are explained').map((l) => l.slice(0, 3))).toEqual(['2-1']);
     expect(under(lines, 'Of that file, not signed').map((l) => l.slice(0, 3))).toEqual(['3-1']);
-    expect(under(lines, 'Of that file, fitting nothing').map((l) => l.slice(0, 3))).toEqual(['4-1']);
+    expect(under(lines, 'Of that file, fitting no fault').map((l) => l.slice(0, 3))).toEqual(['4-1']);
   });
 });
 
@@ -416,7 +416,7 @@ describe('errors on the page, and moves cut short', () => {
   it('names every function and pair with a thrown error, and what the page found in silence apart', () => {
     const all = text({ ...swept([error(), error({ kind: 'not drawn', words: 'a chain has no path', place: undefined, doing: undefined, times: 1, opening: true })]), 'pairs/1-1.json': { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [], errors: [{ from: 1, to: 2, ...error({ doing: 'motor' }) }] }] } });
     expect(all).toContain('until it is explained), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
-    expect(all).toContain('(a report only), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
+    expect(all).toContain('not counted against green), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
   });
   it('reads the floor, the roll, and what came between two rows of the Play test', () => {
     const { 'viewer/1-1.json': floor } = swept([error()], 2);
