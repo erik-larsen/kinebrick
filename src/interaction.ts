@@ -976,17 +976,12 @@ export function setUpInteraction(s: InteractionSetup) {
     if (scrubNeeded === null || scrubNeeded * 100 > s.scrubLimit) return false;
     s.kin.letGoAfterDrag();
     s.kin.scrub = s.scrubLimit / 100;
-    const letGo = () => s.kin.letGoAfterDrag();
-    const back = () => ([s.kin.drag, s.kin.scrub, s.kin.scrubNeeded] = [drag, scrub, scrubNeeded]);
-    let went: boolean;
     try {
-      went = goes();
-    } catch (err) {
-      throwOn(err, letGo, back);
+      return goes();
+    } finally {
+      s.kin.letGoAfterDrag();
+      [s.kin.drag, s.kin.scrub, s.kin.scrubNeeded] = [drag, scrub, scrubNeeded];
     }
-    letGo();
-    back();
-    return went;
   }
 
   // Where a part is on the screen, in client coordinates.
@@ -2225,16 +2220,11 @@ export function setUpInteraction(s: InteractionSetup) {
       if (pair) struck = pair;
       return pair === null;
     };
-    const letGo = () => s.kin.letGoAfterDrag();
     let turned: number;
-    let threw = false;
     try {
       turned = yield* turnFar(s.kin, link.joint, way * angle, allowed, slice, s.places);
-    } catch (err) {
-      threw = true;
-      throwOn(err, letGo);
     } finally {
-      if (!threw) letGo(); // also where the steps are cut off from outside (return(), at a Reset during them): no catch hears that
+      s.kin.letGoAfterDrag();
     }
     const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
