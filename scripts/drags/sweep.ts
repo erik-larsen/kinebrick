@@ -102,6 +102,7 @@ import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.t
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
+import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
@@ -397,6 +398,7 @@ async function sweepSet(set: string) {
     }
     return v;
   };
+  const late: Heard[] = []; // what went wrong on a kept page that was closed during the function
   // Why the viewer's state can't be set back after a function, or null.
   const untrusted = async (file: string, settings = ''): Promise<string | null> => {
     const key = `${file}?${settings}`;
@@ -411,6 +413,7 @@ async function sweepSet(set: string) {
       return null;
     }).catch((e) => `the page failed: ${String(e).slice(0, 100)}`);
     if (why) {
+      late.push(...(await v.takeErrors().catch(() => [])));
       await v.close();
       viewers.delete(key);
     }
@@ -443,6 +446,7 @@ async function sweepSet(set: string) {
     } catch (e) {
       for (const viewer of fnViewers) await viewer.close().catch(() => {});
       for (const [key, viewer] of [...viewers].filter(([key]) => key.startsWith(`${file}?`))) {
+        late.push(...(await viewer.takeErrors().catch(() => [])));
         await viewer.close().catch(() => {});
         viewers.delete(key);
       }
@@ -450,7 +454,13 @@ async function sweepSet(set: string) {
       const fail = fails.get(file);
       line = fail ? { verdict: 'does not open', why: fail } : { verdict: 'not shown', why: `the sweep failed: ${String(e).slice(0, 200)}` };
     }
+    // What went wrong on its pages, the kept one's and those of its own, which are closed by now.
+    const errors: Heard[] = [...[...fnViewers].flatMap((viewer) => viewer.errors), ...late.splice(0)];
+    for (const viewer of viewers.values()) errors.push(...(await viewer.takeErrors().catch(() => [])));
     fnViewers.clear();
+    const thrown = thrownIn(errors);
+    if (errors.length) line = { ...line, errors: [...new Map(errors.map((e) => [JSON.stringify({ ...e, times: 0 }), e])).values()] };
+    if (thrown.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...thrown].filter(Boolean).join('; ') };
     // A chain, track or belt that came apart under the hand: the function is not shown by it, whatever else moved.
     const torn = loopWords((Array.isArray(line.B) ? line.B : []).flatMap((b: { loops?: LoopMoved[] }) => b.loops ?? []));
     if (torn.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...torn].filter(Boolean).join('; ') };

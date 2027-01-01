@@ -78,6 +78,7 @@ import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts'
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
+import { type Heard, thrownIn } from './page-errors.ts';
 import type { Waited } from '../green.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
@@ -193,8 +194,9 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
 // `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
+// `errors`: what went wrong on the page from the row's click to the end of its run (page-errors.ts).
 // `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
-type RunResult = { waits?: number[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+type RunResult = { waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 
@@ -210,6 +212,7 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : r.controls?.played.some((c) => c.moved < MOVED) ? `a further control did not move (${r.controls.played.filter((c) => c.moved < MOVED).map((c) => `p${c.part}`).join(', ')})`
   : r.controls?.played.some((c) => c.shows.some(([, m]) => m < MOVED)) ? `a further control did not move its parts (${r.controls.played.flatMap((c) => c.shows.filter(([, m]) => m < MOVED).map(([p]) => `p${c.part}: p${p}`)).join(', ')})`
   : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
+  : thrownIn(r.errors ?? []).length ? thrownIn(r.errors!).join(', ')
   : loopWords(r.loops ?? []).length ? loopWords(r.loops!).join(', ')
   : r.paused >= MOVED ? 'it moved while paused'
   : !r.alone ? 'another row went on playing'
@@ -417,6 +420,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     const end = turned?.home.find(([p]) => p === part);
     return end ? { offHome: Math.round(end[1] * 100) / 100 } : {};
   };
+  const errors = await timed(v.takeErrors());
   const r = {
     controlMoved: Math.round(controlMoved * 10) / 10,
     moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10] as [number, number]),
@@ -429,6 +433,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     ...(putBack.length ? { putBack } : {}),
     ...(rounds ? { rounds } : {}),
     ...(loops.length ? { loops } : {}),
+    ...(errors.length ? { errors } : {}),
     ...(waits.length ? { waits } : {}),
     ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),

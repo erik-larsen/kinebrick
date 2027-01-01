@@ -10,6 +10,7 @@
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
+import type { Heard } from './drags/page-errors.ts';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -104,7 +105,7 @@ export const blockedBy = (controls: Blocked[]): string =>
 // `back` marks a steering row worked by a motor that was left at its other end after a round or more, not at its first (see
 // pairsOf in scripts/drags/pair-rule.ts).
 export type PairOfRows = { from: number; to: number; back?: true };
-export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; error?: string }[] };
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: (PairOfRows & { why: string; load: number })[]; blocked?: (PairOfRows & { controls: Blocked[] })[]; once?: (PairOfRows & { why: string; load: number; tries: number })[]; errors?: (Partial<PairOfRows> & Heard)[]; error?: string }[] };
 export const pairWords = ({ from, to, back }: PairOfRows) => `function ${to} after function ${from}${back ? ' (turned back)' : ''}`;
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the

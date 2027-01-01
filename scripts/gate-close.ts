@@ -1,5 +1,5 @@
 // The report for a gate's close: what the stored records of this tree say against those of a commit,
-// in nine sections, each with its counts first. It reads records only, opens no model and no
+// in ten sections, each with its counts first. It reads records only, opens no model and no
 // viewer, and changes nothing.
 //
 //   npx --no-install tsx scripts/gate-close.ts origin/preview
@@ -24,6 +24,7 @@ import { BAR, type Blocked, blockedBy, countedFirstPlay, failedOnce, IN_FIRST_PL
 import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
 import type { LoopRecord } from './loops.ts';
+import { errorWords, type Heard } from './drags/page-errors.ts';
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -612,6 +613,40 @@ export function loopsSection(now: Records, then: Records): string[] {
   ];
 }
 
+// 10. What cut a hand's moves short, and what went wrong on the page: the sweep's strokes whose moves met the limit of time
+// (movesLimited), and the errors of every test that keeps them (scripts/drags/page-errors.ts).
+export function pageSection(now: Records, then: Records): string[] {
+  const limited = (r: Records) => {
+    const out = new Map<string, string>();
+    for (const [set, swept] of r.viewer) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) {
+      const moves = (b.drags ?? []).reduce((n: number, d: any) => n + (d.movesLimited ?? 0), 0);
+      if (moves) out.set(`${set} fn ${f.function} p${String(b.control).replace(/^p/, '')}`, `${some(moves, 'move')} in ${some(b.drags.filter((d: any) => d.movesLimited).length, 'stroke')}`);
+    }
+    return out;
+  };
+  // Every error by where it came and its words, with how often.
+  const errors = (r: Records, thrown: boolean) => {
+    const out = new Map<string, string>();
+    const add = (where: string, all: Heard[] = []) => {
+      for (const e of all) if ((e.kind === 'thrown') === thrown) out.set(`${where}${e.opening ? ', as the model opened' : ''}: ${errorWords(e)}`, some(e.times, 'time'));
+    };
+    for (const [set, swept] of r.viewer) for (const f of swept.functions) add(`${set} fn ${f.function} by hand`, f.errors);
+    for (const [set, panel] of r.panel) for (const f of panel.functions) add(`${set} fn ${f.function} by Play`, [...(f.runs ?? []), ...(f.further ?? [])].flatMap((x: any) => x.errors ?? []));
+    for (const [set, { models }] of r.pairs) for (const m of models) for (const e of m.errors ?? []) add(`${set}${e.from === undefined ? '' : ` fn ${e.from}${e.back ? ' (turned back)' : ''} then fn ${e.to}`}`, [e]);
+    return out;
+  };
+  const told = ([where, how]: [string, string]) => `${where}, ${how}`;
+  const against = (title: string, is: Map<string, string>, was: Map<string, string>) => [
+    ...listed(`${title}, and not so at the ref`, [...is].filter(([where]) => !was.has(where)).map(told)),
+    ...listed(`${title}, as at the ref`, [...is].filter(([where]) => was.has(where)).map(told)),
+  ];
+  return [
+    ...against('Errors thrown on the page (their function or pair does not pass)', errors(now, true), errors(then, true)),
+    ...against('What the page found wrong in silence (a report only)', errors(now, false), errors(then, false)),
+    ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
+  ];
+}
+
 // The worse lines, as the ratchet prints them: it is run as it stands in this tree, so that its rule
 // has one place.
 function ratchet(ref: string): string[] {
@@ -643,6 +678,7 @@ function main(args: string[]) {
   section('7. GREEN SETS', greenSection(now, then));
   section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
   section('9. CHAINS, TRACKS AND BELTS', loopsSection(now, then));
+  section('10. ERRORS ON THE PAGE, AND MOVES CUT SHORT', pageSection(now, then));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

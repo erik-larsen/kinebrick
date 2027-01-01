@@ -10,6 +10,7 @@
 // they're measured against (the frame, unless another part is given).
 
 import { openModel, viewerAt } from './open-page.ts';
+import { type Heard, listenTo } from './page-errors.ts';
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
@@ -64,6 +65,10 @@ export type Viewer = {
   // gives those that moved meanwhile, with what is wrong with them. Nothing is read, and [] given, where the model has none.
   loopsOpen(): Promise<void>;
   takeLoops(set: string): Promise<LoopMoved[]>;
+  // What went wrong on the page since it was last asked (page-errors.ts), the first time with what came as the model opened.
+  // `errors`: all of it so far, closing the page included.
+  takeErrors(): Promise<Heard[]>;
+  errors: Heard[];
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
   // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
@@ -264,6 +269,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   await page.addInitScript(FRAME_HOOK);
+  const ear = listenTo(page);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
@@ -309,6 +315,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     await page.evaluate(LOOPS_ON_PAGE);
     await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
   }
+  const opening = await ear.take(true);
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
   // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
@@ -500,6 +507,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       // Not by caughtUp: a let-go that takes longer than moveSettle is no move that wasn't worked off.
       const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
+    },
+    errors: [],
+    async takeErrors() {
+      const heard = [...opening.splice(0), ...(await ear.take())];
+      viewer.errors.push(...heard);
+      return heard;
     },
     async loopsOpen() {
       if (loops.length) await page.evaluate(`window.kbLoops.start(${LOOPS_MS})`);
@@ -697,6 +710,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return false;
     },
     async close() {
+      if (!page.isClosed()) await viewer.takeErrors().catch(() => []);
       await browser.close();
     },
   };
