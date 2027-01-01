@@ -1329,7 +1329,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         firstWay = false;
         const amount = w.kind === 'round' ? w.amount : Math.sign(w.amount);
         if (!(await v.aim(control))) {
-          drags.push({ kind: w.kind, amount, ...(fromLast ? { fromLast } : {}), notMade: await under(v, control) });
+          drags.push({ kind: w.kind, amount, ...('n' in w ? { n: w.n } : {}), ...(fromLast ? { fromLast } : {}), notMade: await under(v, control) });
           continue;
         }
         const before = await v.where(watch);
@@ -1361,7 +1361,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             break;
           }
         }
-        drags.push({ kind: w.kind, amount, ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(follows ? { follows, turned } : {}), ...(cut ? { cut } : {}) });
+        drags.push({ kind: w.kind, amount, ...('n' in w ? { n: w.n } : {}), ...(strokes > 1 ? { strokes } : {}), ...(fromLast ? { fromLast } : {}), ...(v.movesLimited ? { movesLimited: v.movesLimited } : {}), ...(wayOff !== undefined ? { wayOff } : {}), ...(follows ? { follows, turned } : {}), ...(cut ? { cut } : {}) });
         // Both ways round turned it the same way: they test one way only. Only a mark, which nothing reads.
         if (w.kind === 'round') roundWent.push((await turnedSince(start)) ?? 0);
         if (w.kind === 'round' && roundWent.length === 2 && Math.min(...roundWent.map(Math.abs)) >= 0.01 && roundWent[0] * roundWent[1] > 0) drags[drags.length - 1].sameWay = true;
@@ -1603,7 +1603,8 @@ async function handStroke(v: Viewer, control: number, w: HandWay): Promise<{ dx:
 // where it turns like a knob (Kinematics.turnsLikeAKnob); straight along the way its fastest point
 // goes as its own joint turns, each way, where it has one (the screen direction of that point's
 // velocity, as wayOnJoint in push.ts gives it); the four fixed pushes where neither applies.
-type HandWay = { kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number };
+// `n`: which of the four fixed pushes, which have one kind and one amount.
+type HandWay = { kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number; n?: number };
 async function handWays(v: Viewer, control: number): Promise<HandWay[]> {
   const found = await v.page.evaluate((control) => {
     const k = (window as any).kinebrick;
@@ -1654,10 +1655,10 @@ async function handWays(v: Viewer, control: number): Promise<HandWay[]> {
     }
     return { knob, along };
   }, control);
-  const ways: ({ kind: 'round'; amount: number } | { kind: 'along' | 'push'; amount: number; dx: number; dy: number })[] = [];
+  const ways: HandWay[] = [];
   if (found.knob) ways.push({ kind: 'round', amount: HAND_TURN }, { kind: 'round', amount: -HAND_TURN });
   if (found.along) for (const s of [1, -1]) ways.push({ kind: 'along', amount: s, dx: s * HAND_PUSH * found.along[0], dy: s * HAND_PUSH * found.along[1] });
-  if (!ways.length) for (const [dx, dy] of PUSHES) ways.push({ kind: 'push', amount: 1, dx, dy });
+  if (!ways.length) for (const [i, [dx, dy]] of PUSHES.entries()) ways.push({ kind: 'push', amount: 1, n: i + 1, dx, dy });
   return ways;
 }
 

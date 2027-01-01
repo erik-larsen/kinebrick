@@ -18,6 +18,12 @@ describe('the report of the way of the hand', () => {
     expect(handLines('42037-1 function 3', after, after).otherWay).toEqual([]);
   });
 
+  it('holds each of the four fixed pushes against the same one of before', () => {
+    const pushes = (...turned: number[]) => ({ B: [{ control: 'p9 3001', drags: turned.map((t, i) => ({ kind: 'push', amount: 1, n: i + 1, follows: { along: 0.9 }, turned: t })) }] });
+    expect(handLines('x', pushes(1, -1, 2, -2), pushes(1, -1, 2, -2)).otherWay).toEqual([]);
+    expect(handLines('x', pushes(1, -1, -2, -2), pushes(1, -1, 2, -2)).otherWay).toEqual(['x: p9, push 3: its joint turned -2, had 2; with the hand 0.9, had 0.9']);
+  });
+
   it('is silent on a stroke round the control, on a knob seen edge-on, and on what did not move or was not watched', () => {
     for (const one of [fn({ along: -1 }, 1, 'round'), fn({ along: -1, edgeOn: true }, 1), fn({ along: null }, 0), fn(undefined, undefined)]) expect(handLines('x', one, one)).toEqual({ against: [], otherWay: [] });
   });
