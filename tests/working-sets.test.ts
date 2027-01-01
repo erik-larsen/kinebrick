@@ -120,6 +120,10 @@ describe('the Working sets menu', () => {
     expect(at(10, 40)).toEqual([4, 0, 0]);
     expect(at(9, 3)).toEqual([3, 1, 0]);
     expect(at(9, 20)).toEqual([3, 0, 1]);
+    // Its Run row's first play is measured where its frames were counted from the press on (decision 788).
+    const missing = (fps: object) => statusOf(layout, null, run('plays'), undefined, undefined, undefined, undefined, undefined, undefined, undefined, { ...good, fps: { ...good.fps, ...fps } }).firstPlaysMissing;
+    expect(missing({})).toEqual([2]);
+    expect(missing({ fromPress: true })).toEqual([]);
     // A function of it that is not the train's running (a door) is to be shown by the sweep, as a set's is.
     const door = { ...layout, curated: { model: 'x', functions: [...layout.curated.functions, { control: 'p3 3623', does: 'The door opens' }] }, generated: { functions: [1, 2, 3, 4].map(() => ({ result: 'works' })) } };
     const swept = (one: object | null) => { const s = statusOf(door as typeof layout, one && { functions: [{ function: 4, ...one }], date: '', commit: '' }, run('plays'), undefined, undefined, undefined, undefined, undefined, undefined, undefined, good); return [s.bucket, s.train]; };

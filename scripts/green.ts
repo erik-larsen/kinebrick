@@ -313,8 +313,9 @@ function unproved(record: SetRecord, sweep: Swept | null, panel: Played | null, 
 // What proves a train layout in the viewer (the orchestrator's order of 26 December 2026; asked for a
 // Technic set's tests, which no layout has, every one was held back from 12 December on): its train
 // dragged there, every part in its place (scripts/drags/train-drag.ts, data/train-viewer.json), and its
-// frames a second with the train running (scripts/train-fps.ts, data/train-fps.json). Null: not tested.
-export type TrainProof = { dragged: { result: string; why: string[] } | null; fps: { average: number; lowest: number; load: number } | null };
+// frames a second with the train running (scripts/train-fps.ts, data/train-fps.json; `fromPress`: counted from the press on,
+// so that its Run row's first play is measured). Null: not tested.
+export type TrainProof = { dragged: { result: string; why: string[] } | null; fps: { average: number; lowest: number; load: number; fromPress?: true } | null };
 // Why a layout is not proved in the viewer, or null where it is: one line for each. (Its frames against
 // the bar are judged with every other figure, in statusOf.) `panel`: its Run row's record
 // (data/panel/trains), the one row that a layout's card has, where its run works (trainPanel in
@@ -420,14 +421,13 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   }
   // And in its first play (see FIRST_PLAY_COUNTS), where that was measured.
   const playing = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays'));
-  // (Not asked of a train layout: its one row, Run, is measured in a page opened afresh already, from three seconds after the
-  // press on. See scripts/train-fps.ts.)
-  const firstPlaysMissing = train ? [] : playing.filter((f) => !countedFirstPlay(f)).map((f) => f.function);
+  // (A train layout's one row, Run, is measured in its first play always: `train.fps`, where it is counted from the press on.)
+  const firstPlaysMissing = playing.filter((f) => (train ? !train.fps?.fromPress : !countedFirstPlay(f))).map((f) => f.function);
   const firstPlays = playing.flatMap((f) => { const x = countedFirstPlay(f); return x && x.worst < BAR ? [[f.function, x] as const] : []; });
   if (firstPlayCounts) for (const [n, x] of firstPlays) all.push([`fn ${n}${IN_FIRST_PLAY}`, x.worst, x.median, x.pressMs, false]);
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
-  // A layout's figure: the lowest of its 15 seconds with the train running.
+  // A layout's figure: the lowest of its seconds with the train running, from the press of Play on.
   if (train?.fps) {
     const f = { worst: train.fps.lowest, median: train.fps.average, pressMs: null, load: train.fps.load };
     all.push(['its train running', f.worst, f.median, null, noProof(f)]);

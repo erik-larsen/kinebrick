@@ -1,12 +1,17 @@
 // The train benchmark, and the panel's test for trains: opens each train set in the viewer, as the
 // Train status page links it (?train=…), starts its train with the Mechanisms card's Run row (its
 // Play button, which turns the control of its "run" function in data/trains the way forward, at the
-// train's default speed), and counts the frames drawn in each second for 15 seconds. It keeps
-// the average and the lowest of those 15 figures in data/train-fps.json, which the Train status
-// page shows (scripts/status-page.ts --trains). And it writes the Run row's verdict to
+// train's default speed), and counts the frames drawn in each second for 18 seconds from the press on. It keeps
+// the average and the lowest of those 18 figures in data/train-fps.json, which the Train status
+// page shows (scripts/status-page.ts --trains). The page is opened afresh for each set, so this is the row's first play,
+// what a visitor meets, and its first seconds count, the press's freeze with them (decision 788; the orchestrator, 1 January
+// 2027; before, the count began 3 seconds after the press: a record without `fromPress`). As in the Play test: a wait for a
+// reading of the mechanism, in which the page stays live, is left out and recorded (`waited`); and where the lowest second
+// has under 12 frames the set is opened and played three times, and the middle one counts (openedPlays in
+// scripts/drags/row-figure.ts), all three kept in `each`. And it writes the Run row's verdict to
 // data/panel/trains/<set>.json, in the panel test's form (see PanelRecord in src/panel-rows.ts):
 // "plays" where the turned wheel went at least once its own round (2π times its tread's radius) in
-// the 15 seconds. The card lists a train's Run row only where that record says it plays. The browser has no window and draws with the
+// those seconds. The card lists a train's Run row only where that record says it plays. The browser has no window and draws with the
 // graphics card, as the drag scripts' browsers do; on a busy machine the figures are lower.
 //
 //   npx tsx scripts/train-fps.ts http://localhost:5183            every train set, one at a time
@@ -35,11 +40,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { FRAME_HOOK, LAUNCH, LIBRARY, STALLS_NOT_JUDGED, stallFigures, type FrameWindow } from './drags/drag.ts';
+import { calibrate, FRAME_HOOK, frameFigures, LAUNCH, LIBRARY, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type FrameWindow } from './drags/drag.ts';
+import { OPENED_MOST, openedPlays } from './drags/row-figure.ts';
 import { poolDir } from './check-pool.ts';
 import { besideEnd, besideStart } from './beside.ts';
 
-const SECONDS = 15;
+const SECONDS = 18; // from the press on
 const OUT = join('data', 'train-fps.json');
 const PANELS = join('data', 'panel', 'trains');
 // The machine is quiet when the load over the last minute is under this (it has 12 cores).
@@ -58,6 +64,9 @@ function runPart(set: string): { model: string; part: number; n: number; works: 
   return i >= 0 ? { model: data.curated.model, part: Number(functions[i].control!.split(' ')[0].slice(1)), n: i + 1, works: data.generated?.functions?.[i]?.result === 'works' } : null;
 }
 
+// What one play of a set gives (see --one).
+type Played = FrameFigures & { part: number; n: number; model: string; pressed: boolean; running: boolean; turning: boolean; moved: number; round: number; waited: number[]; perSecond: number[] };
+
 const oneAt = args.indexOf('--one');
 if (oneAt >= 0) {
   const set = args[oneAt + 1];
@@ -74,56 +83,46 @@ if (oneAt >= 0) {
     await page.goto(`${base}/?train=${encodeURIComponent(name)}&option=debug,paneltest${LIBRARY}`);
     const play = 'button.play[aria-label="Play: Run"]';
     await page.waitForFunction((play) => document.querySelector(play) || /^Error/.test(document.getElementById('summary')?.textContent ?? ''), play, { timeout: 600_000 });
-    // Started by the card's Play button, as a visitor starts it (clicked in the page: the card may
-    // be closed). Let the train get going, then count the frames each second.
-    // (The window for the stalls opens just before the press, and closes after the counted seconds.)
-    await page.evaluate('window.kbFrames.openWindow(true)');
-    const pressed = await page.evaluate((play) => {
-      const button = document.querySelector(play) as HTMLButtonElement | null;
-      button?.click();
-      return !!button;
-    }, play);
-    await page.waitForTimeout(3000);
+    // As the Play test does, once the page has read what may run into what.
+    await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick?.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: 600_000 });
+    const calibMs = await calibrate(page);
     // What else runs on the machine while the frames are counted: looked at just before and just after, with the browser open.
     const start = besideStart();
-    const result = await page.evaluate(async ([seconds, part]) => {
+    // Started by the card's Play button, as a visitor starts it (clicked in the page: the card may
+    // be closed). The window for the frames opens just before the press.
+    await page.evaluate('window.kbFrames.openWindow(true)');
+    const result = await page.evaluate(async ([seconds, part, play]) => {
       const k = (window as any).kinebrick;
       if (!k?.mech) return { error: document.getElementById('summary')?.textContent ?? 'not loaded' };
       // Once round its tread: how far the wheel's rim goes in one turn.
       const tread = k.mech.treads.find((t: { body: number }) => t.body === k.mech.bodyOf[part]);
       const round = 2 * Math.PI * (tread?.radius ?? 0);
-      const turning = k.interaction.motorRunning() && k.interaction.motorPart() === part;
-      const at = (m: any) => [m.elements[12], m.elements[13], m.elements[14]];
       // How far the turned part went, summed second by second (a train on a loop may end near its start).
-      const where = () => at(k.matrices()[k.interaction.motorPart()]);
+      const where = () => k.matrices()[part].elements.slice(12, 15) as number[];
       let was = where();
       let moved = 0;
-      let frames = 0;
-      let counting = true;
-      const tick = () => {
-        frames++;
-        if (counting) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-      const perSecond: number[] = [];
-      let last = performance.now();
-      for (let i = 0; i < seconds; i++) {
+      let turning = false;
+      const button = document.querySelector(play) as HTMLButtonElement | null;
+      const from = performance.now();
+      button?.click();
+      // (Its waits for a reading come on top: see shiftWaits in src/main.ts.)
+      const waits = () => { const { waited, waiting } = k.shiftWaits() as { waited: number[]; waiting: number }; return [...waited, ...(waiting ? [waiting] : [])]; };
+      while (performance.now() - from - waits().reduce((a, b) => a + b, 0) < seconds * 1000) {
         await new Promise((r) => setTimeout(r, 1000));
-        const now = performance.now();
-        perSecond.push((frames * 1000) / (now - last));
-        frames = 0;
-        last = now;
         const is = where();
         moved += Math.hypot(is[0] - was[0], is[1] - was[1], is[2] - was[2]);
         was = is;
+        turning ||= k.interaction.motorRunning() && k.interaction.motorPart() === part;
       }
-      counting = false;
-      return { perSecond, running: k.interaction.motorRunning(), moved, round, turning };
-    }, [SECONDS, run.part] as [number, number]);
-    const beside = besideEnd(start);
+      return { pressed: !!button, running: k.interaction.motorRunning(), moved, round, turning, waited: waits().map((ms) => Math.round(ms / 100) / 10) };
+    }, [SECONDS, run.part, play] as [number, number, string]);
     await page.evaluate('window.kbFrames.closeWindow(false)');
-    const stalls = stallFigures((await page.evaluate('window.kbFrames.take()')) as FrameWindow[]);
-    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result, ...stalls, beside }));
+    const beside = besideEnd(start);
+    const windows = ((await page.evaluate('window.kbFrames.take()')) as FrameWindow[]).map(withoutWaits);
+    // The frames of each whole second from the press on, as frameFigures counts them.
+    const [w] = windows;
+    const perSecond = Array.from({ length: Math.floor((w.end - w.at) / 1000) }, (_, i) => w.t.filter((t) => t >= w.at + i * 1000 && t < w.at + (i + 1) * 1000).length);
+    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, ...result, ...frameFigures(windows, calibMs, 1), perSecond, beside }));
   } finally {
     await browser.close();
   }
@@ -160,32 +159,49 @@ if (oneAt >= 0) {
       failed += queue.length - q;
       break;
     }
-    const load = Math.round(loadavg()[0] * 10) / 10;
-    const out = await new Promise<{ code: number | null; text: string }>((resolve) => {
-      const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', '3000', '--what', `train fps ${set}`, '--', 'npx', 'tsx', 'scripts/train-fps.ts', base, '--one', set], { stdio: ['ignore', 'pipe', 'pipe'] });
-      let text = '';
-      child.stdout.on('data', (d) => (text += d));
-      child.stderr.on('data', (d) => (text += d));
-      child.on('close', (code) => resolve({ code, text }));
-    });
+    // Each play is in a browser and a page of its own.
+    const play = async (): Promise<Played> => {
+      const out = await new Promise<{ code: number | null; text: string }>((resolve) => {
+        const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', '3000', '--what', `train fps ${set}`, '--', 'npx', 'tsx', 'scripts/train-fps.ts', base, '--one', set], { stdio: ['ignore', 'pipe', 'pipe'] });
+        let text = '';
+        child.stdout.on('data', (d) => (text += d));
+        child.stderr.on('data', (d) => (text += d));
+        child.on('close', (code) => resolve({ code, text }));
+      });
+      const line = out.text.split('\n').find((l) => l.startsWith('{'));
+      const found = line ? JSON.parse(line) : null;
+      if (out.code !== 0 || !found?.perSecond) throw new Error(found?.error ?? out.text.trim().split('\n').slice(-2).join(' '));
+      return found;
+    };
+    const all: Played[] = [];
+    let counted: Played[] | null = null;
+    let why = `the machine was too busy in its plays`;
+    try {
+      while (!counted && all.length < OPENED_MOST) {
+        all.push(await play());
+        counted = openedPlays(all);
+      }
+    } catch (e) {
+      why = (e as Error).message;
+    }
+    if (!counted) {
+      failed++;
+      console.log(`${set}: failed: ${why}`);
+      continue;
+    }
     // A set whose load passed --load while it was measured goes again at the end, once.
-    const loadAfter = Math.round(loadavg()[0] * 10) / 10;
-    if (most !== null && Math.max(load, loadAfter) >= most && !again.has(set)) {
+    const highest = Math.max(...counted.map((f) => f.load));
+    if (most !== null && highest >= most && !again.has(set)) {
       again.add(set);
       queue.push(set);
-      console.log(`${set}: the load reached ${Math.max(load, loadAfter)}, over ${most}: measured again at the end`);
+      console.log(`${set}: the load reached ${highest}, over ${most}: measured again at the end`);
       continue;
     }
-    const line = out.text.split('\n').find((l) => l.startsWith('{'));
-    const found = line ? JSON.parse(line) : null;
-    if (out.code !== 0 || !found?.perSecond) {
-      failed++;
-      console.log(`${set}: failed: ${found?.error ?? out.text.trim().split('\n').slice(-2).join(' ')}`);
-      continue;
-    }
-    const perSecond: number[] = found.perSecond;
+    // The middle one of three, or the one.
+    const found = [...counted].sort((a, b) => a.worst - b.worst)[Math.floor(counted.length / 2)];
+    const { perSecond, load } = found;
     const average = Math.round(perSecond.reduce((a, b) => a + b, 0) / perSecond.length);
-    const lowest = Math.round(Math.min(...perSecond));
+    const lowest = found.worst;
     // The Run row's verdict, in the panel test's form (see PanelRecord in src/panel-rows.ts).
     const plays = found.pressed && found.turning && found.running && found.round > 0 && found.moved >= found.round;
     const reason = !found.pressed ? 'the card has no Run row' : !found.turning ? 'Play did not turn its wheel' : `the train went ${Math.round(found.moved)} LDU, less than once round its wheel (${Math.round(found.round)} LDU)`;
@@ -199,8 +215,8 @@ if (oneAt >= 0) {
       console.log(`${set}: the train did not run (part ${found.part}, moved ${Math.round(found.moved)} LDU); not kept`);
       continue;
     }
-    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, pressMs: found.pressMs, stallMs: found.stallMs, stallAt: found.stallAt, gaps200: found.gaps200, stalls: STALLS_NOT_JUDGED, ...(found.beside ? { beside: found.beside } : {}), date, commit };
-    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load}${found.beside ? `, ${found.beside.othersCores} cores busy with other work` : ''})`);
+    kept[set] = { average, lowest, part: found.part, perSecond, load, fromPress: true, ...(found.waited.length ? { waited: found.waited } : {}), ...(counted.length > 1 ? { each: counted.map((f) => ({ lowest: f.worst, longestMs: f.longestMs, pressMs: f.pressMs, load: f.load })) } : {}), longestMs: found.longestMs, pressMs: found.pressMs, stallMs: found.stallMs, stallAt: found.stallAt, gaps200: found.gaps200, stalls: STALLS_NOT_JUDGED, ...(found.beside ? { beside: found.beside } : {}), date, commit };
+    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest${counted.length > 1 ? `, the middle one of ${counted.map((f) => f.worst).join(', ')}` : ''}, press ${found.pressMs} ms, longest gap ${found.longestMs} ms${found.waited.length ? `, waited ${found.waited.join(' and ')} s` : ''} (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load}${found.beside ? `, ${found.beside.othersCores} cores busy with other work` : ''})`);
   }
   const sorted = Object.fromEntries(Object.keys(kept).sort().map((k) => [k, kept[k]]));
   writeFileSync(OUT, JSON.stringify(sorted, null, 2) + '\n');
