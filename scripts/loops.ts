@@ -10,6 +10,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { linksOf } from '../src/loop-links.ts';
 import { LoopPath } from '../src/paths.ts';
 import { loadModel, readParts } from './load-model.ts';
+import { loopRiders } from './loop-riders.ts';
 import { KNOWN, loopFaults, loopToRead, shared, widestOf } from './loop-joints.ts';
 
 const STEP = 5; // LDU between the places at which a loop is measured
@@ -25,6 +26,7 @@ export interface LoopRecord {
   shared?: number; // pins that share a hole with another's: links the file lacks or doubles
   why?: string; // why it has no path
   known?: string;
+  carries?: string[]; // the parts its links carry (loop-riders.ts); where they are drawn, only the page's half sees
   faults?: string[];
 }
 
@@ -34,6 +36,7 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
   const omr = file.startsWith('omr/');
   if (!readParts(file, omr).parts.some((p) => p.path?.looped)) return [];
   const { parts, mech } = await loadModel(file, omr);
+  const { riders } = loopRiders(file, mech.loops.map(({ links, path }) => ({ links, circles: path.points })));
   return mech.loops.flatMap((loop, l): LoopRecord[] => {
     if (loop.links.length < 3) return []; // a rubber band, drawn afresh at every place
     const starts = parts.map((p) => p.matrix);
@@ -54,7 +57,7 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
     return [
       {
         file, loop: l, links: loop.links.length, first: `p${first} ${parts[first].name}`, standing: round(standing), widest: widest === null ? null : round(widest), at,
-        ...(pins ? { shared: pins } : {}), ...(why ? { why } : {}), ...(KNOWN[set] ? { known: KNOWN[set].why } : {}), ...(faults.length ? { faults } : {}),
+        ...(pins ? { shared: pins } : {}), ...(why ? { why } : {}), ...(KNOWN[set] ? { known: KNOWN[set].why } : {}), ...(riders[l].length ? { carries: riders[l].map((r) => `p${r.part} on p${r.link}${r.near ? ', joined to nothing there' : ''}`) } : {}), ...(faults.length ? { faults } : {}),
       },
     ];
   });

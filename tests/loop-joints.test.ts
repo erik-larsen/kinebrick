@@ -48,12 +48,14 @@ describe("a loop's joints", () => {
 
 describe('a loop fails', () => {
   const whole = { standing: 0.5, widest: 3.4, pitch: 16, off: 0.1, rim: 500, went: 200 };
-  it('by each of the four grounds, and by none where it holds together', () => {
+  it('by each of the five grounds, and by none where it holds together', () => {
     expect(loopFaults('1-1', whole)).toEqual([]);
     expect(loopFaults('1-1', { ...whole, widest: 3.6 })).toEqual(['a joint comes open by 3.6 LDU, 0.5 in the model file']);
     expect(loopFaults('1-1', { ...whole, widest: null })).toEqual(['it has no path']);
     expect(loopFaults('1-1', { ...whole, rim: 17, went: 7.9 })).toEqual(['its wheel turned 17 LDU at the rim and its links went 7.9']);
     expect(loopFaults('1-1', { ...whole, off: 0.6 })).toEqual(['a link stands 0.6 LDU off its place in the file as the model opens']);
+    expect(loopFaults('1-1', { ...whole, rider: { part: 7, link: 2, off: 3.1 } })).toEqual(['p7 comes 3.1 LDU off its place on the link p2']);
+    expect(loopFaults('1-1', { ...whole, rider: { part: 7, link: 2, off: 2.9 } })).toEqual([]);
     expect(loopFaults('1-1', { ...whole, rim: 15, went: 0 })).toEqual([]); // not a whole link yet
   });
   it('further than its own figure where its model file is at fault', () => {
@@ -68,7 +70,7 @@ describe('read on the page', () => {
   const RADIUS = 8 / Math.sin(Math.PI / 20);
   const page = (file: Matrix4[]) => {
     const frame = new Matrix4();
-    const loop = { links: file.map((_, i) => i + 1), path: { points: [{ radius: RADIUS }] }, wheels: [{ body: 1, joint: 0, mount: 0, point: 0 }] };
+    const loop = { links: file.slice(0, 20).map((_, i) => i + 1), path: { points: [{ radius: RADIUS }] }, wheels: [{ body: 1, joint: 0, mount: 0, point: 0 }] };
     const k = {
       parts: [frame, ...file].map((matrix) => ({ matrix })),
       mech: { bodies: [{ parts: [0] }, { parts: [] }], loops: [loop] },
@@ -78,7 +80,9 @@ describe('read on the page', () => {
     };
     const window: any = { kinebrick: k };
     new Function('window', LOOPS_ON_PAGE)(window);
-    const read = { ...chain(file), links: loop.links };
+    // A part that no link of the chain is, number 21, on the chain's fifth link, if the places say where it stands.
+    const held: [number, number, [number, number, number]][] = [[21, 5, [0, -8, 4]]];
+    const read = { ...chain(file.slice(0, 20)), links: loop.links, ...(file.length > 20 ? { riders: held } : {}) };
     return {
       k, loops: window.kbLoops, begin: () => window.kbLoops.begin([read]),
       // The whole model stands elsewhere, and turned: nothing of that is the loop's.
@@ -114,6 +118,16 @@ describe('read on the page', () => {
     off.k.places = [new Matrix4(), ...ring(20, 0.5)];
     off.begin();
     expect(faults(off.loops.seen()[0]).join()).toContain('off its place');
+  });
+
+  it('one that leaves behind what its links carry has, and one that takes it along has none', () => {
+    const on = (by: number) => ring(20, by)[4].clone().multiply(new Matrix4().makeTranslation(0, -8, 4));
+    const along = page([...ring(20), on(0)]);
+    along.begin();
+    expect(faults(along.turn(3, [...ring(20, 3), on(3)]))).toEqual([]);
+    const behind = page([...ring(20), on(0)]);
+    behind.begin();
+    expect(faults(behind.turn(3, [...ring(20, 3), on(0)]))).toEqual([expect.stringMatching(/^p21 comes \d+\.\d LDU off its place on the link p5$/)]);
   });
 
   it('a mechanism read afresh begins again, its loop half-way between two places', () => {
@@ -167,5 +181,9 @@ describe('the loops of real sets hold together for a whole round', () => {
     const loops = await loopsOf(set, file);
     expect(loops).toHaveLength(count);
     expect(loops.flatMap((l) => l.faults ?? [])).toEqual([]);
+    // The 42055's long belt has a beam on two pins on every sixth link, eleven of them, and its file fits three to no link.
+    const carried = loops.flatMap((l) => l.carries ?? []);
+    expect([carried.length, carried.filter((w) => w.includes('joined to nothing')).length]).toEqual(set === '42055-1' ? [33, 9] : [0, 0]);
+    if (set === '42055-1') expect(new Set(carried.map((w) => Number(/on p(\d+)/.exec(w)![1])))).toEqual(new Set(Array.from({ length: 11 }, (_, i) => 2774 + 6 * i)));
   }, 60_000);
 });

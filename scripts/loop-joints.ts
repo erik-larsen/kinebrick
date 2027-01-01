@@ -4,13 +4,15 @@
 
 import { Matrix4, Vector3 } from 'three';
 import { linkKind, treadSegment } from '../src/ldr.ts';
+import { loopRiders, type Rider } from './loop-riders.ts';
 
 type Point = [number, number, number];
 // A joint: the point `p` of link `a` is where the point `q` of link `b` is, each in its own link's coordinates. A link's number is
 // its place in the loop's list.
 export type LinkJoint = [a: number, p: Point, b: number, q: Point];
 
-// A loop fails where a joint comes open by more than this over the widest as the model file has it (LDU)...
+// A loop fails where a joint comes open by more than this over the widest as the model file has it, and where a part that a link
+// carries (loop-riders.ts) comes off its place on it by more (LDU)...
 export const OPEN = 3;
 // ... and where a link stands further than this from its place in the file, as the model opens.
 export const OFF_PLACE = 0.5;
@@ -93,7 +95,8 @@ export const shared = (joints: LinkJoint[]) => joints.length - new Set(joints.ma
 
 // How a loop stood while it was watched. `widest`: its widest joint, `standing`: that in the model file, null where there is no
 // path to lay it on. On the page also `off`, how far a link stood from its place in the file as the model opened; `rim`, how
-// far one of its wheels has turned at its rim against its mount, and `went`, how far the furthest link went meanwhile.
+// far one of its wheels has turned at its rim against its mount, and `went`, how far the furthest link went meanwhile; and
+// `rider`, the part that came furthest off its place on the link that carries it.
 export interface LoopSeen {
   standing: number;
   widest: number | null;
@@ -101,11 +104,12 @@ export interface LoopSeen {
   off?: number;
   rim?: number;
   went?: number;
+  rider?: { part: number; link: number; off: number };
 }
 
 // Why a loop fails, each ground in words, or [] where it holds together.
 export function loopFaults(set: string, seen: LoopSeen): string[] {
-  const { standing, widest, pitch, off = 0, rim = 0, went = 0 } = seen;
+  const { standing, widest, pitch, off = 0, rim = 0, went = 0, rider } = seen;
   const faults: string[] = [];
   const known = KNOWN[set];
   const most = standing + (known ? known.over + KNOWN_MORE : OPEN);
@@ -113,6 +117,7 @@ export function loopFaults(set: string, seen: LoopSeen): string[] {
   else if (widest > most) faults.push(`a joint comes open by ${widest.toFixed(1)} LDU, ${standing.toFixed(1)} in the model file${known ? `, held at ${known.over} over that: ${known.why}` : ''}`);
   if (rim > pitch && went < pitch / 2) faults.push(`its wheel turned ${rim.toFixed(0)} LDU at the rim and its links went ${went.toFixed(1)}`);
   if (off > OFF_PLACE) faults.push(`a link stands ${off.toFixed(1)} LDU off its place in the file as the model opens`);
+  if (rider && rider.off > OPEN) faults.push(`p${rider.part} comes ${rider.off.toFixed(1)} LDU off its place on the link p${rider.link}`);
   return faults;
 }
 
@@ -148,7 +153,7 @@ export const LOOPS_ON_PAGE = `(() => {
   };
   all.begin = (loops) => {
     const k = window.kinebrick, drawn = k.drawn(), file = k.parts.map((p) => p.matrix);
-    all.loops = loops.map((loop) => ({ ...loop, widest: 0, rim: 0, went: 0, travel: 0, readings: 0, off: Math.max(...((a, b) => a.map((p, i) => far(p, b[i])))(now(loop, drawn).at, now(loop, file).at)) }));
+    all.loops = loops.map((loop) => ({ ...loop, widest: 0, rim: 0, went: 0, travel: 0, readings: 0, rider: undefined, off: Math.max(...((a, b) => a.map((p, i) => far(p, b[i])))(now(loop, drawn).at, now(loop, file).at)) }));
     all.loops.forEach(afresh);
     all.read();
   };
@@ -159,6 +164,10 @@ export const LOOPS_ON_PAGE = `(() => {
       const { mech, at } = now(loop, drawn), places = loop.links.map((p) => drawn[p].elements);
       let widest = 0;
       for (const [a, p, b, q] of loop.joints) widest = Math.max(widest, far(point(places[a], p), point(places[b], q)));
+      for (const [part, link, held] of loop.riders || []) {
+        const off = far(point(drawn[link].elements, held), origin(drawn[part]));
+        if (off > (loop.rider ? loop.rider.off : 0)) loop.rider = { part, link, off };
+      }
       loop.now = widest; loop.widest = Math.max(loop.widest, widest); loop.readings++;
       if (!mech) continue;
       const went = Math.max(...at.map((p, i) => far(p, loop.from[i])));
@@ -173,7 +182,7 @@ export const LOOPS_ON_PAGE = `(() => {
   };
   all.start = (ms) => {
     all.stop();
-    for (const loop of all.loops) { Object.assign(loop, { widest: 0, rim: 0, went: 0, travel: 0, readings: 0 }); afresh(loop); }
+    for (const loop of all.loops) { Object.assign(loop, { widest: 0, rim: 0, went: 0, travel: 0, readings: 0, rider: undefined }); afresh(loop); }
     all.timer = setInterval(all.read, ms);
   };
   all.stop = () => {
@@ -181,7 +190,7 @@ export const LOOPS_ON_PAGE = `(() => {
     all.timer = null;
     return all.seen();
   };
-  all.seen = () => all.loops.map(({ loop, standing, pitch, widest, now, off, rim, went, travel, readings }) => ({ loop, standing, pitch, widest, now, off, rim, went, travel, readings }));
+  all.seen = () => all.loops.map(({ loop, standing, pitch, widest, now, off, rim, went, travel, readings, rider }) => ({ loop, standing, pitch, widest, now, off, rim, went, travel, readings, ...(rider ? { rider } : {}) }));
 })()`;
 
 // A loop as a stroke or a row moved it, for the function's record. `loop`: which, in words ("the loop of 66 links from p2772").
@@ -191,6 +200,7 @@ export interface LoopMoved {
   widest: number;
   travel: number; // LDU along its path, out and back together
   readings: number;
+  carried?: number; // how far the furthest of the parts that its links carry came off its place, in LDU
   faults?: string[];
   tornBy?: number; // in a play after another row: that row, whose own plays fail by this loop already
 }
@@ -203,17 +213,17 @@ export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<Loo
     const moved = Math.max(s.went, s.rim, s.travel) >= l.pitch / 2;
     const faults = loopFaults(set, moved ? s : { ...s, off: 0 });
     if (!moved && !faults.length) return [];
-    return [{ loop: `the loop of ${l.links.length} links from p${l.links[0]}`, standing: round(l.standing), widest: round(s.widest), travel: round(s.travel), readings: s.readings, ...(faults.length ? { faults } : {}) }];
+    return [{ loop: `the loop of ${l.links.length} links from p${l.links[0]}`, standing: round(l.standing), widest: round(s.widest), travel: round(s.travel), readings: s.readings, ...(l.riders ? { carried: round(s.rider?.off ?? 0) } : {}), ...(faults.length ? { faults } : {}) }];
   });
 }
 
-// What is wrong with the loops that moved, in words, each once.
 // The loops of a play after another row: one that the earlier row's own plays tore is that row's failure, not this one's too.
 export const ofThisRow = (loops: LoopMoved[], earlier: number, its: LoopMoved[]) => loops.map((l) => {
   if (!l.faults || !its.some((x) => x.loop === l.loop && x.faults)) return l;
   const { faults: _, ...rest } = l;
   return { ...rest, tornBy: earlier };
 });
+// What is wrong with the loops that moved, in words, each once.
 export const loopWords = (loops: LoopMoved[]) => [...new Set(loops.flatMap((l) => (l.faults ? [`${l.loop}: ${l.faults.join('; ')}`] : [])))];
 
 // What the page is to read of its loops: from the parts' names and their places in the file (kinebrick.parts), and the loops as
@@ -224,7 +234,9 @@ export interface LoopToRead {
   joints: LinkJoint[];
   standing: number;
   pitch: number;
+  riders?: [part: number, link: number, held: Point][]; // the parts its links carry, each at a point of its link
 }
+export const heldOn = ({ part, link }: Rider, places: Matrix4[]) => originOf(places[part]).applyMatrix4(unstretched(places[link]).invert()).toArray() as Point;
 export function loopToRead(loop: number, links: number[], names: string[], places: Matrix4[], open: boolean): LoopToRead {
   const joints = jointsOf(names, places, open);
   // From a link's hole to its pin; a tread's segment, from one end to the other.
@@ -232,10 +244,15 @@ export function loopToRead(loop: number, links: number[], names: string[], place
   const pitch = ends ? ends[0].distanceTo(ends[1]) : new Vector3(...joints[0][1]).length();
   return { loop, links, joints, standing: widestOf(joints, places), pitch };
 }
-// The same, asked of an open page.
-export async function loopsToRead(page: { evaluate(script: string): Promise<unknown> }): Promise<LoopToRead[]> {
+// The same, asked of an open page, with the parts that the links carry, read from the model's `file`.
+export async function loopsToRead(page: { evaluate(script: string): Promise<unknown> }, file: string): Promise<LoopToRead[]> {
   const loops = (await page.evaluate(
-    `window.kinebrick.mech.loops.map((l, loop) => ({ loop, links: l.links, open: !!l.path.ends, names: l.links.map((p) => window.kinebrick.parts[p].name), places: l.links.map((p) => [...window.kinebrick.parts[p].matrix.elements]) })).filter((l) => l.links.length > 2)`,
-  )) as { loop: number; links: number[]; open: boolean; names: string[]; places: number[][] }[];
-  return loops.map((l) => loopToRead(l.loop, l.links, l.names, l.places.map((e) => new Matrix4().fromArray(e)), l.open));
+    `window.kinebrick.mech.loops.map((l, loop) => ({ loop, links: l.links, open: !!l.path.ends, names: l.links.map((p) => window.kinebrick.parts[p].name), places: l.links.map((p) => [...window.kinebrick.parts[p].matrix.elements]), circles: l.path.points.map(({ center, axis }) => [center.toArray(), axis.toArray()]) })).filter((l) => l.links.length > 2)`,
+  )) as { loop: number; links: number[]; open: boolean; names: string[]; places: number[][]; circles: [Point, Point][] }[];
+  if (!loops.length) return [];
+  const { riders, places } = loopRiders(file, loops.map(({ links, circles }) => ({ links, circles: circles.map(([center, axis]) => ({ center: new Vector3(...center), axis: new Vector3(...axis) })) })));
+  return loops.map((l, i) => ({
+    ...loopToRead(l.loop, l.links, l.names, l.places.map((e) => new Matrix4().fromArray(e)), l.open),
+    ...(riders[i].length ? { riders: riders[i].map((r): [number, number, Point] => [r.part, r.link, heldOn(r, places)]) } : {}),
+  }));
 }

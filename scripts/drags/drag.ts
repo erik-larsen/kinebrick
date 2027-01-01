@@ -310,7 +310,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     };
   });
   // Its chains, tracks and belts, as the model opens.
-  const loops = await loopsToRead(page);
+  const loops = await loopsToRead(page, file);
   if (loops.length) {
     await page.evaluate(LOOPS_ON_PAGE);
     await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
