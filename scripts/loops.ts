@@ -1,0 +1,97 @@
+// The gate's check that chains, tracks and belts hold together, its half without a page: each loop of links of every set's
+// models is laid as the viewer lays it (src/loop-links.ts), for one whole round, and its widest joint is held against the
+// widest in the model file (scripts/loop-joints.ts). The page's half is in the Play test and the sweep, which see what is drawn
+// but seldom a whole round of it, and a loop that no row moves never.
+//
+//   npx --no-install tsx scripts/loops.ts [set...]     writes data/loops/<set>.json for each set with a loop; exits with 1 where
+//                                                      one fails or a model can't be read
+
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linksOf } from '../src/loop-links.ts';
+import { LoopPath } from '../src/paths.ts';
+import { loadModel, readParts } from './load-model.ts';
+import { KNOWN, loopFaults, loopToRead, shared, widestOf } from './loop-joints.ts';
+
+const STEP = 5; // LDU between the places at which a loop is measured
+
+export interface LoopRecord {
+  file: string;
+  loop: number;
+  links: number;
+  first: string; // its first link, "p2772 57518.dat"
+  standing: number; // its widest joint in the model file (LDU)
+  widest: number | null; // and as it runs, null where it has no path
+  at: number | null; // how far it has gone there
+  shared?: number; // pins that share a hole with another's: links the file lacks or doubles
+  why?: string; // why it has no path
+  known?: string;
+  faults?: string[];
+}
+
+const round = (v: number) => Math.round(v * 100) / 100;
+
+export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> {
+  const omr = file.startsWith('omr/');
+  if (!readParts(file, omr).parts.some((p) => p.path?.looped)) return [];
+  const { parts, mech } = await loadModel(file, omr);
+  return mech.loops.flatMap((loop, l): LoopRecord[] => {
+    if (loop.links.length < 3) return []; // a rubber band, drawn afresh at every place
+    const starts = parts.map((p) => p.matrix);
+    const { joints, standing, pitch } = loopToRead(l, loop.links, loop.links.map((i) => parts[i].name), loop.links.map((i) => starts[i]), !!loop.path.ends);
+    const { at: laid, why } = linksOf(mech, l, starts);
+    let widest: number | null = null;
+    let at: number | null = null;
+    if (why === null) {
+      const once = new LoopPath(loop.path.points, true).length;
+      for (let travel = 0; travel < once; travel += STEP) {
+        const open = widestOf(joints, laid(travel));
+        if (widest === null || open > widest) [widest, at] = [open, travel];
+      }
+    }
+    const faults = loopFaults(set, { standing, widest, pitch });
+    const pins = shared(joints);
+    const first = loop.links[0];
+    return [
+      {
+        file, loop: l, links: loop.links.length, first: `p${first} ${parts[first].name}`, standing: round(standing), widest: widest === null ? null : round(widest), at,
+        ...(pins ? { shared: pins } : {}), ...(why ? { why } : {}), ...(KNOWN[set] ? { known: KNOWN[set].why } : {}), ...(faults.length ? { faults } : {}),
+      },
+    ];
+  });
+}
+
+if (process.argv[1]?.endsWith('loops.ts')) {
+  const wanted = process.argv.slice(2);
+  const all = readdirSync('data/sets').filter((f) => /^\d+-\d+\.json$/.test(f)).map((f) => f.replace('.json', ''));
+  const unknown = wanted.filter((set) => !all.includes(set));
+  if (unknown.length) throw new Error(`no such set: ${unknown.join(', ')}`);
+  mkdirSync('data/loops', { recursive: true });
+  let [sets, loops, failed] = [0, 0, 0];
+  for (const set of wanted.length ? wanted : all) {
+    const { curated } = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
+    const files = new Set<string>([curated?.model, ...(curated?.functions ?? []).map((f: { model?: string }) => f.model)].filter((f) => typeof f === 'string'));
+    const found: LoopRecord[] = [];
+    for (const file of files) {
+      try {
+        found.push(...(await loopsOf(set, file)));
+      } catch (e) {
+        failed++;
+        console.log(`${set}: ${file} can't be read: ${(e as Error).message.split('\n')[0]}`);
+      }
+    }
+    if (!found.length) {
+      rmSync(`data/loops/${set}.json`, { force: true });
+      continue;
+    }
+    sets++;
+    loops += found.length;
+    writeFileSync(`data/loops/${set}.json`, `${JSON.stringify({ set, loops: found }, null, 1)}\n`);
+    for (const l of found) {
+      if (!l.faults) continue;
+      failed++;
+      console.log(`${set}: the loop of ${l.links} links from ${l.first}: ${l.faults.join('; ')}${l.why ? ` (${l.why})` : ''}`);
+    }
+  }
+  console.log(`${loops} loops in ${sets} sets, ${failed} faults`);
+  process.exit(failed ? 1 : 0);
+}
