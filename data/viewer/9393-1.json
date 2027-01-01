@@ -1156,40 +1156,39 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 59.9,
+        "worst": 60,
         "longestMs": 17,
         "pressMs": 15,
         "stallMs": 17,
-        "stallAt": 10,
+        "stallAt": 9,
         "gaps200": 0,
         "steps": 231,
-        "frames": 255,
+        "frames": 254,
         "seconds": 4.2,
-        "calib": 1.03,
-        "load": 6.2,
+        "calib": 1.05,
+        "load": 5.9,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T04:39:52.883Z",
-          "to": "2026-12-30T04:40:02.458Z",
+          "from": "2027-01-01T15:13:55.740Z",
+          "to": "2027-01-01T15:14:05.302Z",
           "load": [
-            6,
-            6.2
+            5.7,
+            5.9
           ],
           "jobs": [
-            "sweep 41999-1",
-            "count of Plays, f-join",
-            "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+            "same poses, 42115-1",
+            "sweep 42035-1"
           ],
-          "othersSeconds": 39.1,
-          "othersCores": 4.1
+          "othersSeconds": 35.5,
+          "othersCores": 3.7
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 48
+        "ms": 50
       },
       "msOneCall": 22,
       "msNextCall": 1,
@@ -1200,7 +1199,8 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 10,
+        "back": 0
       },
       "stop": null,
       "stops": [],
@@ -1210,7 +1210,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 61,
+          "ms": 62,
           "msOneCall": 22,
           "msNextCall": 1,
           "stops": [],
@@ -1230,7 +1230,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 30,
+          "ms": 31,
           "msOneCall": 1,
           "msNextCall": 1,
           "stops": [],
@@ -1255,60 +1255,75 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 59.9,
+            "worst": 60,
             "longestMs": 17,
             "pressMs": 15,
             "stallMs": 17,
-            "stallAt": 10,
+            "stallAt": 9,
             "gaps200": 0,
             "steps": 231,
-            "frames": 255,
+            "frames": 254,
             "seconds": 4.2,
-            "calib": 1.03,
-            "load": 6.2,
+            "calib": 1.05,
+            "load": 5.9,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T04:39:52.883Z",
-              "to": "2026-12-30T04:40:02.458Z",
+              "from": "2027-01-01T15:13:55.740Z",
+              "to": "2027-01-01T15:14:05.302Z",
               "load": [
-                6,
-                6.2
+                5.7,
+                5.9
               ],
               "jobs": [
-                "sweep 41999-1",
-                "count of Plays, f-join",
-                "third worker: motor's ends, 2896651ab against the join, the card's speeds"
+                "same poses, 42115-1",
+                "sweep 42035-1"
               ],
-              "othersSeconds": 39.1,
-              "othersCores": 4.1
+              "othersSeconds": 35.5,
+              "othersCores": 3.7
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 48
+            "ms": 50
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": 0.63
+              },
+              "turned": 1.378
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": 0.63
+              },
+              "turned": -1.379
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 18.175
+              "wayOff": 18.175,
+              "follows": {
+                "along": 0.99
+              },
+              "turned": 1.517
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 18.175
+              "wayOff": 18.175,
+              "follows": {
+                "along": 0.99
+              },
+              "turned": -1.516
             }
           ],
           "controlWent": [
@@ -1333,8 +1348,8 @@
       ],
       "seconds": 12,
       "from": {
-        "commit": "f8d9507bb",
-        "date": "2026-12-30T04:39:00.506Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T15:13:53.554Z",
         "machine": "darwin arm64"
       }
     }

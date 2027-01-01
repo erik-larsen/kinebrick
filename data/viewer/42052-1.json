@@ -254,7 +254,12 @@
           "stops": []
         }
       ],
-      "seconds": 8
+      "seconds": 8,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:21:42.380Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -525,52 +530,57 @@
           "stops": []
         }
       ],
-      "seconds": 7
+      "seconds": 7,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:21:42.380Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
       "does": "Function B: with the right lever pushed to B, the motor lowers or raises the rear loading ramp: the right shaft's driving ring locks its front clutch gear, which turns a 16-tooth gear on a shaft running back through a universal joint to a worm gear; the worm turns an 8-tooth gear whose cross shaft's liftarms swing the ramp on its links.",
       "verdict": "shown",
       "fps": {
-        "median": 56,
-        "worst": 56,
-        "longestMs": 83,
+        "median": 57,
+        "worst": 57,
+        "longestMs": 67,
         "pressMs": 43,
-        "stallMs": 83,
-        "stallAt": 0,
+        "stallMs": 67,
+        "stallAt": 7,
         "gaps200": 0,
         "steps": 66,
         "frames": 66,
         "seconds": 1.2,
-        "calib": 1.08,
-        "load": 5,
+        "calib": 0.99,
+        "load": 5.7,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T19:22:03.337Z",
-          "to": "2026-12-29T19:22:04.537Z",
+          "from": "2027-01-01T15:03:45.654Z",
+          "to": "2027-01-01T15:03:46.838Z",
           "load": [
-            5,
-            5
+            5.7,
+            5.7
           ],
           "jobs": [
-            "sweep 42020-1",
-            "42131-1 6, step part 0.5, cut-off 0.0003"
+            "sweep 8466-1"
           ],
-          "othersSeconds": 2.4,
-          "othersCores": 2
+          "othersSeconds": 0.9,
+          "othersCores": 0.8
         }
       },
       "msOneCall": null,
-      "msPerStep": 31,
+      "msPerStep": 30,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 1,
-        "reach": 1,
+        "reach": 0,
         "A": 2,
-        "B": 1
+        "B": 1,
+        "back": 0
       },
       "stop": null,
       "stops": [],
@@ -579,8 +589,8 @@
           "control": "p407 58120",
           "way": 1,
           "asked": 1.5,
-          "went": -1.509,
-          "ms": 1318,
+          "went": -1.517,
+          "ms": 1309,
           "msOneCall": null,
           "stops": [],
           "passed": [
@@ -590,23 +600,23 @@
           "moved": {
             "p272 18947": [
               0,
-              21.83
+              21.86
             ],
             "p248 18946": [
               0,
-              21.83
+              21.86
             ],
             "p262 94925": [
               0,
-              21.83
+              21.86
             ],
             "p265 62520": [
               0,
-              21.83
+              21.86
             ],
             "p753 4716": [
               0,
-              21.83
+              21.86
             ],
             "p709 10928": [
               0,
@@ -617,8 +627,8 @@
               2.73
             ],
             "p925 64782": [
-              2.08,
-              0.99
+              2.09,
+              1
             ],
             "p333 99010": [
               0,
@@ -630,8 +640,8 @@
           "control": "p407 58120",
           "way": -1,
           "asked": 0.76,
-          "went": 0.769,
-          "ms": 521,
+          "went": 0.764,
+          "ms": 522,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -681,41 +691,40 @@
           "cameraTurns": 1,
           "motor": true,
           "fps": {
-            "median": 56,
-            "worst": 56,
-            "longestMs": 83,
+            "median": 57,
+            "worst": 57,
+            "longestMs": 67,
             "pressMs": 43,
-            "stallMs": 83,
-            "stallAt": 0,
+            "stallMs": 67,
+            "stallAt": 7,
             "gaps200": 0,
             "steps": 66,
             "frames": 66,
             "seconds": 1.2,
-            "calib": 1.08,
-            "load": 5,
+            "calib": 0.99,
+            "load": 5.7,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T19:22:03.337Z",
-              "to": "2026-12-29T19:22:04.537Z",
+              "from": "2027-01-01T15:03:45.654Z",
+              "to": "2027-01-01T15:03:46.838Z",
               "load": [
-                5,
-                5
+                5.7,
+                5.7
               ],
               "jobs": [
-                "sweep 42020-1",
-                "42131-1 6, step part 0.5, cut-off 0.0003"
+                "sweep 8466-1"
               ],
-              "othersSeconds": 2.4,
-              "othersCores": 2
+              "othersSeconds": 0.9,
+              "othersCores": 0.8
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            92.926
+            92.929
           ],
           "moved": [
             "p272 18947",
@@ -771,7 +780,12 @@
           "stops": []
         }
       ],
-      "seconds": 7
+      "seconds": 7,
+      "from": {
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T15:03:39.499Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
@@ -1026,7 +1040,12 @@
           "stops": []
         }
       ],
-      "seconds": 8
+      "seconds": 8,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:21:42.380Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 7,
@@ -1471,7 +1490,12 @@
           "stops": []
         }
       ],
-      "seconds": 55
+      "seconds": 55,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:21:42.380Z",
+        "machine": "darwin arm64"
+      }
     }
   ],
   "roll": {
@@ -1513,6 +1537,11 @@
     },
     "moved": 948.258,
     "caughtUp": true,
-    "ms": 4233
+    "ms": 4233,
+    "from": {
+      "commit": "6845be051",
+      "date": "2026-12-29T19:21:42.380Z",
+      "machine": "darwin arm64"
+    }
   }
 }

@@ -1002,57 +1002,55 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 54,
-        "worst": 42,
-        "longestMs": 300,
-        "pressMs": 49,
-        "stallMs": 300,
-        "stallAt": 1020,
+        "median": 56,
+        "worst": 41,
+        "longestMs": 333,
+        "pressMs": 58,
+        "stallMs": 333,
+        "stallAt": 953,
         "gaps200": 2,
-        "steps": 61,
-        "frames": 202,
-        "seconds": 4,
-        "calib": 1,
-        "load": 9.9,
+        "steps": 41,
+        "frames": 178,
+        "seconds": 3.7,
+        "calib": 1.12,
+        "load": 5.6,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T17:05:55.565Z",
-          "to": "2026-12-29T17:06:04.809Z",
+          "from": "2027-01-01T14:55:15.392Z",
+          "to": "2027-01-01T14:55:22.532Z",
           "load": [
-            9.8,
-            9.9
+            5.4,
+            5.3
           ],
           "jobs": [
-            "helper's earlier start on eight sets, 12 minutes (train session)",
-            "third worker: drift of pieces of 6 and 9 degrees, six functions, 6 minutes",
-            "sweep 8110-1",
-            "hands on parts by chance, 8258-1, least"
+            "sweep 42078-1"
           ],
-          "othersSeconds": 71.6,
-          "othersCores": 7.7
+          "othersSeconds": 19.6,
+          "othersCores": 2.8
         }
       },
       "letGo": {
-        "worst": 15,
-        "longestMs": 767,
-        "ms": 792
+        "worst": 12,
+        "longestMs": 817,
+        "ms": 838
       },
-      "msOneCall": 100,
-      "msPerStep": 32,
+      "msOneCall": 89,
+      "msPerStep": 35,
       "time": {
-        "open": 8,
+        "open": 10,
         "collisions": 0,
         "first": 0,
-        "reach": 3,
+        "reach": 5,
         "A": 5,
-        "B": 9
+        "B": 9,
+        "back": 9
       },
       "stop": {
         "control": "p377 6641",
         "way": 1,
-        "went": 0.51,
+        "went": 0.512,
         "asked": 0.545,
         "by": [
           "359/377",
@@ -1072,11 +1070,11 @@
           "asked": 0.545,
           "past": {
             "asked": 0.035,
-            "went": 0
+            "went": 0.002
           },
-          "went": 0.51,
-          "ms": 504,
-          "msOneCall": 100,
+          "went": 0.512,
+          "ms": 439,
+          "msOneCall": 82,
           "stops": [
             "359/377",
             "382/1016"
@@ -1098,8 +1096,8 @@
             "went": 0
           },
           "went": -0.51,
-          "ms": 522,
-          "msOneCall": 86,
+          "ms": 565,
+          "msOneCall": 89,
           "stops": [
             "377/380"
           ],
@@ -1119,65 +1117,107 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 54,
-            "worst": 42,
-            "longestMs": 300,
-            "pressMs": 49,
-            "stallMs": 300,
-            "stallAt": 1020,
+            "median": 56,
+            "worst": 41,
+            "longestMs": 333,
+            "pressMs": 58,
+            "stallMs": 333,
+            "stallAt": 953,
             "gaps200": 2,
-            "steps": 61,
-            "frames": 202,
-            "seconds": 4,
-            "calib": 1,
-            "load": 9.9,
+            "steps": 41,
+            "frames": 178,
+            "seconds": 3.7,
+            "calib": 1.12,
+            "load": 5.6,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T17:05:55.565Z",
-              "to": "2026-12-29T17:06:04.809Z",
+              "from": "2027-01-01T14:55:15.392Z",
+              "to": "2027-01-01T14:55:22.532Z",
               "load": [
-                9.8,
-                9.9
+                5.4,
+                5.3
               ],
               "jobs": [
-                "helper's earlier start on eight sets, 12 minutes (train session)",
-                "third worker: drift of pieces of 6 and 9 degrees, six functions, 6 minutes",
-                "sweep 8110-1",
-                "hands on parts by chance, 8258-1, least"
+                "sweep 42078-1"
               ],
-              "othersSeconds": 71.6,
-              "othersCores": 7.7
+              "othersSeconds": 19.6,
+              "othersCores": 2.8
             }
           },
           "letGo": {
-            "worst": 15,
-            "longestMs": 767,
-            "ms": 792
+            "worst": 12,
+            "longestMs": 817,
+            "ms": 838
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": 0.5
+              },
+              "turned": null,
+              "home": {
+                "out": [
+                  10.13,
+                  29.35,
+                  null
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "round",
               "amount": -1.5,
-              "fromLast": true
+              "follows": {
+                "along": -0.29
+              },
+              "turned": null,
+              "home": {
+                "out": [
+                  10.1,
+                  29.26,
+                  null
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "notMade": "p1542 32034 in the way"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "fromLast": true,
+              "notMade": "p1542 32034"
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "fromLast": true,
+              "notMade": "p1542 32034"
             }
           ],
           "controlWent": [
-            19.58,
-            58.62
+            10.13,
+            29.35
           ],
           "moved": [
             "p330 18947"
           ],
           "went": {
             "p330 18947": [
-              20,
+              10,
               0
             ]
           },
@@ -1194,17 +1234,17 @@
         {
           "control": "p377 6641",
           "judged": "stands",
-          "why": "stopped at +0.51 rad (359/377, 382/1016); -0.51 rad (377/380); kinds driving-ring-gearbox: forward, neutral and reverse"
+          "why": "stopped at +0.512 rad (359/377, 382/1016); -0.51 rad (377/380); kinds driving-ring-gearbox: forward, neutral and reverse"
         }
       ],
       "stopVerdict": "shown",
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 23,
+      "seconds": 31,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T17:03:36.686Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:55:02.435Z",
         "machine": "darwin arm64"
       }
     },

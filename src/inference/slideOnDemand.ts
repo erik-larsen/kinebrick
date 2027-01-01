@@ -80,6 +80,9 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
   // goes, or the next part on it. The part must hang on that axle alone.
   const catchAcross = (part: number): boolean => {
     const ties = connections.filter((c) => c.kind === 'rigid' && roles[c.female] === 'changeover catch' && isShaft(c.male));
+    // Each part's connections, so that a search along them reads none twice.
+    const joined = new Map<number, Connection[]>();
+    for (const c of ties.length ? connections : []) for (const p of [c.male, c.female]) (joined.get(p) ?? joined.set(p, []).get(p)!).push(c);
     for (const tie of ties) {
       const d = lineOf(tie);
       const hole = d && (byPart.get(tie.female) ?? []).find((f) => f.gender === 'F' && f.secs.length === 1 && f.secs[0].shape === 'A' && onLine(f, tie.from, d));
@@ -96,8 +99,8 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
       const reached = new Set([part]);
       const queue = [part];
       for (let p = queue.pop(); p !== undefined; p = queue.pop()) {
-        for (const c of connections) {
-          if (c === tie || (c.male !== p && c.female !== p)) continue;
+        for (const c of joined.get(p) ?? []) {
+          if (c === tie) continue;
           const next = c.male === p ? c.female : c.male;
           if (!reached.has(next)) queue.push(next);
           reached.add(next);
@@ -149,7 +152,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
       while (more) {
         more = false;
         for (const c of connections) {
-          if (!joins(c) || group.has(c.male) === group.has(c.female)) continue;
+          if (group.has(c.male) === group.has(c.female) || !joins(c)) continue; // the quick question first
           group.add(group.has(c.male) ? c.female : c.male);
           more = true;
         }
@@ -208,7 +211,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
     // built as any is (springHeld), and not fast.
     for (let k = connections.length - 1; k >= 0; k--) {
       const c = connections[k];
-      if (gripTie(c) && group.has(c.male) !== group.has(c.female)) connections.splice(k, 1);
+      if (group.has(c.male) !== group.has(c.female) && gripTie(c)) connections.splice(k, 1);
     }
     slid.push(part);
     if (pull) pulled.push(part);

@@ -159,13 +159,14 @@
     ]
   },
   "generated": {
-    "commit": "6646270a7",
+    "commit": "4fcc3f71f",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2027-01-01",
     "seconds": 7,
     "counts": {
-      "works": 6,
-      "partly": 2,
+      "works": 7,
+      "partly": 1,
       "not checked": 1
     },
     "loose": [
@@ -254,90 +255,83 @@
             ]
           ]
         ],
-        "seconds": 0.4,
+        "seconds": 0.5,
         "peak": 777
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "By Play the drive chain (35 links from p525) is not moved: 19 of its 35 links never leave their place while the other 16 turn with the wheels they lie on, and up to 6 gaps open, the widest 80.7 LDU where the links stand 16 apart as built, from the motor's start on (the iMac's page, three plays of three at the row's own speed on 31d1ccd31; the set is not on the menu). The same fault as the 42055's long belt: the chain's two circles stand 4 LDU out of one plane, the page lays a path only within 1, and gave up without a word. Function 7 (free wheels) turns the same chain. Held until the chain goes once round whole on a page: no link standing, and no joint more than 3 LDU over the widest in the model file (the links' mend, claude/links-laid-right, measured at 0.73 LDU).",
-          "date": "2026-12-31"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p288 23948": [
+              1.52,
+              0.0641
+            ],
+            "p289 94925": [
+              1.52,
+              0.0641
+            ],
+            "p185 2854": [
+              1.52,
+              0.0641
+            ],
+            "p190 2851": [
+              0,
+              7.29
+            ],
+            "p191 2851": [
+              0,
+              11.6
+            ],
+            "p192 2851": [
+              0,
+              9.57
+            ],
+            "p193 2851": [
+              0,
+              12.1
             ]
-          ],
-          "rates": [
-            {
-              "p288 23948": [
-                1.52,
-                0.0641
-              ],
-              "p289 94925": [
-                1.52,
-                0.0641
-              ],
-              "p185 2854": [
-                1.52,
-                0.0641
-              ],
-              "p190 2851": [
-                0,
-                7.29
-              ],
-              "p191 2851": [
-                0,
-                11.6
-              ],
-              "p192 2851": [
-                0,
-                9.57
-              ],
-              "p193 2851": [
-                0,
-                12.1
-              ]
-            }
-          ],
-          "expected": [
-            {
-              "p190 2851": 7.29,
-              "p191 2851": 11.6,
-              "p192 2851": 9.57,
-              "p193 2851": 12.1
-            }
-          ],
-          "back": [
+          }
+        ],
+        "expected": [
+          {
+            "p190 2851": 7.29,
+            "p191 2851": 11.6,
+            "p192 2851": 9.57,
+            "p193 2851": 12.1
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "seconds": 1.2,
-          "peak": 777
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.2,
+        "peak": 777
       },
       {
         "result": "works",
@@ -574,7 +568,7 @@
               "limit"
             ]
           ],
-          "seconds": 1.1
+          "seconds": 1.3
         }
       },
       {
@@ -768,9 +762,9 @@
       }
     ],
     "replay": {
-      "code": "ce8566b9d58101a2a19f1c057068e58f0fe2663ab39eb91dff9f116a36040a1b",
+      "code": "4fc22fa1df9ba80b932199c67bbfddb1d8aef90a896a7491d481d3ac1ed0f84b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "6192d7ee179659e67f893eadd02e8e229b64779c0fdc493b908a2d92dc239d2b",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
       "readings": "9eabd3bcb887ec99112299682eb9cd505d817ba94552d5576ee33ccc9271573d"
     }
