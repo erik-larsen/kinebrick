@@ -2762,9 +2762,13 @@ async function start() {
       if (cardSet.undone !== undone) return false;
       const own = [...controls, ...(row.controls ?? []).map((c) => c.part)];
       const undo = back.undo.map(({ control, slide, worked, held }) => ({ control, slide, held, worked: controls.includes(control) ? [] : worked?.filter((c) => !own.includes(c)) }));
-      if (!(await runInFrames(firstSteps.makesRoomSteps(viewerApi, undo, FIRST_STEP_SLICE)))) return false;
+      let made = new Map<number, number>();
+      const steps = firstSteps.makesRoomSteps(viewerApi, undo, FIRST_STEP_SLICE);
+      if (!(await runInFrames((function* () { made = yield* steps; })()))) return false;
+      // Told only now, for the test of the pairs of rows, which counts anew from here: every turn is done, and drawn to its end.
+      for (const [control, by] of made) viewerApi.madeRoom.set(control, by);
       // What a row's motor had turned its own control on by is kept with its step (see leaveSteps): and this turn with it.
-      for (const s of cardSet.steps) if (s.own && s.on !== undefined) s.on += viewerApi.madeRoom.get(s.control) ?? 0;
+      for (const s of cardSet.steps) if (s.own && s.on !== undefined) s.on += made.get(s.control) ?? 0;
       return true;
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:

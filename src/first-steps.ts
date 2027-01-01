@@ -367,11 +367,13 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
 // each bucket of the 42055 for 3 to 5 radians of its motor, so that a clear place is never 3 off. Where there is none
 // within it, nothing is turned, and the page says that the step cannot go home, as before.
 // `worked`: the controls that may be turned, of those the step's row works; `held`: what that row holds.
+// Gives back each control that it turned, with how far in all, in radians as a list counts them.
 export const ROOM_TURN = Math.PI;
 const ROOM_STEP = 0.25; // radians: how far apart the places are that are tried
 const ROOM_NEAR = 1e-3; // radians: how near its place the step must come; at the very edge of its way it stops a little short
-export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean; worked?: number[]; held?: number[] }[], slice: number): Generator<void, void> {
-  if (!k.catchesOff?.().length) return;
+export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean; worked?: number[]; held?: number[] }[], slice: number): Generator<void, Map<number, number>> {
+  const made = new Map<number, number>();
+  if (!k.catchesOff?.().length) return made;
   // (The step undone first finds the gears as the row left them: goesHomeSteps does for it.)
   for (const { control: part, slide, worked = [], held = [] } of undo.slice(1)) {
     if (slide || k.setup.slideOf?.(part) || isBack(k, part)) continue;
@@ -383,11 +385,11 @@ export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean
       const stood = standsAsBuilt(k, control);
       const target = fromAsBuilt(k, control, turnsOf(k, link.joint) + by);
       yield* stepsWithCleanUp(() => shiftOrTurnFirstSteps(k, control, target, null, slice), holdThese(k, held));
-      // For the card, which counts from where the motor stood, and for the test of the pairs of rows.
-      k.madeRoom?.set(control, (k.madeRoom.get(control) ?? 0) + standsAsBuilt(k, control) - stood);
+      made.set(control, (made.get(control) ?? 0) + standsAsBuilt(k, control) - stood);
       break;
     }
   }
+  return made;
 }
 
 // How far `control` is to turn, from where it stands, for `part` to come home: 0 where it comes home as it is, where

@@ -250,7 +250,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   // `unslide` there, and unslideOnAxle). Whether each went back, or what kept one.
   function* putBack(worked: number[], held: number[]): Generator<void, boolean | string> {
     forgetTurnedHome(k);
-    yield* makesRoomSteps(k, [...steps].reverse().map(({ part, slide }) => ({ control: part, slide, worked, held })), 0.035);
+    for (const [control, by] of yield* makesRoomSteps(k, [...steps].reverse().map(({ part, slide }) => ({ control: part, slide, worked, held })), 0.035)) k.madeRoom.set(control, by);
     for (const { part, by, slide } of [...steps].reverse()) {
       if (!slide) {
         const kept = yield* goesHomeSteps(k, part, worked, held, 0.035);

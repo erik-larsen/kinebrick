@@ -185,13 +185,14 @@ describe('what a row slid first, put back for the next row', () => {
       runSteps(k.run(true));
       expect(workFirst(k, 3153, by, null).went).toBeCloseTo(Math.abs(by), 3);
       const undo = [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] }));
-      runSteps(makesRoomSteps(k, undo, 0.05));
+      const made = runSteps(makesRoomSteps(k, undo, 0.05)) as Map<number, number>;
       const went = Math.abs(standsAsBuilt(k, 3153) - by);
-      expect([...k.madeRoom.keys()]).toEqual(turns ? [3153] : []);
-      if (turns) expect(Math.abs(k.madeRoom.get(3153))).toBeCloseTo(went, 6);
+      expect([...made.keys()]).toEqual(turns ? [3153] : []);
+      if (turns) expect(Math.abs(made.get(3153)!)).toBeCloseTo(went, 6);
       if (turns) expect(went).toBeGreaterThan(0.2);
       else expect(went).toBeLessThan(1e-9);
       expect(went).toBeLessThanOrEqual(ROOM_TURN + 1e-6);
+      expect([...k.madeRoom]).toEqual([]); // the page tells it once the turn is drawn
       expect(runSteps(k.putBack([3153], []))).toBe(true);
       expect(Math.abs(standsAsBuilt(k, 2253))).toBeLessThan(0.02);
     }
@@ -204,8 +205,8 @@ describe('what a row slid first, put back for the next row', () => {
     const blockedBy = k.setup.blockedBy;
     k.setup.blockedBy = () => blockedBy() ?? (Math.abs(standsAsBuilt(k, 2253)) < 0.05 ? [2252, 2439] : null);
     const stood = k.matrices().map((m: any) => m.elements.slice());
-    runSteps(makesRoomSteps(k, [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] })), 0.05));
+    const made = runSteps(makesRoomSteps(k, [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] })), 0.05));
     k.matrices().forEach((m: any, i: number) => expect(moved(stood[i], m.elements)).toBeLessThan(1e-9));
-    expect([...k.madeRoom]).toEqual([]);
+    expect([...(made as Map<number, number>)]).toEqual([]);
   }, 120_000);
 });
