@@ -1,5 +1,5 @@
 // The gate's check that chains, tracks and belts hold together, its half without a page: each loop of links of every set's
-// models is laid as the viewer lays it (src/loop-links.ts), for one whole round, and its widest joint is held against the
+// models is laid as the viewer lays it (src/loop-links.ts), for one whole round (one that doesn't close up, as far as it can go), and its widest joint is held against the
 // widest in the model file (scripts/loop-joints.ts). The page's half is in the Play test and the sweep, which see what is drawn
 // but seldom a whole round of it, and a loop that no row moves never.
 //
@@ -7,6 +7,8 @@
 //                                                      one fails or a model can't be read
 
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
+import type { PlacedPath } from '../src/ldr.ts';
 import { linksOf } from '../src/loop-links.ts';
 import { LoopPath } from '../src/paths.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -14,6 +16,7 @@ import { loopRiders } from './loop-riders.ts';
 import { KNOWN, loopFaults, loopToRead, shared, widestOf } from './loop-joints.ts';
 
 const STEP = 5; // LDU between the places at which a loop is measured
+const NEAR_WHEEL = 20; // LDU: see wayOf
 
 export interface LoopRecord {
   file: string;
@@ -32,6 +35,18 @@ export interface LoopRecord {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
+// How far a loop goes: once round, or, where it doesn't close up (PlacedPath.ends: the 8835's chain, whose two ends hang on the
+// forks), up and down between the two wheels that its gap is between, to NEAR_WHEEL before each. Closer by, its ends would have to
+// lean more steeply than links can and its joints open (the 8835's up to 10); whether it ever gets there, only the page's half sees.
+function wayOf({ links, path }: { links: number[]; path: PlacedPath }, starts: Matrix4[]): [number, number] {
+  const line = new LoopPath(path.points, true);
+  if (!path.ends) return [0, line.length];
+  const along = links.map((i) => line.nearest(new Vector3().setFromMatrixPosition(starts[i]))).sort((a, b) => a - b);
+  const next = (k: number) => along[k + 1] ?? along[0] + line.length;
+  const gap = along.reduce((best, _, k) => (next(k) - along[k] > next(best) - along[best] ? k : best), 0);
+  return [NEAR_WHEEL - (line.runAt(along[gap])?.back ?? NEAR_WHEEL), (line.runAt(next(gap))?.on ?? NEAR_WHEEL) - NEAR_WHEEL];
+}
+
 export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> {
   const omr = file.startsWith('omr/');
   if (!readParts(file, omr).parts.some((p) => p.path?.looped)) return [];
@@ -45,8 +60,8 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
     let widest: number | null = null;
     let at: number | null = null;
     if (why === null) {
-      const once = new LoopPath(loop.path.points, true).length;
-      for (let travel = 0; travel < once; travel += STEP) {
+      const [from, to] = wayOf(loop, starts);
+      for (let travel = from; travel < to; travel += STEP) {
         const open = widestOf(joints, laid(travel));
         if (widest === null || open > widest) [widest, at] = [open, travel];
       }
