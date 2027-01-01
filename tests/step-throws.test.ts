@@ -4,6 +4,7 @@ import { afterAll, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import { PageErrors } from '../src/page-errors.ts';
 
 // A solver's step that throws must not keep the part in the hand, nor the camera off (src/interaction.ts). Gate 766's sweep
 // met one: the 42039's sprung arm, home again and dragged the other way, owed its turn for good, and let go the drag went on.
@@ -56,7 +57,7 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a step that throws e
   const s: InteractionSetup = {
     renderer: { domElement: canvas } as any, camera, controls: controls as any, ldrawSpace, model,
     partNames: parts.map((p) => p.name), mech, kin, appearance: { update: nothing, flashBlocked: nothing } as any,
-    partTitle: async (name) => name,
+    partTitle: async (name) => name, rowPlayed: () => 4,
     onMoved: nothing, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     allowScrub: () => null, scrubLimit: 0, blockedBy: () => null, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
@@ -79,16 +80,27 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a step that throws e
   const fails = () => {
     throw new TypeError('a step that throws');
   };
+  const partOfTheWay: typeof turnJoint = function (this: Kinematics, j, angle, ...rest) {
+    turnJoint.call(this, j, angle, ...rest);
+    return fails();
+  };
+  // What the page's list says was under way as `run` threw.
+  const underWay = (run: () => void) => {
+    try {
+      run();
+    } catch (err) {
+      const { doing, part, joint: of, row } = new PageErrors().heard(err, (err as Error).message)!;
+      return [(err as Error).message, doing, part, of, row];
+    }
+    return 'nothing thrown';
+  };
 
   // In a frame: the move is over, and the model where it stood. Let go, the drag ends, though the last move throws too.
   send('pointerdown', 0);
   expect([hand.dragState() !== null, controls.enabled]).toEqual([true, false]);
-  kin.turnJoint = function (j, angle, ...rest) {
-    turnJoint.call(this, j, angle, ...rest); // part of the way first
-    return fails();
-  };
+  kin.turnJoint = partOfTheWay;
   send('pointermove', 5);
-  expect(draw).toThrow('a step that throws');
+  expect(underWay(draw)).toEqual(['a step that throws', 'drag', PART, joint, 4]);
   expect([hand.dragBusy(), kin.jointAngles[joint]]).toEqual([false, start]);
   send('pointermove', 8);
   expect(() => send('pointerup', 8)).toThrow('a step that throws');
@@ -98,11 +110,22 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a step that throws e
   kin.turnJoint = turnJoint;
   send('pointerdown', 0);
   kin.letGoAfterDrag = fails;
-  expect(() => send('pointerup', 0)).toThrow('a step that throws');
+  expect(underWay(() => send('pointerup', 0))).toEqual(['a step that throws', 'let go', PART, joint, null]);
   expect([hand.dragState(), controls.enabled]).toEqual([null, true]);
+  kin.letGoAfterDrag = letGoAfterDrag;
+  letGoAfterDrag.call(kin);
+
+  // A part kept turning stops, with its reason, and the next frame throws nothing.
+  const stood = kin.jointAngles[joint];
+  hand.startMotor(PART, camera.position.clone(), true);
+  expect(hand.motorRunning()).toBe(true);
+  kin.turnJoint = partOfTheWay;
+  expect(underWay(() => hand.runMotor(0.05))).toEqual(['a step that throws', 'motor', PART, joint, 4]);
+  expect([hand.motorRunning(), hand.motorEnded(), kin.jointAngles[joint]]).toEqual([false, 'Stopped: something went wrong in this motion, and it was put back', stood]);
+  hand.runMotor(0.05);
+  kin.turnJoint = turnJoint;
 
   // Taken again, it turns.
-  kin.letGoAfterDrag = letGoAfterDrag;
   frames.length = 0;
   send('pointerdown', 0);
   for (let k = 1; k <= 5; k++) {
