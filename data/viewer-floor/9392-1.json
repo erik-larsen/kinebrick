@@ -1,0 +1,933 @@
+{
+  "madeOn": "linux-pc: its verdicts count, its frame figures are that machine's",
+  "set": "9392-1",
+  "commit": "99933c4ef",
+  "date": "2027-01-01T01:43:18.845Z",
+  "load": 14.1,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 183,
+  "seconds": 62,
+  "functions": [
+    {
+      "function": 1,
+      "does": "Turning the handlebars steers the front wheels: the steering column turns an arm at its foot, which pushes the two steering links to the front hubs.",
+      "verdict": "not shown",
+      "fps": {
+        "window": 2,
+        "median": 58.9,
+        "worst": 54,
+        "longestMs": 117,
+        "pressMs": 28,
+        "stallMs": 117,
+        "stallAt": 558,
+        "gaps200": 0,
+        "steps": 4,
+        "frames": 258,
+        "seconds": 4.5,
+        "calib": 2.61,
+        "load": 13,
+        "cores": 16,
+        "pages": 8,
+        "loaded": true,
+        "beside": {
+          "from": "2027-01-01T01:43:22.049Z",
+          "to": "2027-01-01T01:43:33.432Z",
+          "load": [
+            14.1,
+            13
+          ],
+          "jobs": [],
+          "othersSeconds": 64.2,
+          "othersCores": 5.6
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 46
+      },
+      "why": "A: p107 6571, p109 6571 not moved",
+      "decidedBy": [
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p121 32209 turned 0.34 degrees, 0.34 predicted (rate 1, turn 0.01)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p121 32209 turned 0.34 degrees, 0.34 predicted (rate 1, turn 0.01)"
+      ],
+      "msOneCall": 63,
+      "msNextCall": 64,
+      "msPerStep": 161,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10,
+        "back": 2
+      },
+      "stop": {
+        "control": "p194 32016",
+        "way": 1,
+        "went": 0.006,
+        "asked": 0.22,
+        "by": [
+          "76/111",
+          "94/111",
+          "114/119"
+        ]
+      },
+      "stops": [
+        "76/111",
+        "94/111",
+        "114/119",
+        "75/111",
+        "115/120"
+      ],
+      "A": [
+        {
+          "control": "p194 32016",
+          "way": 1,
+          "asked": 0.22,
+          "went": 0.006,
+          "ms": 161,
+          "msOneCall": 63,
+          "msNextCall": 64,
+          "stops": [
+            "76/111",
+            "94/111",
+            "114/119"
+          ],
+          "moved": {
+            "p121 32209": [
+              0,
+              0.34
+            ],
+            "p114 2739a": [
+              1.04,
+              0.63
+            ],
+            "p107 6571": [
+              0,
+              0.36
+            ],
+            "p109 6571": [
+              0,
+              0.35
+            ]
+          }
+        },
+        {
+          "control": "p194 32016",
+          "way": -1,
+          "asked": 0.22,
+          "went": -0.006,
+          "ms": 72,
+          "msOneCall": 19,
+          "msNextCall": 55,
+          "stops": [
+            "75/111",
+            "94/111",
+            "115/120"
+          ],
+          "moved": {
+            "p121 32209": [
+              0,
+              0.34
+            ],
+            "p114 2739a": [
+              1.03,
+              0.63
+            ],
+            "p107 6571": [
+              0,
+              0.35
+            ],
+            "p109 6571": [
+              0,
+              0.36
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p194 32016",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 58.9,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 28,
+            "stallMs": 117,
+            "stallAt": 558,
+            "gaps200": 0,
+            "steps": 4,
+            "frames": 258,
+            "seconds": 4.5,
+            "calib": 2.61,
+            "load": 13,
+            "cores": 16,
+            "pages": 8,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:43:22.049Z",
+              "to": "2027-01-01T01:43:33.432Z",
+              "load": [
+                14.1,
+                13
+              ],
+              "jobs": [],
+              "othersSeconds": 64.2,
+              "othersCores": 5.6
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 46
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "home": {
+                "out": [
+                  0.26,
+                  0.38,
+                  0.006562499971924357
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "home": {
+                "out": [
+                  0.26,
+                  0.38,
+                  -0.006562499970117097
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 4.679,
+              "home": {
+                "out": [
+                  0.26,
+                  0.38,
+                  0.006562499971924357
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 4.679,
+              "home": {
+                "out": [
+                  0.26,
+                  0.38,
+                  -0.006562499970117097
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            0.26,
+            0.38
+          ],
+          "moved": [
+            "p114 2739a"
+          ],
+          "went": {
+            "p121 32209": [
+              0,
+              0.38
+            ],
+            "p114 2739a": [
+              1.07,
+              0.66
+            ],
+            "p107 6571": [
+              0,
+              0.4
+            ],
+            "p109 6571": [
+              0,
+              0.4
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "75/111",
+            "94/111",
+            "115/120",
+            "76/111",
+            "114/119"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p194 32016",
+          "judged": "to compare with the booklet",
+          "why": "a travel of 0.2 rad or less each way, stopped at +0.006 rad (76/111, 94/111, 114/119); -0.006 rad (75/111, 94/111, 115/120)"
+        }
+      ],
+      "stopVerdict": "shown",
+      "byHand": {
+        "stop": "shown",
+        "why": "0.2 rad at the column is 0.64 and 0.51 rad at the hubs by the check's own rates, a full steering lock; the steering link meets the suspension arm (decision 729)",
+        "page": "https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6002926.pdf#page=56"
+      },
+      "moved": {
+        "verdict": "not shown",
+        "why": "A: p107 6571, p109 6571 not moved"
+      },
+      "seconds": 15
+    },
+    {
+      "function": 4,
+      "does": "The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm.",
+      "verdict": "not shown",
+      "fps": {
+        "window": 2,
+        "median": 58,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 62,
+        "stallMs": 50,
+        "stallAt": 563,
+        "gaps200": 0,
+        "steps": 80,
+        "frames": 170,
+        "seconds": 2.9,
+        "calib": 2.63,
+        "load": 11.6,
+        "cores": 16,
+        "pages": 8,
+        "loaded": true,
+        "beside": {
+          "from": "2027-01-01T01:43:37.758Z",
+          "to": "2027-01-01T01:43:44.095Z",
+          "load": [
+            13,
+            11.6
+          ],
+          "jobs": [],
+          "othersSeconds": 25.4,
+          "othersCores": 4
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 41
+      },
+      "why": "A: p13 3737, p182 56145 not moved; B: no listed part moved by hand",
+      "msOneCall": 65,
+      "msNextCall": 15,
+      "msPerStep": null,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 6,
+        "back": 1
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p22 32140",
+          "way": 1,
+          "asked": 0.43,
+          "went": 0,
+          "ms": 19,
+          "msOneCall": 19,
+          "msNextCall": 15,
+          "stops": [],
+          "moved": {
+            "p13 3737": [
+              0,
+              0
+            ],
+            "p182 56145": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p22 32140",
+          "way": -1,
+          "asked": 0.02,
+          "went": 0,
+          "ms": 65,
+          "msOneCall": 65,
+          "msNextCall": 11,
+          "stops": [],
+          "moved": {
+            "p13 3737": [
+              0,
+              0
+            ],
+            "p182 56145": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p22 32140",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 58,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 62,
+            "stallMs": 50,
+            "stallAt": 563,
+            "gaps200": 0,
+            "steps": 80,
+            "frames": 170,
+            "seconds": 2.9,
+            "calib": 2.63,
+            "load": 11.6,
+            "cores": 16,
+            "pages": 8,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:43:37.758Z",
+              "to": "2027-01-01T01:43:44.095Z",
+              "load": [
+                13,
+                11.6
+              ],
+              "jobs": [],
+              "othersSeconds": 25.4,
+              "othersCores": 4
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 41
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  0
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  0
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            0,
+            0
+          ],
+          "moved": [],
+          "went": {
+            "p13 3737": [
+              0,
+              0
+            ],
+            "p182 56145": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 11
+    },
+    {
+      "function": 5,
+      "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm with a shock absorber, and moves up and down, steering as it goes.",
+      "verdict": "shown",
+      "fps": {
+        "window": 2,
+        "median": 53.9,
+        "worst": 38,
+        "longestMs": 117,
+        "pressMs": 48,
+        "stallMs": 117,
+        "stallAt": 514,
+        "gaps200": 0,
+        "steps": 82,
+        "frames": 332,
+        "seconds": 6.7,
+        "calib": 2.62,
+        "load": 10.8,
+        "cores": 16,
+        "pages": 8,
+        "loaded": true,
+        "beside": {
+          "from": "2027-01-01T01:43:47.530Z",
+          "to": "2027-01-01T01:44:04.506Z",
+          "load": [
+            11.6,
+            10.8
+          ],
+          "jobs": [],
+          "othersSeconds": 122.4,
+          "othersCores": 7.2
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 39
+      },
+      "msOneCall": 64,
+      "msNextCall": 68,
+      "msPerStep": 114,
+      "time": {
+        "open": 4,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 1,
+        "B": 22,
+        "back": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p95 6572",
+          "way": 1,
+          "asked": 0.03,
+          "went": 0.026,
+          "ms": 114,
+          "msOneCall": 64,
+          "msNextCall": 61,
+          "stops": [],
+          "passed": [
+            "101/200"
+          ],
+          "moved": {
+            "p106 6572": [
+              1.05,
+              1.5
+            ],
+            "p104 6572": [
+              1.05,
+              1.5
+            ],
+            "p107 6571": [
+              2.1,
+              0.36
+            ],
+            "p109 6571": [
+              2.1,
+              0.36
+            ]
+          }
+        },
+        {
+          "control": "p95 6572",
+          "way": -1,
+          "asked": 0.54,
+          "went": -0.473,
+          "ms": 304,
+          "msOneCall": 20,
+          "msNextCall": 21,
+          "stops": [],
+          "moved": {
+            "p106 6572": [
+              18.9,
+              27.07
+            ],
+            "p104 6572": [
+              18.95,
+              27.15
+            ],
+            "p107 6571": [
+              37.8,
+              2.56
+            ],
+            "p109 6571": [
+              37.91,
+              2.43
+            ]
+          }
+        },
+        {
+          "control": "p99 6572",
+          "way": 1,
+          "asked": 0.54,
+          "went": 0.405,
+          "ms": 212,
+          "msOneCall": 16,
+          "msNextCall": 19,
+          "stops": [],
+          "moved": {
+            "p106 6572": [
+              16.22,
+              23.24
+            ],
+            "p104 6572": [
+              16.2,
+              23.2
+            ],
+            "p107 6571": [
+              32.45,
+              2.33
+            ],
+            "p109 6571": [
+              32.4,
+              2.21
+            ]
+          }
+        },
+        {
+          "control": "p99 6572",
+          "way": -1,
+          "asked": 0.03,
+          "went": -0.026,
+          "ms": 55,
+          "msOneCall": 16,
+          "msNextCall": 68,
+          "stops": [],
+          "passed": [
+            "101/200"
+          ],
+          "moved": {
+            "p106 6572": [
+              1.05,
+              1.5
+            ],
+            "p104 6572": [
+              1.05,
+              1.5
+            ],
+            "p107 6571": [
+              2.1,
+              0.36
+            ],
+            "p109 6571": [
+              2.1,
+              0.36
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p95 6572",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 53.9,
+            "worst": 38,
+            "longestMs": 117,
+            "pressMs": 48,
+            "stallMs": 117,
+            "stallAt": 514,
+            "gaps200": 0,
+            "steps": 82,
+            "frames": 332,
+            "seconds": 6.7,
+            "calib": 2.62,
+            "load": 10.8,
+            "cores": 16,
+            "pages": 8,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:43:47.530Z",
+              "to": "2027-01-01T01:44:04.506Z",
+              "load": [
+                11.6,
+                10.8
+              ],
+              "jobs": [],
+              "othersSeconds": 122.4,
+              "othersCores": 7.2
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 39
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "home": {
+                "out": [
+                  0.01,
+                  0.02,
+                  -0.00027542265112393693
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "home": {
+                "out": [
+                  0.01,
+                  0.02,
+                  0.0002624809145345634
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.526,
+              "home": {
+                "out": [
+                  0.01,
+                  0.02,
+                  0.00026337943160612633
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.526,
+              "home": {
+                "out": [
+                  0.03,
+                  0.04,
+                  0.0007115290120300598
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            21.31,
+            30.9
+          ],
+          "moved": [
+            "p106 6572",
+            "p104 6572",
+            "p107 6571",
+            "p109 6571"
+          ],
+          "went": {
+            "p106 6572": [
+              21.31,
+              30.9
+            ],
+            "p104 6572": [
+              21.34,
+              30.94
+            ],
+            "p107 6571": [
+              42.62,
+              1.62
+            ],
+            "p109 6571": [
+              42.68,
+              1.47
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "101/200"
+          ]
+        },
+        {
+          "control": "p99 6572",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 57,
+            "worst": 53,
+            "longestMs": 133,
+            "pressMs": 26,
+            "stallMs": 133,
+            "stallAt": 551,
+            "gaps200": 0,
+            "steps": 80,
+            "frames": 268,
+            "seconds": 4.7,
+            "calib": 2.62,
+            "load": 8.5,
+            "cores": 16,
+            "pages": 8,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:44:05.738Z",
+              "to": "2027-01-01T01:44:20.583Z",
+              "load": [
+                10.8,
+                8.5
+              ],
+              "jobs": [],
+              "othersSeconds": 46.2,
+              "othersCores": 3.1
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 42
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "home": {
+                "out": [
+                  0.01,
+                  0.01,
+                  0.000251343194835045
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "home": {
+                "out": [
+                  0.01,
+                  0.02,
+                  0.0003141477071546746
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 4.358,
+              "home": {
+                "out": [
+                  0.01,
+                  0.01,
+                  0.00025397789372482484
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 4.358,
+              "home": {
+                "out": [
+                  0.01,
+                  0.01,
+                  0.00026098591007268343
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            14.94,
+            21.52
+          ],
+          "moved": [
+            "p106 6572",
+            "p104 6572",
+            "p107 6571",
+            "p109 6571"
+          ],
+          "went": {
+            "p106 6572": [
+              14.96,
+              21.56
+            ],
+            "p104 6572": [
+              14.94,
+              21.52
+            ],
+            "p107 6571": [
+              29.93,
+              2.27
+            ],
+            "p109 6571": [
+              29.88,
+              2.13
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "101/200"
+          ]
+        }
+      ],
+      "seconds": 36
+    }
+  ]
+}

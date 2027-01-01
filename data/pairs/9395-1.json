@@ -1,7 +1,7 @@
 {
   "set": "9395-1",
-  "commit": "d48ec079d",
-  "date": "2026-12-31T12:23:07.676Z",
+  "commit": "9027b2d0f",
+  "date": "2027-01-01T06:36:27.124Z",
   "models": [
     {
       "model": "9395-1 Pick-Up Tow Truck",
@@ -16,7 +16,15 @@
       "pairs": 20,
       "fails": [],
       "blocked": [],
-      "once": []
+      "once": [
+        {
+          "from": 4,
+          "to": 3,
+          "why": "the new row's control did not move as it does alone (p612 by 1.2, alone by 5.9; the row: \"⏸ Function selector: 2 functions\")",
+          "load": 1.9,
+          "tries": 2
+        }
+      ]
     }
   ]
 }

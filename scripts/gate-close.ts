@@ -19,7 +19,7 @@ import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { byItsMotor, shownBy } from '../src/shown-by.ts';
 import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
-import { BAR, type Blocked, blockedBy, failedOnce, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
+import { BAR, type Blocked, blockedBy, countedFirstPlay, failedOnce, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -242,8 +242,14 @@ export function framesSection(now: Records, then: Records): string[] {
     for (const set of new Set([...r.viewer.keys(), ...r.panel.keys()])) for (const f of figuresOf(r, set)) if (f.worst < BAR) names.add(`${set} ${f.what}`);
     return names;
   };
-  // The rows under BAR in their first play, apart from the figures (FIRST_PLAY_COUNTS in green.ts).
-  const firsts = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays') && f.firstPlay?.worst < BAR).map((f: any) => `${set} fn ${f.function}: ${f.firstPlay.worst}, longest frame ${f.firstPlay.longestMs} ms; its figure ${f.fps?.worst ?? 'none'}`));
+  // The rows under BAR in their first play, with how long that play waited for a reading; and how many rows have no
+  // measured one (FIRST_PLAY_COUNTS in green.ts).
+  const playing = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays')).map((f: any) => ({ set, f })));
+  const waited = (f: any) => f.firstPlay?.opened ? (f.firstPlay.waited ?? []).join(' and ') : (f.waits ?? []).filter((w: any) => w.play === 'first').flatMap((w: any) => w.s).join(' and ');
+  const slowFirst = (opened: boolean) => playing.filter(({ f }) => f.firstPlay?.worst < BAR && !!f.firstPlay.opened === opened).map(({ set, f }) => `${set} fn ${f.function}: ${f.firstPlay.worst}, longest frame ${f.firstPlay.longestMs} ms; ${waited(f) ? `waited ${waited(f)} s` : 'no wait'}; its figure ${f.fps?.worst ?? 'none'}${noProof(f.firstPlay) ? `; at load ${f.firstPlay.load}, no proof` : ''}`);
+  // And those whose opened first plays lie on both sides of it.
+  const mixedFirst = playing.filter(({ f }) => f.firstPlay?.opened && f.firstPlay.plays?.under > 0 && f.firstPlay.plays.under < f.firstPlay.plays.of).map(({ set, f }) => `${set} fn ${f.function}: ${(f.firstPlay.opened.each ?? []).map((x: any) => `${x.worst} at load ${x.load}`).join(', ')}; it counts as ${f.firstPlay.worst}`);
+  const unmeasured = playing.filter(({ f }) => !countedFirstPlay(f));
   // And the rows with plays on both sides of it (row-figure.ts).
   const mixed = [...now.panel].flatMap(([set, p]) => p.functions.filter((f: any) => f.verdict?.startsWith('plays') && f.fps?.plays?.under > 0 && f.fps.plays.under < f.fps.plays.of).map((f: any) => `${set} fn ${f.function}: ${f.fps.plays.under} of ${f.fps.plays.of} plays under ${BAR}; its figure ${f.fps.worst}`));
   const fell: string[] = [];
@@ -268,7 +274,10 @@ export function framesSection(now: Records, then: Records): string[] {
     ...listed(`Under ${BAR} at a load of ${MOST_LOAD} or less, and not so at the ref`, fell),
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
     ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
-    ...listed(`Rows under ${BAR} in their first play (shown, and counted against no set)`, firsts),
+    ...listed(`Rows under ${BAR} in their first play, the model opened afresh for it (counted against their set, but where it is no proof)`, slowFirst(true)),
+    ...listed('Rows with first plays on both sides of the bar, the model opened afresh for each', mixedFirst),
+    ...listed(`Rows under ${BAR} in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)`, slowFirst(false)),
+    `Rows whose first play is not yet measured (counted against no set): ${unmeasured.length} of ${playing.length}, in ${new Set(unmeasured.map(({ set }) => set)).size} sets.`,
     ...listed('Rows with plays on both sides of the bar', mixed),
     `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
     ...listed(`Plays that stood still for ${LONG_WAIT} s or more, their page live, while the mechanism was read afresh (held against no set)`, [...now.panel].flatMap(([set, panel]) => longWaits(panel).map((w) => `${set} fn ${w.function}, ${w.play} play: ${w.s.join(' and ')} s`))),
@@ -484,9 +493,10 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   if (!counted) return null;
   for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short(NO_PLAY + f.reason));
   const status = statusOf(record, r.viewer.get(set) ?? null, playedOf(r, set), r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
-  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : text));
+  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : what.endsWith(IN_FIRST_PLAY) ? `${text}${IN_FIRST_PLAY}` : text));
   // A figure in words, with the load it was measured at.
-  const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
+  const firstLoad = (what: string) => (what.endsWith(IN_FIRST_PLAY) ? r.panel.get(set)?.functions.find((f: any) => `fn ${f.function}${IN_FIRST_PLAY}` === what)?.firstPlay.load : undefined);
+  const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${firstLoad(what) ?? figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
   for (const [what, worst] of status.slow.below) slow(what, told(what, worst, true));
   const again = status.slow.loaded.map(([what, worst]) => `${what} ${told(what, worst, false)}`);
   if (record.generated.unreadTracks) whole.push('a track is not read as a track');

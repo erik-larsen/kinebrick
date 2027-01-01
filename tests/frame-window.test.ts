@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endStroke, FRAME_HOOK, frameFigures, keepAtRelease, letGoFigures, longestStall, measureStroke, stallFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
+import { endStroke, FRAME_HOOK, frameFigures, keepAtRelease, letGoFigures, longestStall, measureStroke, stallFigures, type FrameWindow, withoutWaits, workedOff } from '../scripts/drags/drag.ts';
 
 // The sweep's frame window round a stroke (see endStroke): open until the page has drawn two frames
 // with nothing left to do, and for a valve's lever until its cylinders have stopped. On a made page
@@ -321,5 +321,52 @@ describe('the stalls', () => {
     const run = (stallMs: number | null, jobs: string[] = []) => ({ stallMs, stallAt: 40, gaps200: 1, worst: 60, beside: beside(jobs) }) as any;
     expect(longestStall([run(300, ['a']), null, run(700, ['b']), run(null)])).toEqual({ stallMs: 700, stallAt: 40, gaps200: 1, beside: beside(['b']) });
     expect(longestStall([null, run(null)])).toBeNull();
+  });
+});
+
+// A Play that waits for a reading of the mechanism (shiftReads in src/main.ts): the model stands still and the page draws fast.
+describe('the frames drawn while a row waits', () => {
+  // A page that draws a frame after each of these gaps, in ms; `waits` says for each frame which wait it stands in, if any.
+  function play(gaps: [number, number | null][]) {
+    let now = 1000;
+    let callbacks: ((t: number) => void)[] = [];
+    let wait: number | null = null;
+    const window: any = {
+      requestAnimationFrame: (cb: (t: number) => void) => callbacks.push(cb),
+      kinebrick: { kin: {}, shiftWaits: () => ({ waited: Array(wait ?? 0).fill(1), waiting: wait === null ? 0 : 5 }) },
+    };
+    new Function('window', 'performance', 'addEventListener', FRAME_HOOK)(window, { now: () => now }, () => {});
+    const loop = () => void window.requestAnimationFrame(loop);
+    window.requestAnimationFrame(loop);
+    window.kbFrames.openWindow(true);
+    for (const [gap, inWait] of gaps) {
+      now += gap;
+      wait = inWait;
+      const due = callbacks;
+      callbacks = [];
+      for (const cb of due) cb(now);
+    }
+    window.kbFrames.closeWindow(false);
+    return window.kbFrames.take() as FrameWindow[];
+  }
+  const many = (n: number, gap: number, wait: number | null = null) => Array(n).fill([gap, wait]) as [number, number | null][];
+
+  it('are left out of its figures, and the long frames on both sides of the wait stay in', () => {
+    // 2 s at 5 frames a second; a step of 900 ms that finds the reading not made; 6 s of waiting at 50; the shift, 700 ms; 3 s more at 5.
+    const windows = play([...many(10, 200), [900, 0], ...many(300, 20, 0), [700, null], ...many(15, 200)]);
+    expect(windows[0].still).toHaveLength(1);
+    expect(frameFigures(windows, 22, 1)).toMatchObject({ seconds: 12.6, longestMs: 900 });
+    expect(frameFigures(windows.map(withoutWaits), 22, 1)).toMatchObject({ seconds: 6.6, longestMs: 900, median: 5 });
+  });
+
+  it('keep the frame between two waits, one right after the other', () => {
+    const windows = play([...many(5, 200), ...many(50, 20, 0), [800, 1], ...many(50, 20, 1), ...many(5, 200)]);
+    expect(windows[0].still).toHaveLength(2);
+    expect(frameFigures(windows.map(withoutWaits), 22, 1)).toMatchObject({ longestMs: 800 });
+  });
+
+  it('change nothing where a row does not wait', () => {
+    const windows = play(many(20, 200));
+    expect(windows.map(withoutWaits)).toEqual(windows);
   });
 });

@@ -14,6 +14,7 @@
 //     under the bar in just that case, so that whatever reads a figure needs no rule of its own.
 // `plays` on the figure says how many plays it is from, and how many of those were under the bar. Load is judged as
 // ever, by the figure's own (noProof in green.ts).
+import { MOST_LOAD } from '../green.ts';
 import { AGAIN_FPS, BAR_FPS, type FrameFigures } from './drag.ts';
 
 const SOME = 3;
@@ -42,3 +43,18 @@ export function rowFigure(later: FrameFigures[]): RowFigure | null {
   const at = later.length >= MANY ? UNDER_MOST - 1 : Math.floor((sorted.length - 1) / 2);
   return { ...sorted[at], plays: { of: later.length, under: later.filter(under).length } };
 }
+
+// The plays that a row's first play is judged by, each in the model opened afresh for it (KB_PANEL_OPENED in panel.ts; the
+// orchestrator, 31 December 2026): the first alone where it is at AGAIN_FPS or more, else three, of which the middle one
+// counts (rowFigure): the 42055's function 6 gave 10, 9 and 10. One under AGAIN_FPS at a load over MOST_LOAD is no proof
+// and is left out, and the three are all from a quiet machine. Null: another play is needed.
+export function openedPlays<T extends { worst: number; load: number }>(plays: T[]): T[] | null {
+  const quiet = (f: T) => f.load <= MOST_LOAD;
+  const first = plays.find((f) => f.worst >= AGAIN_FPS || quiet(f));
+  if (!first) return null;
+  if (first.worst >= AGAIN_FPS) return [first];
+  const three = plays.filter(quiet).slice(0, SOME);
+  return three.length === SOME ? three : null;
+}
+// The most plays a row gets for that, those left out for the load counted too.
+export const OPENED_MOST = 6;
