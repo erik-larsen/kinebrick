@@ -183,13 +183,12 @@
     ]
   },
   "generated": {
-    "commit": "b0c37a3ca",
+    "commit": "45569a483",
     "freeParts": "wheels",
-    "date": "2026-12-31",
-    "seconds": 146,
+    "date": "2027-01-01",
+    "seconds": 149,
     "counts": {
-      "works": 7,
-      "partly": 1
+      "works": 8
     },
     "loose": [
       "p855 8275 - ls70",
@@ -287,8 +286,8 @@
             ]
           ]
         ],
-        "seconds": 3.7,
-        "peak": 1035
+        "seconds": 3.9,
+        "peak": 970
       },
       {
         "result": "works",
@@ -355,7 +354,7 @@
           ]
         ],
         "seconds": 1.9,
-        "peak": 1035
+        "peak": 970
       },
       {
         "result": "works",
@@ -452,7 +451,7 @@
           ]
         ],
         "seconds": 5.1,
-        "peak": 1035
+        "peak": 970
       },
       {
         "result": "works",
@@ -517,109 +516,102 @@
             ]
           ]
         ],
-        "seconds": 3.3,
-        "peak": 1035
+        "seconds": 3.6,
+        "peak": 970
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "By Play the blade has a slow stretch about 2 s from the click: at 32.7 rad of the motor a part that only hangs on the blade (p2914) comes to rest on the blade's own beam p2827, and every step turns it into the beam and sets it aside again, at up to 200 ms a frame; 1 to 6 such frames in a good play, 21 to 42 in a bad one; 18 of 32 plays were bad, on join 765 and on gate 764's code alike (first worker and solver owner, 31 December 2026). The Play test keeps the better of two plays and passes it more often than not. Held until the hanging part rests on what it met, or the new frame measure passes the row. Orchestrator (decision 424), 31 December 2026.",
-          "date": "2026-12-31"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              6,
-              -6.8
+        "result": "works",
+        "turned": [
+          [
+            6,
+            -6.8
+          ]
+        ],
+        "rates": [
+          {
+            "p1449 4716": [
+              0.333,
+              1.43e-13
+            ],
+            "p1465 3648b": [
+              0.0139,
+              9.08e-33
+            ],
+            "p2780 32140": [
+              0.0139,
+              0.0000471
+            ],
+            "p2805 32140": [
+              0.0139,
+              0.0000471
+            ],
+            "p2901 6178": [
+              0.00123,
+              0.646
+            ],
+            "p2715 3703": [
+              0.00123,
+              0.148
+            ],
+            "p2731 3703": [
+              0.00123,
+              0.148
+            ],
+            "p2983 32278": [
+              0,
+              6.04e-41
+            ],
+            "p2611 57519": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p1449 4716": [
-                0.333,
-                1.43e-13
-              ],
-              "p1465 3648b": [
-                0.0139,
-                9.08e-33
-              ],
-              "p2780 32140": [
-                0.0139,
-                0.0000471
-              ],
-              "p2805 32140": [
-                0.0139,
-                0.0000471
-              ],
-              "p2901 6178": [
-                0.00123,
-                0.646
-              ],
-              "p2715 3703": [
-                0.00123,
-                0.148
-              ],
-              "p2731 3703": [
-                0.00123,
-                0.148
-              ],
-              "p2983 32278": [
-                0,
-                6.04e-41
-              ],
-              "p2611 57519": [
-                0,
-                0
-              ]
-            }
-          ],
-          "expected": [
-            {
-              "p1449 4716": 0.333,
-              "p1465 3648b": 0.0139,
-              "p2780 32140": 0.0139,
-              "p2805 32140": 0.0139
-            }
-          ],
-          "back": [
+          }
+        ],
+        "expected": [
+          {
+            "p1449 4716": 0.333,
+            "p1465 3648b": 0.0139,
+            "p2780 32140": 0.0139,
+            "p2805 32140": 0.0139
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "freed": 2,
-          "freedFor": [
-            {
-              "pin": "p2760 6558",
-              "for": "p125 3647"
-            },
-            {
-              "pin": "p2766 6558",
-              "for": "p125 3647"
-            }
-          ],
-          "seconds": 12.7,
-          "peak": 1035
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p2760 6558",
+            "for": "p125 3647"
+          },
+          {
+            "pin": "p2766 6558",
+            "for": "p125 3647"
+          }
+        ],
+        "seconds": 13.1,
+        "peak": 970
       },
       {
         "result": "works",
@@ -690,7 +682,7 @@
           ]
         ],
         "seconds": 1.7,
-        "peak": 1035
+        "peak": 970
       },
       {
         "result": "works",
@@ -729,8 +721,8 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 72.5,
-        "peak": 1035
+        "seconds": 73.1,
+        "peak": 970
       },
       {
         "result": "works",
@@ -758,14 +750,14 @@
             ]
           }
         ],
-        "seconds": 26,
-        "peak": 1035
+        "seconds": 26.6,
+        "peak": 970
       }
     ],
     "replay": {
-      "code": "efa50a9c5b35f7aa2851d20d72f05fd30cf938c7e3832834567ea4eba6ae2905",
+      "code": "ce8566b9d58101a2a19f1c057068e58f0fe2663ab39eb91dff9f116a36040a1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "a54898cca1011529d1a37973bb2189d992c9473dbe7b774d84a49e29e9d31aec",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
       "readings": "1e8669e6e798182c44e6a8f8feb175d743b694be6b991e56aec5ea9da401575f"
     }
