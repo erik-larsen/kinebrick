@@ -1,5 +1,5 @@
 // The gate's check that chains, tracks and belts hold together, its half without a page: each loop of links of every set's
-// models is laid as the viewer lays it (src/loop-links.ts), for one whole round (one that doesn't close up, as far as it can go), and its widest joint is held against the
+// models is laid as the viewer lays it (src/loop-links.ts), for one whole round (one that doesn't close up, as far as what closes it goes), and its widest joint is held against the
 // widest in the model file (scripts/loop-joints.ts). The page's half is in the Play test and the sweep, which see what is drawn
 // but seldom a whole round of it, and a loop that no row moves never.
 //
@@ -16,7 +16,11 @@ import { loopRiders } from './loop-riders.ts';
 import { heldOn, KNOWN, loopFaults, loopToRead, pointOn, shared, widestOf, type LoopSeen } from './loop-joints.ts';
 
 const STEP = 5; // LDU between the places at which a loop is measured
-const NEAR_WHEEL = 20; // LDU: see wayOf
+// How far the chains that don't close up go, both ways from the model file (LDU of travel), read on a page with Play's motor taking
+// what closes them to both ends of its way. One that is not here fails.
+const OPEN_WAYS: Record<string, [number, number]> = {
+  '8835-1': [-117.3, 150], // its forks, 1 January 2027
+};
 
 export interface LoopRecord {
   file: string;
@@ -35,23 +39,19 @@ export interface LoopRecord {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-// How far a loop goes, and where what closes it is then: once round, or, where it doesn't close up (PlacedPath.ends: the 8835's chain, whose two ends hang on the
-// forks), up and down between the two wheels that its gap is between, to NEAR_WHEEL before each. Closer by, its ends would have to
-// lean more steeply than links can and its joints open (the 8835's up to 10); whether it ever gets there, only the page's half sees.
-function wayOf({ links, path }: { links: number[]; path: PlacedPath }, starts: Matrix4[]): { from: number; to: number; closer: ((travel: number) => Vector3) | null } {
+// How far a loop goes, and where what closes it is then: once round, or, where it doesn't close up (PlacedPath.ends), as far
+// as what closes it goes, which is straight along.
+function wayOf(set: string, { links, path }: { links: number[]; path: PlacedPath }, starts: Matrix4[]): { from: number; to: number; closer: ((travel: number) => Vector3) | null } {
   const line = new LoopPath(path.points, true);
   if (!path.ends) return { from: 0, to: line.length, closer: null };
+  const [from, to] = OPEN_WAYS[set] ?? [0, 0];
   const along = links.map((i) => line.nearest(new Vector3().setFromMatrixPosition(starts[i]))).sort((a, b) => a - b);
   const next = (k: number) => along[k + 1] ?? along[0] + line.length;
   const gap = along.reduce((best, _, k) => (next(k) - along[k] > next(best) - along[best] ? k : best), 0);
   const at = (s: number) => new Vector3().setFromMatrixPosition(line.frameAt(s));
   const middle = (along[gap] + next(gap)) / 2;
   const run = at(middle + 1).sub(at(middle)).normalize();
-  return {
-    from: NEAR_WHEEL - (line.runAt(along[gap])?.back ?? NEAR_WHEEL),
-    to: (line.runAt(next(gap))?.on ?? NEAR_WHEEL) - NEAR_WHEEL,
-    closer: (travel) => run.clone().multiplyScalar(travel),
-  };
+  return { from, to, closer: (travel) => run.clone().multiplyScalar(travel) };
 }
 
 export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> {
@@ -68,9 +68,10 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
     let at: number | null = null;
     let rider: LoopSeen['rider']; // of an open chain: what closes it, which goes straight along with it
     if (why === null) {
-      const { from, to, closer } = wayOf(loop, starts);
+      const { from, to, closer } = wayOf(set, loop, starts);
       const closing = closer ? riders[l].map((r) => ({ ...r, held: heldOn(r, starts), start: new Vector3().setFromMatrixPosition(starts[r.part]) })) : [];
-      for (let travel = from; travel < to; travel += STEP) {
+      for (let step = from; step < to + STEP; step += STEP) {
+        const travel = Math.min(step, to);
         const now = laid(travel);
         const open = widestOf(joints, now);
         if (widest === null || open > widest) [widest, at] = [open, travel];
@@ -81,6 +82,7 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
       }
     }
     const faults = loopFaults(set, { standing, widest, pitch, rider });
+    if (loop.path.ends && !OPEN_WAYS[set]) faults.push(`it doesn't close up, and how far it goes is not known: read it on a page (OPEN_WAYS)`);
     const pins = shared(joints);
     const first = loop.links[0];
     return [
