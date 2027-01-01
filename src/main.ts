@@ -2274,7 +2274,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { turnedHome: new Set<number>(), hoses, errors: pageErrors.list, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null, shiftWaits: () => ({ waited: shiftWaited, waiting: shiftWait ? performance.now() - shiftWait.since : 0 }) };
+  const viewerApi = { turnedHome: new Set<number>(), madeRoom: new Map<number, number>(), hoses, errors: pageErrors.list, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null, shiftWaits: () => ({ waited: shiftWaited, waiting: shiftWait ? performance.now() - shiftWait.since : 0 }) };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2754,6 +2754,19 @@ async function start() {
       await glide(out, STEP_GLIDE_MS);
       return cardSet.undone === undone;
     };
+    // Before any of them: where the earlier row's motor has moved something into the way of one, and would be out of gear
+    // once its levers are home, it makes room first (see makesRoomSteps). Never a control that this row works itself.
+    const makeRoom = async (): Promise<boolean> => {
+      if (back.undo.length < 2) return true;
+      await nextFrame();
+      if (cardSet.undone !== undone) return false;
+      const own = [...controls, ...(row.controls ?? []).map((c) => c.part)];
+      const undo = back.undo.map(({ control, slide, worked, held }) => ({ control, slide, held, worked: controls.includes(control) ? [] : worked?.filter((c) => !own.includes(c)) }));
+      if (!(await runInFrames(firstSteps.makesRoomSteps(viewerApi, undo, FIRST_STEP_SLICE)))) return false;
+      // What a row's motor had turned its own control on by is kept with its step (see leaveSteps): and this turn with it.
+      for (const s of cardSet.steps) if (s.own && s.on !== undefined) s.on += viewerApi.madeRoom.get(s.control) ?? 0;
+      return true;
+    };
     // The earlier row's first steps that this row does not set itself, undone one after another:
     // each control back to its place as loaded.
     const putBack = async (i: number): Promise<boolean | string> => {
@@ -2863,7 +2876,7 @@ async function start() {
       nextSlide.wants(-1);
       return step(i + 1);
     };
-    const work = (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
+    const work = (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(makeRoom).then((made) => made && putBack(0)).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
       let done = await step(0);

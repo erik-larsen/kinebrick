@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { firstStepsViewer, rowOf } from '../scripts/first-steps-viewer.ts';
-import { goesHomeSteps, workFirst } from '../src/first-steps.ts';
+import { goesHomeSteps, makesRoomSteps, ROOM_TURN, standsAsBuilt, workFirst } from '../src/first-steps.ts';
 import { runSteps } from '../src/pieces.ts';
 
 // Play on another row puts back what a row's first steps slid. Where the row's motor has turned one of the parts
@@ -149,13 +149,15 @@ describe('what a row slid first, put back for the next row', () => {
   }, 120_000);
 
   // Its motor p3153 (function 2), run on by about five turns with the knob p2253 and the gear lever p3250 set first. With
-  // the lever home again the motor drives other parts than it did, and nothing brings the knob home.
+  // the lever home again the motor drives other parts than it did, and nothing brings the knob home: each put back by
+  // itself here, with no room made first (see makesRoomSteps, below).
   it.skipIf(!ready('42055-1', 2))("the 42055's motor is not turned back for nothing, and the row names what meets", async () => {
     const k: any = await firstStepsViewer(rowOf('42055-1', 2));
     runSteps(k.run(true));
     expect(workFirst(k, 3153, 32, null).went).toBeGreaterThan(31);
     const stands = inFrame(k, 3153);
-    expect(runSteps(k.putBack([3153], []))).toMatch(/^, where p2252 meets p\d+$/);
+    expect(runSteps(goesHomeSteps(k, 3250, [3153], [], 0.05))).toBe(null);
+    expect(runSteps(goesHomeSteps(k, 2253, [3153], [], 0.05))).toMatch(/^, where p2252 meets p\d+$/);
     expect(moved(stands, inFrame(k, 3153))).toBeLessThan(0.1);
     expect([...k.turnedHome]).toEqual([]); // a trial is no turn home
   }, 120_000);
@@ -173,5 +175,37 @@ describe('what a row slid first, put back for the next row', () => {
     steps.return(null);
     k.matrices().forEach((m: any, i: number) => expect(moved(stood[i], m.elements)).toBeLessThan(1e-9));
     expect(k.kin.frozenBodies()).toEqual(held);
+  }, 120_000);
+
+  // Function 3: a tip, p2253, turned out of the bucket wheel's way, two levers, and the motor. With a bucket beside the tip
+  // the motor is turned to the nearest place that lets it by, while the levers still stand; else it stays where it is.
+  it.skipIf(!ready('42055-1', 3))("the 42055's motor makes room for the tip before the levers go home, and only where a bucket bars it", async () => {
+    for (const [by, turns] of [[-21.2, true], [-27.5, false]] as const) {
+      const k: any = await firstStepsViewer(rowOf('42055-1', 3));
+      runSteps(k.run(true));
+      expect(workFirst(k, 3153, by, null).went).toBeCloseTo(Math.abs(by), 3);
+      const undo = [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] }));
+      runSteps(makesRoomSteps(k, undo, 0.05));
+      const went = Math.abs(standsAsBuilt(k, 3153) - by);
+      expect([...k.madeRoom.keys()]).toEqual(turns ? [3153] : []);
+      if (turns) expect(Math.abs(k.madeRoom.get(3153))).toBeCloseTo(went, 6);
+      if (turns) expect(went).toBeGreaterThan(0.2);
+      else expect(went).toBeLessThan(1e-9);
+      expect(went).toBeLessThanOrEqual(ROOM_TURN + 1e-6);
+      expect(runSteps(k.putBack([3153], []))).toBe(true);
+      expect(Math.abs(standsAsBuilt(k, 2253))).toBeLessThan(0.02);
+    }
+  }, 120_000);
+
+  it.skipIf(!ready('42055-1', 3))("the 42055's motor stays where it is where no place lets the tip by", async () => {
+    const k: any = await firstStepsViewer(rowOf('42055-1', 3));
+    runSteps(k.run(true));
+    workFirst(k, 3153, -21.2, null);
+    const blockedBy = k.setup.blockedBy;
+    k.setup.blockedBy = () => blockedBy() ?? (Math.abs(standsAsBuilt(k, 2253)) < 0.05 ? [2252, 2439] : null);
+    const stood = k.matrices().map((m: any) => m.elements.slice());
+    runSteps(makesRoomSteps(k, [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] })), 0.05));
+    k.matrices().forEach((m: any, i: number) => expect(moved(stood[i], m.elements)).toBeLessThan(1e-9));
+    expect([...k.madeRoom]).toEqual([]);
   }, 120_000);
 });

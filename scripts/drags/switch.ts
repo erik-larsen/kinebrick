@@ -69,7 +69,8 @@ import { LAUNCH } from './drag.ts';
 import { listenTo, thrownIn } from './page-errors.ts';
 import { type Blocked, blockedWords, modelName, type Pairs } from '../green.ts';
 import { openModel, viewerAt } from './open-page.ts';
-import { carrierOf, leastWays, leftInWay, leftStanding, lists, lockedBy, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
+import { carrierOf, Followed, leastWays, leftInWay, leftStanding, lists, lockedBy, madeRoom, middleFrame, moved, MOVED, offPlace, notePlayed, placesOf, type Played, type Seen, SPRING_PRESSED, springsOut, turnedHome, wentHome } from './places.ts';
+import { ROOM_TURN } from '../../src/first-steps.ts';
 
 const PLAY_MS = 1500;
 const AIR_MS = 10_000;
@@ -336,28 +337,30 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     document.querySelectorAll('${buttons}')[${to}].click();
     return { at: ${placesOf([[rows[from].control, -1], ...left])}, out: ${springsOut} };
   })()`)) as { at: number[][]; out: number };
-  const leftMoved = left.map(() => 0);
+  const follow = { control: new Followed([fromAt]), left: new Followed(leftAt) };
   const asked = Date.now();
   let t0 = asked;
-  let fromMoved = 0;
   let toMoved = controls.map(() => 0);
   const enough = () => toMoved.every((by, k) => by >= least[k]);
   let unmarked = false;
   let leverHome = false;
   let flowed = 0; // how far the air still drove them till then, told in the log
+  let room: { by: number; moved: number } | null = null; // how far the page turned the earlier row's control to make room, and how far that moved it and the parts left
   for (;;) {
-    const fromNow = await poseOf(page, rows[from].control);
-    fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
+    const { now: [fromPose, ...now], home: shut, made } = (await page.evaluate(`({ now: ${placesOf([[rows[from].control, -1], ...left])}, home: ${turnedHome}.includes(${rows[from].control}), made: ${madeRoom} })`)) as { now: number[][]; home: boolean; made: [number, number][] };
+    const fromNow = [slidOwn ? [...fromPose.slice(0, 12), ...fromAt.slice(12)] : fromPose];
     // After an air row, from where they stand once the page says that it turned the lever home: until then, a frame or
     // two after the click, the air still flows (the 8837's boom goes 1.1 LDU in that one frame).
-    const { now, home: shut } = (await page.evaluate(`({ now: ${placesOf(left)}, home: ${turnedHome}.includes(${rows[from].control}) })`)) as { now: number[][]; home: boolean };
     if (rows[from].air && shut && !leverHome) {
       leverHome = true;
-      flowed = Math.max(0, ...now.map((pose, k) => Math.max(leftMoved[k], moved(leftAt[k], pose))));
-      leftAt.splice(0, leftAt.length, ...now);
-      leftMoved.fill(0);
+      flowed = follow.left.again(now);
     }
-    for (const [k, pose] of now.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], pose));
+    // And from where the page, once, turned the earlier row's control to make room for a first step (see makesRoomSteps in
+    // src/first-steps.ts): a motor that goes on after that still fails.
+    const by = made.find(([part]) => part === rows[from].control)?.[1];
+    if (by !== undefined && !room) room = { by, moved: Math.max(follow.control.again(fromNow), follow.left.again(now)) };
+    follow.control.see(fromNow);
+    follow.left.see(now);
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
@@ -369,6 +372,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
   // What the earlier row left where it stood, and what it had set, once the new row plays.
+  const [[fromMoved], leftMoved] = [follow.control.most, follow.left.most];
   const [played, frame] = [await asPlayed(page), await frameLength(page)];
   const settles = rows[to].spring === true && out >= SPRING_PRESSED;
   const endedAt = (await page.evaluate(placesOf(watched))) as number[][];
@@ -423,8 +427,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   }
   // (A row whose every control is blocked stops itself, says so and is marked no more, by right.)
   const blocked = short.length > 0 && inWay.length === short.length ? inWay : [];
-  const why = [apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked.length && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
-  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + (flowed >= MOVED ? `; the air went on by ${flowed.toFixed(1)} till its lever was home` : '') + (late ? `; ${late}` : '') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
+  const why = [room && Math.abs(room.by) > ROOM_TURN + 0.01 ? `the page turned the earlier row's control by ${room.by.toFixed(2)} radians to make room, over half a turn` : '', apart && coupled < MOVED && fromMoved >= MOVED && !home[0] ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', short.length && !blocked.length ? `the new row's control did not move as it does alone (${short.join('; ')}; the row: "${note}")` : '', unmarked && !(blocked.length && note.includes('it ran into something, both ways')) ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
+  return { why: why.length ? why.join('; ') : null, blocked, went: controls.map(([p], k) => `p${p} ${toMoved[k].toFixed(1)}/${alone[k].toFixed(1)}`).join(' ') + (flowed >= MOVED ? `; the air went on by ${flowed.toFixed(1)} till its lever was home` : '') + (room ? `; the page turned p${rows[from].control} by ${room.by.toFixed(2)} radians to make room, which moved it or a part left by ${room.moved.toFixed(1)}` : '') + (late ? `; ${late}` : '') + `; frames ${frame.toFixed(1)} ms, alone ${frameAlone.toFixed(1)}` };
 }
 
 const started = Date.now();

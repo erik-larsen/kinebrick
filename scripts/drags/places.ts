@@ -164,6 +164,29 @@ export const wentHome = (may: boolean[], loaded: number[][], ended: number[][], 
 // that keeps no such account).
 export const turnedHome = '[...(window.kinebrick.turnedHome ?? [])]';
 
+// The controls that the page turned to make room for a first step of the earlier row, each with how far, in radians
+// (kinebrick.madeRoom, set once the turn is done and emptied with turnedHome; none on a page that keeps no such account).
+export const madeRoom = '[...(window.kinebrick.madeRoom ?? [])]';
+
+// How far parts go from where they stood (see moved), the furthest of all looks. Begun afresh (`again`) where the page
+// itself moved them by right: what follows counts from there, and it tells how far they had gone till then.
+export class Followed {
+  most: number[];
+  constructor(private from: number[][]) {
+    this.most = from.map(() => 0);
+  }
+  see(now: number[][]) {
+    this.most = this.most.map((by, k) => Math.max(by, moved(this.from[k], now[k])));
+  }
+  again(now: number[][]): number {
+    this.see(now);
+    const gone = Math.max(0, ...this.most);
+    this.from = now;
+    this.most = now.map(() => 0);
+    return gone;
+  }
+}
+
 // A part a row works or lists to move; each control of a row that works several in turn (the 42113's row 1 turns its
 // levers p591 and then p594, which row 4's first step sets), and what that control moves, which the card keeps beside it
 // and not in the row's `moves` (the 42042's row 11, whose second stick slides the ring p578 that row 5's first step sets).

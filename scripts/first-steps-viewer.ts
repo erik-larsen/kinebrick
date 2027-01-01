@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
-import { forgetTurnedHome, goesHomeSteps, holesInLineSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
+import { forgetTurnedHome, goesHomeSteps, holesInLineSteps, makesRoomSteps, shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { pinOf } from '../src/inference/pins.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
@@ -250,6 +250,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   // `unslide` there, and unslideOnAxle). Whether each went back, or what kept one.
   function* putBack(worked: number[], held: number[]): Generator<void, boolean | string> {
     forgetTurnedHome(k);
+    yield* makesRoomSteps(k, [...steps].reverse().map(({ part, slide }) => ({ control: part, slide, worked, held })), 0.035);
     for (const { part, by, slide } of [...steps].reverse()) {
       if (!slide) {
         const kept = yield* goesHomeSteps(k, part, worked, held, 0.035);
@@ -289,7 +290,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
     catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
     catchesOff: () => catchesOff(partsNow(), start, table, catches),
-    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack, freePins, turnedHome: new Set<number>(),
+    parts: start, steps, controls, kept, spent, count, slid, nextSlide, run, putBack, freePins, turnedHome: new Set<number>(), madeRoom: new Map<number, number>(),
   };
   return k;
 }
