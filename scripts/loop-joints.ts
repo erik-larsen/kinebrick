@@ -205,7 +205,7 @@ export interface LoopMoved {
   tornBy?: number; // in a play after another row: that row, whose own plays fail by this loop already
 }
 // Those of the loops read that it moved, half a link at least, by their links or their wheels; and any whose joints came open.
-export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<LoopSeen> & { loop: number; widest: number; travel: number; readings: number })[]): LoopMoved[] {
+export function movedLoops(set: string, loops: LoopToRead[], seen: (Required<Omit<LoopSeen, 'rider'>> & Pick<LoopSeen, 'rider'> & { loop: number; widest: number; travel: number; readings: number })[]): LoopMoved[] {
   const round = (v: number) => Math.round(v * 100) / 100;
   return loops.flatMap((l): LoopMoved[] => {
     const s = seen.find((x) => x.loop === l.loop);
