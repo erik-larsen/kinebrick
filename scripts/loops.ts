@@ -4,9 +4,10 @@
 // but seldom a whole round of it, and a loop that no row moves never.
 //
 //   npx --no-install tsx scripts/loops.ts [set...]     writes data/loops/<set>.json for each set with a loop; exits with 1 where
-//                                                      one fails or a model can't be read
+//                                                      one fails, a model can't be read, or a set has fewer loops than its
+//                                                      record had
 
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import type { PlacedPath } from '../src/ldr.ts';
 import { linksOf } from '../src/loop-links.ts';
@@ -34,8 +35,28 @@ export interface LoopRecord {
   why?: string; // why it has no path
   known?: string;
   carries?: string[]; // the parts its links carry (loop-riders.ts); where they are drawn, only the page's half sees
+  gap?: { wide: number; widest: number }; // of one that doesn't close up (loop-joints.ts)
   faults?: string[];
 }
+// A set's record. `had`: how many loops it had before, where fewer are read now; `unread`: its models that can't be read. A loop that
+// the reading drops is measured by nothing, so the record stays and says so until the loop is back, or someone has looked and
+// taken the file away.
+export interface LoopsRecord {
+  set: string;
+  loops: LoopRecord[];
+  had?: number;
+  unread?: string[];
+}
+export function recordOf(set: string, loops: LoopRecord[], unread: string[], was: LoopsRecord | null): LoopsRecord | null {
+  const had = Math.max(was?.had ?? 0, was?.loops.length ?? 0);
+  if (!loops.length && !had && !unread.length) return null;
+  return { set, loops, ...(had > loops.length ? { had } : {}), ...(unread.length ? { unread } : {}) };
+}
+// What is wrong with a set's record as a whole, in words.
+export const recordFaults = ({ loops, had, unread }: LoopsRecord): string[] => [
+  ...(had ? [`${had - loops.length} of its ${had} loops of links ${had - loops.length === 1 ? 'is' : 'are'} read no more`] : []),
+  ...(unread ?? []).map((why) => `can't be read: ${why}`),
+];
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
@@ -63,33 +84,42 @@ export async function loopsOf(set: string, file: string): Promise<LoopRecord[]> 
   return mech.loops.flatMap((loop, l): LoopRecord[] => {
     if (loop.links.length < 3) return []; // a rubber band, drawn afresh at every place
     const starts = parts.map((p) => p.matrix);
-    const { joints, standing, pitch } = loopToRead(l, loop.links, loop.links.map((i) => parts[i].name), loop.links.map((i) => starts[i]), !!loop.path.ends);
+    const { joints, standing, pitch, gap } = loopToRead(l, loop.links, loop.links.map((i) => parts[i].name), loop.links.map((i) => starts[i]), !!loop.path.ends);
     const { at: laid, why } = linksOf(mech, l, starts);
-    let widest: number | null = null;
-    let at: number | null = null;
+    let widest = why === null ? 0 : null;
+    let at = why === null ? 0 : null;
+    let gapWidest = gap?.wide ?? 0;
+    let off = 0;
+    let lost = 0;
     let rider: LoopSeen['rider']; // of an open chain: what closes it, which goes straight along with it
     if (why === null) {
+      // As the model opens, every link is where the file has it.
+      off = Math.max(...laid(0).map((m, i) => new Vector3().setFromMatrixPosition(m).distanceTo(new Vector3().setFromMatrixPosition(starts[loop.links[i]]))));
       const { from, to, closer } = wayOf(set, riders[l].length > 0, loop, starts);
       const closing = closer ? riders[l].map((r) => ({ ...r, held: heldOn(r, starts), start: new Vector3().setFromMatrixPosition(starts[r.part]) })) : [];
       for (let step = from; step < to + STEP; step += STEP) {
         const travel = Math.min(step, to);
         const now = laid(travel);
         const open = widestOf(joints, now);
-        if (widest === null || open > widest) [widest, at] = [open, travel];
-        for (const { part, link, held, start } of closing) {
-          const off = pointOn(now[loop.links.indexOf(link)], held).distanceTo(closer!(travel).add(start));
-          if (off > (rider?.off ?? 0)) rider = { part, link, off };
+        const wide = gap ? widestOf([gap.joint], now) : 0;
+        const held = closing.map(({ part, link, held, start }) => ({ part, link, off: pointOn(now[loop.links.indexOf(link)], held).distanceTo(closer!(travel).add(start)) }));
+        if (![open, wide, ...held.map((r) => r.off)].every(Number.isFinite)) {
+          lost++;
+          continue;
         }
+        if (open > widest!) [widest, at] = [open, travel];
+        gapWidest = Math.max(gapWidest, wide);
+        for (const r of held) if (r.off > (rider?.off ?? 0)) rider = r;
       }
     }
-    const faults = loopFaults(set, { standing, widest, pitch, rider });
+    const faults = loopFaults(set, { standing, widest, pitch, off, rider, lost, ...(gap ? { gap: { wide: gap.wide, widest: gapWidest } } : {}) });
     if (loop.path.ends && riders[l].length && !OPEN_WAYS[set]) faults.push(`it doesn't close up, and how far it goes is not known: read it on a page (OPEN_WAYS)`);
     const pins = shared(joints);
     const first = loop.links[0];
     return [
       {
         file, loop: l, links: loop.links.length, first: `p${first} ${parts[first].name}`, standing: round(standing), widest: widest === null ? null : round(widest), at,
-        ...(pins ? { shared: pins } : {}), ...(why ? { why } : {}), ...(KNOWN[set] ? { known: KNOWN[set].why } : {}), ...(riders[l].length ? { carries: riders[l].map((r) => `p${r.part} on p${r.link}${r.near ? ', joined to nothing there' : ''}`) } : {}), ...(faults.length ? { faults } : {}),
+        ...(gap ? { gap: { wide: round(gap.wide), widest: round(gapWidest) } } : {}), ...(pins ? { shared: pins } : {}), ...(why ? { why } : {}), ...(KNOWN[set] ? { known: KNOWN[set].why } : {}), ...(riders[l].length ? { carries: riders[l].map((r) => `p${r.part} on p${r.link}${r.near ? ', joined to nothing there' : ''}`) } : {}), ...(faults.length ? { faults } : {}),
       },
     ];
   });
@@ -106,21 +136,24 @@ if (process.argv[1]?.endsWith('loops.ts')) {
     const { curated } = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
     const files = new Set<string>([curated?.model, ...(curated?.functions ?? []).map((f: { model?: string }) => f.model)].filter((f) => typeof f === 'string'));
     const found: LoopRecord[] = [];
+    const unread: string[] = [];
     for (const file of files) {
       try {
         found.push(...(await loopsOf(set, file)));
       } catch (e) {
-        failed++;
-        console.log(`${set}: ${file} can't be read: ${(e as Error).message.split('\n')[0]}`);
+        unread.push(`${file}: ${(e as Error).message.split('\n')[0]}`);
       }
     }
-    if (!found.length) {
-      rmSync(`data/loops/${set}.json`, { force: true });
-      continue;
-    }
-    sets++;
+    const kept = `data/loops/${set}.json`;
+    const record = recordOf(set, found, unread, existsSync(kept) ? JSON.parse(readFileSync(kept, 'utf-8')) : null);
+    if (!record) continue;
+    if (found.length) sets++;
     loops += found.length;
-    writeFileSync(`data/loops/${set}.json`, `${JSON.stringify({ set, loops: found }, null, 1)}\n`);
+    writeFileSync(kept, `${JSON.stringify(record, null, 1)}\n`);
+    for (const why of recordFaults(record)) {
+      failed++;
+      console.log(`${set}: ${why}${record.had ? ` (if that is right, take ${kept} away and run this again)` : ''}`);
+    }
     for (const l of found) {
       if (!l.faults) continue;
       failed++;

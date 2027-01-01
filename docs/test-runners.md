@@ -142,7 +142,7 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 Each run reads the records of the one before it from the commit it is given. Play has a row only where the sweep's record says that it is shown, and the menu and the pairs only where Play's record says too that it plays. So a gate takes these steps in this order and skips none:
 
 1. The locomotion test and the sweep go out, on the gate's commit.
-   Beside them `npx tsx scripts/loops.ts` lays every chain, track and belt on its path without a page and writes `data/loops/`. It fails on a loop that comes apart or can't be laid. They are committed with the sweep's records.
+   Beside them `npx tsx scripts/loops.ts` lays every chain, track and belt on its path without a page and writes `data/loops/`. It fails on a loop that comes apart or can't be laid, and on a set that has fewer loops than its record had: such a record stays as it is until someone has looked and taken the file away. They are committed with the sweep's records.
 2. The sweep's records are finished in `data/viewer/`, with what the main machine played itself (`take`), and committed together with `data/viewer-runs.json`.
 3. Play goes out, on that commit.
 4. Play's records are finished in `data/panel/` in the same way, and committed, again with `data/viewer-runs.json`.
