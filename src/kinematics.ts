@@ -266,6 +266,10 @@ const OPEN_LOOP_TOLERANCE = 1e-8;
 const SUSPENSION_GAIN = 2;
 // How much a tyre's scrub counts beside a loop's opening in a motion on play on the suspension (see playSprung).
 const SPRUNG_SCRUB = 0.01;
+// How many times less the joints and the frame must turn on play, on the suspension, for that to be taken over an exact
+// way that is a hair scaled up (see pushStepByTiersWhole): such a way turned them 5 to 5,000 times as much (the 8110,
+// the 8810), a sound one at most 2.2 times (the 42107).
+const CALMER = 3;
 // A joint whose axis lies this near level (the sine of its angle to the level) rocks or tips
 // what it carries rather than turning it round (see leastTiers' keepSteering).
 const LEVEL_AXIS = 0.1;
@@ -10333,7 +10337,8 @@ export class Kinematics {
     return 'moved';
   }
 
-  private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+  // `calmly`: a standing model's step on its suspension, on play where that opens next to nothing (see `spare` below).
+  private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true, calmly = false): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
     if (this.pushTurns.has(joint)) return this.pushByTurning(body, grab, dir, step, allowed);
     const g = grab.clone().applyMatrix4(this.poses[body]);
@@ -10344,6 +10349,7 @@ export class Kinematics {
     // as spinning the joints wildly for next to no way (the 8448's, 42077's and 42125's arms).
     const sprung = !this.drag.springs && body !== 0 && this.frameOf[body] === 0 && this.standsOnSprings();
     let against = false;
+    let spare = false; // such a way on play is there, and the exact one was taken
     let again = false; // the loose pins were let go for a motion on play: it is sought again
     // On a working set, the step's motion is searched on the set's wider columns, and its loops
     // closed on the set (decision 403; see makeWorkingSet).
@@ -10414,8 +10420,12 @@ export class Kinematics {
         // that opens next to nothing and is calmer. The 8810 Cafe Racer's rear arm, pushed on the ground, rolled the
         // motorcycle 31 LDU a step of half an LDU from its third step on; its links open 0.000003 for each LDU without.
         if (sprung && this.drag.suspension && z && this.options.loopPlay) {
+          // The frame's turning counts too (see playSprung).
+          const turns = (m: number[]) => Math.hypot(length(m), ...turning(m).slice(0, 3));
           const calm = this.playSprung(along, size);
-          if (calm && this.playOpened < DEAD_POINT_GAP && length(calm) * SUSPENSION_GAIN < length(z)) {
+          spare = calm !== null && this.playOpened < DEAD_POINT_GAP;
+          if (calm && spare && (calmly || turns(calm) * CALMER < turns(z))) {
+            spare = false;
             z = calm;
             against = true;
             played = true;
@@ -10491,6 +10501,10 @@ export class Kinematics {
       // A step that turned a joint more than a drag's step does (MAX_TURN_STEP: a short lever
       // pushed a stud) may just be too big to follow: taken in pieces that don't, each chosen
       // afresh, it may go. All undone if one can't be taken.
+      // But first a standing model's on its suspension, on play: links that fit to a millionth of an LDU close again exactly
+      // only as the whole model leans. The 8110 Unimog's rear axle, pushed, laid the truck over by 0.4 radian in the
+      // closing, and that was refused.
+      if (largest <= MAX_TURN_STEP + 1e-12 && spare) return this.pushStepByTiersWhole(body, grab, dir, step, allowed, true);
       if (largest <= MAX_TURN_STEP + 1e-12) return played || strayed.length ? 'stuck' : this.pushByTurning(body, grab, dir, step, allowed, against);
       const pieces = Math.ceil(largest / MAX_TURN_STEP);
       const way = dir.clone();
@@ -11444,6 +11458,8 @@ export class Kinematics {
   // further than the frame rises or sinks over them, as an exact one may (see freeMotionsOf). With the tyres kept
   // from scrubbing at all and the frame still, as every other motion on play has them, the 42039's rear arm, whose
   // links fit to 0.00002 LDU after its first 0.01 radian, went on alone and opened them 48 LDU a radian.
+  // How fast the frame turns counts as a joint's turning does. Left out, a motorcycle's leaning over its two tyres cost
+  // nothing and spared its joints a little: pushed 5 LDU, the 42107 Ducati's rear arm laid it down by 0.7 radian.
   private playSprung(rate: (z: number[]) => number, size: (z: number[]) => number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const play: number[] = [];
@@ -11455,7 +11471,7 @@ export class Kinematics {
     const motions = orthonormalize(nullSpace([...rows.filter((_, i) => !play[i]), ...lift], basis[0].length));
     const rates = motions.map(rate);
     if (!rates.some((r) => Math.abs(r) > EPSILON)) return null;
-    const cost = motions.map((m) => [...loops.map((r) => dot(r, m)), ...sideways.map((r) => dot(r, m) * SPRUNG_SCRUB), ...size(m).map((x) => x * TIE_BREAK)]);
+    const cost = motions.map((m) => [...loops.map((r) => dot(r, m)), ...sideways.map((r) => dot(r, m) * SPRUNG_SCRUB), ...[...size(m), ...basis.slice(0, 3).map((r) => dot(r, m))].map((x) => x * TIE_BREAK)]);
     const mix = solveSymmetric(gramOf(cost, cost), rates, 1e-12);
     const turns = mix.reduce((sum, a, k) => sum + a * rates[k], 0);
     if (Math.abs(turns) < EPSILON) return null;
