@@ -309,6 +309,7 @@ function* turnHomeSteps(k: any, control: number, held: number[], rounds: boolean
 // Empties that note: called as the putting back for another row begins, and at Reset. (A model is loaded with an empty one.)
 export function forgetTurnedHome(k: any) {
   k.turnedHome.clear();
+  k.madeRoom?.clear();
 }
 
 // What must come before a part that a step slid goes back into its holes: they must stand in line again. Where
@@ -356,6 +357,83 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
   return !met ? '' : met[0] === met[1] ? `, where p${met[0]} meets the ground` : `, where p${met[0]} meets p${met[1]}`;
 }
 
+// Room made for the earlier row's first steps before any of them is put back. They go home the last first, and a lever
+// that shifted a ring takes the row's motor out of gear: what the motor had moved into the way of an earlier step then
+// stays there, and turning the motor back (goesHomeSteps) no longer helps. The 42055's function 3 turns a tip, p2253, out of
+// the bucket wheel's way, shifts two levers and runs the motor: with a bucket beside the tip as the next row was played,
+// "p2253 cannot go back to its place from here" (1 January 2027: 6 of 6 plays clicked after 1.1 s, none of 12 after 1.5 s).
+// So while the rings still stand as the row set them, each such step is tried on its way home, unseen; where something that the
+// row's control moves bars it, the control is turned on or back to the nearest place from which the step comes home.
+// That is at most ROOM_TURN each way, half a turn. What comes round past a part bars it for a while and then lets it by:
+// each bucket of the 42055 for 3 to 5 radians of its motor, so that a clear place is never 3 off. Where there is none
+// within it, nothing is turned, and the page says that the step cannot go home, as before.
+export const ROOM_TURN = Math.PI;
+const ROOM_STEP = 0.25; // radians: how far apart the places are that are tried
+export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean; worked?: number[]; held?: number[] }[], slice: number): Generator<void, void> {
+  if (!k.catchesOff?.().length) return;
+  // (The step undone first finds the gears as the row left them: goesHomeSteps does for it.)
+  for (const { control: part, slide, worked = [], held = [] } of undo.slice(1)) {
+    if (slide || k.setup.slideOf?.(part) || isBack(k, part)) continue;
+    for (const control of worked) {
+      const link = k.kin.parentLink(stepBody(k, control));
+      if (control === part || !link || k.mech.joints[link.joint].kind !== 'revolute') continue;
+      const by = yield* unseen(k, roomAt(k, part, control, held, slice));
+      if (!by) continue;
+      const letGo = holdThese(k, held);
+      try {
+        k.madeRoom?.add(control);
+        yield* shiftOrTurnFirstSteps(k, control, fromAsBuilt(k, control, turnsOf(k, link.joint) + by), null, slice);
+      } finally {
+        letGo();
+      }
+      break;
+    }
+  }
+}
+
+// How far `control` is to turn, from where it stands, for `part` to come home: 0 where it comes home as it is, where
+// the control doesn't move what bars it, or where no place within ROOM_TURN lets it by.
+function* roomAt(k: any, part: number, control: number, held: number[], slice: number): Generator<void, number> {
+  const stood = k.kin.snapshot();
+  if (yield* turnTo(k, part, 0, slice)) return 0;
+  const moves = movesApart(k, control, held, metGoingHome(k, part));
+  k.kin.restore(stood);
+  if (!moves) return 0;
+  const letGo = holdThese(k, held);
+  try {
+    const from = turnsOf(k, k.kin.parentLink(stepBody(k, control)).joint);
+    const ways = [1, -1].map((way) => ({ way, at: stood, open: true }));
+    for (let by = ROOM_STEP; by <= ROOM_TURN; by += ROOM_STEP) {
+      for (const side of ways.filter(({ open }) => open)) {
+        k.kin.restore(side.at);
+        side.open = yield* turnTo(k, control, from + side.way * by, slice, true); // (then turned for the eye in small steps)
+        side.at = k.kin.snapshot();
+        if (side.open && standsClearAtHome(k, part) && (yield* turnTo(k, part, 0, slice))) return side.way * by;
+        yield;
+      }
+    }
+    return 0;
+  } finally {
+    letGo();
+  }
+}
+
+// Whether a step's control meets nothing once put at its place as loaded, however it came there: asked first, as its way
+// home step by step costs ten times as much.
+function standsClearAtHome(k: any, part: number): boolean {
+  const stood = k.kin.snapshot();
+  const body = stepBody(k, part);
+  const { joint } = k.kin.parentLink(body);
+  k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
+  try {
+    k.kin.turnJoint(joint, -turnsOf(k, joint));
+    return k.setup.blockedBy() === null;
+  } finally {
+    k.kin.letGoAfterDrag();
+    k.kin.restore(stood);
+  }
+}
+
 // The steps run with the model standing where it was at each pause, and after them: a trial that nobody sees.
 function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
   const stood = k.kin.snapshot();
@@ -377,34 +455,40 @@ function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
   }
 }
 
+// A control's joint alone turned to `target` from its place as loaded, with nothing read afresh. Whether it came there.
+// `inOne`: in a single step, for a place only tried.
+function* turnTo(k: any, control: number, target: number, slice: number, inOne = false): Generator<void, boolean> {
+  const body = stepBody(k, control);
+  const link = k.kin.parentLink(body);
+  if (!link) return false;
+  k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+  try {
+    const by = target - turnsOf(k, link.joint);
+    const allowed = () => k.setup.blockedBy() === null;
+    if (inOne) k.kin.turnJoint(link.joint, by, allowed, Math.abs(by));
+    else yield* turnFar(k.kin, link.joint, by, allowed, slice, k.matrices);
+  } finally {
+    k.kin.letGoAfterDrag();
+  }
+  return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
+}
+
 // Whether a part, turned out to `out` first where that is given, comes home once the controls have, and whether they
 // all came home: their joints alone turned, with nothing read afresh.
 function* clearsTheWay(k: any, part: number, out: number | null, controls: number[], held: number[], slice: number): Generator<void, { part: boolean; controls: boolean }> {
-  const turnTo = function* (control: number, target: number): Generator<void, boolean> {
-    const body = stepBody(k, control);
-    const link = k.kin.parentLink(body);
-    if (!link) return false;
-    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    try {
-      yield* turnFar(k.kin, link.joint, target - turnsOf(k, link.joint), () => k.setup.blockedBy() === null, slice, k.matrices);
-    } finally {
-      k.kin.letGoAfterDrag();
-    }
-    return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
-  };
   const turned = turnedBy(k, part);
   if (turned === null) return { part: false, controls: false };
-  if (out !== null) yield* turnTo(turned, out);
+  if (out !== null) yield* turnTo(k, turned, out, slice);
   let all = true;
   for (const control of controls) {
     const letGo = holdThese(k, held);
     try {
-      if (!(yield* turnTo(control, 0))) all = false;
+      if (!(yield* turnTo(k, control, 0, slice))) all = false;
     } finally {
       letGo();
     }
   }
-  return { part: yield* turnTo(turned, 0), controls: all };
+  return { part: yield* turnTo(k, turned, 0, slice), controls: all };
 }
 
 // The part whose turning puts a step's control back: itself, or for a ring the catch that shifts it (null: no catch).
