@@ -7937,7 +7937,10 @@ export class Kinematics {
     let to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
     let last = poses.pop()!;
     while (poses.length > 1 && trail.way * (poses.at(-1)!.at - to) >= 0) last = poses.pop()!;
-    const before = poses.at(-1)!;
+    // None before the last: the one pose left where the springs came all the way home (see springsBackOnTrail). There is no
+    // way back from there, and a turn the other way is a turn of its own. (Without this the next line threw.)
+    const before = poses.at(-1);
+    if (!before) return 0;
     let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
     if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
     else {

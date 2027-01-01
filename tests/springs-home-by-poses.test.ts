@@ -37,6 +37,18 @@ it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts')).each([[0.02], [-
   expect(Math.max(...places().map((v, i) => v.distanceTo(start[i])))).toBeLessThan(0.1);
 }, 120_000);
 
+// Home by the poses its drag kept, one pose is left of them. Dragged the other way from there, the arm was to go back from
+// that one to the pose before it, which there is none of: the step threw, the page never worked the pointer's move off,
+// and the arm stood still, held even once it was let go (the 42039's, 42115's and 8880's too).
+it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts')).each([[0.02], [-0.02]])("the 8466's rear arm, come home after steps of %d radian, is dragged the other way", async (step) => {
+  const { mech } = await loadModel(offRoader, true);
+  const kin = new Kinematics(mech, { lifted: true });
+  drag(kin, mech.bodyOf[1057], step, 9);
+  for (let i = 0; i < 120 && kin.springTargets(1 / 30).length && kin.settleStep(1 / 30, () => kin.atLimit() === null) > 0; i++);
+  expect(kin.springsOut()).toBeLessThan(0.011);
+  expect(drag(kin, mech.bodyOf[1057], -step, 9) / -step).toBeCloseTo(9, 1);
+}, 120_000);
+
 it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts'))("the check tells its way home through kept poses from the solver's own, and leaves all as it was", async () => {
   const { mech } = await loadModel(offRoader, true);
   const kin = new Kinematics(mech, { lifted: true });
