@@ -58,7 +58,6 @@ import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
 import type { PanelRow } from './panel-rows.ts';
-import { type Doing, noteThrown, throwOn, type UnderWay } from './page-errors.ts';
 import { Carried, RowAsker, type RowsAt, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
@@ -110,10 +109,6 @@ export function labelPlace(x: number, y: number, width: number, height: number, 
 // little, so a message that went at the first move would hardly be seen.)
 const MESSAGE_TIME = 2000;
 const MESSAGE_MOVE = 40;
-// What is said where a step of the solver throws (see watched).
-export const WENT_WRONG = 'Something went wrong in this motion, and it was put back';
-// Said where a press or a row asked which friction pins hold a part, and the helper that finds them failed.
-export const NO_HELPER = 'The helper that finds the friction pins holding a part failed: try again';
 // How fast a part driven by Ctrl-click turns, relative to what its axle is mounted in.
 // How fast a part kept turning turns at first, in revolutions per minute (a quarter turn a second).
 export const DEFAULT_RPM = 15;
@@ -322,7 +317,6 @@ export interface InteractionSetup {
   rowsAt?: RowsAt; // which of the Mechanisms card's rows move a part (see src/hint.ts); none where the model has no card
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
-  rowPlayed?: () => number | null; // the Mechanisms card's row that plays now, by its number, for the page's list of errors
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
   onHandMotor?: () => void; // called before a part is set turning by hand (Ctrl-click)
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
@@ -342,7 +336,7 @@ export interface InteractionSetup {
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   againstWorm?: (part: number) => boolean; // whether a part goes only by turning a worm from its gear's side, which locks (see onlyAgainstWorm)
-  pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | 'helper' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
+  pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[], forMotor?: boolean) => void; // frees those pins, working the mechanism out afresh as a shift does; `forMotor`: for a motor that starts, not by a hand's press
   freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
   readAhead?: (clutches: number[]) => void; // has the model read beside the page with those clutches freed too, for a slip to come (see HandSlip)
@@ -405,7 +399,6 @@ interface Drag {
   arc: Group | null; // turn only
   lastX: number; // the pointer's previous position (turn only)
   lastY: number;
-  failed?: boolean; // a step of it threw, and that was said
   owed: number; // how far the joint has still to turn to catch up with the pointer (turn only)
   sideOn: boolean; // its plane of turning is seen edge-on, so it's turned by pushing its near side (turn only)
   rayShift?: Vector3; // a drag begun on a link of a loop's run: from where the pointer took it to where its run meets the wheel (see linkOnWheel)
@@ -976,17 +969,12 @@ export function setUpInteraction(s: InteractionSetup) {
     if (scrubNeeded === null || scrubNeeded * 100 > s.scrubLimit) return false;
     s.kin.letGoAfterDrag();
     s.kin.scrub = s.scrubLimit / 100;
-    const letGo = () => s.kin.letGoAfterDrag();
-    const back = () => ([s.kin.drag, s.kin.scrub, s.kin.scrubNeeded] = [drag, scrub, scrubNeeded]);
-    let went: boolean;
     try {
-      went = goes();
-    } catch (err) {
-      throwOn(err, letGo, back);
+      return goes();
+    } finally {
+      s.kin.letGoAfterDrag();
+      [s.kin.drag, s.kin.scrub, s.kin.scrubNeeded] = [drag, scrub, scrubNeeded];
     }
-    letGo();
-    back();
-    return went;
   }
 
   // Where a part is on the screen, in client coordinates.
@@ -1490,16 +1478,7 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // `all`: the whole turn owed, with no lag (the last movement, at release).
-  // Where a step throws nothing more is owed: kept, the turn owed threw again at every move of the pointer, and the drag
-  // never was worked off. Said once a drag.
   function work(d: Drag, all = false) {
-    watched(d.joint >= 0 ? 'drag' : 'push', { part: d.part, joint: d.joint, owed: d.owed }, () => workOff(d, all), () => {
-      [d.owed, d.target, d.closing] = [0, null, null];
-      if (!d.failed) showMessage(WENT_WRONG, d.lastX, d.lastY);
-      d.failed = true;
-    });
-  }
-  function workOff(d: Drag, all: boolean) {
     const now = performance.now();
     const deadline = now + FRAME_BUDGET;
     if (d.joint >= 0) {
@@ -1599,11 +1578,8 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // One frame of the coast: on by the decayed speed, in the solver's own steps, until it rests,
-  // runs into something (quietly: a soft stop, no flash), or a frame's steps can't keep up. A step that throws ends it too.
+  // runs into something (quietly: a soft stop, no flash), or a frame's steps can't keep up.
   function coastFrame() {
-    if (drag && coasting) watched('coast', { part: drag.part, joint: drag.joint }, coastOneFrame, endCoast);
-  }
-  function coastOneFrame() {
     const d = drag;
     const c = coasting;
     if (!d || !c) return;
@@ -1690,25 +1666,6 @@ export function setUpInteraction(s: InteractionSetup) {
     s.onFreezeChanged();
     const text = s.kin.isFrozen(body) ? `Froze ${name} · Alt-click again to unfreeze` : `Unfroze ${name}`;
     showMessage(text, clientX, clientY);
-  }
-
-  // ---------------------------------------------------------------------------
-  // A step that throws
-
-  // Works `run`, in which the solver moves the model. Where it throws, the model is put back where it stood before, `over`
-  // leaves nothing under way that would throw again, and the error goes on: nothing here hides it, not where putting back or
-  // `over` throws too, and the page hears it as one that nobody caught, with what was under way (see page-errors.ts).
-  function watched(doing: Doing, was: Partial<UnderWay>, run: () => void, ...over: (() => void)[]) {
-    const { kin } = s;
-    const stood = kin.snapshot();
-    try {
-      run();
-    } catch (err) {
-      const joint = was.joint !== undefined && was.joint !== null && was.joint >= 0 ? was.joint : null;
-      noteThrown(err, { ...was, doing, joint, angle: joint === null ? null : stood.jointAngles[joint], row: s.rowPlayed?.() ?? null });
-      const back = () => s.kin === kin && kin.restore(stood); // not where it was read afresh meanwhile
-      throwOn(err, back, ...over);
-    }
   }
 
   // ---------------------------------------------------------------------------
@@ -2225,16 +2182,11 @@ export function setUpInteraction(s: InteractionSetup) {
       if (pair) struck = pair;
       return pair === null;
     };
-    const letGo = () => s.kin.letGoAfterDrag();
     let turned: number;
-    let threw = false;
     try {
       turned = yield* turnFar(s.kin, link.joint, way * angle, allowed, slice, s.places);
-    } catch (err) {
-      threw = true;
-      throwOn(err, letGo);
     } finally {
-      if (!threw) letGo(); // also where the steps are cut off from outside (return(), at a Reset during them): no catch hears that
+      s.kin.letGoAfterDrag();
     }
     const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
@@ -2270,15 +2222,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // it can't turn (it's run into something, or a frozen part jams it). Its holds are worked out
   // once and kept while it runs (working them out takes longer than the step itself on a big
   // model), and again if a step fails with them, before giving up.
-  // A step that throws stops it, with its reason.
   function runMotor(seconds: number) {
     if (motorPart < 0 || drag || motorPaused) return;
-    watched('motor', { part: motorPart, joint: s.kin.parentLink(bodyAt(motorPart))?.joint }, () => runMotorOn(seconds),
-      () => endMotor(`Stopped: ${WENT_WRONG.toLowerCase()}`),
-      () => (motorPart = -1), // also where the stopping throws: kept, it would throw again each frame
-      () => s.onMoved());
-  }
-  function runMotorOn(seconds: number) {
     const begun = performance.now();
     if (begun < motorRestUntil) {
       motorOwed += seconds;
@@ -2884,33 +2829,6 @@ export function setUpInteraction(s: InteractionSetup) {
       s.controls.enabled = pressing === null;
     }
     if (!drag) return;
-    const d = drag;
-    // Out of the hand, and the camera the pointer's again, whatever the solver threw.
-    const out = () => {
-      drag = null;
-      arrow.visible = false;
-      s.controls.enabled = pressing === null;
-      if (canvas.hasPointerCapture(d.pointerId)) canvas.releasePointerCapture(d.pointerId);
-      if (d.arc) {
-        s.ldrawSpace.remove(d.arc);
-        d.arc.traverse((o) => (o as Mesh).geometry?.dispose());
-      }
-    };
-    try {
-      letGoOf(d);
-    } catch (err) {
-      noteThrown(err, { doing: 'let go', part: d.part, joint: d.joint >= 0 ? d.joint : null });
-      throwOn(err, out, () => showMessage('Something went wrong as this was let go', d.lastX, d.lastY));
-    }
-    out();
-    const turned = d.joint >= 0 ? s.kin.jointAngles[d.joint] - d.startAngle : 0;
-    if (Math.abs(turned) > 1e-9) s.onTurned(d.part, turned);
-    s.onDragEnded();
-    settleOn();
-  }
-
-  // What the solver does as a drag ends: its holds let go, and what it worked put in its place.
-  function letGoOf(drag: Drag) {
     s.kin.letGoAfterDrag();
     drag.putSlidesBack();
     // The wheels a stepper's pawl pushed go to their nearest step, the control back; or a pin wheel
@@ -2924,6 +2842,19 @@ export function setUpInteraction(s: InteractionSetup) {
     } else settleKicks(s.kin);
     // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
     if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
+    const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
+    if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
+    if (drag.arc) {
+      s.ldrawSpace.remove(drag.arc);
+      drag.arc.traverse((o) => (o as Mesh).geometry?.dispose());
+    }
+    const part = drag.part;
+    drag = null;
+    arrow.visible = false;
+    s.controls.enabled = pressing === null;
+    if (Math.abs(turned) > 1e-9) s.onTurned(part, turned);
+    s.onDragEnded();
+    settleOn();
   }
 
   // Let go, the springs bring the shock absorbers back (decision 755, stage 1): a step of settling
@@ -2939,9 +2870,6 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   function settleFrame() {
-    if (settling) watched('springs', {}, settleOneFrame, () => (settling = null));
-  }
-  function settleOneFrame() {
     const c = settling;
     if (!c) return;
     if (drag || motorPart >= 0 || !s.springs?.()) {
@@ -2989,20 +2917,16 @@ export function setUpInteraction(s: InteractionSetup) {
     hungAt = null;
     const begun = performance.now();
     let went = 0;
-    const atRest = () => {
-      hungAt = { kin, poses: new Map([...carried].map((b) => [b, [...kin.poses[b].elements]])) };
-      hangQuiet = 0;
-    };
-    // (Where a step throws they count as at rest where they stood, until something else moves them.)
-    watched('weight', {}, () => {
-      do {
-        const drop = kin.weightStep(allowed);
-        weighed.steps++;
-        went += drop;
-        hangQuiet = drop < WEIGHT_REST ? hangQuiet + 1 : 0;
-        if (drop === 0 || hangQuiet >= 3) atRest();
-      } while (!hungAt && performance.now() - begun < WEIGH_FRAME_MS);
-    }, atRest);
+    do {
+      const drop = kin.weightStep(allowed);
+      weighed.steps++;
+      went += drop;
+      hangQuiet = drop < WEIGHT_REST ? hangQuiet + 1 : 0;
+      if (drop === 0 || hangQuiet >= 3) {
+        hungAt = { kin, poses: new Map([...carried].map((b) => [b, [...kin.poses[b].elements]])) };
+        hangQuiet = 0;
+      }
+    } while (!hungAt && performance.now() - begun < WEIGH_FRAME_MS);
     weighed.frames++;
     weighed.most = Math.max(weighed.most, performance.now() - begun);
     if (went > 0) s.onMoved();
@@ -3305,7 +3229,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const [x, y] = [e.clientX, e.clientY];
         showMessage('Finding the pins that hold it…', x, y);
         s.pinsToShift(hit.part).then(({ pins, why }) => {
-          if (!pins.length) return slidesOnAxle(hit.part, x, y) ? undefined : showMessage(why === 'joints' ? 'No friction pins hold this part: drag it' : why === 'helper' ? NO_HELPER : 'This part is held by more than friction pins', x, y);
+          if (!pins.length) return slidesOnAxle(hit.part, x, y) ? undefined : showMessage(why === 'joints' ? 'No friction pins hold this part: drag it' : 'This part is held by more than friction pins', x, y);
           freedFor.add(hit.part);
           s.freePins(pins);
           showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
@@ -3341,14 +3265,7 @@ export function setUpInteraction(s: InteractionSetup) {
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId === pressing) pressAt.set(e.clientX, e.clientY);
     if (shifting) {
-      if (e.pointerId !== shifting.pointerId) return;
-      const { part } = shifting;
-      try {
-        (shifting.lever ? leverTowards : shiftTowards)(shifting, e.clientX, e.clientY);
-      } catch (err) {
-        noteThrown(err, { doing: 'shift', part });
-        throw err;
-      }
+      if (e.pointerId === shifting.pointerId) (shifting.lever ? leverTowards : shiftTowards)(shifting, e.clientX, e.clientY);
       return;
     }
     if (!drag || coasting) {
@@ -3374,15 +3291,8 @@ export function setUpInteraction(s: InteractionSetup) {
     letGo(e.pointerId);
     // A last movement not yet worked through (let go within a frame of it) is, first.
     if (coasting) return; // a drag already let go
-    const held = () => e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId;
-    try {
-      if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
-    } catch (err) {
-      // The part is let go all the same, and does not coast.
-      if (held()) throwOn(err, endDrag, () => hover(e));
-      throw err;
-    }
-    if (held()) {
+    if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
+    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
       if (!(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
       hover(e); // the open hand again, or the normal pointer
     }
