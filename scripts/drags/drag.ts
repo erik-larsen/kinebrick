@@ -255,6 +255,12 @@ export async function nextPage<P extends { v: Pick<Viewer, 'loopsOpen' | 'takeLo
   return { ...page, loops };
 }
 
+// A row's further rounds, if it plays any, and then its loops: the rounds take them further than the time before.
+export async function loopsAfter<R>(v: Pick<Viewer, 'takeLoops'>, set: string, rounds: () => Promise<R>): Promise<{ rounds: R; loops: LoopMoved[] }> {
+  const played = await rounds();
+  return { rounds: played, loops: await v.takeLoops(set) };
+}
+
 // A page's roll with what its loops and its errors were meanwhile: a roll runs the tracks of a model that stands on them. Null, as
 // `roll` gives it, for a model that stands on no wheels, unless something went wrong even so.
 export async function rollSeen(v: Pick<Viewer, 'loopsOpen' | 'takeLoops' | 'takeErrors'>, set: string, roll: () => Promise<Record<string, unknown> | null>): Promise<Record<string, unknown> | null> {

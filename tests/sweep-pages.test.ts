@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { nextPage, rollSeen } from '../scripts/drags/drag.ts';
+import { loopsAfter, nextPage, rollSeen } from '../scripts/drags/drag.ts';
 import type { LoopMoved } from '../scripts/loop-joints.ts';
 
-// What the sweep sees of the chains, tracks and belts must outlive the page it was seen on (found wanted by a review, 1 January 2027).
+// What the sweep and the Play test see of the chains, tracks and belts must reach their records, whatever page it was seen on (found wanted by a review, 1 January 2027).
 const torn: LoopMoved = { loop: 'the loop of 20 links from p30', standing: 0, widest: 30, travel: 90, readings: 12, faults: ['a joint comes open by 30.0 LDU, 0.0 in the model file'] };
 // A page with what it will say of its loops; only one that was told to watch them says anything.
 const page = (said: LoopMoved[]) => {
@@ -25,6 +25,15 @@ describe('a page opened in the place of another, in the middle of a control\'s s
     expect([v, loops, turns]).toEqual([fresh, [torn], 3]);
     expect(old.did).toEqual(['watches', 'tells', 'closes']);
     expect(await v.takeLoops()).toEqual([torn]);
+  });
+});
+
+describe("a pushed row's rounds", () => {
+  it('are watched for its loops to their end', async () => {
+    const said: LoopMoved[] = [];
+    const v = page(said);
+    await v.loopsOpen();
+    expect(await loopsAfter({ takeLoops: async () => [...(await v.takeLoops())] }, '1-1', async () => (said.push(torn), 3))).toEqual({ rounds: 3, loops: [torn] });
   });
 });
 
