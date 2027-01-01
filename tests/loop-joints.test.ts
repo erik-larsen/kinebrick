@@ -126,6 +126,13 @@ describe('read on the page', () => {
     expect(faults(seen)).toEqual([]);
     expect(seen.travel).toBeCloseTo((0.5 * 2 * Math.PI * RADIUS) / 20, 6);
   });
+
+  it('the way out and the way back both count, for a row that turns about at an end', () => {
+    const p = page(ring(20));
+    p.begin();
+    for (const by of [1, 2, 1, 0]) p.turn(by, ring(20, by));
+    expect(p.loops.seen()[0].travel).toBeCloseTo((4 * 2 * Math.PI * RADIUS) / 20, 6);
+  });
 });
 
 describe('a row or a stroke names the loops it moved', () => {

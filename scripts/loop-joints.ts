@@ -143,7 +143,8 @@ export const LOOPS_ON_PAGE = `(() => {
   };
   const afresh = (loop) => {
     const k = window.kinebrick, { mech, at } = now(loop, k.drawn());
-    loop.mech = k.mech; loop.from = at; loop.turned = mech ? mech.wheels.map((w) => k.kin.jointAngles[w.joint]) : []; loop.before = loop.travel || 0; loop.part = 0;
+    loop.mech = k.mech; loop.from = at; loop.turned = mech ? mech.wheels.map((w) => k.kin.jointAngles[w.joint]) : []; loop.part = 0;
+    loop.along = mech ? k.kin.loopTravel(k.mech.loops.indexOf(mech)) : 0;
   };
   all.begin = (loops) => {
     const k = window.kinebrick, drawn = k.drawn(), file = k.parts.map((p) => p.matrix);
@@ -154,7 +155,7 @@ export const LOOPS_ON_PAGE = `(() => {
   all.read = () => {
     const k = window.kinebrick, drawn = k.drawn();
     for (const loop of all.loops) {
-      if (loop.mech !== k.mech) afresh(loop);
+      if (loop.mech !== k.mech) { afresh(loop); loop.along = 0; }
       const { mech, at } = now(loop, drawn), places = loop.links.map((p) => drawn[p].elements);
       let widest = 0;
       for (const [a, p, b, q] of loop.joints) widest = Math.max(widest, far(point(places[a], p), point(places[b], q)));
@@ -165,7 +166,9 @@ export const LOOPS_ON_PAGE = `(() => {
       // The two belong together: the furthest that the links went in the stretch in which the wheel turned furthest.
       loop.part = Math.max(loop.part, went);
       if (rim >= loop.rim) [loop.rim, loop.went] = [rim, loop.part];
-      loop.travel = loop.before + Math.abs(k.kin.loopTravel(k.mech.loops.indexOf(mech)));
+      // The way out and the way back both count: a row that turns about at an end is not one that stood still.
+      const along = k.kin.loopTravel(k.mech.loops.indexOf(mech));
+      loop.travel += Math.abs(along - loop.along); loop.along = along;
     }
   };
   all.start = (ms) => {
@@ -186,7 +189,7 @@ export interface LoopMoved {
   loop: string;
   standing: number;
   widest: number;
-  travel: number; // LDU along its path
+  travel: number; // LDU along its path, out and back together
   readings: number;
   faults?: string[];
 }
