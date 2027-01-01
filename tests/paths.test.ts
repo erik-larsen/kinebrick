@@ -5,7 +5,8 @@ import { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
+import { linksOf } from '../src/loop-links.ts';
 import { LoopPath, loopLinks } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
 
@@ -157,12 +158,35 @@ describe('paths', () => {
 
   it('moves its links along it, each keeping its place on the path', () => {
     const parts = parseLdr(MPD);
-    const place = loopLinks(parts[0].path!.points, parts.map((p) => p.matrix))!;
+    const place = loopLinks(parts[0].path!.points, parts.map((p) => p.matrix));
     const at = (s: number) => place(s).map((m) => new Vector3().setFromMatrixPosition(m));
     // Half way round, the two links have swapped places.
     const half = at(2 * Math.PI * 10 + 100);
     expect(half[0].distanceTo(new Vector3(-20, -50, 50))).toBeLessThan(1e-6);
     expect(half[1].distanceTo(new Vector3(20, -50, 50))).toBeLessThan(1e-6);
+  });
+
+  it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {
+    const parts = parseLdr(MPD);
+    const path = parts[0].path!;
+    const starts = parts.map((p) => p.matrix);
+    // The first link was read with the wheel (body 1), which turns in body 2; the second with the frame.
+    const joint = (bodyA: number, bodyB: number) => ({ kind: 'revolute', bodyA, bodyB, from: new Vector3(), to: new Vector3(0, 0, 1) });
+    const mechOf = (points: typeof path.points, wheels: object[]) =>
+      ({ loops: [{ path: { ...path, points }, wheels, links: [0, 1] }], bodyOf: [1, 0], joints: [joint(0, 2), joint(2, 1)] }) as unknown as Mechanism;
+    const wheels = [{ body: 1, joint: 1, mount: 2, point: 0 }];
+    const askew = path.points.map((p, i) => ({ ...p, center: p.center.clone().add(new Vector3(0, 0, 30 * i)) }));
+    for (const [points, on, body, why] of [
+      [askew, wheels, 2, /not in one plane/],
+      [path.points, [], 0, /no wheel/],
+    ] as const) {
+      const links = linksOf(mechOf(points, [...on]), 0, starts);
+      expect([links.body, links.at(0), links.at(50)]).toEqual([body, starts, starts]);
+      expect(links.why).toMatch(why);
+    }
+    const runs = linksOf(mechOf(path.points, wheels), 0, starts);
+    expect([runs.body, runs.why]).toEqual([2, null]);
+    expect(runs.at(50)[0].equals(starts[0])).toBe(false);
   });
 
   it('a rubber band turns its pulleys together, at speeds in the inverse ratio of its circles; crossed, the other way', () => {

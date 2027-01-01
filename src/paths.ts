@@ -151,13 +151,9 @@ export class LoopPath {
 // make once they are on their wheels, and each link kept where it was against the path would
 // open gaps as the links go round (the 9391 Crawler Crane's, nearly 8 LDU). `middle`: the point of
 // each link that is on the path, in the link's coordinates (see PlacedPath's middle).
-export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): ((travel: number) => Matrix4[]) | null {
-  let path: LoopPath;
-  try {
-    path = new LoopPath(points);
-  } catch {
-    return null;
-  }
+// Throws where the circles make no path (see loop-links.ts).
+export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): (travel: number) => Matrix4[] {
+  const path = new LoopPath(points);
   const along = links.map((m) => path.nearest(middle.clone().applyMatrix4(m)));
   if (evenly) {
     const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);
