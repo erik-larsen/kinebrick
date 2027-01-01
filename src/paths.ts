@@ -20,10 +20,16 @@ interface Piece {
   start?: number;
   from?: Vector2;
   dir?: Vector2;
+  // How far along the path's axis it lies, as it starts and as it ends: 0 but where the path leans.
+  out: [number, number];
 }
 
 // How far (LDU) two circles of a loop may overlap and still be taken as touching (see LoopPath).
 const TOUCH = 2;
+// How far (LDU) a loop's circles may lie out of the first one's plane: for a path that is drawn in that plane, and for the
+// links of a chain or track, whose path leans with them (see loopLinks).
+const IN_PLANE = 1;
+const LEAN = 5;
 
 export class LoopPath {
   readonly length: number;
@@ -33,8 +39,9 @@ export class LoopPath {
   private v: Vector3;
   private axis: Vector3;
 
-  // The path round circles (all with parallel axes, in one plane), or throws if they aren't.
-  constructor(points: PathPoint[]) {
+  // The path round circles (all with parallel axes, in one plane), or throws if they aren't. With `leans`, each circle
+  // keeps its own place along the axis, and each straight run goes evenly from one's to the next's.
+  constructor(points: PathPoint[], leans = false) {
     this.axis = points[0].axis.clone().normalize();
     this.origin = points[0].center.clone();
     this.u = new Vector3(1, 0, 0).cross(this.axis);
@@ -43,9 +50,10 @@ export class LoopPath {
     this.v = new Vector3().crossVectors(this.axis, this.u);
     const circles = points.map((p) => {
       const d = p.center.clone().sub(this.origin);
-      if (Math.abs(d.dot(this.axis)) > 1 || Math.abs(Math.abs(p.axis.dot(this.axis)) - 1) > 1e-3) throw new Error('A loop whose circles are not in one plane');
+      const out = d.dot(this.axis);
+      if (Math.abs(out) > (leans ? LEAN : IN_PLANE) || Math.abs(Math.abs(p.axis.dot(this.axis)) - 1) > 1e-3) throw new Error('A loop whose circles are not in one plane');
       // Which way the path goes round, about the path's axis rather than the circle's own.
-      return { c: new Vector2(d.dot(this.u), d.dot(this.v)), r: p.radius, turn: p.turn * Math.sign(p.axis.dot(this.axis)) };
+      return { c: new Vector2(d.dot(this.u), d.dot(this.v)), r: p.radius, turn: p.turn * Math.sign(p.axis.dot(this.axis)), out: leans ? out : 0 };
     });
     // The straight run from each circle to the next: its direction t, leaving circle 1 at
     // c1 + turn1 r1 m and meeting circle 2 at c2 + turn2 r2 m, where m is t turned a right angle
@@ -79,9 +87,9 @@ export class LoopPath {
       let sweep = circle.turn * (end - start);
       while (sweep < 0) sweep += 2 * Math.PI;
       while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
-      this.pieces.push({ length: sweep * circle.r, center: circle.c, radius: circle.r, turn: circle.turn, start });
+      this.pieces.push({ length: sweep * circle.r, center: circle.c, radius: circle.r, turn: circle.turn, start, out: [circle.out, circle.out] });
       const run = runs[i];
-      this.pieces.push({ length: run.to.distanceTo(run.from), from: run.from, dir: run.t });
+      this.pieces.push({ length: run.to.distanceTo(run.from), from: run.from, dir: run.t, out: [circle.out, circles[(i + 1) % circles.length].out] });
     });
     this.length = this.pieces.reduce((sum, p) => sum + p.length, 0);
   }
@@ -108,7 +116,9 @@ export class LoopPath {
     }
     const x = this.u.clone().multiplyScalar(dir.x).addScaledVector(this.v, dir.y);
     const y = new Vector3().crossVectors(this.axis, x);
-    const p = this.origin.clone().addScaledVector(this.u, at.x).addScaledVector(this.v, at.y);
+    const [from, to] = piece.out;
+    const out = piece.length ? from + ((to - from) * rest) / piece.length : from;
+    const p = this.origin.clone().addScaledVector(this.u, at.x).addScaledVector(this.v, at.y).addScaledVector(this.axis, out);
     return new Matrix4().makeBasis(x, y, this.axis).setPosition(p);
   }
 
@@ -151,9 +161,11 @@ export class LoopPath {
 // make once they are on their wheels, and each link kept where it was against the path would
 // open gaps as the links go round (the 9391 Crawler Crane's, nearly 8 LDU). `middle`: the point of
 // each link that is on the path, in the link's coordinates (see PlacedPath's middle).
+// The path leans with its circles: a track placed link by link need not lie in one plane (the 42055's belt goes 2 LDU
+// sideways over its 900, which put its circles 1.3 out of the plane of the axis that fits its links, and it had no path).
 // Throws where the circles make no path (see loop-links.ts).
 export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): (travel: number) => Matrix4[] {
-  const path = new LoopPath(points);
+  const path = new LoopPath(points, true);
   const along = links.map((m) => path.nearest(middle.clone().applyMatrix4(m)));
   if (evenly) {
     const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);

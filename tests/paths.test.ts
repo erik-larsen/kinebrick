@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ConnectionTable } from '../src/connections.ts';
@@ -164,6 +164,31 @@ describe('paths', () => {
     const half = at(2 * Math.PI * 10 + 100);
     expect(half[0].distanceTo(new Vector3(-20, -50, 50))).toBeLessThan(1e-6);
     expect(half[1].distanceTo(new Vector3(20, -50, 50))).toBeLessThan(1e-6);
+  });
+
+  // The belt that carries the 42055's coal to its turntable: 66 links placed one by one, 2 LDU further out at one end than
+  // at the other.
+  const BELT = 'omr/42055-1 Bucket Wheel Excavator.mpd';
+  it.skipIf(!existsSync(BELT))("the 42055's belt, which leans, runs round whole", () => {
+    const name = '42055 - technicChainTread38Closed-3.ldr';
+    const text = readFileSync(BELT, 'utf-8').replace(/\r/g, '');
+    const from = text.indexOf(`0 FILE ${name}\n`);
+    const parts = parseLdr(text.slice(from, text.indexOf('\n0 FILE ', from) + 1 || undefined)).filter((p) => p.path);
+    expect(parts).toHaveLength(66);
+    const { points } = parts[0].path!;
+    expect(() => new LoopPath(points)).toThrow('not in one plane');
+    const place = loopLinks(points, parts.map((p) => p.matrix), true);
+    const at = (travel: number) => place(travel).map((m) => new Vector3().setFromMatrixPosition(m));
+    const built = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
+    // As built, each is where the file has it, within a few LDU, and no more than half one sideways.
+    at(0).forEach((p, i) => {
+      expect(p.distanceTo(built[i])).toBeLessThan(4);
+      expect(Math.abs(p.z - built[i].z)).toBeLessThan(0.5);
+    });
+    for (let travel = -200; travel <= 200; travel += 7) {
+      const now = at(travel);
+      now.forEach((p, i) => expect(p.distanceTo(now[(i + 1) % now.length])).toBeLessThan(31));
+    }
   });
 
   it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {
