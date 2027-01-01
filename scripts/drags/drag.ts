@@ -10,10 +10,12 @@
 // they're measured against (the frame, unless another part is given).
 
 import { openModel, viewerAt } from './open-page.ts';
+import { type Heard, listenTo } from './page-errors.ts';
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
 import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
+import { type LoopMoved, LOOPS_ON_PAGE, loopsToRead, movedLoops } from '../loop-joints.ts';
 
 const MOVED = 1;
 
@@ -59,6 +61,14 @@ export type Viewer = {
   letGoOpen(): Promise<void>;
   letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
+  // The chains, tracks and belts (scripts/loop-joints.ts): watched from loopsOpen on, LOOPS_MS apart; takeLoops ends that and
+  // gives those that moved meanwhile, with what is wrong with them. Nothing is read, and [] given, where the model has none.
+  loopsOpen(): Promise<void>;
+  takeLoops(set: string): Promise<LoopMoved[]>;
+  // What went wrong on the page since it was last asked (page-errors.ts), the first time with what came as the model opened.
+  // `errors`: all of it so far, closing the page included.
+  takeErrors(): Promise<Heard[]>;
+  errors: Heard[];
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
   // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
@@ -251,11 +261,15 @@ export const LAUNCH = {
   args: angle && !process.env.KINEBRICK_SOFTWARE_GL ? [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'] : [],
 };
 
+// How often a loop's links are read while it runs: what it costs in frames is measured before this goes in.
+const LOOPS_MS = 250;
+
 export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   await page.addInitScript(FRAME_HOOK);
+  const ear = listenTo(page);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
@@ -295,6 +309,13 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return hit;
     };
   });
+  // Its chains, tracks and belts, as the model opens.
+  const loops = await loopsToRead(page, file);
+  if (loops.length) {
+    await page.evaluate(LOOPS_ON_PAGE);
+    await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
+  }
+  const opening = await ear.take(true);
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
   // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
@@ -487,6 +508,18 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
     },
+    errors: [],
+    async takeErrors() {
+      const heard = [...opening.splice(0), ...(await ear.take())];
+      viewer.errors.push(...heard);
+      return heard;
+    },
+    async loopsOpen() {
+      if (loops.length) await page.evaluate(`window.kbLoops.start(${LOOPS_MS})`);
+    },
+    async takeLoops(set: string) {
+      return loops.length ? movedLoops(set, loops, (await page.evaluate('window.kbLoops.stop()')) as any) : [];
+    },
     async takeFrames() {
       const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];
       const beside = besideEnd(measuring);
@@ -677,6 +710,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return false;
     },
     async close() {
+      if (!page.isClosed()) await viewer.takeErrors().catch(() => []);
       await browser.close();
     },
   };

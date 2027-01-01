@@ -51,6 +51,9 @@
 // set only once played again: with KB_PANEL_REPLAY=1, as the gate plays its list again on a quiet machine, the row
 // is played twice after the other row, and `afterAnother` is the better of the two, marked `twice` (green.ts).
 //
+// The chains, tracks and belts that a row moves are read four times a second while it plays (scripts/loop-joints.ts), and kept
+// in each run as `loops`: how wide their joints came open, against the model file. A run in which one fails does not pass.
+//
 // Between two samples (some 22 frames) a part listed to stay can swing out and back unseen. So the page also
 // keeps the most each such part goes in any one frame, from the motor's start (each-frame.ts): printed with
 // each run and in a list at the end, and no part of the verdict yet. The same is kept of each control of a row
@@ -80,9 +83,11 @@ import { AIR_WAIT_MS } from '../../src/airPlay.ts';
 import { BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
+import { type Heard, thrownIn } from './page-errors.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
+import { type LoopMoved, loopWords, ofThisRow } from '../loop-joints.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 const HOME_MOST = 0.5; // LDU or degrees: a control that ended further from where it began did not come home
@@ -194,7 +199,9 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
 // `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
-type RunResult = { waits?: number[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+// `errors`: what went wrong on the page from the row's click to the end of its run (page-errors.ts).
+// `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
+type RunResult = { waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 
@@ -210,6 +217,8 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : r.controls?.played.some((c) => c.moved < MOVED) ? `a further control did not move (${r.controls.played.filter((c) => c.moved < MOVED).map((c) => `p${c.part}`).join(', ')})`
   : r.controls?.played.some((c) => c.shows.some(([, m]) => m < MOVED)) ? `a further control did not move its parts (${r.controls.played.flatMap((c) => c.shows.filter(([, m]) => m < MOVED).map(([p]) => `p${c.part}: p${p}`)).join(', ')})`
   : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
+  : thrownIn(r.errors ?? []).length ? thrownIn(r.errors!).join(', ')
+  : loopWords(r.loops ?? []).length ? loopWords(r.loops!).join(', ')
   : r.paused >= MOVED ? 'it moved while paused'
   : !r.alone ? 'another row went on playing'
   : null;
@@ -313,6 +322,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
   await v.framesOpen(true);
+  await timed(v.loopsOpen());
   // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
   const byFrame = (row.controls ?? []).flatMap((c) => [[c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1] as [number, number], ...c.shows]);
   await keepStart(v, [...row.stays, ...byFrame], row.controls?.map((c) => c.part) ?? [row.control], pushed);
@@ -375,6 +385,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     if (Date.now() - started >= PLAY_S * 1000 && (!running || (air?.strokes.length ?? 0) >= 2 || Date.now() - started >= AIR_PLAY_MS)) break;
   }
   await v.framesClose();
+  const loops = await timed(v.takeLoops(panel.set));
   const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number][] | null;
   const turnedBy = (await timed(v.page.evaluate('window.kbEach.turned()'))) as [number, number][];
   // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
@@ -417,6 +428,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     const end = turned?.home.find(([p]) => p === part);
     return end ? { offHome: Math.round(end[1] * 100) / 100 } : {};
   };
+  const errors = await timed(v.takeErrors());
   const r = {
     controlMoved: Math.round(controlMoved * 10) / 10,
     moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10] as [number, number]),
@@ -428,6 +440,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
     ...(rounds ? { rounds } : {}),
+    ...(loops.length ? { loops } : {}),
+    ...(errors.length ? { errors } : {}),
     ...(waits.length ? { waits } : {}),
     ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
@@ -547,6 +561,11 @@ for (const [set, model, panel] of models) {
         if (stage2 >= 0 && !isStage2 && done.every((x) => !x.reason)) for (let k = 0; k < (process.env.KB_PANEL_REPLAY === '1' ? 2 : 1); k++) {
           const after = await run(viewer, panel, i, stage2);
           after.after = panel.rows[stage2].n;
+          const its = results.find((r) => r.set === set && r.model === model && r.n === after.after)?.runs.slice(0, 2).flatMap((r) => r.loops ?? []) ?? [];
+          if (after.loops) {
+            after.loops = ofThisRow(after.loops, after.after, its);
+            after.reason = reasonOf(after);
+          }
           if (after.reason) after.reason = `after row ${panel.rows[stage2].n}, ${after.reason}`;
           done.push(after);
         }

@@ -95,12 +95,14 @@ import { partCounts } from '../check-pool.ts';
 import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, type HandReading, LIBRARY, measureStroke, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type FrameWindow, type Viewer, turnsFromHere, watchMotor, turnFellShort } from './drag.ts';
 import { whichTells } from '../../src/givesWay.ts';
 import { progress } from '../progress.ts';
+import { type LoopMoved, loopWords } from '../loop-joints.ts';
 import { foundOf } from '../holds.ts';
 import { alsoOnFloor, floorRow } from '../on-floor.ts';
 import { handTravel, judgedByHand, MOVED, SHORT, slowlyMoved } from './by-hand.ts';
 import { pinsShiftFrees, pressForPins } from './pins-press.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
+import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
@@ -396,6 +398,7 @@ async function sweepSet(set: string) {
     }
     return v;
   };
+  const late: Heard[] = []; // what went wrong on a kept page that was closed during the function
   // Why the viewer's state can't be set back after a function, or null.
   const untrusted = async (file: string, settings = ''): Promise<string | null> => {
     const key = `${file}?${settings}`;
@@ -410,6 +413,7 @@ async function sweepSet(set: string) {
       return null;
     }).catch((e) => `the page failed: ${String(e).slice(0, 100)}`);
     if (why) {
+      late.push(...(await v.takeErrors().catch(() => [])));
       await v.close();
       viewers.delete(key);
     }
@@ -442,6 +446,7 @@ async function sweepSet(set: string) {
     } catch (e) {
       for (const viewer of fnViewers) await viewer.close().catch(() => {});
       for (const [key, viewer] of [...viewers].filter(([key]) => key.startsWith(`${file}?`))) {
+        late.push(...(await viewer.takeErrors().catch(() => [])));
         await viewer.close().catch(() => {});
         viewers.delete(key);
       }
@@ -449,7 +454,16 @@ async function sweepSet(set: string) {
       const fail = fails.get(file);
       line = fail ? { verdict: 'does not open', why: fail } : { verdict: 'not shown', why: `the sweep failed: ${String(e).slice(0, 200)}` };
     }
+    // What went wrong on its pages, the kept one's and those of its own, which are closed by now.
+    const errors: Heard[] = [...[...fnViewers].flatMap((viewer) => viewer.errors), ...late.splice(0)];
+    for (const viewer of viewers.values()) errors.push(...(await viewer.takeErrors().catch(() => [])));
     fnViewers.clear();
+    const thrown = thrownIn(errors);
+    if (errors.length) line = { ...line, errors: [...new Map(errors.map((e) => [JSON.stringify({ ...e, times: 0 }), e])).values()] };
+    if (thrown.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...thrown].filter(Boolean).join('; ') };
+    // A chain, track or belt that came apart under the hand: the function is not shown by it, whatever else moved.
+    const torn = loopWords((Array.isArray(line.B) ? line.B : []).flatMap((b: { loops?: LoopMoved[] }) => b.loops ?? []));
+    if (torn.length) line = { ...line, ...(line.verdict === 'shown' ? { verdict: 'not shown' } : {}), why: [line.why, ...torn].filter(Boolean).join('; ') };
     const record: Record<string, any> = { function: i + 1, does: fn.does, ...(stored?.hold ? { held: { result: stored.result, reason: stored.hold.reason } } : {}), ...line, seconds: Math.round((Date.now() - fnStarted) / 1000) };
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
@@ -1167,6 +1181,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
+    // And its chains, tracks and belts, all the while that the hand works it (scripts/loop-joints.ts).
+    await v.loopsOpen();
     const isMotor = await v.page.evaluate((p) => (window as any).kinebrick.mech.roles[p] === 'motor', control);
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
@@ -1364,11 +1380,12 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const stops = [...new Set([...stopsB, ...(await v.stops())])];
     await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
     const windows = [...windowsB, ...(await v.takeFrames())];
+    const loops = await v.takeLoops(fnKey.split(' ')[0]);
     const measured = frameFigures(windows, v.calibMs);
     // Drawn from close by, where few people look from: the figures say so, here and as the function's.
     const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
     const letGo = letGoFigures(windows);
-    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
+    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(loops.length ? { loops } : {}), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000 - pulling;
     await v.close();
     // Where the natural pull failed, the same way and its pulls once more on a page opened afresh: only what fails there too
