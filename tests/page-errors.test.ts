@@ -49,3 +49,18 @@ it('hears thrown errors and rejected promises', () => {
   expect(errors.list.map(({ words, times }) => [words, times])).toEqual([['thrown', 3], ['rejected', 1], ['only words', 1]]);
   expect(told).toEqual(['thrown', 'rejected', 'only words']);
 });
+
+it('keeps a fault that throws nothing by its kind and words, apart from an error of the same words', () => {
+  const errors = new PageErrors();
+  errors.heard('no path', 'no path', {}, 5);
+  expect(errors.found('not drawn', 'no path', { part: 12 }, 10)).toBe(errors.list[1]);
+  expect(errors.found('not drawn', 'no path', { part: 12, doing: 'motor', row: 2 }, 20)).toBeNull();
+  errors.found('no hook', 'no path', {}, 30);
+  errors.heard('no path', 'no path', {}, 40);
+  expect(errors.list.map(({ kind, times, at, last, part, doing }) => [kind, times, at, last, part, doing])).toEqual([
+    ['thrown', 2, 5, 40, null, 'other'],
+    ['not drawn', 2, 10, 20, 12, 'other'],
+    ['no hook', 1, 30, 30, null, 'other'],
+  ]);
+  expect(errors.list[1]).toMatchObject({ place: null, stack: null });
+});

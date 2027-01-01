@@ -112,6 +112,8 @@ const MESSAGE_TIME = 2000;
 const MESSAGE_MOVE = 40;
 // What is said where a step of the solver throws (see watched).
 export const WENT_WRONG = 'Something went wrong in this motion, and it was put back';
+// Said where a press or a row asked which friction pins hold a part, and the helper that finds them failed.
+export const NO_HELPER = 'The helper that finds the friction pins holding a part failed: try again';
 // How fast a part driven by Ctrl-click turns, relative to what its axle is mounted in.
 // How fast a part kept turning turns at first, in revolutions per minute (a quarter turn a second).
 export const DEFAULT_RPM = 15;
@@ -340,7 +342,7 @@ export interface InteractionSetup {
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   againstWorm?: (part: number) => boolean; // whether a part goes only by turning a worm from its gear's side, which locks (see onlyAgainstWorm)
-  pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
+  pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | 'helper' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[], forMotor?: boolean) => void; // frees those pins, working the mechanism out afresh as a shift does; `forMotor`: for a motor that starts, not by a hand's press
   freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
   readAhead?: (clutches: number[]) => void; // has the model read beside the page with those clutches freed too, for a slip to come (see HandSlip)
@@ -3297,7 +3299,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const [x, y] = [e.clientX, e.clientY];
         showMessage('Finding the pins that hold it…', x, y);
         s.pinsToShift(hit.part).then(({ pins, why }) => {
-          if (!pins.length) return slidesOnAxle(hit.part, x, y) ? undefined : showMessage(why === 'joints' ? 'No friction pins hold this part: drag it' : 'This part is held by more than friction pins', x, y);
+          if (!pins.length) return slidesOnAxle(hit.part, x, y) ? undefined : showMessage(why === 'joints' ? 'No friction pins hold this part: drag it' : why === 'helper' ? NO_HELPER : 'This part is held by more than friction pins', x, y);
           freedFor.add(hit.part);
           s.freePins(pins);
           showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
