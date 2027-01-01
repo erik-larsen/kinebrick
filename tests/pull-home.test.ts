@@ -13,7 +13,7 @@ const DEGREE = Math.PI / 180;
 // A page with one lever, part 1, on a hinge about z, which the way out left at 40 degrees. The hand's push takes it by
 // `answers` in turn: how far the lever turns, in degrees. `log` holds what the measure did, and 'solver'
 // where it had the solver work out a motion.
-function pageOf(answers: number[], { held = 1, over = false, at = 40, afresh = false } = {}) {
+function pageOf(answers: number[], { held = 1, over = false, at = 40, afresh = false, eye = [0, 0, 0] as [number, number, number] } = {}) {
   const log: string[] = [];
   let mech: any = { bodyOf: [0, 1], joints: [{ kind: 'revolute', bodyA: 0, bodyB: 1, from: new Vector3(), to: new Vector3(0, 0, 1) }] };
   const kin: any = {
@@ -26,10 +26,10 @@ function pageOf(answers: number[], { held = 1, over = false, at = 40, afresh = f
     restore: (was: number[]) => { log.push('put back'); kin.jointAngles = was.slice(); },
   };
   const place = () => new Matrix4().makeRotationZ(kin.jointAngles[0]).multiply(new Matrix4().makeTranslation(100, 0, 0));
-  const camera = { position: new Vector3() };
+  const camera = { position: new Vector3(...eye) };
   const k: any = {
     get mech() { return mech; }, kin, parts: [{ name: 'frame.dat' }, { name: '1.dat' }], matrices: () => [new Matrix4(), place()],
-    setup: { camera, onMoved: () => {}, ldrawSpace: { matrixWorld: new Matrix4() }, renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 2, height: 2 }) } } },
+    setup: { camera, onMoved: () => {}, ldrawSpace: { matrixWorld: new Matrix4(), worldToLocal: (p: Vector3) => p }, renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 2, height: 2 }) } } },
     interaction: { hitAt: () => (over ? { part: 0, point: new Vector3() } : { part: 1, point: new Vector3().setFromMatrixPosition(place()) }), dragState: () => ({ part: held }) },
   };
   (Vector3.prototype as any).project = function () { return this; };
@@ -92,6 +92,21 @@ describe('the pull home after a way out', () => {
     const { home } = await pullHome(v, 1, start, out, 150, []);
     expect(home.pulls).toEqual([{ by: 'path', home: 1 }]);
     expect(v.ways[0]).toHaveLength(25);
+  });
+
+  it('is by the side nearest the camera where a knob is seen edge-on', async () => {
+    // Seen from below in the plane that it turns in: that side goes left on the way home, and the point held goes right.
+    const eye: [number, number, number] = [0, -500, 0];
+    const knob = pageOf([-40], { eye });
+    const { home } = await pullHome(knob.v, 1, knob.start, out, 150, [], true);
+    expect(home.pulls).toEqual([{ by: 'side', home: 1 }]);
+    const [x, y] = knob.v.ways[0].at(-1);
+    expect([Math.round(x), Math.round(y)]).toEqual([-150, 0]);
+    // Not where the page only pushes the part, nor where the knob is seen from the front.
+    for (const [from, turns] of [[eye, false], [[0, -500, 500], true]] as [typeof eye, boolean][]) {
+      const { v, start } = pageOf([-40], { eye: from });
+      expect((await pullHome(v, 1, start, out, 150, [], turns)).home.pulls).toEqual([{ by: 'straight', home: 1 }]);
+    }
   });
 
   it('decides alone: another that brings the control home sorts the failure and does not excuse it', async () => {

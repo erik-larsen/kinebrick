@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
+import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, pageSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -146,7 +146,7 @@ describe("the gate's report", () => {
     expect([...lacksOf(files({ ...fps(4), twice: true }), '6-1')!.functions]).toEqual([[1, ['4 frames in the worst second (at load 3) after fn 2']]]);
     // Twice under load is no proof still; over the bar, once is enough.
     expect(listed({ ...fps(4, 15), twice: true })).toHaveLength(1);
-    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
   });
 
   it('names the plays that stood still for a second or more, and holds them against no set', () => {
@@ -158,7 +158,7 @@ describe("the gate's report", () => {
     });
     const lines = framesSection(r, then);
     expect(under(lines, 'Plays that stood still for 1 s or more, their page live, while the mechanism was read afresh (held against no set)')).toEqual(['6-1 fn 1, first play: 1.4 and 1 s']);
-    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
   });
 
   it('names the rows under the bar in their first play, and those with plays on both sides of it', () => {
@@ -175,7 +175,7 @@ describe("the gate's report", () => {
     expect(under(lines, "Rows under 10 in the first of a Play test's plays, after other rows in the same page (a report, counted against no set)")).toEqual(['6-1 fn 2: 4, longest frame 183 ms; no wait; its figure 26']);
     expect(lines).toContain('Rows whose first play is not yet measured (counted against no set): 1 of 2, in 1 sets.');
     expect(under(lines, 'Rows with plays on both sides of the bar')).toEqual(['6-1 fn 2: 1 of 9 plays under 10; its figure 26']);
-    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], again: [] });
+    expect(lacksOf(r, '6-1')).toEqual({ functions: new Map([[1, ['0 frames in the worst second (at load 3) in its first play']]]), set: [], standing: [], again: [] });
   });
 
   it('has such a row played again only where it decides green', () => {
@@ -245,7 +245,7 @@ describe("the gate's report", () => {
   });
 
   it('leaves a spring function out of green, and says what each other set lacks', () => {
-    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], standing: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
     // Two things are wrong with it, by function: a row that does not play, and a function that is not shown.
@@ -283,6 +283,28 @@ describe("the gate's report", () => {
     expect(under(lines, 'Rows that the Play test misjudges').map((l) => l.split(':')[0])).toEqual(['3-1 fn 1']);
     expect(under(lines, 'Of that file, lapsed').map((l) => l.split(':')[0])).toEqual(['4-1 fn 1']);
     expect(under(lines, 'Where the status page says otherwise')).toEqual([]);
+  });
+});
+
+describe('an error between two rows', () => {
+  const words = 'the page threw "x is null"';
+  const one = (name: string) => ({
+    [`sets/${name}.json`]: set(name, [works]),
+    [`viewer/${name}.json`]: swept(name, [['shown', fps(60)]]),
+    [`panel/${name}.json`]: { ...played(name, [['plays', fps(60), '']]), asides: [{ when: 'before fn 1', errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] }] },
+    [`menu/${name}.json`]: menu(name),
+  });
+  const entry = (name: string, more: object) => ({ set: name, kind: 'between two rows', words, why: 'the card was closed', until: 'its words change', ...more });
+  it('keeps its set from green until it is explained and signed', () => {
+    const r = records({ ...one('1-1'), ...one('2-1'), ...one('3-1'), 'faults-explained.json': [entry('2-1', { decision: 800 }), entry('3-1', { decision: 800, proposed: true }), entry('4-1', { decision: 800 })] });
+    const before = records(Object.fromEntries(['1-1', '2-1', '3-1'].flatMap((name) => Object.entries({ ...one(name), [`panel/${name}.json`]: played(name, [['plays', fps(60), '']]) }))));
+    const lines = greenSection(r, before);
+    expect(lines).toContain('Green now: 2-1');
+    expect(under(lines, 'Not green only because of what went wrong')).toEqual(['1-1', '3-1'].map((name) => `${name} (green at the ref): before fn 1: ${words}, not explained`));
+    expect(under(lines, 'No longer green').map((l) => l.slice(0, 3))).toEqual(['1-1', '3-1']);
+    expect(under(lines, 'Such faults that are explained').map((l) => l.slice(0, 3))).toEqual(['2-1']);
+    expect(under(lines, 'Of that file, not signed').map((l) => l.slice(0, 3))).toEqual(['3-1']);
+    expect(under(lines, 'Of that file, fitting no fault').map((l) => l.slice(0, 3))).toEqual(['4-1']);
   });
 });
 
@@ -337,5 +359,78 @@ describe('what the sweep finds on the floor', () => {
     const ownLines = (lines: string[]) => lines.slice(0, lines.findIndex((l) => l.startsWith('ON THE FLOOR')));
     expect(ownLines(sweepSection(played, without))).toEqual(ownLines(sweepSection(without, without)));
     expect(ownLines(sweepSection(played, without)).length).toBeGreaterThan(2);
+  });
+});
+
+describe('the chains, tracks and belts', () => {
+  const loop = (first: string, more: object = {}) => ({ file: 'omr/1-1.mpd', loop: 0, links: 44, first: `${first} 57518.dat`, standing: 0.8, widest: 1.2, at: 5, ...more });
+  const moved = (first: string, more: object = {}) => ({ loop: `the loop of 44 links from ${first}`, standing: 0.8, widest: 1.2, travel: 300, readings: 20, ...more });
+  const row = (loops: object[]) => ({ set: '1-1', functions: [{ function: 1, verdict: 'plays', runs: [{ loops }, { loops }] }] });
+  const torn = ['a joint comes open by 9.0 LDU, 0.8 in the model file'];
+  const before = records({ 'loops/1-1.json': { set: '1-1', loops: [loop('p5', { faults: ['it has no path'], widest: null }), loop('p90')] }, 'panel/1-1.json': row([moved('p5')]) });
+  const after = records({
+    'loops/1-1.json': { set: '1-1', loops: [loop('p5'), loop('p90'), loop('p200', { known: 'its file lacks a link' })] },
+    'panel/1-1.json': row([moved('p5', { faults: torn })]),
+    'viewer/1-1.json': { set: '1-1', functions: [{ function: 2, verdict: 'shown', B: [{ control: 'p1', loops: [moved('p200')] }] }] },
+  });
+  const text = loopsSection(after, before).join('\n');
+
+  it('names each that fails once, with the row that moves it, against the ref', () => {
+    expect(text).toContain('3 loops of links in 1 set, each laid for a whole round.');
+    expect(text).toContain('not so at the ref: 1\n  1-1 fn 1 by Play, the loop of 44 links from p5: a joint comes open by 9.0 LDU, 0.8 in the model file');
+    expect(text).toContain('no longer so: 1\n  1-1, one round without a page, the loop of 44 links from p5: it has no path');
+    expect(loopsSection(after, after).join('\n')).toContain('The same, as at the ref: 1');
+  });
+  it("names a set that has fewer loops than at the ref, and not its old faults as mended; and a gate where none was measured", () => {
+    const fewer = (now: Record<string, unknown>) => loopsSection(records(now), before).join('\n');
+    const one = fewer({ 'loops/1-1.json': { set: '1-1', loops: [loop('p90')] } });
+    expect(one).toContain('not so at the ref: 1\n  1-1, one round without a page: 1 of its 2 loops of links is read no more');
+    expect(one).not.toContain('it has no path');
+    const none = fewer({});
+    expect(none).toContain('NO LOOP IS MEASURED');
+    expect(none).toContain('2 of its 2 loops of links are read no more');
+    expect(text).not.toContain('NO LOOP IS MEASURED');
+  });
+  it('reads the floor, the roll, the frames made again and the models as they opened', () => {
+    const fault = [moved('p5', { faults: torn })];
+    const all = loopsSection(records({
+      'loops/1-1.json': { set: '1-1', loops: [loop('p5')] },
+      'viewer-floor/1-1.json': { set: '1-1', functions: [{ function: 2, B: [{ control: 'p1', loops: fault }] }] },
+      'viewer/1-1.json': { set: '1-1', functions: [{ function: 3, loopsAgain: fault, B: [{ control: 'p1', loopsAgain: fault }] }], roll: { part: 1, loops: fault } },
+      'panel/1-1.json': { set: '1-1', functions: [], openedLoops: [{ model: 'omr/1-1.mpd', loop: 'the loop of 44 links from p5', faults: ['a link stands 2.0 LDU off'] }] },
+    }), records({})).join('\n');
+    for (const where of ['1-1 fn 2 by hand on the floor', '1-1 fn 3 by hand', '1-1 roll by hand', '1-1, as omr/1-1.mpd opened']) expect(all).toContain(`${where}, the loop of 44 links from p5: `);
+    expect(all).toContain('not seen on the page: 0');
+  });
+  it('names the loops held at a figure of their own, and those that nothing moved', () => {
+    expect(text).toContain('Held at a figure of their own: 1\n  1-1, the loop of 44 links from p200 57518.dat: 1.2 LDU, 0.8 in the model file: its file lacks a link');
+    expect(text).toContain('not seen on the page: 1\n  1-1, the loop of 44 links from p90 57518.dat');
+  });
+});
+
+describe('errors on the page, and moves cut short', () => {
+  const error = (more: object = {}) => ({ kind: 'thrown', words: 'x is undefined', place: 'Kinematics.turn, src/kinematics.ts', doing: 'drag', times: 3, ...more });
+  const swept = (errors: object[], movesLimited?: number) => ({ 'viewer/1-1.json': { set: '1-1', functions: [{ function: 1, verdict: 'not shown', errors, B: [{ control: 'p7', drags: [{}, { movesLimited }] }] }] } });
+  const text = (now: Record<string, unknown>, then: Record<string, unknown> = {}) => pageSection(records(now), records(then)).join('\n');
+
+  it('names every function and pair with a thrown error, and what the page found in silence apart', () => {
+    const all = text({ ...swept([error(), error({ kind: 'not drawn', words: 'a chain has no path', place: undefined, doing: undefined, times: 1, opening: true })]), 'pairs/1-1.json': { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [], errors: [{ from: 1, to: 2, ...error({ doing: 'motor' }) }] }] } });
+    expect(all).toContain('until it is explained), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
+    expect(all).toContain('not counted against green), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
+  });
+  it('reads the floor, the roll, and what came between two rows of the Play test', () => {
+    const { 'viewer/1-1.json': floor } = swept([error()], 2);
+    const all = text({
+      'viewer-floor/1-1.json': floor,
+      'viewer/1-1.json': { set: '1-1', functions: [{ function: 4, errorsAgain: [error()] }], roll: { part: 1, errors: [error()] } },
+      'panel/1-1.json': { set: '1-1', functions: [], asides: [{ when: 'as fn 2 was started after fn 1', errors: [error()] }] },
+    });
+    for (const where of ['fn 1 by hand on the floor', 'roll by hand', 'by Play, as fn 2 was started after fn 1', 'fn 4 by hand']) expect(all).toContain(`1-1 ${where}: the page threw`);
+    expect(all).toContain('1-1 fn 1 p7 on the floor, 2 moves in 1 stroke');
+  });
+  it('holds them against the ref by their words, not by how often they came, and names the strokes cut short', () => {
+    const all = text(swept([error({ times: 9 })], 17), swept([error()]));
+    expect(all).toContain('until it is explained), as at the ref: 1');
+    expect(all).toContain("time, and not so at the ref: 1\n  1-1 fn 1 p7, 17 moves in 1 stroke");
   });
 });
