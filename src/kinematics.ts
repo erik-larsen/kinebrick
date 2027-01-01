@@ -6090,13 +6090,14 @@ export class Kinematics {
   // The loops' joints that stand open where the model is now, within their play (see standingGap): none where this same
   // control opened them (see openedBy). Its gaps are that play spread over its own loops, and go as it goes
   // back: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
-  private standingOpen(): StandingGaps {
-    const { open, most } = this.openGaps();
+  // `among`: only those of joints whose two bodies are both among these.
+  private standingOpen(among?: Set<number>): StandingGaps {
+    const { open, most } = this.openGaps(among);
     return most > DEAD_POINT_GAP && this.openedBy >= 0 && this.openedBy === this.drag.turning?.joint ? new Map() : open;
   }
 
   // Every one of them, whoever opened them, and how far the furthest joint of the loops is open.
-  private openGaps(): { open: StandingGaps; most: number } {
+  private openGaps(among?: Set<number>): { open: StandingGaps; most: number } {
     const open: StandingGaps = new Map();
     const back = new Matrix4().extractRotation(this.poses[0]).transpose();
     let most = 0;
@@ -6111,6 +6112,7 @@ export class Kinematics {
       const twist = misalignment(this, j);
       const apart = gap.length() + twist.length() * STUD;
       most = Math.max(most, apart);
+      if (among && !(among.has(j.bodyA) && among.has(j.bodyB))) return;
       if (apart < STANDING_LEAST || apart > Math.max(DEAD_POINT_GAP, this.loopBudgets().get(index) ?? 0)) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
@@ -11994,6 +11996,12 @@ export class Kinematics {
         for (const b of mountsHeld) this.drag.held.add(b);
         if (this.options.leastMotion && this.drag.turning?.joint === keep) this.drag.standing ??= this.standingOpen();
         const stood = keep >= 0 ? this.jointAngles[keep] : 0;
+        // What stands open between two bodies that the step leaves still is not for it to close: it stands as it was
+        // just before, wherever the drag has found it since. Kept only as it stood when the drag began, and where it
+        // still stood to a thousandth of an LDU (see stillStanding), a linkage left near its lock was let go by the first hair
+        // it moved: the 8880 Super Car's front arm p105, its loops 0.002 LDU open, jumped by 1 LDU as its rear arms p113
+        // and p129 were played, and sank 5 to 8 (1 January 2027).
+        const untouched = this.closingStill.length ? this.standingOpen(new Set([0, ...this.closingStill])) : null;
         this.move(m, amount);
         this.closingTurn = keep >= 0 ? this.jointAngles[keep] - stood : 0;
         // A support that arrives under a resting body in the step (a lobe coming round under a push
@@ -12013,6 +12021,7 @@ export class Kinematics {
           // (In a step of no drag, the springs on their way home, what stood open before the drag that pressed them.)
           const standing = this.drag.turning === null ? this.drag.stoodBefore : this.drag.turning.joint === keep ? this.drag.standing : null;
           if (standing) this.closingStands = this.stillStanding(standing);
+          if (untouched?.size) this.closingStands = new Map([...(this.closingStands ?? []), ...untouched]);
           gap = this.closeLoops(keep);
           if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
         } finally {
