@@ -65,7 +65,7 @@ import { onlyAgainstWorm } from './inference/friction.ts';
 import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
-import { linksOf } from './loop-links.ts';
+import { linksOf, ridersOf } from './loop-links.ts';
 import { LoopPath } from './paths.ts';
 import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slidesReadAs, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
@@ -1258,6 +1258,9 @@ async function start() {
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
   let placeLinks: (ReturnType<typeof linksOf> | null)[] = [];
+  // The parts that ride on a link (see ridersOf), as the model file has them, and each one's place on its link.
+  let riders: Map<number, number[]> | null = null;
+  let onLinks: { loop: number; k: number; part: number; place: Matrix4 }[] = [];
   // Said in the console once, though the mechanism is read many times.
   const said = new Set<string>();
   const sayOnce = (words: string) => {
@@ -1452,6 +1455,13 @@ async function start() {
       if (placed.why) sayOnce(`kinebrick: the loop of ${loop.links.length} links from p${loop.links[0]} ${parts[loop.links[0]].name} stands still: ${placed.why}`);
       return placed;
     });
+    riders ??= ridersOf(startParts, mech.loops, mech.loose, table);
+    onLinks = mech.loops.flatMap((loop, l) =>
+      loop.links.flatMap((link, k) => {
+        const from = partObjects[link].userData.startMatrix.clone().invert();
+        return (riders!.get(link) ?? []).map((part) => ({ loop: l, k, part, place: from.clone().multiply(partObjects[part].userData.startMatrix) }));
+      }),
+    );
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1676,6 +1686,13 @@ async function start() {
       const place = placeLinks[l];
       if (!place) return;
       const placements = place.at(kin.loopTravel(l));
+      // And what rides on a link goes with it.
+      for (const rider of onLinks) {
+        if (rider.loop !== l) continue;
+        const obj = partObjects[rider.part];
+        obj.matrix.multiplyMatrices(kin.poses[place.body], placements[rider.k]).multiply(rider.place);
+        obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+      }
       loop.links.forEach((part, k) => {
         const obj = partObjects[part];
         obj.matrix.multiplyMatrices(kin.poses[place.body], placements[k]);
