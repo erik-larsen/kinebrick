@@ -182,15 +182,16 @@ export class LoopPath {
 // back, as its part is made, and tilts as it goes round a bend. With the tilt it was built with, the 42055's crawlers ran
 // with links askew on the straight, up to 29 degrees, their joints up to 18.5 LDU open (found 31 December 2026).
 //
-// A chain that doesn't close up (see PlacedPath's ends) has a path of its own, from one end round the wheels to the other, drawn
+// A chain whose file lacks a link (see PlacedPath's ends) goes round by its travel alone, and its gap with it (the 42021's track).
+// Where something hooked to both ends closes it (`hooked`, see Loop's hooks), it has a path of its own, from one end round the wheels to the other, drawn
 // afresh as it moves: its ends go straight on with what closes it, and it runs taut between them and the wheels, its links
 // spread evenly along it. The 8835's leans out 16 LDU from its sprockets to its fork carriage, which goes on past both of
 // them. On the wheels' path, with that lean kept at its place, the chain came 12 LDU off the carriage as the forks rose 100; with it
 // kept with each link, the links went round the sprocket 12 LDU off it (found 1 January 2027).
 // The path leans with its circles: a loop need not lie in one plane (the 42055's belt goes 2 LDU sideways over its 900, the
 // 42107's chain 4 over its 200, and neither had a path). Throws where the circles make no path (see loop-links.ts).
-export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, links: Matrix4[]): (travel: number) => Matrix4[] {
-  const pathAt = path.ends ? openPath(path.points, path.ends) : null;
+export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, links: Matrix4[], hooked = false): (travel: number) => Matrix4[] {
+  const pathAt = hooked && path.ends ? openPath(path.points, path.ends) : null;
   const line = pathAt?.(0) ?? new LoopPath(path.points, true);
   const n = links.length;
   const points = links.map((m) => (path.middle ?? new Vector3()).clone().applyMatrix4(m));
@@ -237,7 +238,7 @@ export function loopLinks(path: Pick<PlacedPath, 'points' | 'middle' | 'ends'>, 
   return (travel) => relative.map((rel, i) => lies(path.ends ? along[i] + travel : placeOf(rank[i] + (travel * n) / line.length), reach).multiply(rel));
 }
 
-// The path of a chain that doesn't close up, once it has moved on by `travel`: from its one end round the wheels to its other, and
+// The path of a chain with something hooked to its two ends, once it has moved on by `travel`: from its one end round the wheels to its other, and
 // back over the gap. Null where its gap is not on a straight run between two wheels, or no such path goes round them.
 function openPath(points: PathPoint[], ends: [Vector3, Vector3]): ((travel: number) => LoopPath) | null {
   try {
