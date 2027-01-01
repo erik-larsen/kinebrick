@@ -192,6 +192,7 @@ function show(s) {
   const said = (xs) => xs.map(([what, worst, press]) => `${what} ${worst} in its worst second` + (press !== null && press !== undefined ? `, ${press.toLocaleString('en')} ms at the press` : '')).join('; ');
   if (s.play) d.append(el('p', 'why', `Not green: Play does not work yet on every row of its Mechanisms card, though the function check finds that these functions work: ${s.play.join('; ')}.`));
   if (s.pairs) d.append(el('p', 'why', `Not green: a row of its Mechanisms card fails when it is played after another: ${s.pairs.join('; ')}.`));
+  if (s.standing) d.append(el('p', 'why', `Not green: something went wrong on its page between two rows, and is not explained yet: ${s.standing.join('; ')}.`));
   if (s.menu) d.append(el('p', 'why', `Not green: opened from the model menu, Play does not work on every row of its Mechanisms card: ${s.menu.join('; ')}.`));
   if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));

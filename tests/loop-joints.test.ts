@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { KNOWN, loopFaults, LOOPS_ON_PAGE, loopToRead, loopWords, movedLoops, ofThisRow, openedLoops, shared, widestOf } from '../scripts/loop-joints.ts';
-import { loopsOf, recordFaults, recordOf } from '../scripts/loops.ts';
+import { loopsOf } from '../scripts/loops.ts';
+import { recordFaults, recordOf } from '../scripts/loops-record.ts';
 
 // A chain of `n` links of 3711 (the next link's hole is 16 LDU along its z) round a circle, turned on by `by` of a link.
 const ring = (n: number, by = 0): Matrix4[] => {

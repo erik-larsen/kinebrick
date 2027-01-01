@@ -75,6 +75,8 @@ export interface Aside {
   when: string; // "before fn 5", "as fn 7 was started after fn 5"
   errors: Heard[];
 }
+// Two lists of them as one, each entry once: a record into which something played later is put.
+export const asidesOfBoth = (a: Aside[] = [], b: Aside[] = []): Aside[] => [...a, ...b.filter((x) => !a.some((y) => JSON.stringify(y) === JSON.stringify(x)))];
 type Ear = { takeErrors(): Promise<Heard[]> };
 export async function putAside(v: Ear, asides: Aside[], when: string): Promise<void> {
   const errors = await v.takeErrors();

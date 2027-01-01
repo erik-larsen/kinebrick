@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, type Explained, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -175,6 +175,24 @@ describe('the Working sets menu', () => {
       expect(m.why).not.toBe('');
       expect(m.mend).toMatch(/^[0-9a-f]{7,40}$/);
     }
+  });
+
+  it('holds a set back with an error that came between two rows, until it is explained and signed', () => {
+    const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
+    const sweep = { functions: [{ function: 1, verdict: 'shown', fps: frames(58) }], date: '', commit: '' };
+    const error = { kind: 'thrown', words: 'x is null', place: 'start, src/motor.ts', times: 2 };
+    const card = (...errors: object[]) => ({ functions: [{ function: 1, verdict: 'plays', fps: frames(58) }], asides: [{ when: 'before fn 1', errors }] }) as any;
+    const says = (panel: any, explained: Explained[] = []) => { const s = statusOf(record, sweep, panel, undefined, undefined, undefined, undefined, undefined, explained); return [s.bucket, s.standing]; };
+    const words = 'the page threw "x is null" in start, src/motor.ts';
+    const held = [3, [`before fn 1: ${words}, not explained`]];
+    expect(says(card(error))).toEqual(held);
+    const why: Explained = { set: 'x-1', kind: 'between two rows', words, why: 'the card was closed', decision: 800 };
+    expect(says(card(error), [why])).toEqual([4, null]);
+    // Not signed, or for another set, another kind or other words, it explains nothing; nor does it explain a second error.
+    for (const other of [{ decision: undefined }, { set: 'y-1' }, { kind: 'in the roll' as const }, { words: 'the page threw "y is null"' }]) expect(says(card(error), [{ ...why, ...other }])).toEqual(held);
+    expect(says(card(error, { ...error, words: 'y is null' }), [why])).toEqual([3, ['before fn 1: the page threw "y is null" in start, src/motor.ts, not explained']]);
+    // What the page found in silence is a report only.
+    expect(says(card({ ...error, kind: 'chain' }))).toEqual([4, null]);
   });
 
   it('holds a set back whose card has a row that fails after another row (gate 759)', () => {
