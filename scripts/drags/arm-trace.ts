@@ -38,6 +38,7 @@ export const armTrace = (part: number, own: number) => `(() => {
         const stands = this.closingStands;
         gaps = ' | open ' + [...open].sort((x, y) => y[1].gap.length() - x[1].gap.length()).slice(0, 3).map(([j, g]) => 'j' + j + ' ' + g.gap.length().toExponential(1) + (stands?.has(j) ? ' stands' : '')).join(', ') + '; most ' + this.loopOpening().most.toExponential(1) + '; stands ' + (stands ? stands.size : 'none') + '; drag standing ' + (this.drag.standing ? this.drag.standing.size + ' of ' + [...this.drag.standing.keys()].slice(0, 4).join(' ') : 'none') + '; opened by j' + this.openedBy;
       }
+      self.gaps = gaps || (stack.length ? stack[stack.length - 1].gaps : ''); // a move within a close says how that close found the loops
       stack.push(self);
       let result;
       try {
@@ -49,7 +50,7 @@ export const armTrace = (part: number, own: number) => `(() => {
         if (stack.length) stack[stack.length - 1].inside += by; else last = now;
         if (by - self.inside >= 0.02 && turning !== ownJoint(this)) {
           // Each close in words of its own, the first 40: how the loops stood is what is asked.
-          const words = [...stack.map((s) => s.name), name].join(' > ') + ' (turning j' + turning + ', keep ' + (name === 'closeLoops' ? a[0] : name === 'advance' ? a[2] : '-') + ')' + (gaps && count++ < 40 ? gaps : '');
+          const words = [...stack.map((s) => s.name), name].join(' > ') + ' (turning j' + turning + ', keep ' + (name === 'closeLoops' ? a[0] : name === 'advance' ? a[2] : '-') + ')' + (self.gaps && count++ < 40 ? self.gaps : '');
           note(by - self.inside, words);
         }
       }
