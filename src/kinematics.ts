@@ -5912,16 +5912,21 @@ export class Kinematics {
     }
   }
 
-  // A string's layout where it is now, for drawing it (see stringLayout).
+  // A string's layout where it is now, for drawing it (see stringLayout), and whether all its runs are straight.
   stringPoints(string: number): Vector3[] {
+    return this.stringDrawn(string).points;
+  }
+
+  stringDrawn(string: number): { points: Vector3[]; straight: boolean } {
     const s = this.mech.strings[string];
     const { circles, layout } = this.stringNow(s);
     const through = circles.findIndex((c) => !c.inside);
-    if (through <= 0) return [...(s.before ?? []).map((p) => p.clone().applyMatrix4(this.poses[s.start!.body])), ...layout.points];
+    if (through <= 0) return { points: [...(s.before ?? []).map((p) => p.clone().applyMatrix4(this.poses[s.start!.body])), ...layout.points], straight: layout.straight };
     // The stretch from the drum to the hole the layout begins at, in the drum's own plane.
     const axis = s.path.points[s.drum!.point].axis.clone().transformDirection(this.poses[s.drum!.mount]);
     const before = circles.slice(0, through + 1).map((c) => ({ ...c, inside: false, near: undefined }));
-    return [...stringLayout(before, axis).points, ...layout.points];
+    const first = stringLayout(before, axis);
+    return { points: [...first.points, ...layout.points], straight: first.straight && layout.straight };
   }
 
   // How far a loop (a chain or track, an index into Mechanism.loops) has moved round since the

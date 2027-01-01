@@ -1918,226 +1918,48 @@
     {
       "function": 7,
       "model": "omr/42029-1 Customized Pick up Truck.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            0.1
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 91,
-      "load": 5.6,
+      "freezeMs": 122,
+      "load": 2.1,
       "fps": {
         "median": 60,
-        "worst": 54,
+        "worst": 55,
         "longestMs": 83,
-        "pressMs": 0,
+        "pressMs": 9,
         "stallMs": 83,
-        "stallAt": 15,
+        "stallAt": 24,
         "gaps200": 0,
-        "steps": 535,
-        "frames": 349,
-        "seconds": 5.9,
-        "calib": 1,
-        "load": 5.6,
+        "steps": 515,
+        "frames": 336,
+        "seconds": 5.7,
+        "calib": 0.99,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T20:51:20.053Z",
-          "to": "2026-12-29T20:51:26.013Z",
+          "from": "2027-01-01T19:00:35.435Z",
+          "to": "2027-01-01T19:00:41.150Z",
           "load": [
-            5.2,
-            5.6
+            2.4,
+            2.2
           ],
-          "jobs": [
-            "third worker: motor's ends on two heads, named rows",
-            "first worker: first steps against a worm, 43 sets",
-            "42052-1 3, step part 0.25, cut-off 0.003"
-          ],
-          "othersSeconds": 29.8,
-          "othersCores": 5
-        }
-      },
-      "stall": {
-        "stallMs": 100,
-        "stallAt": 30,
-        "gaps200": 0,
-        "beside": {
-          "from": "2026-12-29T20:51:28.085Z",
-          "to": "2026-12-29T20:51:34.315Z",
-          "load": [
-            5.6,
-            6.1
-          ],
-          "jobs": [
-            "third worker: motor's ends on two heads, named rows",
-            "first worker: first steps against a worm, 43 sets",
-            "42052-1 3, step part 0.25, cut-off 0.003"
-          ],
-          "othersSeconds": 34.6,
-          "othersCores": 5.5
-        }
-      },
-      "seconds": 16,
-      "runs": [
-        {
-          "controlMoved": 168.4,
-          "moves": [
-            [
-              49,
-              160.6
-            ],
-            [
-              62,
-              160.6
-            ],
-            [
-              597,
-              160.6
-            ],
-            [
-              974,
-              77
-            ]
-          ],
-          "stays": [
-            [
-              841,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              155,
-              33.32
-            ]
-          ],
-          "eachFrame": [
-            [
-              841,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 91,
-          "load": 5.6,
-          "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 83,
-            "pressMs": 0,
-            "stallMs": 83,
-            "stallAt": 15,
-            "gaps200": 0,
-            "steps": 535,
-            "frames": 349,
-            "seconds": 5.9,
-            "calib": 1,
-            "load": 5.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T20:51:20.053Z",
-              "to": "2026-12-29T20:51:26.013Z",
-              "load": [
-                5.2,
-                5.6
-              ],
-              "jobs": [
-                "third worker: motor's ends on two heads, named rows",
-                "first worker: first steps against a worm, 43 sets",
-                "42052-1 3, step part 0.25, cut-off 0.003"
-              ],
-              "othersSeconds": 29.8,
-              "othersCores": 5
-            }
-          },
-          "reason": null
+          "jobs": [],
+          "othersSeconds": 3.1,
+          "othersCores": 0.5
         },
-        {
-          "controlMoved": 179.6,
-          "moves": [
-            [
-              49,
-              179.3
-            ],
-            [
-              62,
-              179.3
-            ],
-            [
-              597,
-              179.3
-            ],
-            [
-              974,
-              79.2
-            ]
-          ],
-          "stays": [
-            [
-              841,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              155,
-              34.51
-            ]
-          ],
-          "eachFrame": [
-            [
-              841,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 89,
-          "load": 6.2,
-          "fps": {
-            "median": 60,
-            "worst": 53,
-            "longestMs": 100,
-            "pressMs": 15,
-            "stallMs": 100,
-            "stallAt": 30,
-            "gaps200": 0,
-            "steps": 564,
-            "frames": 356,
-            "seconds": 6.1,
-            "calib": 1,
-            "load": 6.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T20:51:28.085Z",
-              "to": "2026-12-29T20:51:34.315Z",
-              "load": [
-                5.6,
-                6.1
-              ],
-              "jobs": [
-                "third worker: motor's ends on two heads, named rows",
-                "first worker: first steps against a worm, 43 sets",
-                "42052-1 3, step part 0.25, cut-off 0.003"
-              ],
-              "othersSeconds": 34.6,
-              "othersCores": 5.5
-            }
-          },
-          "reason": null
+        "plays": {
+          "of": 1,
+          "under": 0
         }
-      ],
-      "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T20:52:01.196Z",
-        "machine": "darwin arm64"
       },
       "firstPlay": {
         "median": 60,
@@ -2189,6 +2011,183 @@
             }
           ]
         }
+      },
+      "stall": {
+        "stallMs": 83,
+        "stallAt": 286,
+        "gaps200": 0,
+        "beside": {
+          "from": "2027-01-01T19:00:27.572Z",
+          "to": "2027-01-01T19:00:33.390Z",
+          "load": [
+            2.2,
+            2.1
+          ],
+          "jobs": [],
+          "othersSeconds": 4.3,
+          "othersCores": 0.7
+        }
+      },
+      "seconds": 16,
+      "runs": [
+        {
+          "controlMoved": 164.5,
+          "moves": [
+            [
+              49,
+              141.7
+            ],
+            [
+              62,
+              141.7
+            ],
+            [
+              597,
+              141.7
+            ],
+            [
+              974,
+              72.8
+            ]
+          ],
+          "stays": [
+            [
+              841,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "waits": [
+            0.1
+          ],
+          "turned": [
+            [
+              155,
+              31.26
+            ]
+          ],
+          "eachFrame": [
+            [
+              841,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 122,
+          "load": 2.1,
+          "fps": {
+            "median": 60,
+            "worst": 52,
+            "longestMs": 83,
+            "pressMs": 5,
+            "stallMs": 83,
+            "stallAt": 286,
+            "gaps200": 0,
+            "steps": 511,
+            "frames": 332,
+            "seconds": 5.7,
+            "calib": 0.99,
+            "load": 2.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T19:00:27.572Z",
+              "to": "2027-01-01T19:00:33.390Z",
+              "load": [
+                2.2,
+                2.1
+              ],
+              "jobs": [],
+              "othersSeconds": 4.3,
+              "othersCores": 0.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164,
+          "moves": [
+            [
+              49,
+              151.6
+            ],
+            [
+              62,
+              151.6
+            ],
+            [
+              597,
+              151.6
+            ],
+            [
+              974,
+              72.7
+            ]
+          ],
+          "stays": [
+            [
+              841,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              155,
+              31.23
+            ]
+          ],
+          "eachFrame": [
+            [
+              841,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 97,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 55,
+            "longestMs": 83,
+            "pressMs": 9,
+            "stallMs": 83,
+            "stallAt": 24,
+            "gaps200": 0,
+            "steps": 515,
+            "frames": 336,
+            "seconds": 5.7,
+            "calib": 0.99,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-01T19:00:35.435Z",
+              "to": "2027-01-01T19:00:41.150Z",
+              "load": [
+                2.4,
+                2.2
+              ],
+              "jobs": [],
+              "othersSeconds": 3.1,
+              "othersCores": 0.5
+            }
+          },
+          "reason": null
+        }
+      ],
+      "from": {
+        "commit": "5a12c760b",
+        "date": "2027-01-01T19:00:42.820Z",
+        "machine": "darwin arm64"
       }
     },
     {

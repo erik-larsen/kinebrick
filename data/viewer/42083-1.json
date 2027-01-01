@@ -225,52 +225,50 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 46,
-        "worst": 37,
-        "longestMs": 267,
-        "pressMs": 70,
-        "stallMs": 267,
-        "stallAt": 709,
-        "gaps200": 2,
+        "median": 47,
+        "worst": 39,
+        "longestMs": 250,
+        "pressMs": 48,
+        "stallMs": 250,
+        "stallAt": 685,
+        "gaps200": 1,
         "steps": 8,
-        "frames": 284,
-        "seconds": 5.8,
+        "frames": 281,
+        "seconds": 5.7,
         "calib": 1.12,
-        "load": 8.4,
+        "load": 7,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T16:55:30.418Z",
-          "to": "2026-12-29T16:55:47.934Z",
+          "from": "2027-01-01T14:51:26.950Z",
+          "to": "2027-01-01T14:51:43.567Z",
           "load": [
-            8.5,
-            8.4
+            4.7,
+            7
           ],
           "jobs": [
-            "sweep 42100-1",
-            "third worker: the 8275's blade on 9c89517c4, 8 patterns, 5 minutes",
-            "hands on parts by chance, 42000-1, least",
-            "hands on parts by chance, 42022-1, least"
+            "sweep 42115-1"
           ],
-          "othersSeconds": 94.3,
-          "othersCores": 5.4
+          "othersSeconds": 58.5,
+          "othersCores": 3.5
         }
       },
       "letGo": {
         "worst": 1,
-        "longestMs": 1833,
-        "ms": 1863
+        "longestMs": 1667,
+        "ms": 1707
       },
-      "msOneCall": 146,
-      "msPerStep": 1536,
+      "msOneCall": 130,
+      "msPerStep": 1254,
       "time": {
-        "open": 24,
+        "open": 22,
         "collisions": 0,
         "first": 0,
         "reach": 3,
-        "A": 22,
-        "B": 36
+        "A": 19,
+        "B": 33,
+        "back": 1
       },
       "stop": {
         "control": "p1366 74695",
@@ -292,8 +290,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 0.061,
-          "ms": 1278,
-          "msOneCall": 146,
+          "ms": 1054,
+          "msOneCall": 121,
           "stops": [
             "1351/1375"
           ],
@@ -322,8 +320,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -0.061,
-          "ms": 959,
-          "msOneCall": 128,
+          "ms": 843,
+          "msOneCall": 130,
           "stops": [
             "1353/1380"
           ],
@@ -352,8 +350,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": 0.061,
-          "ms": 1279,
-          "msOneCall": 136,
+          "ms": 1046,
+          "msOneCall": 120,
           "stops": [
             "1351/1375"
           ],
@@ -382,8 +380,8 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -0.061,
-          "ms": 927,
-          "msOneCall": 134,
+          "ms": 789,
+          "msOneCall": 118,
           "stops": [
             "1353/1380"
           ],
@@ -415,69 +413,92 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 46,
-            "worst": 41,
-            "longestMs": 217,
-            "pressMs": 53,
-            "stallMs": 217,
-            "stallAt": 853,
-            "gaps200": 2,
+            "median": 48,
+            "worst": 42,
+            "longestMs": 200,
+            "pressMs": 56,
+            "stallMs": 200,
+            "stallAt": 790,
+            "gaps200": 0,
             "steps": 11,
-            "frames": 300,
-            "seconds": 6,
-            "calib": 1.1,
-            "load": 8.8,
+            "frames": 283,
+            "seconds": 5.6,
+            "calib": 1.07,
+            "load": 4.3,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T16:55:06.276Z",
-              "to": "2026-12-29T16:55:24.015Z",
+              "from": "2027-01-01T14:51:04.480Z",
+              "to": "2027-01-01T14:51:20.896Z",
               "load": [
-                9.7,
-                8.8
+                4.3,
+                4.3
               ],
               "jobs": [
-                "sweep 42100-1",
-                "third worker: the 8275's blade on 9c89517c4, 8 patterns, 5 minutes",
-                "hands on parts by chance, 42000-1, least"
+                "sweep 42115-1"
               ],
-              "othersSeconds": 77.4,
-              "othersCores": 4.4
+              "othersSeconds": 60.7,
+              "othersCores": 3.7
             }
           },
           "letGo": {
-            "worst": 0,
-            "longestMs": 1816,
-            "ms": 1838
+            "worst": 1,
+            "longestMs": 1667,
+            "ms": 1707
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  null
+                ],
+                "pulls": [],
+                "atHome": true
+              }
             },
             {
               "kind": "round",
               "amount": -1.5,
-              "fromLast": true
+              "fromLast": true,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             },
             {
               "kind": "along",
               "amount": 1,
               "fromLast": true,
-              "wayOff": 1.428
+              "wayOff": 1.428,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             },
             {
               "kind": "along",
               "amount": -1,
               "fromLast": true,
-              "wayOff": 1.428
+              "wayOff": 1.428,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             }
           ],
           "controlWent": [
-            0,
-            0
+            2.46,
+            3.52
           ],
           "moved": [
             "p1345 24505",
@@ -519,70 +540,92 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 46,
-            "worst": 37,
-            "longestMs": 267,
-            "pressMs": 70,
-            "stallMs": 267,
-            "stallAt": 709,
-            "gaps200": 2,
+            "median": 47,
+            "worst": 39,
+            "longestMs": 250,
+            "pressMs": 48,
+            "stallMs": 250,
+            "stallAt": 685,
+            "gaps200": 1,
             "steps": 8,
-            "frames": 284,
-            "seconds": 5.8,
+            "frames": 281,
+            "seconds": 5.7,
             "calib": 1.12,
-            "load": 8.4,
+            "load": 7,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T16:55:30.418Z",
-              "to": "2026-12-29T16:55:47.934Z",
+              "from": "2027-01-01T14:51:26.950Z",
+              "to": "2027-01-01T14:51:43.567Z",
               "load": [
-                8.5,
-                8.4
+                4.7,
+                7
               ],
               "jobs": [
-                "sweep 42100-1",
-                "third worker: the 8275's blade on 9c89517c4, 8 patterns, 5 minutes",
-                "hands on parts by chance, 42000-1, least",
-                "hands on parts by chance, 42022-1, least"
+                "sweep 42115-1"
               ],
-              "othersSeconds": 94.3,
-              "othersCores": 5.4
+              "othersSeconds": 58.5,
+              "othersCores": 3.5
             }
           },
           "letGo": {
-            "worst": 1,
-            "longestMs": 1833,
-            "ms": 1863
+            "worst": 0,
+            "longestMs": 1667,
+            "ms": 1703
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": 0,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  null
+                ],
+                "pulls": [],
+                "atHome": true
+              }
             },
             {
               "kind": "round",
               "amount": -1.5,
-              "fromLast": true
+              "fromLast": true,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             },
             {
               "kind": "along",
               "amount": 1,
               "fromLast": true,
-              "wayOff": 19.172
+              "wayOff": 19.172,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             },
             {
               "kind": "along",
               "amount": -1,
               "fromLast": true,
-              "wayOff": 19.172
+              "wayOff": 19.172,
+              "follows": {
+                "along": null
+              },
+              "turned": 0
             }
           ],
           "controlWent": [
-            0,
-            0
+            2.45,
+            3.51
           ],
           "moved": [
             "p1345 24505",
@@ -639,10 +682,38 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 73,
+      "errors": [
+        {
+          "kind": "not drawn",
+          "words": "rubber band 0: A loop whose circles are not in one plane",
+          "part": 5,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 2: A loop whose circles are not in one plane",
+          "part": 1372,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 0: A loop whose circles are not in one plane",
+          "part": 5,
+          "times": 4
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 2: A loop whose circles are not in one plane",
+          "part": 1372,
+          "times": 4
+        }
+      ],
+      "seconds": 67,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T16:53:49.104Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:50:36.574Z",
         "machine": "darwin arm64"
       }
     },
@@ -1148,32 +1219,32 @@
       "verdict": "not shown",
       "fps": {
         "window": 2,
-        "median": 48,
+        "median": 49,
         "worst": 46,
-        "longestMs": 250,
-        "pressMs": 54,
-        "stallMs": 250,
-        "stallAt": 539,
-        "gaps200": 2,
+        "longestMs": 233,
+        "pressMs": 71,
+        "stallMs": 233,
+        "stallAt": 553,
+        "gaps200": 1,
         "steps": 17,
-        "frames": 280,
+        "frames": 284,
         "seconds": 5.5,
-        "calib": 1.13,
-        "load": 5.2,
+        "calib": 1.14,
+        "load": 7.4,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T23:30:12.708Z",
-          "to": "2026-12-30T23:30:23.798Z",
+          "from": "2027-01-01T14:51:59.112Z",
+          "to": "2027-01-01T14:52:11.906Z",
           "load": [
-            5.6,
-            5.2
+            7.3,
+            7.4
           ],
           "jobs": [
-            "sweep 42131-1"
+            "sweep 42115-1"
           ],
-          "othersSeconds": 30.2,
+          "othersSeconds": 34.7,
           "othersCores": 2.7
         }
       },
@@ -1182,16 +1253,17 @@
         "longestMs": 17,
         "ms": 42
       },
-      "msOneCall": 104,
-      "msNextCall": 150,
-      "msPerStep": 390,
+      "msOneCall": 98,
+      "msNextCall": 132,
+      "msPerStep": 350,
       "time": {
-        "open": 8,
+        "open": 7,
         "collisions": 0,
         "first": 0,
         "reach": 7,
         "A": 1,
-        "B": 11
+        "B": 11,
+        "back": 2
       },
       "stop": {
         "control": "p1938 59443",
@@ -1213,9 +1285,9 @@
           "way": 1,
           "asked": 0.02,
           "went": 0.017,
-          "ms": 390,
-          "msOneCall": 104,
-          "msNextCall": 150,
+          "ms": 350,
+          "msOneCall": 98,
+          "msNextCall": 132,
           "stops": [],
           "passed": [
             "1928/2024"
@@ -1240,9 +1312,9 @@
             "went": 0.002
           },
           "went": -0.172,
-          "ms": 174,
-          "msOneCall": 7,
-          "msNextCall": 10,
+          "ms": 159,
+          "msOneCall": 6,
+          "msNextCall": 9,
           "stops": [
             "1927/1944",
             "1929/1944"
@@ -1267,32 +1339,32 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 48,
+            "median": 49,
             "worst": 46,
-            "longestMs": 250,
-            "pressMs": 54,
-            "stallMs": 250,
-            "stallAt": 539,
-            "gaps200": 2,
+            "longestMs": 233,
+            "pressMs": 71,
+            "stallMs": 233,
+            "stallAt": 553,
+            "gaps200": 1,
             "steps": 17,
-            "frames": 280,
+            "frames": 284,
             "seconds": 5.5,
-            "calib": 1.13,
-            "load": 5.2,
+            "calib": 1.14,
+            "load": 7.4,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T23:30:12.708Z",
-              "to": "2026-12-30T23:30:23.798Z",
+              "from": "2027-01-01T14:51:59.112Z",
+              "to": "2027-01-01T14:52:11.906Z",
               "load": [
-                5.6,
-                5.2
+                7.3,
+                7.4
               ],
               "jobs": [
-                "sweep 42131-1"
+                "sweep 42115-1"
               ],
-              "othersSeconds": 30.2,
+              "othersSeconds": 34.7,
               "othersCores": 2.7
             }
           },
@@ -1305,21 +1377,77 @@
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.174,
+              "home": {
+                "out": [
+                  0,
+                  9.96,
+                  -0.17391769927838824
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "notMade": "its way home does not show on the screen"
+                  }
+                ]
+              }
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.016,
+              "home": {
+                "out": [
+                  0,
+                  0.93,
+                  0.01623244938146096
+                ],
+                "pulls": [],
+                "atHome": true
+              }
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 82.263
+              "wayOff": 82.263,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.018,
+              "home": {
+                "out": [
+                  0,
+                  1,
+                  0.0175
+                ],
+                "pulls": [],
+                "atHome": true
+              }
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 82.263
+              "wayOff": 82.263,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.173,
+              "home": {
+                "out": [
+                  0,
+                  9.9,
+                  -0.17281250000000004
+                ],
+                "pulls": [],
+                "same": true
+              }
             }
           ],
           "controlWent": [
@@ -1366,10 +1494,26 @@
         "verdict": "shown"
       },
       "why": "a collision stops a control: p1938 59443: a travel of 0.2 rad or less each way, stopped at -0.172 rad (1927/1944, 1929/1944) (an early stop (decision 529): folding down, the wing lies on the fairing as built (a true end, p1928 against p2024); raising it, the page draws the wing high above the body, but the sweep asked the full turn (KB_SWEEP_FULL=1) stops it at 0.14 rad where the wing's 32523 p1929 meets the body's 32526 p1944, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310)",
-      "seconds": 27,
+      "errors": [
+        {
+          "kind": "not drawn",
+          "words": "rubber band 0: A loop whose circles are not in one plane",
+          "part": 5,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 2: A loop whose circles are not in one plane",
+          "part": 1372,
+          "times": 1,
+          "opening": true
+        }
+      ],
+      "seconds": 28,
       "from": {
-        "commit": "c39fc35df",
-        "date": "2026-12-30T23:29:56.633Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:50:36.574Z",
         "machine": "darwin arm64"
       }
     },

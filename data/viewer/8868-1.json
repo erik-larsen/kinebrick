@@ -2022,45 +2022,45 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 52,
-        "longestMs": 267,
-        "pressMs": 17,
-        "stallMs": 267,
-        "stallAt": 867,
+        "worst": 51,
+        "longestMs": 233,
+        "pressMs": 15,
+        "stallMs": 233,
+        "stallAt": 857,
         "gaps200": 1,
         "steps": 75,
-        "frames": 683,
-        "seconds": 11.7,
-        "calib": 1.06,
-        "load": 5.3,
+        "frames": 666,
+        "seconds": 11.4,
+        "calib": 1.08,
+        "load": 3.6,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T17:44:53.206Z",
-          "to": "2026-12-29T17:45:05.129Z",
+          "from": "2027-01-01T15:06:36.937Z",
+          "to": "2027-01-01T15:06:56.410Z",
           "load": [
-            5.7,
-            5.3
+            3.9,
+            3.6
           ],
           "jobs": [
-            "one hand, 8258-1 p2368",
-            "sweep 42125-1"
+            "sweep 8865-1"
           ],
-          "othersSeconds": 39.4,
-          "othersCores": 3.3
+          "othersSeconds": 35.8,
+          "othersCores": 1.8
         }
       },
-      "msOneCall": 41,
-      "msNextCall": 7,
-      "msPerStep": 10,
+      "msOneCall": 44,
+      "msNextCall": 6,
+      "msPerStep": 9,
       "time": {
-        "open": 3,
+        "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 2,
         "A": 0,
-        "B": 12
+        "B": 12,
+        "back": 8
       },
       "stop": null,
       "stops": [],
@@ -2070,9 +2070,9 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 83,
-          "msOneCall": 41,
-          "msNextCall": 3,
+          "ms": 81,
+          "msOneCall": 44,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p3240 2825 against p3207 3704": [
@@ -2098,9 +2098,9 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 136,
+          "ms": 121,
           "msOneCall": 2,
-          "msNextCall": 7,
+          "msNextCall": 6,
           "stops": [],
           "passed": [
             "3204/3208"
@@ -2134,54 +2134,113 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 52,
-            "longestMs": 267,
-            "pressMs": 17,
-            "stallMs": 267,
-            "stallAt": 867,
+            "worst": 51,
+            "longestMs": 233,
+            "pressMs": 15,
+            "stallMs": 233,
+            "stallAt": 857,
             "gaps200": 1,
             "steps": 75,
-            "frames": 683,
-            "seconds": 11.7,
-            "calib": 1.06,
-            "load": 5.3,
+            "frames": 666,
+            "seconds": 11.4,
+            "calib": 1.08,
+            "load": 3.6,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T17:44:53.206Z",
-              "to": "2026-12-29T17:45:05.129Z",
+              "from": "2027-01-01T15:06:36.937Z",
+              "to": "2027-01-01T15:06:56.410Z",
               "load": [
-                5.7,
-                5.3
+                3.9,
+                3.6
               ],
               "jobs": [
-                "one hand, 8258-1 p2368",
-                "sweep 42125-1"
+                "sweep 8865-1"
               ],
-              "othersSeconds": 39.4,
-              "othersCores": 3.3
+              "othersSeconds": 35.8,
+              "othersCores": 1.8
             }
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": -0.24
+              },
+              "turned": 0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  0.5235982263307798
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  -0.5235987755982988
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 46.166
+              "wayOff": 46.166,
+              "follows": {
+                "along": 0.98
+              },
+              "turned": 0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  0.5235987755982988
+                ],
+                "pulls": [],
+                "same": true
+              }
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 46.166
+              "wayOff": 46.166,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  -0.5235987755982988
+                ],
+                "pulls": [],
+                "same": true
+              }
             }
           ],
           "controlWent": [
@@ -2195,11 +2254,11 @@
           ],
           "went": {
             "p3240 2825 against p3207 3704": [
-              38.88,
+              38.9,
               0.47
             ],
             "p3264 2825 against p3207 3704": [
-              37.48,
+              37.49,
               19.15
             ],
             "p3206 2944c01 against p3204 2947a": [
@@ -2220,10 +2279,10 @@
           ]
         }
       ],
-      "seconds": 18,
+      "seconds": 25,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T17:41:28.600Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T15:06:31.053Z",
         "machine": "darwin arm64"
       }
     },
@@ -2290,12 +2349,12 @@
         "open": 1,
         "collisions": 0,
         "reach": 0,
-        "B": 27
+        "B": 28
       },
-      "seconds": 28,
+      "seconds": 30,
       "from": {
-        "commit": "c39fc35df",
-        "date": "2026-12-30T23:46:36.230Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T15:06:31.053Z",
         "machine": "darwin arm64"
       }
     }

@@ -278,47 +278,45 @@
       "does": "The L motor beside the XL motor shifts the gearbox: it turns a changeover rotary catch, which slides the gearbox's driving rings to give three forward speeds and reverse (1, 2, 3, R), and a further position that sends the XL motor's drive to the dump body's actuators instead of the wheels.",
       "verdict": "shown",
       "fps": {
-        "median": 27,
-        "worst": 22,
-        "longestMs": 500,
-        "pressMs": 23,
-        "stallMs": 500,
-        "stallAt": 537,
-        "gaps200": 2,
-        "steps": 64,
-        "frames": 63,
-        "seconds": 2.2,
-        "calib": 1,
-        "load": 7.7,
+        "median": 54,
+        "worst": 40,
+        "longestMs": 133,
+        "pressMs": 24,
+        "stallMs": 133,
+        "stallAt": 1288,
+        "gaps200": 0,
+        "steps": 68,
+        "frames": 126,
+        "seconds": 2.6,
+        "calib": 1.05,
+        "load": 5.5,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T18:54:14.007Z",
-          "to": "2026-12-29T18:54:16.302Z",
+          "from": "2027-01-01T14:55:47.648Z",
+          "to": "2027-01-01T14:55:50.257Z",
           "load": [
-            7.8,
-            7.7
+            5.5,
+            5.5
           ],
           "jobs": [
-            "named tests of the motor's end, part 1 of 3",
-            "the 8275 round a full circle",
-            "sweep 8856-1",
-            "42131-1 6, step part 0.5, cut-off 0.001"
+            "sweep 42078-1"
           ],
-          "othersSeconds": 11.8,
-          "othersCores": 5.1
+          "othersSeconds": 10.6,
+          "othersCores": 4
         }
       },
       "msOneCall": null,
-      "msPerStep": 54,
+      "msPerStep": 56,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 0,
         "reach": 3,
         "A": 5,
-        "B": 2
+        "B": 3,
+        "back": 0
       },
       "stop": null,
       "stops": [],
@@ -327,14 +325,14 @@
           "control": "p602 22169",
           "way": 1,
           "asked": 1.5,
-          "went": 1.515,
-          "ms": 2332,
+          "went": 1.51,
+          "ms": 2420,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p129 35188": [
               0,
-              86.81
+              86.5
             ],
             "p120 18947": [
               10,
@@ -356,7 +354,7 @@
           "ringShifted": true,
           "asked": 1.5,
           "went": -1.51,
-          "ms": 2091,
+          "ms": 2107,
           "msOneCall": null,
           "stops": [],
           "moved": {
@@ -386,43 +384,40 @@
           "cameraTurns": 3,
           "motor": true,
           "fps": {
-            "median": 27,
-            "worst": 22,
-            "longestMs": 500,
-            "pressMs": 23,
-            "stallMs": 500,
-            "stallAt": 537,
-            "gaps200": 2,
-            "steps": 64,
-            "frames": 63,
-            "seconds": 2.2,
-            "calib": 1,
-            "load": 7.7,
+            "median": 54,
+            "worst": 40,
+            "longestMs": 133,
+            "pressMs": 24,
+            "stallMs": 133,
+            "stallAt": 1288,
+            "gaps200": 0,
+            "steps": 68,
+            "frames": 126,
+            "seconds": 2.6,
+            "calib": 1.05,
+            "load": 5.5,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T18:54:14.007Z",
-              "to": "2026-12-29T18:54:16.302Z",
+              "from": "2027-01-01T14:55:47.648Z",
+              "to": "2027-01-01T14:55:50.257Z",
               "load": [
-                7.8,
-                7.7
+                5.5,
+                5.5
               ],
               "jobs": [
-                "named tests of the motor's end, part 1 of 3",
-                "the 8275 round a full circle",
-                "sweep 8856-1",
-                "42131-1 6, step part 0.5, cut-off 0.001"
+                "sweep 42078-1"
               ],
-              "othersSeconds": 11.8,
-              "othersCores": 5.1
+              "othersSeconds": 10.6,
+              "othersCores": 4
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            98.686
+            104.095
           ],
           "moved": [
             "p129 35188",
@@ -433,7 +428,7 @@
           "went": {
             "p129 35188": [
               0,
-              98.69
+              104.09
             ],
             "p120 18947": [
               10,
@@ -455,8 +450,8 @@
       ],
       "seconds": 16,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T18:53:49.059Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:55:34.578Z",
         "machine": "darwin arm64"
       }
     },
@@ -465,50 +460,50 @@
       "does": "With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back.",
       "verdict": "shown",
       "fps": {
-        "median": 21,
-        "worst": 15,
-        "longestMs": 417,
-        "pressMs": 106,
-        "stallMs": 417,
-        "stallAt": 987,
-        "gaps200": 3,
-        "steps": 119,
-        "frames": 118,
-        "seconds": 5.4,
-        "calib": 1.13,
-        "load": 3.6,
+        "median": 23,
+        "worst": 16,
+        "longestMs": 533,
+        "pressMs": 97,
+        "stallMs": 533,
+        "stallAt": 983,
+        "gaps200": 2,
+        "steps": 124,
+        "frames": 123,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 6.9,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T23:47:59.339Z",
-          "to": "2026-12-31T23:48:04.840Z",
+          "from": "2027-01-01T14:19:59.967Z",
+          "to": "2027-01-01T14:20:05.410Z",
           "load": [
-            3.7,
-            3.6
+            6.6,
+            6.9
           ],
           "jobs": [
-            "sweep 42115-1"
+            "sweep 42069-1"
           ],
-          "othersSeconds": 8.1,
-          "othersCores": 1.5
+          "othersSeconds": 20.4,
+          "othersCores": 3.8
         }
       },
       "decidedBy": [
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4157 42114 - 62274c02 against p4156 u9487c01 turned 0.04 degrees, 0.04 predicted (rate 0.000674, turn 0.92)",
         "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4164 42114 - 62274c02 against p4163 u9487c01 turned 0.04 degrees, 0.04 predicted (rate 0.000674, turn 0.92)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4157 42114 - 62274c02 against p4156 u9487c01 turned 0.07 degrees, 0.07 predicted (rate 0.000674, turn 1.81)",
-        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4164 42114 - 62274c02 against p4163 u9487c01 turned 0.07 degrees, 0.07 predicted (rate 0.000674, turn 1.81)"
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4157 42114 - 62274c02 against p4156 u9487c01 turned 0.08 degrees, 0.07 predicted (rate 0.000674, turn 1.88)",
+        "rate: under 1 degree predicted by the check's rate, half of it counts as moved: p4164 42114 - 62274c02 against p4163 u9487c01 turned 0.08 degrees, 0.07 predicted (rate 0.000674, turn 1.88)"
       ],
       "msOneCall": null,
-      "msPerStep": 61,
+      "msPerStep": 36,
       "time": {
         "open": 5,
         "collisions": 0,
         "first": 1,
         "reach": 0,
         "A": 3,
-        "B": 6,
+        "B": 5,
         "back": 0
       },
       "stop": null,
@@ -518,32 +513,25 @@
           "control": "p427 22172",
           "way": 1,
           "asked": 0.92,
-          "went": 0.924,
-          "ms": 1600,
+          "went": 0.923,
+          "ms": 962,
           "msOneCall": null,
           "stops": [],
           "passed": [
-            "407/4170",
-            "413/4170",
-            "775/4187",
-            "775/4188",
-            "776/4182",
-            "776/4183",
-            "408/4539",
-            "414/4550"
+            "407/4170"
           ],
           "moved": {
             "p779 32198": [
               0,
-              52.94
+              52.86
             ],
             "p808 4519": [
               0.01,
-              52.94
+              52.86
             ],
             "p839 4519": [
               0.01,
-              52.94
+              52.86
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
               0.54,
@@ -571,34 +559,34 @@
           "control": "p427 22172",
           "way": -1,
           "asked": 1.8,
-          "went": -1.81,
-          "ms": 1751,
+          "went": -1.878,
+          "ms": 1712,
           "msOneCall": null,
           "stops": [],
           "moved": {
             "p779 32198": [
               0,
-              103.71
+              107.58
             ],
             "p808 4519": [
               0.01,
-              103.71
+              107.58
             ],
             "p839 4519": [
               0.01,
-              103.71
+              107.58
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
-              0.92,
-              0.07
+              0.95,
+              0.08
             ],
             "p4164 42114 - 62274c02 against p4163 u9487c01": [
-              0.92,
-              0.07
+              0.95,
+              0.08
             ],
             "p4170 15458": [
-              2.36,
-              0.24
+              2.45,
+              0.25
             ],
             "p4615 15038": [
               0,
@@ -618,73 +606,71 @@
           "cameraTurns": 0,
           "motor": true,
           "fps": {
-            "median": 21,
-            "worst": 15,
-            "longestMs": 417,
-            "pressMs": 106,
-            "stallMs": 417,
-            "stallAt": 987,
-            "gaps200": 3,
-            "steps": 119,
-            "frames": 118,
-            "seconds": 5.4,
-            "calib": 1.13,
-            "load": 3.6,
+            "median": 23,
+            "worst": 16,
+            "longestMs": 533,
+            "pressMs": 97,
+            "stallMs": 533,
+            "stallAt": 983,
+            "gaps200": 2,
+            "steps": 124,
+            "frames": 123,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 6.9,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T23:47:59.339Z",
-              "to": "2026-12-31T23:48:04.840Z",
+              "from": "2027-01-01T14:19:59.967Z",
+              "to": "2027-01-01T14:20:05.410Z",
               "load": [
-                3.7,
-                3.6
+                6.6,
+                6.9
               ],
               "jobs": [
-                "sweep 42115-1"
+                "sweep 42069-1"
               ],
-              "othersSeconds": 8.1,
-              "othersCores": 1.5
+              "othersSeconds": 20.4,
+              "othersCores": 3.8
             }
           },
           "shift": [],
           "drags": [],
           "controlWent": [
             0,
-            120.228
+            111.907
           ],
           "moved": [
             "p779 32198",
             "p808 4519",
             "p839 4519",
-            "p4157 42114 - 62274c02 against p4156 u9487c01",
-            "p4164 42114 - 62274c02 against p4163 u9487c01",
             "p4170 15458"
           ],
           "went": {
             "p779 32198": [
               0,
-              120.23
+              111.91
             ],
             "p808 4519": [
               0.01,
-              120.23
+              111.91
             ],
             "p839 4519": [
               0.01,
-              120.23
+              111.91
             ],
             "p4157 42114 - 62274c02 against p4156 u9487c01": [
-              1.06,
-              0.09
+              0.99,
+              0.08
             ],
             "p4164 42114 - 62274c02 against p4163 u9487c01": [
-              1.06,
-              0.09
+              0.99,
+              0.08
             ],
             "p4170 15458": [
-              2.74,
-              0.28
+              2.55,
+              0.26
             ]
           },
           "staysWent": {
@@ -701,19 +687,19 @@
           "stops": [
             "407/4170",
             "413/4170",
-            "775/4187",
             "775/4188",
-            "776/4182",
             "776/4183",
+            "775/4187",
+            "776/4182",
             "408/4539",
             "414/4550"
           ]
         }
       ],
-      "seconds": 16,
+      "seconds": 14,
       "from": {
-        "commit": "99933c4ef",
-        "date": "2026-12-31T23:47:49.232Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T14:19:50.983Z",
         "machine": "darwin arm64"
       }
     },
