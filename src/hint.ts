@@ -11,6 +11,7 @@ import type { PanelRow } from './panel-rows.ts';
 import { goesAsBefore, pushDirections } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { holdPawls, stepsWorked } from './steps.ts';
+import { withCleanUp } from './page-errors.ts';
 
 // How slowly a body may move, as a part of the fastest one's speed, and still count as moving.
 const MOVING = 1e-4;
@@ -52,7 +53,7 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3, seenFrom
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const start = performance.now();
   const putSlidesBack = letGoOwnSlides(mech, body);
-  try {
+  return withCleanUp(() => {
     holdPawls(kin, stepsWorked(kin, body));
     if (kin.turnsLikeAKnob(body)) kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
     else {
@@ -80,11 +81,10 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3, seenFrom
       return speeds.flatMap((speed, b) => (most > 0 && speed > MOVING * most ? [b] : []));
     };
     return seenFrom === null ? goesAlong(kin, body, moving) : new Set(moving(seenFrom));
-  } finally {
+  }, () => {
     kin.letGoAfterDrag();
     kin.stepHeld = new Set();
-    putSlidesBack();
-  }
+  }, putSlidesBack);
 }
 
 // The bodies that have gone along with a motion of `body` since the bodies were at `from`, by more

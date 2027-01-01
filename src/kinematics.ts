@@ -45,6 +45,7 @@ import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
 import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere, type Rested } from './givesWay.ts';
 import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
+import { throwOn, withCleanUp } from './page-errors.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -2407,13 +2408,14 @@ export class Kinematics {
     moveBy(at.clone().negate());
     this.movedBy = at.clone().negate();
     this.nearOriginDepth++;
-    try {
-      return work((m) => shifted(m, 1), (m) => shifted(m, -1));
-    } finally {
-      this.nearOriginDepth--;
-      this.movedBy = null;
-      moveBy(at);
-    }
+    return withCleanUp(
+      () => work((m) => shifted(m, 1), (m) => shifted(m, -1)),
+      () => {
+        this.nearOriginDepth--;
+        this.movedBy = null;
+      },
+      () => moveBy(at),
+    );
   }
 
   // Rebuilds every body's pose from the root poses and joint angles.
@@ -2833,13 +2835,14 @@ export class Kinematics {
     const found = this.stepState();
     this.drag = drag.copy();
     if (ws?.drag === drag) this.ws = { ...ws, drag: this.drag };
-    try {
-      return this.jointMotion(joint, true) !== null && (this.stepGoes(joint, 1) || (this.endReached && this.stepGoes(joint, -1)));
-    } finally {
-      [this.drag, this.ws, this.lastSearch] = [drag, ws, null];
-      this.syncHeldColumns();
-      this.restoreStepState(found);
-    }
+    return withCleanUp(
+      () => this.jointMotion(joint, true) !== null && (this.stepGoes(joint, 1) || (this.endReached && this.stepGoes(joint, -1))),
+      () => {
+        [this.drag, this.ws, this.lastSearch] = [drag, ws, null];
+        this.syncHeldColumns();
+      },
+      () => this.restoreStepState(found),
+    );
   }
 
   turnsLikeAKnob(body: number): boolean {
@@ -3661,11 +3664,7 @@ export class Kinematics {
     this.jointAngles = this.mech.joints.map(() => 0);
     for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
     this.updatePoses();
-    try {
-      return this.findLeafBodies();
-    } finally {
-      this.restore(now);
-    }
+    return withCleanUp(() => this.findLeafBodies(), () => this.restore(now));
   }
 
   // The bodies of the groups that bridge a level line as built: bodies joined among themselves, and to the
@@ -3683,11 +3682,7 @@ export class Kinematics {
     this.jointAngles = this.mech.joints.map(() => 0);
     for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
     this.updatePoses();
-    try {
-      return this.findLevelGroups();
-    } finally {
-      this.restore(now);
-    }
+    return withCleanUp(() => this.findLevelGroups(), () => this.restore(now));
   }
 
   private findLevelGroups(): Set<number> {
@@ -7292,17 +7287,16 @@ export class Kinematics {
     const found = this.stepState();
     this.drag = new Drag();
     this.syncHeldColumns();
-    try {
-      return work();
-    } finally {
+    return withCleanUp(work, () => {
       this.drag = drag;
       [this.ws, this.settleKeys, this.lastSearch] = [ws, settleKeys, null];
       this.syncHeldColumns();
+    }, () => {
       [this.deadPoint, this.lastStep, this.onPlay, this.played, this.gripped, this.stepByTiers, this.endReached] = [found.deadPoint, found.lastStep, found.onPlay, found.played, found.gripped, found.stepByTiers, found.endReached];
       [this.scrubNeeded, this.leastScrub, this.slipRows] = found.scrub;
       this.aheadKept = null;
       this.moving = moving; // a turn under way goes on: only the hanging parts moved
-    }
+    });
   }
 
   private weightStepAlone(allowed?: () => boolean): number {
@@ -7642,7 +7636,7 @@ export class Kinematics {
       this.restore(there);
       this.carryOver(carried);
     };
-    try {
+    return withCleanUp(() => {
       const went = settle();
       if (this.springsHomeKept === byPoses) return { ...went, own: null };
       again();
@@ -7651,13 +7645,14 @@ export class Kinematics {
       this.syncHeldColumns();
       this.keepsPoses = false;
       return { ...went, own: settle().left };
-    } finally {
+    }, () => {
       this.keepsPoses = true;
       again();
+    }, () => {
       this.steeringHome = steering;
       this.drag = drag;
       this.syncHeldColumns();
-    }
+    });
   }
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
@@ -7840,15 +7835,15 @@ export class Kinematics {
     const play = this.returnOnPlay(targets);
     if (!play) return null;
     const state = this.snapshot();
-    try {
+    return withCleanUp(() => {
       for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
         if (this.stepOnPlay(play, share)) return play.motion;
         this.restore(state);
       }
       return null;
-    } finally {
+    }, () => {
       this.restore(state);
-    }
+    });
   }
 
   private rankCut: number | undefined = undefined; // the null spaces' cut in place of RANK_TOLERANCE (see LOCKED_CUTS)
@@ -8182,6 +8177,17 @@ export class Kinematics {
       this.triesLeft = null; // judged as the function check does, in a motor's frame too
       this.stepping++;
       this.looksPast = true;
+      const back = () => {
+        for (const other of others) grazes.hold(...other);
+        this.stepping--;
+        this.looksPast = this.skipsSet = false;
+        Object.assign(this.drag, drag);
+        this.restoreStepState(before);
+        this.syncHeldColumns();
+        [this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt] = [ws, met, given, clear ? null : noWay, tries, refusedAt];
+        this.lastSearch = null;
+      };
+      let threw = false;
       try {
         // A real stop most often shows without the look, whose first step may cost all of the mechanism's work anew
         // (half a second on the 42115, 1.8 s on the 9396's fifth function): moved on by the motion that ran
@@ -8209,15 +8215,11 @@ export class Kinematics {
           clear = way * (this.jointAngles[joint] - stopAt) >= -1e-9 && [[a, b], ...others].every(([p, q]) => !grazes.overlap(p, q));
           looked.push(clear ? 'clear' : 'in');
         }
+      } catch (err) {
+        threw = true;
+        throwOn(err, back);
       } finally {
-        for (const other of others) grazes.hold(...other);
-        this.stepping--;
-        this.looksPast = this.skipsSet = false;
-        Object.assign(this.drag, drag);
-        this.restoreStepState(before);
-        this.syncHeldColumns();
-        [this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt] = [ws, met, given, clear ? null : noWay, tries, refusedAt];
-        this.lastSearch = null;
+        if (!threw) back();
       }
     }
     if (TRACE) trace({ event: clear ? 'brushed' : 'not brushed', joint, at, a, b, let: grazes.isLet(a, b), looked });
@@ -8244,15 +8246,14 @@ export class Kinematics {
       if (this.steeringHome.size && !this.springTargets(SETTLE_DT).length) this.steeringHome.clear();
     }
     this.stepping++;
-    try {
-      return this.turnJointClassified(joint, angle, allowed, maxStep);
-    } finally {
+    return withCleanUp(() => this.turnJointClassified(joint, angle, allowed, maxStep), () => {
       this.stepping--;
+    }, () => {
       if (classify && this.classifyPending === joint) {
         this.classifyPending = -1;
         this.classifyDrag((m) => this.jointRate(m, joint), this.wheelTurned(joint) ? 'wheel' : 'turn');
       }
-    }
+    });
   }
 
   // The joint whose drag's first step is to classify the drag's joints (see classifyDrag), or -1.
@@ -9463,7 +9464,7 @@ export class Kinematics {
     if (this.frames.every((f) => this.drag.held.has(f) || motion.slice(6 * f, 6 * f + 6).every((x) => Math.abs(x * step) <= 1e-9))) return null;
     const state = this.stepState();
     const flags = [this.played, this.stepByTiers, this.gripped] as const;
-    try {
+    return withCleanUp(() => {
       this.advance(motion, step / 2, joint);
       const wild = (m: number[]) => this.mech.joints.some((_, j) => j !== joint && Math.abs(this.jointRate(m, j)) > WILD_RATE);
       let half = this.jointMotion(joint);
@@ -9486,10 +9487,11 @@ export class Kinematics {
         [w.x, w.y, w.z, v.x, v.y, v.z].forEach((x, c) => (out[6 * body + c] = out[6 * link.parent + c] + x));
       }
       return out;
-    } finally {
+    }, () => {
       this.restoreStepState(state);
+    }, () => {
       [this.played, this.stepByTiers, this.gripped] = flags;
-    }
+    });
   }
 
   // `kept`: the motion the last turn found for this one's first step (see turnJoint); `keep` hears
@@ -11474,14 +11476,14 @@ export class Kinematics {
     const j = Number(t.key!.slice(1));
     const state = this.snapshot();
     const from = this.slideOffset(j);
-    try {
+    return withCleanUp(() => {
       this.advance(motion, by, j);
       this.closeFirmRows(j);
       const { most, joint } = this.loopOpening();
       return { moved: this.slideOffset(j) - from, opening: most, joint };
-    } finally {
+    }, () => {
       this.restore(state);
-    }
+    });
   }
 
   // How far off the most of the rules that take no play stands, in LDU: gears, couplings, strings, tyres and
