@@ -233,13 +233,14 @@
     ]
   },
   "generated": {
-    "commit": "45569a483",
+    "commit": "6646270a7",
     "freeParts": "wheels",
     "date": "2027-01-01",
-    "seconds": 145,
+    "seconds": 87,
     "counts": {
       "skipped": 1,
-      "works": 9
+      "partly": 1,
+      "works": 8
     },
     "loose": [
       "p306 30367c",
@@ -454,63 +455,70 @@
         "result": "skipped"
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p2426 42055 - 24120 against p2535 42055 - 55615": [
-              0.0287,
-              5.89
-            ],
-            "p2339 57520 against p2535 42055 - 55615": [
-              0.201,
-              0.00583
-            ],
-            "p1869 57520": [
-              0.15,
-              0.0429
-            ],
-            "p418 64178": [
-              0,
-              5.75e-51
-            ],
-            "p1599 42055 - 18938": [
-              0,
-              2.88e-50
+        "result": "partly",
+        "hold": {
+          "reason": "By Play the long conveyor belt inside the boom (66 links from p2772) is not moved: 53 of its 66 links never leave their place while the 13 on its two end wheels turn with them, and 4 gaps of up to 134.6 LDU open and close as the wheels turn, at the row's own speed as at 232 turns a minute (the Mac mini's page, three plays of three on 31d1ccd31, third worker; the iMac on 04471edcf, on 31d1ccd31 and on gate 762's 0329e82ea; found from Erik's report of 31 December 2026 that tracks come apart). The page lays a loop of links along a path, refuses a path for a loop whose circles lie more than 1 LDU out of one plane, and gave up without a word; this belt, placed link by link, lies 1.30 out (so since 18 November 2026). The row \"Worm drive\" (function 3) turns the same belt. No stage of the gate measured a loop's links, so the row plays by the Play test. Held until the belt goes once round whole on the Mac mini's page: no link standing, and no joint more than 3 LDU over the widest in the model file (the links' mend, claude/links-laid-right, measured at 0.82 LDU).",
+          "date": "2026-12-31"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p2426 42055 - 24120 against p2535 42055 - 55615": [
+                0.0287,
+                5.89
+              ],
+              "p2339 57520 against p2535 42055 - 55615": [
+                0.201,
+                0.00583
+              ],
+              "p1869 57520": [
+                0.15,
+                0.0429
+              ],
+              "p418 64178": [
+                0,
+                5.75e-51
+              ],
+              "p1599 42055 - 18938": [
+                0,
+                2.88e-50
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "seconds": 7.4,
-        "peak": 1349
+          ],
+          "seconds": 4.9,
+          "peak": 1173
+        }
       },
       {
         "result": "works",
@@ -552,8 +560,8 @@
             ]
           ]
         ],
-        "seconds": 53.9,
-        "peak": 1349
+        "seconds": 30.8,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -611,8 +619,8 @@
             ]
           ]
         ],
-        "seconds": 10.7,
-        "peak": 1349
+        "seconds": 6.5,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -666,8 +674,8 @@
             ]
           ]
         ],
-        "seconds": 4.2,
-        "peak": 1349
+        "seconds": 2.5,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -733,8 +741,8 @@
             0.51
           ]
         ],
-        "seconds": 1.9,
-        "peak": 1349
+        "seconds": 1.2,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -798,8 +806,8 @@
             "limit"
           ]
         ],
-        "seconds": 10.3,
-        "peak": 1349
+        "seconds": 5.9,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -889,8 +897,8 @@
             0.95
           ]
         ],
-        "seconds": 5.6,
-        "peak": 1349
+        "seconds": 3.1,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -967,8 +975,8 @@
             1.25
           ]
         ],
-        "seconds": 4.2,
-        "peak": 1349
+        "seconds": 2.4,
+        "peak": 1173
       },
       {
         "result": "works",
@@ -1086,14 +1094,14 @@
           [],
           []
         ],
-        "seconds": 19,
-        "peak": 1349
+        "seconds": 11.5,
+        "peak": 1173
       }
     ],
     "replay": {
       "code": "ce8566b9d58101a2a19f1c057068e58f0fe2663ab39eb91dff9f116a36040a1b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "3467dbb34886fa344a1afd0eac746d2c6a15eb2f2dc9d3ed6471d4fb7eb943c8",
       "plan": "functions",
       "readings": "001a5bc77b0070a47ff41088b7ff693978dad132c74ba48fa796805b8c78554d"
     }

@@ -1,0 +1,245 @@
+{
+  "madeOn": "linux-pc: its verdicts count, its frame figures are that machine's",
+  "set": "8849-1",
+  "commit": "99933c4ef",
+  "date": "2027-01-01T01:41:29.771Z",
+  "load": 12.9,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 329,
+  "seconds": 10,
+  "functions": [
+    {
+      "function": 3,
+      "does": "The front axle rocks side to side on the steering shaft, so the front wheels can follow uneven ground.",
+      "verdict": "not shown",
+      "fps": {
+        "window": 2,
+        "median": 49,
+        "worst": 43,
+        "longestMs": 33,
+        "pressMs": 22,
+        "stallMs": 33,
+        "stallAt": 551,
+        "gaps200": 0,
+        "steps": 288,
+        "frames": 153,
+        "seconds": 3.1,
+        "calib": 2.67,
+        "load": 13.8,
+        "cores": 16,
+        "pages": 8,
+        "loaded": true,
+        "beside": {
+          "from": "2027-01-01T01:41:33.209Z",
+          "to": "2027-01-01T01:41:39.882Z",
+          "load": [
+            12.9,
+            13.8
+          ],
+          "jobs": [],
+          "othersSeconds": 66.1,
+          "othersCores": 9.9
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 45
+      },
+      "why": "A: p100 4261, p101 4261, p114 3743 not moved; not decided: p97 4442: a travel of 20 LDU or less each way, stopped at 0.13 LDU by hand (108/112, 251/264, 249/266)",
+      "msOneCall": 0,
+      "msNextCall": 0,
+      "msPerStep": null,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 6,
+        "back": 1
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p97 4442",
+          "way": 1,
+          "asked": 0.57,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p100 4261": [
+              0,
+              0
+            ],
+            "p101 4261": [
+              0,
+              0
+            ],
+            "p114 3743": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p97 4442",
+          "way": -1,
+          "asked": 0.57,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {
+            "p100 4261": [
+              0,
+              0
+            ],
+            "p101 4261": [
+              0,
+              0
+            ],
+            "p114 3743": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p97 4442",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 49,
+            "worst": 43,
+            "longestMs": 33,
+            "pressMs": 22,
+            "stallMs": 33,
+            "stallAt": 551,
+            "gaps200": 0,
+            "steps": 288,
+            "frames": 153,
+            "seconds": 3.1,
+            "calib": 2.67,
+            "load": 13.8,
+            "cores": 16,
+            "pages": 8,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:41:33.209Z",
+              "to": "2027-01-01T01:41:39.882Z",
+              "load": [
+                12.9,
+                13.8
+              ],
+              "jobs": [],
+              "othersSeconds": 66.1,
+              "othersCores": 9.9
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 45
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 9.099,
+              "home": {
+                "out": [
+                  0.12,
+                  0.13,
+                  2.429634330820113
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "notMade": "its way home does not show on the screen"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 7.286,
+              "home": {
+                "out": [
+                  0.13,
+                  0.13,
+                  -2.444295386437076
+                ],
+                "pulls": [],
+                "same": true
+              }
+            }
+          ],
+          "controlWent": [
+            0.13,
+            0.13
+          ],
+          "moved": [
+            "p100 4261",
+            "p101 4261",
+            "p114 3743"
+          ],
+          "went": {
+            "p100 4261": [
+              0.18,
+              37.67
+            ],
+            "p101 4261": [
+              0.18,
+              37.67
+            ],
+            "p114 3743": [
+              25.85,
+              0.13
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "108/112",
+            "251/264",
+            "249/266"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p97 4442",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 20 LDU or less each way, stopped at 0.13 LDU by hand (108/112, 251/264, 249/266)"
+        }
+      ],
+      "stopVerdict": "not decided",
+      "moved": {
+        "verdict": "not shown",
+        "why": "A: p100 4261, p101 4261, p114 3743 not moved"
+      },
+      "seconds": 10
+    }
+  ]
+}
