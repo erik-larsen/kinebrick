@@ -170,7 +170,7 @@ describe('a row or a stroke names the loops it moved', () => {
 
 // The sets that showed it (31 December 2026): the 42055's belt and the 42107's chain had no path, and the 42055's crawlers ran askew.
 // The 8419's treads are rubber, and the 42095's file is at fault.
-describe('the loops of real sets hold together for a whole round', () => {
+describe('the loops of real sets hold together for as far as they go', () => {
   it.each([
     ['42055-1', 'omr/42055-1 Bucket Wheel Excavator.mpd', 4],
     ['42107-1', 'omr/42107-1 Ducati Panigale V4 R.mpd', 1],
@@ -178,6 +178,7 @@ describe('the loops of real sets hold together for a whole round', () => {
     ['42095-1', 'omr/42095-1 Remote-Controlled Stunt Racer.mpd', 2],
     ['42069-1', 'omr/42069-1 Extreme Adventure.mpd', 4],
     ['8835-1', 'models/8835-Forklift.mpd', 1],
+    ['42021-1', 'omr/42021-1 Snowmobile.mpd', 1],
     ['8868-1', 'omr/8868-1 Air Tech Claw Rig.mpd', 2],
   ])('%s', async (set, file, count) => {
     if (!existsSync(file)) return;
