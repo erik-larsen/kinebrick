@@ -1478,7 +1478,20 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // `all`: the whole turn owed, with no lag (the last movement, at release).
+  // Where a step throws, the model is put back where it stood before this work and nothing more is owed: kept, the turn owed
+  // threw again at every move of the pointer, and the drag never was worked off. The error goes on, for the page to show
+  // as any other: nothing here hides it.
   function work(d: Drag, all = false) {
+    const stood = s.kin.snapshot();
+    try {
+      workOff(d, all);
+    } catch (err) {
+      [d.owed, d.target, d.closing] = [0, null, null];
+      s.kin.restore(stood);
+      throw err;
+    }
+  }
+  function workOff(d: Drag, all: boolean) {
     const now = performance.now();
     const deadline = now + FRAME_BUDGET;
     if (d.joint >= 0) {
@@ -1578,8 +1591,18 @@ export function setUpInteraction(s: InteractionSetup) {
   }
 
   // One frame of the coast: on by the decayed speed, in the solver's own steps, until it rests,
-  // runs into something (quietly: a soft stop, no flash), or a frame's steps can't keep up.
+  // runs into something (quietly: a soft stop, no flash), or a frame's steps can't keep up. A step that throws ends it too.
   function coastFrame() {
+    const stood = coasting && s.kin.snapshot();
+    try {
+      coastOneFrame();
+    } catch (err) {
+      if (stood) s.kin.restore(stood);
+      endCoast();
+      throw err;
+    }
+  }
+  function coastOneFrame() {
     const d = drag;
     const c = coasting;
     if (!d || !c) return;
@@ -2829,6 +2852,28 @@ export function setUpInteraction(s: InteractionSetup) {
       s.controls.enabled = pressing === null;
     }
     if (!drag) return;
+    const d = drag;
+    try {
+      letGoOf(d);
+    } finally {
+      // Out of the hand, and the camera the pointer's again, whatever the solver threw.
+      if (canvas.hasPointerCapture(d.pointerId)) canvas.releasePointerCapture(d.pointerId);
+      if (d.arc) {
+        s.ldrawSpace.remove(d.arc);
+        d.arc.traverse((o) => (o as Mesh).geometry?.dispose());
+      }
+      drag = null;
+      arrow.visible = false;
+      s.controls.enabled = pressing === null;
+    }
+    const turned = d.joint >= 0 ? s.kin.jointAngles[d.joint] - d.startAngle : 0;
+    if (Math.abs(turned) > 1e-9) s.onTurned(d.part, turned);
+    s.onDragEnded();
+    settleOn();
+  }
+
+  // What the solver does as a drag ends: its holds let go, and what it worked put in its place.
+  function letGoOf(drag: Drag) {
     s.kin.letGoAfterDrag();
     drag.putSlidesBack();
     // The wheels a stepper's pawl pushed go to their nearest step, the control back; or a pin wheel
@@ -2842,19 +2887,6 @@ export function setUpInteraction(s: InteractionSetup) {
     } else settleKicks(s.kin);
     // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
     if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
-    const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;
-    if (canvas.hasPointerCapture(drag.pointerId)) canvas.releasePointerCapture(drag.pointerId);
-    if (drag.arc) {
-      s.ldrawSpace.remove(drag.arc);
-      drag.arc.traverse((o) => (o as Mesh).geometry?.dispose());
-    }
-    const part = drag.part;
-    drag = null;
-    arrow.visible = false;
-    s.controls.enabled = pressing === null;
-    if (Math.abs(turned) > 1e-9) s.onTurned(part, turned);
-    s.onDragEnded();
-    settleOn();
   }
 
   // Let go, the springs bring the shock absorbers back (decision 755, stage 1): a step of settling
@@ -3291,10 +3323,16 @@ export function setUpInteraction(s: InteractionSetup) {
     letGo(e.pointerId);
     // A last movement not yet worked through (let go within a frame of it) is, first.
     if (coasting) return; // a drag already let go
-    if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
-    if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
-      if (!(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
-      hover(e); // the open hand again, or the normal pointer
+    // Where that throws, the part is let go all the same, and does not coast.
+    let threw = true;
+    try {
+      if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
+      threw = false;
+    } finally {
+      if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {
+        if (threw || !(drag && e.pointerId === drag.pointerId && coastOn(drag))) endDrag();
+        hover(e); // the open hand again, or the normal pointer
+      }
     }
   });
   canvas.addEventListener('pointercancel', (e) => {
