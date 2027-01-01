@@ -5,15 +5,18 @@
 //
 //   npx tsx scripts/loops-without-path.ts 42055-1
 //
+// For one that has a path, also how far apart neighbouring links stand as built and at the widest as it goes round by 200 LDU
+// either way (the third worker's measure): a loop can come apart on a path too.
+//
 // A line for each loop, and one of JSON for the set, after "JSON ". Nothing is stored. Read as loaded only: a loop can also
 // lose its path where its model is read afresh from where its parts have gone.
 
 import { existsSync, readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { type Matrix4, Vector3 } from 'three';
 import type { Kinematics } from '../src/kinematics.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 import { motorRunPart } from '../src/mechanism.ts';
-import { LoopPath } from '../src/paths.ts';
+import { LoopPath, loopLinks } from '../src/paths.ts';
 import { loadModel } from './load-model.ts';
 import { modelsOf } from './unread-tracks.ts';
 
@@ -42,6 +45,22 @@ function drives(kin: Kinematics, mech: Mechanism, controls: number[], loop: numb
   return most;
 }
 
+// How far apart neighbours stand at the widest, as built and going round; null where the loop has no path. Neighbours in the
+// order of the links along the path.
+function widest(path: LoopPath, place: (travel: number) => Matrix4[], built: Matrix4[], middle = new Vector3()): { asBuilt: number; goingRound: number; at: number } {
+  const order = built.map((m, i) => ({ i, s: path.nearest(middle.clone().applyMatrix4(m)) })).sort((a, b) => a.s - b.s).map(({ i }) => i);
+  const gap = (now: Matrix4[]) => {
+    const at = order.map((i) => middle.clone().applyMatrix4(now[i]));
+    return Math.max(...at.map((p, k) => p.distanceTo(at[(k + 1) % at.length])));
+  };
+  let [goingRound, at] = [0, 0];
+  for (let travel = -200; travel <= 200; travel += 5) {
+    const now = gap(place(travel));
+    if (now > goingRound) [goingRound, at] = [now, travel];
+  }
+  return { asBuilt: round(gap(built)), goingRound: round(goingRound), at };
+}
+
 for (const set of sets) {
   const { curated } = json(`data/sets/${set}.json`);
   const played = new Map<number, string>((json(`data/panel/${set}.json`)?.functions ?? []).map((f: any) => [f.function, f.verdict]));
@@ -68,6 +87,9 @@ for (const set of sets) {
       const axis = points[0].axis.clone().normalize();
       const outOfPlane = Math.max(...points.map((p) => Math.abs(new Vector3().subVectors(p.center, points[0].center).dot(axis))));
       const askew = Math.max(...points.map((p) => Math.abs(Math.abs(p.axis.dot(axis)) - 1)));
+      const built = loop.links.map((i) => parts[i].matrix);
+      const place = why ? null : loopLinks(points, built, loop.path.byHand && loop.path.halfWidth !== undefined, loop.path.middle);
+      const gaps = place ? widest(new LoopPath(points), place, built, loop.path.middle) : null;
       const wheelBodies = new Set(loop.wheels.map((w) => w.body));
       const onWheels = loop.links.filter((i) => wheelBodies.has(mech.bodyOf[i])).length;
       const treads = mech.treads.flatMap((t, i) => (t.track === k ? [i] : []));
@@ -91,11 +113,11 @@ for (const set of sets) {
           });
       const entry = {
         model, loop: k, links: loop.links.length, first: `p${loop.links[0]} ${parts[loop.links[0]].name}`, skin, byHand: !!byHand, circles: points.length, wheels: loop.wheels.length,
-        path: !why, why, outOfPlane: round(outOfPlane), askew: Number(askew.toExponential(1)), linksOnItsWheels: onWheels,
+        path: !why, why, gaps, outOfPlane: round(outOfPlane), askew: Number(askew.toExponential(1)), linksOnItsWheels: onWheels,
         track: treads.length > 0, onGround: treads.some((i) => kin.contactTreads.includes(i)), menu: working.some((name) => name.startsWith(`${set} `) || name === set), rows,
       };
       found.push(entry);
-      console.log(`${set} loop ${k}: ${entry.links} links from ${entry.first}${entry.byHand ? ', placed by hand' : ''}, ${entry.circles} circles on ${entry.wheels} wheels, ${entry.onGround ? 'on the ground' : entry.track ? 'a track, off the ground' : 'a belt or chain'}: ${why ? `NO PATH: ${why}` : 'a path'}; out of plane ${entry.outOfPlane} LDU, askew ${entry.askew}, ${onWheels} links on its wheels' bodies${why ? `; in the menu: ${entry.menu}; rows ${JSON.stringify(rows)}` : ''}`);
+      console.log(`${set} loop ${k}: ${entry.links} links from ${entry.first}${entry.byHand ? ', placed by hand' : ''}, ${entry.circles} circles on ${entry.wheels} wheels, ${entry.onGround ? 'on the ground' : entry.track ? 'a track, off the ground' : 'a belt or chain'}: ${why ? `NO PATH: ${why}` : `a path, neighbours up to ${gaps?.asBuilt} LDU apart as built and ${gaps?.goingRound} going round`}; out of plane ${entry.outOfPlane} LDU, askew ${entry.askew}, ${onWheels} links on its wheels' bodies${why ? `; in the menu: ${entry.menu}; rows ${JSON.stringify(rows)}` : ''}`);
     });
   }
   console.log(`JSON ${JSON.stringify({ set, loops: found })}`);
