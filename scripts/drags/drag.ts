@@ -10,10 +10,12 @@
 // they're measured against (the frame, unless another part is given).
 
 import { openModel, viewerAt } from './open-page.ts';
+import { type Heard, listenTo, thrownIn } from './page-errors.ts';
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
 import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
+import { type LoopMoved, type LoopRead, LOOPS_ON_PAGE, loopsToRead, movedLoops, openedLoops } from '../loop-joints.ts';
 
 const MOVED = 1;
 
@@ -59,6 +61,16 @@ export type Viewer = {
   letGoOpen(): Promise<void>;
   letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
+  // The chains, tracks and belts (scripts/loop-joints.ts): watched from loopsOpen on, LOOPS_MS apart; takeLoops ends that and
+  // gives those that moved meanwhile, with what is wrong with them. Nothing is read, and [] given, where the model has none.
+  loopsOpen(): Promise<void>;
+  takeLoops(set: string): Promise<LoopMoved[]>;
+  // Those at fault as the model opened, whether anything moves them or not.
+  loopsOpened(set: string): { loop: string; faults: string[] }[];
+  // What went wrong on the page since it was last asked (page-errors.ts), the first time with what came as the model opened.
+  // `errors`: all of it so far, closing the page included.
+  takeErrors(): Promise<Heard[]>;
+  errors: Heard[];
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
   // `centre`: where on the screen it turns about, asked before the press (centreOf); else asked as the turn begins.
@@ -233,6 +245,33 @@ export async function measureStroke(measure: (at: HandReading) => Promise<void>)
   await measure('letGo');
 }
 
+// A page opened in the place of another in the middle of a control's strokes: what the old one saw of its loops, and the new one,
+// which watches them on.
+export async function nextPage<P extends { v: Pick<Viewer, 'loopsOpen' | 'takeLoops' | 'close'> }>(old: Pick<Viewer, 'takeLoops' | 'close'>, set: string, open: () => Promise<P>): Promise<P & { loops: LoopMoved[] }> {
+  const loops = await old.takeLoops(set);
+  await old.close();
+  const page = await open();
+  await page.v.loopsOpen();
+  return { ...page, loops };
+}
+
+// A row's further rounds, if it plays any, and then its loops: the rounds take them further than the time before.
+export async function loopsAfter<R>(v: Pick<Viewer, 'takeLoops'>, set: string, rounds: () => Promise<R>): Promise<{ rounds: R; loops: LoopMoved[] }> {
+  const played = await rounds();
+  return { rounds: played, loops: await v.takeLoops(set) };
+}
+
+// A page's roll with what its loops and its errors were meanwhile: a roll runs the tracks of a model that stands on them. Null, as
+// `roll` gives it, for a model that stands on no wheels, unless something went wrong even so.
+export async function rollSeen(v: Pick<Viewer, 'loopsOpen' | 'takeLoops' | 'takeErrors'>, set: string, roll: () => Promise<Record<string, unknown> | null>): Promise<Record<string, unknown> | null> {
+  await v.loopsOpen();
+  const rolled = await roll().catch((e) => ({ error: String(e).slice(0, 200) }));
+  const loops = await v.takeLoops(set);
+  const errors = await v.takeErrors();
+  if (!rolled && !loops.length && !thrownIn(errors).length) return null;
+  return { ...(rolled ?? { error: 'it stands on no wheels or tracks' }), ...(loops.length ? { loops } : {}), ...(errors.length ? { errors } : {}) };
+}
+
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
 // needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
 export async function frames(page: Page) {
@@ -251,11 +290,15 @@ export const LAUNCH = {
   args: angle && !process.env.KINEBRICK_SOFTWARE_GL ? [`--use-angle=${angle}`, '--enable-gpu', '--ignore-gpu-blocklist'] : [],
 };
 
+// How often a loop's links are read while it runs: what it costs in frames is measured before this goes in.
+const LOOPS_MS = 250;
+
 export async function open(file: string, settings = ''): Promise<Viewer> {
   const base = viewerAt(process.argv[2] ?? 'http://localhost:5174');
   const browser = await chromium.launch(LAUNCH);
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   await page.addInitScript(FRAME_HOOK);
+  const ear = listenTo(page);
   // The feel (src/feel.ts) stays off (option=plain), so every stored verdict is made without it,
   // unless the settings ask for it (scripts/drags/coast.ts).
   const plain = /(^|&)option=[^&]*\bfeel\b/.test(settings) ? '' : ',plain';
@@ -295,6 +338,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return hit;
     };
   });
+  // Its chains, tracks and belts, as the model opens.
+  const loops = await loopsToRead(page, file);
+  if (loops.length) {
+    await page.evaluate(LOOPS_ON_PAGE);
+    await page.evaluate((l) => (window as any).kbLoops.begin(l), loops);
+  }
+  const loopsAtOpening = loops.length ? ((await page.evaluate('window.kbLoops.seen()')) as LoopRead[]) : [];
+  const opening = await ear.take(true);
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
   // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
@@ -487,6 +538,19 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
     },
+    errors: [],
+    async takeErrors() {
+      const heard = [...opening.splice(0), ...(await ear.take())];
+      viewer.errors.push(...heard);
+      return heard;
+    },
+    async loopsOpen() {
+      if (loops.length) await page.evaluate(`window.kbLoops.start(${LOOPS_MS})`);
+    },
+    loopsOpened: (set: string) => openedLoops(set, loops, loopsAtOpening),
+    async takeLoops(set: string) {
+      return loops.length ? movedLoops(set, loops, (await page.evaluate('window.kbLoops.stop()')) as LoopRead[]) : [];
+    },
     async takeFrames() {
       const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];
       const beside = besideEnd(measuring);
@@ -677,6 +741,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return false;
     },
     async close() {
+      if (!page.isClosed()) await viewer.takeErrors().catch(() => []);
       await browser.close();
     },
   };

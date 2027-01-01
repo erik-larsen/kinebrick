@@ -12,7 +12,10 @@ import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, on
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
 
-// The tests that start runners go side by side (it.concurrent): they mostly wait for other processes.
+// The async tests that start runners go side by side (it.concurrent): they mostly wait for other processes.
+// The others hold the whole worker until their processes end, so side by side they gain nothing. They would
+// only hold up each other's afterEach (tests/setup.ts): of six such tests vitest began five, and four of those
+// then waited for the sixth, 9.4 s on GitHub's machine on 31 December 2026 and 10.2 s the day after, of 10 s.
 const folders: string[] = [];
 // The clones share the machine's pool (see localTransport): here one of the tests' own, so that nothing
 // leads to the real one.
@@ -313,7 +316,7 @@ describe('the proof of a branch', () => {
     mkdirSync(folder, { recursive: true });
     for (const [set, functions] of Object.entries(sets)) writeFileSync(join(folder, `${set}.json`), JSON.stringify({ set, curated: { functions: [{ does: 'lifts' }, { does: 'turns' }] }, generated: { seconds: 1, functions } }));
   };
-  it.concurrent('names each verdict, count and worse line that differs, and a figure only against the same chip', () => {
+  it('names each verdict, count and worse line that differs, and a figure only against the same chip', () => {
     const w = world();
     write(join(w.checkout, 'data/sets'), stored);
     git(w.checkout, 'commit', '-qam', 'other records');
@@ -342,7 +345,7 @@ describe('the proof of a branch', () => {
     expect(status).toBe(1);
   });
 
-  it.concurrent('checks a commit on the runner alone, keeps its records, and stores nothing here', () => {
+  it('checks a commit on the runner alone, keeps its records, and stores nothing here', () => {
     const w = world();
     writeFileSync(join(w.runner.folder, 'digits'), '2-1');
     const { stdout, status } = start(w, 'check', w.commit);
@@ -379,13 +382,13 @@ describe('the proof of a branch', () => {
     expect(refused.status).not.toBe(0);
   });
 
-  it.concurrent('hands on how long a process of the check may take', () => {
+  it('hands on how long a process of the check may take', () => {
     const w = world();
     expect(start(w, 'check', w.commit, '--limit', '240').status).toBe(0);
     expect(readFileSync(join(w.runner.folder, '..', 'out/second/log.txt'), 'utf-8')).toMatch(/stopped after 240/);
   });
 
-  it.concurrent('says whether functions came out the same alone in a process, and tells that from none compared', () => {
+  it('says whether functions came out the same alone in a process, and tells that from none compared', () => {
     const w = world();
     const alone = join(w.runner.folder, 'alone');
     const none = start(w, 'check', w.commit);
@@ -411,7 +414,7 @@ describe('the proof of a branch', () => {
     expect(start(w, 'check', w.commit).stdout).toMatch(/No function was compared with itself alone/);
   });
 
-  it.concurrent('runs the tests of a commit there, and names those that fail without running them here', () => {
+  it('runs the tests of a commit there, and names those that fail without running them here', () => {
     const w = world();
     writeFileSync(join(w.runner.folder, 'summary.json'), summary('failed'));
     const { stdout, status } = start(w, 'tests', w.commit);
@@ -420,7 +423,7 @@ describe('the proof of a branch', () => {
     expect(status).toBe(1);
   });
 
-  it.concurrent('runs them without the models too, and compares that with the run that had them', () => {
+  it('runs them without the models too, and compares that with the run that had them', () => {
     const w = world();
     const clone = join(w.runner.folder, 'kinebrick');
     for (const at of [w.checkout, clone]) {
@@ -474,7 +477,7 @@ describe('single functions, timed', () => {
 });
 
 describe('a script for each set', () => {
-  it.concurrent('is run at the commit, brings what it prints, and names the set for which it fails', () => {
+  it('is run at the commit, brings what it prints, and names the set for which it fails', () => {
     const w = world();
     // As a count is: it reads a set's record, and says something on the side.
     writeFileSync(join(w.checkout, 'scripts/count.ts'), `import { readFileSync } from 'node:fs';
@@ -582,7 +585,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     return { ...w, commit: git(w.checkout, 'rev-parse', 'HEAD'), out: join(w.runner.folder, '..', 'out') };
   };
 
-  it.concurrent('are played at the commit, and each verdict that is not the stored one is named', () => {
+  it('are played at the commit, and each verdict that is not the stored one is named', () => {
     const w = viewerWorld();
     const { stdout, status } = start(w, 'viewer', w.commit, 'play', '--processes', '2');
     expect(stdout).toMatch(/play: 3 verdicts as the commit stores them, 1 differ\./);
@@ -609,7 +612,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
   });
 
-  it.concurrent("are held against the same runner's frames at the gate before, from the records kept", () => {
+  it("are held against the same runner's frames at the gate before, from the records kept", () => {
     const w = viewerWorld();
     const before = join(w.runner.folder, '..', 'viewer/second', git(w.checkout, 'rev-parse', 'HEAD~1'), 'play');
     mkdirSync(before, { recursive: true });
@@ -621,7 +624,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(status).toBe(0);
   });
 
-  it.concurrent('name a set whose run broke off, and one with no stored record', () => {
+  it('name a set whose run broke off, and one with no stored record', () => {
     const w = viewerWorld();
     writeFileSync(join(w.runner.folder, 'breaks'), '1-1');
     const { stdout, status } = start(w, 'viewer', w.commit, 'play', '1-1', '3-1');
@@ -631,7 +634,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/1-1: .*the page went/);
   });
 
-  it.concurrent('say first, and at the top of the report, that the step before was not taken', () => {
+  it('say first, and at the top of the report, that the step before was not taken', () => {
     const w = viewerWorld();
     const functions = [{ does: 'lifts the bed', mechanisms: ['lever'], control: 'p1', moves: ['p2'] }];
     writeFileSync(join(w.checkout, 'data/sets/1-1.json'), JSON.stringify({ set: '1-1', curated: { model: '1-1 Car.mpd', functions }, generated: { seconds: 1, functions: [{ result: 'works', turned: [[1, 1]] }] } }));
@@ -644,7 +647,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(status).toBe(1);
   });
 
-  it.concurrent('are not played where the browser draws in software, or by a runner that may not', () => {
+  it('are not played where the browser draws in software, or by a runner that may not', () => {
     const w = viewerWorld();
     writeFileSync(join(w.runner.folder, 'software'), '');
     const { stdout, status } = start(w, 'viewer', w.commit, 'play');
@@ -832,17 +835,43 @@ describe("what this machine plays after the runners", () => {
     expect(takeRows(now, { commit: 'newer', date: 'later', functions: [row(3)] }, ['function 3'], 'a mac').functions!.map((f) => f.from!.commit)).toEqual(['new', 'new', 'newer']);
   });
 
+  it('has the whole set played here where something came between two rows there, and keeps it where single rows are played', () => {
+    const aside = (when: string) => ({ when, errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] });
+    const plain = { commit: 'old', date: 'then', functions: [row(1), row(2)] };
+    const then = (was: object, is: object) => compareRecords({ stage: 'play', sets: ['1-1'], stored: new Map([['1-1', was]]) as ViewerRecords, nothing: [], first: [], audit: 0, found: [{ machine: 'm', records: new Map([['1-1', is]]) as ViewerRecords, before: new Map() }] });
+    const c = then(plain, { ...plain, asides: [aside('before fn 2')] });
+    expect(c.then.map((h) => [h.set, h.row])).toEqual([['1-1', null]]);
+    expect(c.differ).toMatchObject([{ set: '1-1', stored: 'nothing', there: 'between two rows: the page threw "x is null"' }]);
+    expect(then({ ...plain, asides: [aside('before fn 1')] }, { ...plain, asides: [aside('before fn 2')] }).then).toEqual([]);
+    const now = takeRows({ ...plain, asides: [aside('before fn 1')] }, { commit: 'new', date: 'now', functions: [row(2)], asides: [aside('before fn 1'), aside('before fn 2')] }, ['function 2'], 'a mac');
+    expect(now.asides!.map((a) => a.when)).toEqual(['before fn 1', 'before fn 2']);
+    const loop = (from: string) => ({ model: 'x', loop: `the loop from ${from}`, faults: ['it has no path'] });
+    expect(takeRows({ ...plain, openedLoops: [loop('p1')] }, { commit: 'new', date: 'now', functions: [row(2)], openedLoops: [loop('p2')] }, ['function 2'], 'a mac').openedLoops).toEqual([loop('p1'), loop('p2')]);
+  });
+
+  it('puts a roll played anew in with both of its own measures', () => {
+    const roll = (worst: number) => ({ worst });
+    const slow = { commit: 'old', date: 'then', functions: [row(1)], roll: roll(8), rollFirst: roll(7), rollAgain: roll(8) };
+    const played = { commit: 'new', date: 'now', functions: [row(1)], roll: roll(6), rollFirst: roll(5), rollAgain: roll(6) };
+    expect(takeRows(slow, played, ['roll'], 'a mac')).toMatchObject({ roll: { worst: 6 }, rollFirst: { worst: 5 }, rollAgain: { worst: 6 } });
+    const { rollFirst: _, rollAgain: __, ...once } = played;
+    const now = takeRows(slow, once, ['roll'], 'a mac');
+    expect(['rollFirst' in now, 'rollAgain' in now]).toEqual([false, false]);
+    expect(takeRows(slow, played, ['function 1'], 'a mac')).toMatchObject({ roll: { worst: 8 }, rollFirst: { worst: 7 }, rollAgain: { worst: 8 } });
+  });
+
   it('is compared with what the runners found where it is an audit', () => {
     const top = mkdtempSync(join(tmpdir(), 'runners-take-'));
     folders.push(top);
     for (const folder of ['data/panel', 'here']) mkdirSync(join(top, folder), { recursive: true });
     const stored = records({ '1-1': [row(1), row(2), row(3)], '2-1': [row(1)] });
     for (const [set, record] of stored) writeFileSync(join(top, 'data/panel', `${set}.json`), JSON.stringify(record));
-    writeFileSync(join(top, 'here/1-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'm', functions: [row(1), row(2, 'does not play')] }));
+    writeFileSync(join(top, 'here/1-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'm', functions: [row(1), row(2, 'does not play')], asides: [{ when: 'before fn 2', errors: [{ kind: 'thrown', words: 'x is null', times: 1 }] }] }));
     writeFileSync(join(top, 'here/2-1.json'), JSON.stringify({ commit: 'new', date: 'now', mode: 'another', functions: [row(1)] }));
     const audit = (set: string, n: number) => ({ set, row: `function ${n}`, why: 'audit', audit: true as const, there: 'plays' });
     const { text, toLookAt } = take({ checkout: top, stage: 'play', stored, lists: [{ rows: [audit('1-1', 1), audit('1-1', 2), audit('1-1', 3), audit('2-1', 1)], folder: join(top, 'here') }] });
     expect(text).toMatch(/play: 2 rows played here, 1 verdicts not as the commit stores them/);
+    expect(text).toMatch(/- 1-1: nothing, now between two rows: the page threw "x is null"/);
     expect(text).toMatch(/Audit: 2 played, 1 not as on the runner/);
     expect(text).toMatch(/- 1-1 function 2: plays on the runner, does not play here/);
     expect(text).toMatch(/- 1-1 function 3: not played here/);
@@ -880,7 +909,7 @@ describe('the order of the viewer\'s runs in a gate', () => {
     return { top, write, commit, record, said: (at: string, stage: string) => olderRecordsAt(top, at, stage, ['1-1']) };
   };
 
-  it.concurrent('is asked for where the records of the step before were made with other code, with the rows or switches they leave out', () => {
+  it('is asked for where the records of the step before were made with other code, with the rows or switches they leave out', () => {
     const { top, write, commit, record, said } = gate();
     const old = commit('the gate before').slice(0, 9);
     write('data/viewer/1-1.json', record(old, ['shown', 'shown', 'not shown']));
@@ -903,7 +932,7 @@ describe('the order of the viewer\'s runs in a gate', () => {
     rmSync(top, { recursive: true, force: true });
   });
 
-  it.concurrent('is kept where a shared run left older records as they were, and where a set has nothing to play', () => {
+  it('is kept where a shared run left older records as they were, and where a set has nothing to play', () => {
     const { top, write, commit, record, said } = gate();
     const old = commit('the gate before').slice(0, 9);
     write('data/viewer/1-1.json', record(old, ['shown', 'shown', 'shown']));
@@ -918,6 +947,12 @@ describe('the order of the viewer\'s runs in a gate', () => {
     take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 1', why: 'an audit' }], folder: join(top, 'here') }] });
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' } });
     expect(said(commit("the sweep's records"), 'play')).toBeNull();
+    // The pairs are noted too, though they are played by whole sets; the menu, whose records keep no such thing, is not.
+    for (const stage of ['pairs', 'menu']) {
+      write(`data/${stage}/1-1.json`, { commit: now, date: 'today', models: [] });
+      take({ ...run, stage, stored: new Map([['1-1', { commit: old, date: 'before', models: [] }]]), lists: [{ rows: [{ set: '1-1', row: null, why: 'an audit' }], folder: join(top, 'here') }] });
+    }
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-runs.json'), 'utf-8'))).toEqual({ sweep: { [now]: '1-1' }, pairs: { [now]: '1-1' } });
     // No record at all: told of only where the set could have a row.
     rmSync(join(top, 'data/viewer'), { recursive: true });
     rmSync(join(top, 'data/viewer-runs.json'));
@@ -929,7 +964,7 @@ describe('the order of the viewer\'s runs in a gate', () => {
 });
 
 describe('the test browser', () => {
-  it.concurrent("is installed by the commit's own Playwright, and a failure is told", () => {
+  it("is installed by the commit's own Playwright, and a failure is told", () => {
     const w = world();
     w.runner.uses.push('viewer');
     const cli = join(w.runner.folder, 'kinebrick/node_modules/playwright/cli.js');
@@ -991,7 +1026,7 @@ describe('a runner brought up to date', () => {
     expect(await bringFiles(overSsh(w), w.checkout)).toMatchObject({ sent: 0, dropped: 0, problem: null });
   });
 
-  it.concurrent('writes nowhere but in those two folders, and follows no link', () => {
+  it('writes nowhere but in those two folders, and follows no link', () => {
     const w = world();
     const clone = join(w.runner.folder, 'kinebrick');
     mkdirSync(join(clone, 'ldraw'));
@@ -1038,14 +1073,14 @@ describe('the runner itself', () => {
     expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1,"measured":"when","mb":5000}');
   });
 
-  it.concurrent('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {
+  it('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {
     const w = world();
     const asked = (command: string) => spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts')], { encoding: 'utf-8', env: { ...process.env, SSH_ORIGINAL_COMMAND: command } });
     expect(asked('/usr/local/bin/node /home/x/runner/runner.ts status').stdout).toMatch(/"type":"status"/);
     for (const other of ['ls', 'status; ls', 'node runner.ts renewed', '', 'git-receive-pack /etc', 'node runner.ts jobs']) expect(asked(other)).toMatchObject({ status: 2, stdout: '' });
   });
 
-  it.concurrent('refuses a job that is none', () => {
+  it('refuses a job that is none', () => {
     const w = world();
     const out = spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts'), 'job'], { encoding: 'utf-8', input: '{"commit":"main","kind":"functions"}\n' });
     expect(JSON.parse(out.stdout.trim())).toMatchObject({ type: 'end', code: 2, problem: expect.stringMatching(/refused/) });
@@ -1053,7 +1088,7 @@ describe('the runner itself', () => {
 });
 
 describe('the list of runners', () => {
-  it.concurrent('is refused with an entry that lacks something, or whose words a shell would read otherwise', () => {
+  it('is refused with an entry that lacks something, or whose words a shell would read otherwise', () => {
     const w = world();
     const file = join(w.runner.folder, 'runners.json');
     const read = (change: object) => {
@@ -1076,7 +1111,7 @@ describe('the list of runners', () => {
 });
 
 describe('the pages of the viewer at once', () => {
-  it.concurrent('are the ones for the run where the entry names any, else those for all runs', () => {
+  it('are the ones for the run where the entry names any, else those for all runs', () => {
     const runner: Runner = { name: 'a', transport: 'local', folder: '/a', chip: 'x64', uses: ['viewer'], speed: 2, pages: 8, stages: { play: { pages: 4, pageSpeed: 1.3 }, menu: { pages: 6 } } };
     expect(pagesIn(runner, 'play')).toEqual({ pages: 4, speed: 1.3 });
     expect(pagesIn(runner, 'menu')).toEqual({ pages: 6, speed: 2 });
@@ -1143,7 +1178,7 @@ describe('the knee: how many processes a machine should run', () => {
 });
 
 describe("the tests' summary", () => {
-  it.concurrent('counts the tests, and names a file that fails as a whole', () => {
+  it('counts the tests, and names a file that fails as a whole', () => {
     expect(summaryOf(summary('failed'))).toEqual({ passed: 1, failed: 1, skipped: 1, failures: [{ file: 'tests/turns.test.ts', tests: ['turns far enough'] }] });
     expect(summaryOf(JSON.stringify({ testResults: [{ name: 'C:\\x\\tests\\a.test.ts', status: 'failed', assertionResults: [] }] })).failures).toEqual([{ file: 'tests/a.test.ts', tests: [] }]);
   });

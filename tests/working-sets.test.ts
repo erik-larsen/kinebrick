@@ -1,6 +1,7 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -174,6 +175,99 @@ describe('the Working sets menu', () => {
       expect([m.set, m.function, panel.functions.find((f: { function: number }) => f.function === m.function)?.verdict]).toEqual([m.set, m.function, 'does not play']);
       expect(m.why).not.toBe('');
       expect(m.mend).toMatch(/^[0-9a-f]{7,40}$/);
+    }
+  });
+
+  it('holds a set back with an error that came between two rows, until it is explained and signed', () => {
+    const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
+    const sweep = { functions: [{ function: 1, verdict: 'shown', fps: frames(58) }], date: '', commit: '' };
+    const error = { kind: 'thrown', words: 'x is null', place: 'start, src/motor.ts', times: 2 };
+    const card = (...errors: object[]) => ({ functions: [{ function: 1, verdict: 'plays', fps: frames(58) }], asides: [{ when: 'before fn 1', errors }] }) as any;
+    const says = (panel: any, explained: Explained[] = []) => { const s = statusOf(record, sweep, panel, undefined, undefined, undefined, undefined, undefined, explained); return [s.bucket, s.standing]; };
+    const words = 'the page threw "x is null" in start, src/motor.ts';
+    const held = [3, [`before fn 1: ${words}, not explained`]];
+    expect(says(card(error))).toEqual(held);
+    const why: Explained = { set: 'x-1', kind: 'between two rows', words, why: 'the card was closed', until: 'its words change', decision: 800 };
+    expect(says(card(error), [why])).toEqual([4, null]);
+    // Not signed, only proposed, without its end, or for another set, another kind or other words, it explains nothing; nor does it explain a second error.
+    for (const other of [{ decision: undefined }, { proposed: true as const }, { until: '' }, { set: 'y-1' }, { kind: 'in the roll' as const }, { words: 'the page threw "y is null"' }]) expect(says(card(error), [{ ...why, ...other }])).toEqual(held);
+    expect(says(card(error, { ...error, words: 'y is null' }), [why])).toEqual([3, ['before fn 1: the page threw "y is null" in start, src/motor.ts, not explained']]);
+    // It lapses once the mend that it names is in.
+    const ends = (until: string) => ({ ...why, until });
+    const old = '0123456789abcdef0123456789abcdef01234567';
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
+    expect(explainedAt([why, ends(old), ends(head)])).toEqual([why, ends(old)]);
+    // What the page found in silence is a report only.
+    expect(says(card({ ...error, kind: 'chain' }))).toEqual([4, null]);
+  });
+
+  it('holds a set back with every other fault that is no single function\'s, and not where a record is missing', () => {
+    const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
+    const error = { kind: 'thrown', words: 'x is null', times: 1 };
+    const torn = { loop: 'the loop from p1', faults: ['a joint comes open by 9.0 LDU'] };
+    const shown = { function: 1, verdict: 'shown', fps: frames(58) };
+    const roll = { ...frames(58), part: 1, moved: 9 };
+    const says = (sweep: object = {}, panel: object = {}, loops: object | null = null, pairs: object = {}) => {
+      const all = [{ functions: [{ function: 1, verdict: 'plays', fps: frames(58) }], ...panel }, { functions: [shown], roll, date: '', commit: '', ...sweep }, loops, { models: [{ model: 'x', rows: [1], pairs: 0, fails: [], ...pairs }] }] as any[];
+      const s = statusOf(record, all[1], all[0], undefined, undefined, all[3], undefined, undefined, [], all[2]);
+      expect(s.standing?.length ?? 0).toBe(standingFaults(all[0], all[1], all[2], all[3]).length);
+      return [s.bucket, s.standing?.join() ?? null];
+    };
+    const opening = { ...error, opening: true };
+    const link = { file: 'x', loop: 0, links: 40, first: 'p1 3873.dat', standing: 0, widest: 9, at: 1 };
+    const threw = 'the page threw "x is null", not explained';
+    const apart = 'the loop from p1: a joint comes open by 9.0 LDU, not explained';
+    expect(says({ functions: [{ ...shown, errors: [opening] }] })).toEqual([3, `as the model opened: ${threw}`]);
+    expect(says({}, { asides: [{ when: 'before fn 1', errors: [opening] }] })).toEqual([3, `as the model opened: ${threw}`]);
+    expect(says({}, {}, null, { errors: [opening] })).toEqual([3, `as the model opened: ${threw}`]);
+    expect(says({}, { openedLoops: [{ model: 'x', ...torn }] })).toEqual([3, `as x opened: ${apart}`]);
+    expect(says({}, {}, { set: 'x-1', loops: [{ ...link, faults: ['a joint comes open by 9.0 LDU'] }] })).toEqual([3, 'one round without a page: the loop of 40 links from p1: a joint comes open by 9.0 LDU, not explained']);
+    expect(says({}, {}, { set: 'x-1', loops: [link], had: 2 })).toEqual([3, 'one round without a page: 1 of its 2 loops of links is read no more, not explained']);
+    for (const which of ['roll', 'rollFirst', 'rollAgain']) {
+      expect(says({ [which]: { ...roll, errors: [error] } })).toEqual([3, `in its roll: ${threw}`]);
+      expect(says({ [which]: { ...roll, loops: [torn] } })).toEqual([3, `in its roll: ${apart}`]);
+    }
+    expect(says({ functions: [{ ...shown, errorsAgain: [error] }] })).toEqual([3, `fn 1, its frames measured again: ${threw}`]);
+    expect(says({ functions: [{ ...shown, loopsAgain: [torn] }] })).toEqual([3, `fn 1, its frames measured again: ${apart}`]);
+    // Nothing wrong, and no record, or one from before these were kept.
+    expect(says({}, {}, { set: 'x-1', loops: [link] })).toEqual([4, null]);
+    expect(says()).toEqual([4, null]);
+    expect(standingFaults(null, null)).toEqual([]);
+    expect(statusOf(record, { functions: [shown], date: '', commit: '' }, null)).toMatchObject({ bucket: 4, standing: null });
+  });
+
+  it('covers a loop\'s fault by its explanation up to the figure explained, and no further', () => {
+    const loop = 'the loop of 40 links from p1';
+    const gap = (v: string, part = 'p80', at = loop) => `${at}: ${part} comes ${v} LDU off its place on the link p7`;
+    expect(covers(gap('6.6'), gap('6.6'), loop)).toBe(true);
+    expect(covers(gap('6.6'), gap('6.5'), loop)).toBe(true);
+    expect(covers(gap('6.6'), gap('6.7'), loop)).toBe(false);
+    expect(covers(gap('6.6'), gap('12.0'), loop)).toBe(false);
+    // Another part, another sort of fault, another loop.
+    expect(covers(gap('6.6'), gap('6.5', 'p81'), loop)).toBe(false);
+    expect(covers(gap('6.6'), `${loop}: a joint comes open by 5.0 LDU, 0.4 in the model file`, loop)).toBe(false);
+    expect(covers(gap('6.6'), gap('6.5', 'p80', 'the loop of 39 links from p1'), 'the loop of 39 links from p1')).toBe(false);
+    const joint = (v: string) => `${loop}: a joint comes open by ${v} LDU, 0.4 in the model file`;
+    expect([covers(joint('4.0'), joint('3.9'), loop), covers(joint('4.0'), joint('4.1'), loop)]).toEqual([true, false]);
+    // Links that stand still: how far the row turned the wheel says nothing of the fault.
+    const still = (rim: number) => `${loop}: its wheel turned ${rim} LDU at the rim and its links went 0.0`;
+    expect(covers(still(200), still(240), loop)).toBe(true);
+    // And as the set's status counts it, each fault of a loop for itself.
+    const panel = (v: string, ...more: string[]) => ({ functions: [], openedLoops: [{ model: 'x', loop, faults: [gap(v).slice(loop.length + 2), ...more] }] });
+    const signed: Explained = { set: 'x-1', kind: 'as the model opened', words: gap('6.6'), why: 'a part of the file', until: 'its words change', decision: 800 };
+    const open = (p: ReturnType<typeof panel>) => standingWhy('x-1', standingFaults(p, null), [signed]);
+    expect(open(panel('6.5'))).toBeNull();
+    expect(open(panel('6.7'))).toHaveLength(1);
+    expect(open(panel('6.5', 'it has no path'))).toEqual([`as x opened: ${loop}: it has no path, not explained`]);
+  });
+
+  // A record that is missing or from before these faults were kept is none: no set may leave green by it.
+  it('finds such faults only in stored records that name them', () => {
+    const text = (kind: string, set: string) => (existsSync(`data/${kind}/${set}.json`) ? readFileSync(`data/${kind}/${set}.json`, 'utf-8') : '');
+    const named = /"(asides|openedLoops|errors|errorsAgain|loopsAgain|loops|faults|had|unread)":/;
+    for (const file of readdirSync('data/sets').filter((f) => /^\d.*\.json$/.test(f))) {
+      const set = file.replace('.json', '');
+      if (!['panel', 'viewer', 'pairs', 'loops'].some((kind) => named.test(text(kind, set)))) expect([set, statusOfSet(set).standing]).toEqual([set, null]);
     }
   });
 
