@@ -5554,21 +5554,33 @@ export class Kinematics {
       }
       // On the drive's working set, no search: the step is worked in full, which makes the set afresh.
       if (this.wsActive) return null;
-      const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
-      const byRate = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y);
+      const byRate = (m: number[], skip: number[]) => {
+        const rates = new Map(movingIn(m, skip).map((j) => [j, rate(m, j)]));
+        return [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y);
+      };
       // A joint that only hangs (in no closed loop of joints but those through the driven slides:
       // what is beyond it hangs on it alone, the drive aside) first, after the last step's: gravity
       // keeps it still. Tried with the faster joints, the 8868's claw head (j116, on its arm, in a
       // loop only through the claw's own driven cylinder) couldn't be held once five of them were,
       // though it could alone, and swung up into the arm.
       const loops = this.findLoopJoints(driven);
-      const tried = [...kept];
-      for (let i = 0; i < byRate.length; i += DRIVE_STILL_TRIED) {
-        const some = byRate.slice(i, i + DRIVE_STILL_TRIED);
-        tried.push(...some.filter((j) => !loops.has(j)), ...some.filter((j) => loops.has(j)));
+      const hold = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), row);
+      const tried = new Set(kept);
+      const chosen = hold(kept).held;
+      let best = motion;
+      for (let more = byRate(motion, kept); more.length; ) {
+        for (let i = 0; i < more.length; i += DRIVE_STILL_TRIED) {
+          const some = more.slice(i, i + DRIVE_STILL_TRIED);
+          for (const j of some) tried.add(j);
+          chosen.push(...hold([...some.filter((j) => !loops.has(j)), ...some.filter((j) => loops.has(j))]).held);
+        }
+        if (!chosen.length) break;
+        best = combine(space, hold([]).mix);
+        // Held, those leave another motion, which may move a joint that stood next to still in the first: asked too, till
+        // none is new. The 8868's loose claw finger (j123) moved by less than a thousandth in it where its claw stood
+        // 10.1 or 2.5 LDU from closed, was never asked, and then turned 0.043 radian for each LDU (found 1 January 2027).
+        more = byRate(best, [...tried]);
       }
-      const { chosen, mix } = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), tried, row);
-      const best = chosen.length ? combine(space, mix) : motion;
       // What moves all the same is the next step's `movers`.
       if (this.driveStill.size >= 8 && !last) this.driveStill.clear();
       this.driveStill.set(key, { joints: chosen, movers: new Set(movingIn(best, chosen)) });
@@ -5583,14 +5595,14 @@ export class Kinematics {
   // truck twice again, 5 to 6 s, though it had gone that way two strokes before.
   private driveStill = new Map<string, { joints: number[]; movers: Set<number> }>();
 
-  // Which of the joints `tried`, taken in turn, can be held still while the drive goes on, each beside
-  // those before it: `drives` the driven slides' rows (each to go at rate 1), `row` a joint's rate in each
+  // Tells which of the joints asked, taken in turn, can be held still while the drive goes on, each beside
+  // those before it, in this call and in those before: `drives` the driven slides' rows (each to go at rate 1), `row` a joint's rate in each
   // free motion. What solving for each in turn says (see slideDriveIn), from one basis of the rows
   // held so far: a joint whose row is not in their span can be held, and the least-size mix changes by
   // its own part of that row; one in their span can be if the mix leaves it still already. Solved afresh
-  // for each, a stroke's search took the cube of what it held for every joint it tried. Returns them,
+  // for each, a stroke's search took the cube of what it held for every joint it tried. Gives them,
   // and that mix of the free motions.
-  private holdable(drives: number[][], tried: number[], row: (j: number) => number[]): { chosen: number[]; mix: number[] } {
+  private holdable(drives: number[][], row: (j: number) => number[]): (asked: number[]) => { held: number[]; mix: number[] } {
     const basis: number[][] = [];
     let mix: number[] = new Array(drives[0]?.length ?? 0).fill(0);
     let largest = 0;
@@ -5612,8 +5624,7 @@ export class Kinematics {
       return true;
     };
     for (const r of drives) add(r, 1);
-    const chosen = tried.filter((j) => add(row(j), 0));
-    return { chosen, mix };
+    return (asked) => ({ held: asked.filter((j) => add(row(j), 0)), mix });
   }
 
   // slideDriveMotion among `free` (orthonormal motions), with `held` joints still: the least-size
