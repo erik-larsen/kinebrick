@@ -183,11 +183,11 @@ describe('read on the page', () => {
   });
 
   it('one whose gap comes open has, though all its joints stay closed', () => {
-    const file = ring(20).slice(0, 18);
+    const file = ring(20).slice(0, 19);
     const p = page(file);
     p.loops.begin([{ ...chain(file, true), links: file.map((_, i) => i + 1) }]);
     expect(faults(p.loops.seen()[0])).toEqual([]);
-    p.k.places = [new Matrix4(), ...ring(22).slice(0, 18)]; // the same links, less bent
+    p.k.places = [new Matrix4(), ...ring(22).slice(0, 19)]; // the same links, less bent
     p.loops.read();
     expect(faults(p.loops.seen()[0])).toEqual([expect.stringMatching(/^its gap comes open by/)]);
   });
