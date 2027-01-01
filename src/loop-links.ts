@@ -15,12 +15,12 @@ import { loopLinks } from './paths.ts';
 // still together, and `why` says so. Left each on the body it was read with, those on a wheel turned with it and the
 // rest stood still: the 42055's belt of 66 links came up to 134 LDU apart (found 31 December 2026).
 export function linksOf(mech: Mechanism, loop: number, starts: Matrix4[]): { body: number; at: (travel: number) => Matrix4[]; why: string | null } {
-  const { path, wheels, links } = mech.loops[loop];
+  const { path, wheels, links, hooks } = mech.loops[loop];
   const built = links.map((i) => starts[i].clone());
   let why = 'no wheel was found for it';
   if (wheels.length) {
     try {
-      return { body: wheels[0].mount, at: loopLinks(path, built), why: null };
+      return { body: wheels[0].mount, at: loopLinks(path, built, !!hooks?.length), why: null };
     } catch (err) {
       why = (err as Error).message;
     }
