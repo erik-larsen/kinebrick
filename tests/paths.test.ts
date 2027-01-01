@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { ConnectionTable } from '../src/connections.ts';
+import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { parseLdr, parseModel } from '../src/ldr.ts';
+import { linkKind, parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
+import { linksOf, ridersOf } from '../src/loop-links.ts';
 import { LoopPath, loopLinks } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
 
@@ -157,12 +158,108 @@ describe('paths', () => {
 
   it('moves its links along it, each keeping its place on the path', () => {
     const parts = parseLdr(MPD);
-    const place = loopLinks(parts[0].path!.points, parts.map((p) => p.matrix))!;
+    const place = loopLinks(parts[0].path!, parts.map((p) => p.matrix));
     const at = (s: number) => place(s).map((m) => new Vector3().setFromMatrixPosition(m));
     // Half way round, the two links have swapped places.
     const half = at(2 * Math.PI * 10 + 100);
     expect(half[0].distanceTo(new Vector3(-20, -50, 50))).toBeLessThan(1e-6);
     expect(half[1].distanceTo(new Vector3(20, -50, 50))).toBeLessThan(1e-6);
+  });
+
+  // A chain's or track's links, its submodel placed by a main file: the path that LDCad gives a submodel is only read where
+  // another file places it.
+  const BELT = 'omr/42055-1 Bucket Wheel Excavator.mpd';
+  const partsIn = (file: string, submodel: string) => {
+    const text = readFileSync(file, 'utf-8').replace(/\r/g, '');
+    return parseLdr(`0 FILE main.ldr\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${submodel}\n${text.slice(text.indexOf(`0 FILE ${submodel}\n`))}`);
+  };
+  const linksIn = (file: string, submodel: string) => partsIn(file, submodel).filter((p) => p.path);
+
+  // `open`: how wide (LDU) a joint may come open, where the widest as built is: 6.3 and 0.8 in the 42055's first two tracks, each
+  // with a seam; 0.4 in the 42107's chain, which leans; and 0.1 in the 8838's, which sags, and the 8259's tracks, which bulge.
+  it.skipIf(!existsSync('omr')).each([
+    [BELT, '42055 - technicChainTread38Closed-1.ldr', 44, 7.3],
+    [BELT, '42055 - technicChainTread38Closed-2.ldr', 50, 1.8],
+    [BELT, '42055 - technicChainTread38Closed-3.ldr', 66, 1.8],
+    ['omr/42107-1 Ducati Panigale V4 R.mpd', '42107 - technicChainClosed-1.ldr', 35, 1.4],
+    ['omr/8838-1 Shock Cycle.mpd', '8838 - technicChainClosed-3.ldr', 30, 1.1],
+    ['omr/8259-1 Mini Bulldozer.mpd', '8259 - technicChainTread17Closed-1.ldr', 26, 1.1],
+  ])('the links stay hinged to each other as they run: %s, %s', (file, submodel, links, open) => {
+    const parts = linksIn(file, submodel);
+    expect(parts).toHaveLength(links);
+    expect(!!parts[0].path!.byHand).toBe(submodel.endsWith('38Closed-3.ldr')); // the others have LDCad's path
+    const built = parts.map((p) => p.matrix);
+    const place = loopLinks(parts[0].path!, built);
+    const reach = linkKind(parts[0].name)!.pin.z;
+    const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
+    // By each link's direction alone: the file draws the 42055's crawler's links a fifth longer than they are.
+    const pins = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m).addScaledVector(new Vector3().setFromMatrixColumn(m, 2).normalize(), reach));
+    // Standing, each is where the file has it; and which takes each one's pin is the nearest there.
+    place(0).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
+    const next = pins(built).map((p) => holes(built).reduce((best, h, i, all) => (h.distanceTo(p) < all[best].distanceTo(p) ? i : best), 0));
+    for (let travel = -660; travel <= 660; travel += 11) {
+      const now = place(travel);
+      const at = holes(now);
+      expect(Math.max(...pins(now).map((p, i) => p.distanceTo(at[next[i]])))).toBeLessThan(open);
+    }
+  });
+
+  it.skipIf(!existsSync(BELT))("what is joined to one link alone rides on it: the 42055's 11 beams, each on two pins, three of them beside their holes", () => {
+    const parts = partsIn(BELT, '42055 - technicChainTread38Closed-3.ldr');
+    const links = parts.flatMap((p, i) => (p.path ? [i] : []));
+    const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
+    const library = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
+    const riders = ridersOf(parts, [{ links }], loose, library);
+    expect([...riders.keys()].sort((a, b) => a - b).map((link) => links.indexOf(link))).toEqual([...Array(11).keys()].map((i) => 2 + 6 * i));
+    for (const on of riders.values()) expect(on.map((i) => parts[i].name).sort()).toEqual(['32002.dat', '32002.dat', '32316.dat']);
+    // Not a part that is joined to something else as well, which the reading doesn't call loose.
+    const beam = riders.get(links[2])![0];
+    expect([...ridersOf(parts, [{ links }], loose.filter((i) => i !== beam), library).values()].flat()).not.toContain(beam);
+  });
+
+  const TRACKS = 'omr/42069-1 Extreme Adventure.mpd';
+  it.skipIf(!existsSync(TRACKS))("the 42069's rubber pads ride on every second link, though its file has names of its own for both", () => {
+    const parts = partsIn(TRACKS, '42069 - technicChainTread38Closed-1.ldr');
+    const links = parts.flatMap((p, i) => (p.path ? [i] : []));
+    const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
+    expect([links.length, loose.length]).toEqual([25, 13]);
+    const riders = ridersOf(parts, [{ links }], loose, libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8'))));
+    expect([...riders.keys()].map((link) => links.indexOf(link)).sort((a, b) => a - b)).toEqual([...Array(13).keys()].map((i) => 2 * i));
+    for (const on of riders.values()) expect(on.map((i) => parts[i].name)).toEqual(['42069 - 24375.dat']);
+  });
+
+  it('goes through a point that is no circle, where it is the path of links', () => {
+    const points = parseLdr(MPD)[0].path!.points;
+    const bent = [points[0], { ...points[1], circle: false }];
+    const nearest = (path: LoopPath) => new Vector3().setFromMatrixPosition(path.frameAt(path.nearest(points[1].center))).distanceTo(points[1].center);
+    expect([nearest(new LoopPath(bent, true)), nearest(new LoopPath(bent))].map(Math.round)).toEqual([0, 20]);
+  });
+
+  it.skipIf(!existsSync(BELT))("only a loop's links may lie out of one plane: a band round the circles of the 42055's belt has no path", () => {
+    expect(() => new LoopPath(linksIn(BELT, '42055 - technicChainTread38Closed-3.ldr')[0].path!.points)).toThrow('not in one plane');
+  });
+
+  it('links that can\'t run round stand still together, on what the wheel turns in, and it says why', () => {
+    const parts = parseLdr(MPD);
+    const path = parts[0].path!;
+    const starts = parts.map((p) => p.matrix);
+    // The first link was read with the wheel (body 1), which turns in body 2; the second with the frame.
+    const joint = (bodyA: number, bodyB: number) => ({ kind: 'revolute', bodyA, bodyB, from: new Vector3(), to: new Vector3(0, 0, 1) });
+    const mechOf = (points: typeof path.points, wheels: object[]) =>
+      ({ loops: [{ path: { ...path, points }, wheels, links: [0, 1] }], bodyOf: [1, 0], joints: [joint(0, 2), joint(2, 1)] }) as unknown as Mechanism;
+    const wheels = [{ body: 1, joint: 1, mount: 2, point: 0 }];
+    const askew = path.points.map((p, i) => ({ ...p, center: p.center.clone().add(new Vector3(0, 0, 30 * i)) }));
+    for (const [points, on, body, why] of [
+      [askew, wheels, 2, /not in one plane/],
+      [path.points, [], 0, /no wheel/],
+    ] as const) {
+      const links = linksOf(mechOf(points, [...on]), 0, starts);
+      expect([links.body, links.at(0), links.at(50)]).toEqual([body, starts, starts]);
+      expect(links.why).toMatch(why);
+    }
+    const runs = linksOf(mechOf(path.points, wheels), 0, starts);
+    expect([runs.body, runs.why]).toEqual([2, null]);
+    expect(runs.at(50)[0].equals(starts[0])).toBe(false);
   });
 
   it('a rubber band turns its pulleys together, at speeds in the inverse ratio of its circles; crossed, the other way', () => {
@@ -315,6 +412,21 @@ describe('chains placed link by link', () => {
     expect(parseModel(handChain(3)).paths).toEqual([]);
   });
 
+  it('runs a chain left a link short, with nothing hooked to it, right round, its gap with it', () => {
+    const { parts, paths } = parseModel(handChain(1));
+    const built = parts.filter((p) => p.path === paths[0]).map((p) => p.matrix);
+    const place = loopLinks(paths[0], built);
+    const round = new LoopPath(paths[0].points).length;
+    place(round).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
+    const holes = (now: Matrix4[]) => now.map((m) => new Vector3().setFromMatrixPosition(m));
+    // Each link keeps its neighbours, wherever the chain has run to.
+    const near = holes(built).map((p, i, all) => all.flatMap((q, k) => (k !== i && q.distanceTo(p) < 20 ? [k] : [])));
+    for (let travel = 0; travel < round; travel += 7) {
+      const at = holes(place(travel));
+      near.forEach((its, i) => its.forEach((k) => expect(at[i].distanceTo(at[k])).toBeLessThan(20)));
+    }
+  });
+
   it("the 8835 Forklift's chain turns its top sprocket with the bottom one, which the crank drives", () => {
     const { parts, mech } = model('8835-Forklift');
     expect(mech.loops).toHaveLength(1);
@@ -328,6 +440,37 @@ describe('chains placed link by link', () => {
     kin.turnJoint(a.joint, 1);
     const turned = (w: typeof a) => (mech.joints[w.joint].bodyB === w.body ? 1 : -1) * kin.jointAngles[w.joint];
     expect(turned(b) / turned(a)).toBeCloseTo(1, 6);
+  });
+
+  // The forks take it from -117 to 150 LDU on the page (Play to both ends, 1 January 2027).
+  it("the 8835's chain stays on its fork carriage, which both its ends lean out to, and on its sprockets, over all of the forks' way", () => {
+    const { parts, mech } = model('8835-Forklift');
+    const { path, links, hooks } = mech.loops[0];
+    expect(hooks).toHaveLength(1);
+    const built = links.map((i) => parts[i].matrix);
+    const place = loopLinks(path, built, true);
+    const hole = (m: Matrix4) => new Vector3().setFromMatrixPosition(m);
+    const pin = (m: Matrix4) => new Vector3(0, 0, 16).applyMatrix4(m);
+    const nearest = (list: Vector3[], p: Vector3) => list.reduce((best, q, i) => (q.distanceTo(p) < list[best].distanceTo(p) ? i : best), 0);
+    place(0).forEach((m, i) => m.elements.forEach((x, k) => expect(x).toBeCloseTo(built[i].elements[k], 6)));
+    const [lastPin, firstHole] = path.ends!;
+    const first = nearest(built.map(hole), firstHole);
+    const last = nearest(built.map(pin), lastPin);
+    expect([hole(built[first]).distanceTo(firstHole), pin(built[last]).distanceTo(lastPin)].map(Math.round)).toEqual([0, 0]);
+    const next = built.map((m, i) => (i === last ? -1 : nearest(built.map(hole), pin(m))));
+    // How far off its sprocket's circle the furthest link above the top one, or below the bottom one, is.
+    const [top, bottom] = [...path.points].sort((a, b) => a.center.y - b.center.y);
+    const beyond = (at: Vector3[], c: typeof top, way: number) => at.filter((p) => way * (p.y - c.center.y) > 0 && p.x > c.center.x - c.radius).map((p) => Math.abs(Math.hypot(p.x - c.center.x, p.y - c.center.y) - c.radius));
+    for (let travel = -150; travel <= 150; travel += 5) {
+      const now = place(travel);
+      const up = hole(now[first]).y - firstHole.y;
+      expect(Math.abs(up)).toBeCloseTo(Math.abs(travel), 1);
+      if (up > 117 || up < -150) continue; // y is down
+      expect(hole(now[first]).distanceTo(firstHole.clone().setY(firstHole.y + up))).toBeLessThan(0.1);
+      expect(pin(now[last]).distanceTo(lastPin.clone().setY(lastPin.y + up))).toBeLessThan(0.5);
+      expect(Math.max(...beyond(now.map(hole), top, -1), ...beyond(now.map(hole), bottom, 1))).toBeLessThan(5);
+      now.forEach((m, i) => i !== last && expect(pin(m).distanceTo(hole(now[next[i]]))).toBeLessThan(3));
+    }
   });
 
   it("the 8844 Helicopter's landing gear chain is found, on the front axle's sprocket and, 5 LDU off, on the rear leg's own 24 tooth gear: its other end goes round a gear the model places twice (see docs/ldraw-errata.md), within a tooth's depth of the real one", () => {
