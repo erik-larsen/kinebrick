@@ -23,7 +23,7 @@ import { PULL_TITLES, pullLines, type PullLines } from './drags/pull-home.ts';
 import { BAR, type Blocked, blockedBy, countedFirstPlay, failedOnce, IN_FIRST_PLAY, LONG_WAIT, longWaits, markMisjudged, type Misjudged, misjudgedAt, MOST_LOAD, menuFaults, noProof, type Pairs, pairWords, rowsNotPlaying, statusOf } from './green.ts';
 import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
-import type { LoopRecord } from './loops.ts';
+import { type LoopRecord, type LoopsRecord, recordFaults } from './loops.ts';
 import { errorWords, type Heard } from './drags/page-errors.ts';
 
 // The records of one tree, by set ("42043-1").
@@ -584,29 +584,50 @@ export function blockedSection(now: Records, then: Records): string[] {
   ];
 }
 
+// The sweep's records and the floor's, by the words for where each was made.
+const sweeps = (r: Records): [string, Map<string, any>][] => [['by hand', r.viewer], ['by hand on the floor', r.floor]];
+// All that the two saw of the loops: every control's strokes, a function's frames measured again, and the roll of the set.
+const byHand = (r: Records): [string, LoopMoved[]][] => sweeps(r).flatMap(([how, records]) => [...records].flatMap(([set, swept]): [string, LoopMoved[]][] => [
+  ...swept.functions.map((f: any): [string, LoopMoved[]] => [`${set} fn ${f.function} ${how}`, [...(Array.isArray(f.B) ? f.B : []).flatMap((b: any) => [...(b.loops ?? []), ...(b.loopsAgain ?? [])]), ...(f.loopsAgain ?? [])]]),
+  [`${set} roll ${how}`, [swept.roll, swept.rollFirst, swept.rollAgain].flatMap((roll) => roll?.loops ?? [])],
+]));
+
 // 9. The chains, tracks and belts (scripts/loop-joints.ts): each laid for a whole round without a page (data/loops), and those
-// that a row's Play or a hand's stroke moved, as the page drew them (in the Play test's and the sweep's records).
+// that a row's Play or a hand's stroke moved, as the page drew them (in the Play test's and the sweep's records, the floor's among
+// them: what stands there is a lead). A set that had loops and has fewer is a fault, and so is a gate at which none was measured.
 export function loopsSection(now: Records, then: Records): string[] {
   // Every fault of a tree's records by where it was found, with its words.
   const faults = (r: Records) => {
     const out = new Map<string, string>();
     const add = (where: string, loops: LoopMoved[]) => loopWords(loops).forEach((words) => out.set(`${where}, ${words.split(':')[0]}`, words.slice(words.indexOf(':') + 2)));
-    for (const [set, { loops }] of r.loops) {
-      for (const l of loops as LoopRecord[]) if (l.faults) out.set(`${set}, one round without a page, the loop of ${l.links} links from ${l.first.split(' ')[0]}`, l.faults.join('; '));
+    for (const [set, record] of r.loops as Map<string, LoopsRecord>) {
+      const why = recordFaults(record);
+      if (why.length) out.set(`${set}, one round without a page`, why.join('; '));
+      for (const l of record.loops) if (l.faults) out.set(`${set}, one round without a page, the loop of ${l.links} links from ${l.first.split(' ')[0]}`, l.faults.join('; '));
     }
     for (const [set, panel] of r.panel) for (const f of panel.functions) add(`${set} fn ${f.function} by Play`, [...(f.runs ?? []), ...(f.further ?? [])].flatMap((x: any) => x.loops ?? []));
-    for (const [set, swept] of r.viewer) for (const f of swept.functions) add(`${set} fn ${f.function} by hand`, (Array.isArray(f.B) ? f.B : []).flatMap((b: any) => b.loops ?? []));
+    for (const [set, panel] of r.panel) for (const l of panel.openedLoops ?? []) out.set(`${set}, as ${l.model} opened, ${l.loop}`, l.faults.join('; '));
+    for (const [where, loops] of byHand(r)) add(where, loops);
     return out;
   };
   const [is, was] = [faults(now), faults(then)];
+  // Held against the ref too, whatever the record itself says: one that is gone altogether says nothing.
+  const fewer = [...then.loops].filter(([set, { loops }]) => loops.length > (now.loops.get(set)?.loops.length ?? 0));
+  for (const [set, { loops }] of fewer) {
+    const where = `${set}, one round without a page`;
+    if (!is.has(where)) is.set(where, recordFaults({ set, loops: now.loops.get(set)?.loops ?? [], had: loops.length }).join());
+    // Its old faults are not mended by that.
+    for (const key of [...was.keys()]) if (key.startsWith(`${where}, the loop`) && !is.has(key)) was.delete(key);
+  }
   const told = ([where, words]: [string, string]) => `${where}: ${words}`;
   const all = [...now.loops].flatMap(([set, { loops }]) => (loops as LoopRecord[]).map((l) => ({ set, l })));
   // The loops that the page was seen to move, by Play or by hand.
   const seen = new Set<string>();
   const moved = (set: string, loops: LoopMoved[] = []) => loops.forEach((l) => seen.add(`${set} ${l.loop.split(' ').at(-1)}`));
   for (const [set, panel] of now.panel) for (const f of panel.functions) for (const run of f.runs ?? []) moved(set, run.loops);
-  for (const [set, swept] of now.viewer) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) moved(set, b.loops);
+  for (const [where, loops] of byHand(now)) moved(where.split(' ')[0], loops);
   return [
+    ...(now.loops.size ? [] : ['NO LOOP IS MEASURED: data/loops is empty or missing, scripts/loops.ts has not run on this tree. That is a fault, not a clean sheet.']),
     `${some(all.length, 'loop')} of links in ${some(now.loops.size, 'set')}, each laid for a whole round${then.loops.size ? '' : '; not measured at the ref'}.`,
     ...listed('Come apart, have no path, stand still or stand off their place, and not so at the ref', [...is].filter(([where]) => !was.has(where)).map(told)),
     ...listed('The same, as at the ref', [...is].filter(([where]) => was.has(where)).map(told)),
@@ -621,9 +642,9 @@ export function loopsSection(now: Records, then: Records): string[] {
 export function pageSection(now: Records, then: Records): string[] {
   const limited = (r: Records) => {
     const out = new Map<string, string>();
-    for (const [set, swept] of r.viewer) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) {
+    for (const [how, records] of sweeps(r)) for (const [set, swept] of records) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) {
       const moves = (b.drags ?? []).reduce((n: number, d: any) => n + (d.movesLimited ?? 0), 0);
-      if (moves) out.set(`${set} fn ${f.function} p${String(b.control).replace(/^p/, '')}`, `${some(moves, 'move')} in ${some(b.drags.filter((d: any) => d.movesLimited).length, 'stroke')}`);
+      if (moves) out.set(`${set} fn ${f.function} p${String(b.control).replace(/^p/, '')}${how === 'by hand' ? '' : ' on the floor'}`, `${some(moves, 'move')} in ${some(b.drags.filter((d: any) => d.movesLimited).length, 'stroke')}`);
     }
     return out;
   };
@@ -633,7 +654,11 @@ export function pageSection(now: Records, then: Records): string[] {
     const add = (where: string, all: Heard[] = []) => {
       for (const e of all) if ((e.kind === 'thrown') === thrown) out.set(`${where}${e.opening ? ', as the model opened' : ''}: ${errorWords(e)}`, some(e.times, 'time'));
     };
-    for (const [set, swept] of r.viewer) for (const f of swept.functions) add(`${set} fn ${f.function} by hand`, f.errors);
+    for (const [how, records] of sweeps(r)) for (const [set, swept] of records) {
+      for (const f of swept.functions) add(`${set} fn ${f.function} ${how}`, [...(f.errors ?? []), ...(f.errorsAgain ?? [])]);
+      add(`${set} roll ${how}`, [swept.roll, swept.rollFirst, swept.rollAgain].flatMap((roll) => roll?.errors ?? []));
+    }
+    for (const [set, panel] of r.panel) for (const { when, errors } of panel.asides ?? []) add(`${set} by Play, ${when}`, errors);
     for (const [set, panel] of r.panel) for (const f of panel.functions) add(`${set} fn ${f.function} by Play`, [...(f.runs ?? []), ...(f.further ?? [])].flatMap((x: any) => x.errors ?? []));
     for (const [set, { models }] of r.pairs) for (const m of models) for (const e of m.errors ?? []) add(`${set}${e.from === undefined ? '' : ` fn ${e.from}${e.back ? ' (turned back)' : ''} then fn ${e.to}`}`, [e]);
     return out;
@@ -644,7 +669,7 @@ export function pageSection(now: Records, then: Records): string[] {
     ...listed(`${title}, as at the ref`, [...is].filter(([where]) => was.has(where)).map(told)),
   ];
   return [
-    ...against('Errors thrown on the page (their function or pair does not pass)', errors(now, true), errors(then, true)),
+    ...against('Errors thrown on the page (their function or pair does not pass; what came between two rows fails none)', errors(now, true), errors(then, true)),
     ...against('What the page found wrong in silence (a report only)', errors(now, false), errors(then, false)),
     ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
   ];

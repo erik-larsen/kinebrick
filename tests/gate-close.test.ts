@@ -359,6 +359,27 @@ describe('the chains, tracks and belts', () => {
     expect(text).toContain('no longer so: 1\n  1-1, one round without a page, the loop of 44 links from p5: it has no path');
     expect(loopsSection(after, after).join('\n')).toContain('The same, as at the ref: 1');
   });
+  it("names a set that has fewer loops than at the ref, and not its old faults as mended; and a gate where none was measured", () => {
+    const fewer = (now: Record<string, unknown>) => loopsSection(records(now), before).join('\n');
+    const one = fewer({ 'loops/1-1.json': { set: '1-1', loops: [loop('p90')] } });
+    expect(one).toContain('not so at the ref: 1\n  1-1, one round without a page: 1 of its 2 loops of links is read no more');
+    expect(one).not.toContain('it has no path');
+    const none = fewer({});
+    expect(none).toContain('NO LOOP IS MEASURED');
+    expect(none).toContain('2 of its 2 loops of links are read no more');
+    expect(text).not.toContain('NO LOOP IS MEASURED');
+  });
+  it('reads the floor, the roll, the frames made again and the models as they opened', () => {
+    const fault = [moved('p5', { faults: torn })];
+    const all = loopsSection(records({
+      'loops/1-1.json': { set: '1-1', loops: [loop('p5')] },
+      'viewer-floor/1-1.json': { set: '1-1', functions: [{ function: 2, B: [{ control: 'p1', loops: fault }] }] },
+      'viewer/1-1.json': { set: '1-1', functions: [{ function: 3, loopsAgain: fault, B: [{ control: 'p1', loopsAgain: fault }] }], roll: { part: 1, loops: fault } },
+      'panel/1-1.json': { set: '1-1', functions: [], openedLoops: [{ model: 'omr/1-1.mpd', loop: 'the loop of 44 links from p5', faults: ['a link stands 2.0 LDU off'] }] },
+    }), records({})).join('\n');
+    for (const where of ['1-1 fn 2 by hand on the floor', '1-1 fn 3 by hand', '1-1 roll by hand', '1-1, as omr/1-1.mpd opened']) expect(all).toContain(`${where}, the loop of 44 links from p5: `);
+    expect(all).toContain('not seen on the page: 0');
+  });
   it('names the loops held at a figure of their own, and those that nothing moved', () => {
     expect(text).toContain('Held at a figure of their own: 1\n  1-1, the loop of 44 links from p200 57518.dat: 1.2 LDU, 0.8 in the model file: its file lacks a link');
     expect(text).toContain('not seen on the page: 1\n  1-1, the loop of 44 links from p90 57518.dat');
@@ -372,12 +393,22 @@ describe('errors on the page, and moves cut short', () => {
 
   it('names every function and pair with a thrown error, and what the page found in silence apart', () => {
     const all = text({ ...swept([error(), error({ kind: 'not drawn', words: 'a chain has no path', place: undefined, doing: undefined, times: 1, opening: true })]), 'pairs/1-1.json': { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [], errors: [{ from: 1, to: 2, ...error({ doing: 'motor' }) }] }] } });
-    expect(all).toContain('does not pass), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
+    expect(all).toContain('fails none), and not so at the ref: 2\n  1-1 fn 1 by hand: the page threw "x is undefined" in Kinematics.turn, src/kinematics.ts (drag), 3 times\n  1-1 fn 1 then fn 2: the page threw');
     expect(all).toContain('(a report only), and not so at the ref: 1\n  1-1 fn 1 by hand, as the model opened: not drawn "a chain has no path", 1 time');
+  });
+  it('reads the floor, the roll, and what came between two rows of the Play test', () => {
+    const { 'viewer/1-1.json': floor } = swept([error()], 2);
+    const all = text({
+      'viewer-floor/1-1.json': floor,
+      'viewer/1-1.json': { set: '1-1', functions: [{ function: 4, errorsAgain: [error()] }], roll: { part: 1, errors: [error()] } },
+      'panel/1-1.json': { set: '1-1', functions: [], asides: [{ when: 'as fn 2 was started after fn 1', errors: [error()] }] },
+    });
+    for (const where of ['fn 1 by hand on the floor', 'roll by hand', 'by Play, as fn 2 was started after fn 1', 'fn 4 by hand']) expect(all).toContain(`1-1 ${where}: the page threw`);
+    expect(all).toContain('1-1 fn 1 p7 on the floor, 2 moves in 1 stroke');
   });
   it('holds them against the ref by their words, not by how often they came, and names the strokes cut short', () => {
     const all = text(swept([error({ times: 9 })], 17), swept([error()]));
-    expect(all).toContain('does not pass), as at the ref: 1');
+    expect(all).toContain('fails none), as at the ref: 1');
     expect(all).toContain("time, and not so at the ref: 1\n  1-1 fn 1 p7, 17 moves in 1 stroke");
   });
 });
