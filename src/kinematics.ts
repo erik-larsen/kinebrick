@@ -680,7 +680,7 @@ export const experiments: Options = {
   loosePins: setting('KINEBRICK_LOOSE_PINS') !== '0',
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
-  springsGive: setting('KINEBRICK_SPRINGS_GIVE') !== '0',
+  springsGive: false, // TRIAL, never to be merged: the counter-check on the page, where the setting can't be given
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
   lifted: false,
   keepAhead: setting('KINEBRICK_KEEP_AHEAD') !== '0',
