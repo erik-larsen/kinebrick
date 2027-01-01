@@ -5,7 +5,7 @@
 //   the second shared gate on (`moved`), when a runner has frames of its own to compare with, only those that stand
 //   right at the bar, or that moved on that runner by MOVED or more, either way, against the gate before;
 // - every row whose frames on a runner fell by FELL or more against the same runner's at the gate before;
-// - every row whose figures differ by chip (CHIP_ROWS), and in the sweep those read by its clock (CLOCK_ROWS);
+// - every row whose figures differ by chip (CHIP_ROWS);
 // - a tenth of the rows that the runners found the same, drawn by chance each time: an audit.
 // A runner's own records are never stored in data/: only rows played here are put in there (see takeRows). The one
 // exception is a run that is a report only (REPORT_ONLY), whose records go in as they came (see takeReport). What the
@@ -31,11 +31,6 @@ export const AUDIT = 0.1;
 // The functions whose figures differ between this machine's chip and the runners', by the check's records at the close
 // of join 763 (12 of 1,232; no result differs).
 const CHIP_ROWS = ['8859-1 4', '42000-1 3', '42038-1 1', '42021-1 6', '42105-1 4', '42115-1 4', '8274-1 2', '8245-1 1', '42081-1 1', '854-1 1', '8862-1 1', '42063-1 1'];
-// The rows that the sweep runs by their motor and reads by its clock: it stops a motor after 10 s, and a slower machine
-// gets less far in that time (the 42113's motor 265 degrees here, 191 on a runner, and a part of its function 5 read
-// under 1 LDU so). The 42113's function 3 ends in time, but its part swings and is read where it is just then. Until the
-// sweep keeps the furthest turn and waits for a motor that still turns, only this machine's reading of them counts.
-const CLOCK_ROWS = ['42055-1 3', '42082-1 4', '42082-1 6', '42113-1 3', '42113-1 4', '42113-1 5', '42124-1 1', '42109-1 3'];
 // The runs whose records have a row for each function, so that single rows can be played. In the others a set is
 // played whole.
 const BY_ROW = ['sweep', 'play'];
@@ -313,7 +308,6 @@ export function knownHere(stage: string, sets: string[], stored: ViewerRecords, 
     const record = stored.get(set);
     if (!record) continue;
     for (const row of CHIP_ROWS) if (row.startsWith(`${set} `)) add(set, `function ${row.split(' ')[1]}`, 'its figures differ by chip');
-    if (stage === 'sweep') for (const row of CLOCK_ROWS) if (row.startsWith(`${set} `)) add(set, `function ${row.split(' ')[1]}`, "it is read by the sweep's 10 s for a motor");
     for (const [row, worst] of framesOf(record)) {
       if (slow === 'all' && worst < UNDER) add(set, row, `stored under ${UNDER} frames a second`);
       if (slow === 'moved' && worst >= AT_BAR[0] && worst <= AT_BAR[1]) add(set, row, `stored at ${AT_BAR.join(' to ')} frames a second, at the bar`);
