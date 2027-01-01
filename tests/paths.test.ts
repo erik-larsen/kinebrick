@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { ConnectionTable } from '../src/connections.ts';
+import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { linkKind, parseLdr, parseModel } from '../src/ldr.ts';
 import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
-import { linksOf } from '../src/loop-links.ts';
+import { linksOf, ridersOf } from '../src/loop-links.ts';
 import { LoopPath, loopLinks } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
 
@@ -169,10 +169,11 @@ describe('paths', () => {
   // A chain's or track's links, its submodel placed by a main file: the path that LDCad gives a submodel is only read where
   // another file places it.
   const BELT = 'omr/42055-1 Bucket Wheel Excavator.mpd';
-  const linksIn = (file: string, submodel: string) => {
+  const partsIn = (file: string, submodel: string) => {
     const text = readFileSync(file, 'utf-8').replace(/\r/g, '');
-    return parseLdr(`0 FILE main.ldr\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${submodel}\n${text.slice(text.indexOf(`0 FILE ${submodel}\n`))}`).filter((p) => p.path);
+    return parseLdr(`0 FILE main.ldr\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${submodel}\n${text.slice(text.indexOf(`0 FILE ${submodel}\n`))}`);
   };
+  const linksIn = (file: string, submodel: string) => partsIn(file, submodel).filter((p) => p.path);
 
   // `open`: how wide (LDU) a joint may come open, where the widest as built is: 6.3 and 0.8 in the 42055's first two tracks, each
   // with a seam; 0.4 in the 42107's chain, which leans; and 0.1 in the 8838's, which sags, and the 8259's tracks, which bulge.
@@ -201,6 +202,19 @@ describe('paths', () => {
       const at = holes(now);
       expect(Math.max(...pins(now).map((p, i) => p.distanceTo(at[next[i]])))).toBeLessThan(open);
     }
+  });
+
+  it.skipIf(!existsSync(BELT))("what is joined to one link alone rides on it: the 42055's 11 beams, each on two pins, three of them beside their holes", () => {
+    const parts = partsIn(BELT, '42055 - technicChainTread38Closed-3.ldr');
+    const links = parts.flatMap((p, i) => (p.path ? [i] : []));
+    const loose = parts.flatMap((p, i) => (p.path ? [] : [i]));
+    const library = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
+    const riders = ridersOf(parts, [{ links }], loose, library);
+    expect([...riders.keys()].sort((a, b) => a - b).map((link) => links.indexOf(link))).toEqual([...Array(11).keys()].map((i) => 6 * i));
+    for (const on of riders.values()) expect(on.map((i) => parts[i].name).sort()).toEqual(['32002.dat', '32002.dat', '32316.dat']);
+    // Not a part that is joined to something else as well, which the reading doesn't call loose.
+    const beam = riders.get(links[0])![0];
+    expect([...ridersOf(parts, [{ links }], loose.filter((i) => i !== beam), library).values()].flat()).not.toContain(beam);
   });
 
   it('goes through a point that is no circle, where it is the path of links', () => {
