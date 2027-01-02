@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, localDay, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -324,10 +324,23 @@ describe('the Working sets menu', () => {
 
   it('says where each frame figure was taken, a row that a later gate played apart from its record', () => {
     const fps = { median: 60, worst: 50, pressMs: 5, load: 2 };
-    const from = { commit: 'new', date: '2026-12-30T01:00:00Z', machine: 'darwin arm64' };
-    const sweep = { commit: 'old', date: '2026-12-28T01:00:00Z', functions: [{ function: 1, verdict: 'shown', fps }, { function: 2, verdict: 'shown', fps, from }, { function: 3, verdict: 'shown' }], roll: { ...fps, part: 1, moved: 9 } };
-    const panel = { commit: 'old', date: '2026-12-28T09:00:00Z', functions: [{ function: 1, verdict: 'plays', fps, from }, { function: 2, verdict: 'does not play', fps }] };
+    const from = { commit: 'new', date: '2026-12-30T12:00:00Z', machine: 'darwin arm64' };
+    const sweep = { commit: 'old', date: '2026-12-28T12:00:00Z', functions: [{ function: 1, verdict: 'shown', fps }, { function: 2, verdict: 'shown', fps, from }, { function: 3, verdict: 'shown' }], roll: { ...fps, part: 1, moved: 9 } };
+    const panel = { commit: 'old', date: '2026-12-28T12:00:00Z', functions: [{ function: 1, verdict: 'plays', fps, from }, { function: 2, verdict: 'does not play', fps }] };
     expect(figuresFrom(sweep, panel)).toEqual([['2026-12-30', 'new', 2], ['2026-12-28', 'old', 2]]);
     expect(figuresFrom(null, null)).toEqual([]);
   });
+});
+
+it("a record's stamp, in UTC, is shown as the day it was where the page is made", () => {
+  const was = process.env.TZ;
+  try {
+    process.env.TZ = 'America/New_York';
+    for (const stamp of ['2027-01-02T00:21', '2027-01-02T01:20:07.123Z', '2027-01-02T05:00', '2027-01-02']) expect([stamp, localDay(stamp)]).toEqual([stamp, stamp < '2027-01-02T05' && stamp.includes('T') ? '2027-01-01' : '2027-01-02']);
+    process.env.TZ = 'UTC';
+    expect(localDay('2027-01-02T00:21')).toBe('2027-01-02');
+  } finally {
+    if (was === undefined) delete process.env.TZ;
+    else process.env.TZ = was;
+  }
 });

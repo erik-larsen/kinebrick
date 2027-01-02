@@ -265,9 +265,17 @@ export const framesOf = (...all: (Frames | undefined)[]): [number, number, numbe
   return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
 
+// The day of a record's stamp where the page is made: the stamps are in UTC ("2027-01-02T00:21", with or without seconds
+// and a Z), which in the evening is already the next day. A stamp that is a day alone stays as it is.
+export const localDay = (stamp: string): string => {
+  if (!stamp.includes('T')) return stamp.slice(0, 10);
+  const at = new Date(stamp.endsWith('Z') ? stamp : `${stamp}Z`);
+  return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+};
+
 // When and at which commit a row's figures were taken: the row's own word, else its record's.
 type Taken = { commit?: string; date?: string };
-export const takenAt = (record: Taken, row: { from?: From }): [string, string] => [(row.from?.date ?? record.date ?? '').slice(0, 10), row.from?.commit ?? record.commit ?? ''];
+export const takenAt = (record: Taken, row: { from?: From }): [string, string] => [localDay(row.from?.date ?? record.date ?? ''), row.from?.commit ?? record.commit ?? ''];
 
 // A set's frame figures by where they were taken, the newest first, as [date, commit, how many]. Figures of an earlier
 // gate count for green as they stand: a runner found their rows unchanged since. This is what shows that they are older.
