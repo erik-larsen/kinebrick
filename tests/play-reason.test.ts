@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { EACH_FRAME } from '../scripts/drags/each-frame.ts';
-import { eachFrameOf, noNumberIn, notFinished, type Played, reasonOf, verdictOf } from '../scripts/drags/play-reason.ts';
+import { eachFrameOf, noNumberIn, notFinished, type Played, reasonOf, turnClock, verdictOf } from '../scripts/drags/play-reason.ts';
 
 // A row of two controls that played well: p1 shows p2, p3 shows p4, and p5 is listed to stay.
 const played: Played = { controlMoved: 90, kept: true, moves: [[2, 40]], controls: { all: true, played: [{ part: 1, moved: 90, shows: [[2, 40]] }, { part: 3, moved: 90, shows: [[4, 12]] }] }, stays: [[5, 0]], paused: 0, alone: true };
@@ -51,8 +51,19 @@ describe('a row still going as its time ran out', () => {
     expect(notFinished(played)).toBe(null);
     // Of several controls, one after the other: the one it was at has not moved all it will.
     const some: Played = { ...played, controls: { all: false, played: [{ part: 1, moved: 90, shows: [[2, 40]] }, { part: 3, moved: 0, shows: [[4, 0]] }] } };
-    expect([reasonOf(some), notFinished(some)]).toEqual([null, 'not every control had played within 120 s, and it was still going']);
+    expect([reasonOf(some), notFinished(some)]).toEqual([null, 'not every control had played within 120 s, and it was still going (p3 did not move yet)']);
+    const ends = { ...some, rounds: { why: null, left: 'p1 came to 2 ends of 6, p3 came to 0 ends of 6' } };
+    expect(notFinished(ends)).toBe('not every control had played within 120 s, and it was still going (p1 came to 2 ends of 6, p3 came to 0 ends of 6; p3 did not move yet)');
+    const moving: Played = { ...some, controls: { all: false, played: [{ part: 1, moved: 90, shows: [[2, 40]], offHome: 0 }, { part: 3, moved: 9, shows: [[4, 0]] }] } };
+    expect([reasonOf(moving), notFinished(moving)]).toEqual([null, 'not every control had played within 120 s, and it was still going']);
     expect(reasonOf({ ...some, controls: { ...some.controls!, all: true } })).toBe('a further control did not move (p3)');
+  });
+
+  it('has a reason where a control whose turn was over did not move, or did not move its parts', () => {
+    const over = (moved: number, shown: number): Played => ({ ...played, controls: { all: false, played: [{ part: 1, moved: 90, shows: [[2, 40]], offHome: 0 }, { part: 3, moved, shows: [[4, shown]], offHome: 0 }, { part: 6, moved: 0, shows: [[7, 0]] }] } });
+    expect(reasonOf(over(0, 0))).toBe('a further control did not move (p3)');
+    expect(reasonOf(over(90, 0))).toBe('a further control did not move its parts (p3: p4)');
+    expect(reasonOf(over(90, 12))).toBe(null);
   });
 
   it('has a reason where the run shows another fault', () => {
@@ -69,5 +80,14 @@ describe('a row still going as its time ran out', () => {
     expect(verdictOf([bad])).toEqual({ verdict: 'does not play', reason: 'it moved while paused' });
     expect(verdictOf([bad, { reason: 'another row went on playing' }])).toEqual({ verdict: 'does not play', reason: 'it moved while paused; then another row went on playing' });
     expect(verdictOf([late, good, bad])).toEqual({ verdict: 'does not play', reason: 'it moved while paused' });
+    expect(verdictOf([])).toBe(null); // no run, no verdict
+  });
+
+  it('counts a control\'s time from where the page said that the turn before it was over', () => {
+    const atTurn = turnClock(1000);
+    expect(atTurn(null, 121_000)).toBe(120); // one control alone: all the time
+    expect(atTurn({ home: [] }, 31_000)).toBe(30);
+    expect(atTurn({ home: [[1, 0]] }, 41_000)).toBe(0);
+    expect(atTurn({ home: [[1, 0]] }, 121_000)).toBe(80);
   });
 });
