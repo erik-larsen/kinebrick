@@ -810,44 +810,43 @@
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 15,
+        "pressMs": 14,
         "stallMs": 67,
-        "stallAt": 65,
+        "stallAt": 2594,
         "gaps200": 0,
         "steps": 77,
-        "frames": 776,
+        "frames": 783,
         "seconds": 13.1,
-        "calib": 1.05,
-        "load": 5,
+        "calib": 1.02,
+        "load": 2.7,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T18:18:54.257Z",
-          "to": "2026-12-29T18:19:07.565Z",
+          "from": "2027-01-02T12:38:26.100Z",
+          "to": "2027-01-02T12:38:49.201Z",
           "load": [
-            4.7,
-            5
+            3.2,
+            2.7
           ],
           "jobs": [
-            "hands on parts by chance, 42006-1, least",
-            "sweep 42000-1",
-            "hands on parts by chance, 42121-1, least"
+            "sweep 42037-1"
           ],
-          "othersSeconds": 39.3,
-          "othersCores": 3
+          "othersSeconds": 25.8,
+          "othersCores": 1.1
         }
       },
-      "msOneCall": 32,
+      "msOneCall": 31,
       "msNextCall": 5,
-      "msPerStep": 6,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 13
+        "B": 13,
+        "back": 10
       },
       "stop": null,
       "stops": [],
@@ -857,8 +856,8 @@
           "way": 1,
           "asked": 0.52,
           "went": 0.52,
-          "ms": 114,
-          "msOneCall": 32,
+          "ms": 88,
+          "msOneCall": 31,
           "msNextCall": 5,
           "stops": [],
           "moved": {
@@ -881,7 +880,7 @@
           "way": -1,
           "asked": 0.52,
           "went": -0.52,
-          "ms": 68,
+          "ms": 56,
           "msOneCall": 1,
           "msNextCall": 4,
           "stops": [],
@@ -890,12 +889,12 @@
           ],
           "moved": {
             "p424 32278 against p417 32009": [
-              23.92,
-              9.79
+              24.96,
+              10.21
             ],
             "p455 32278 against p417 32009": [
-              74.93,
-              9.79
+              78.2,
+              10.21
             ],
             "p417 32009 against p230 32278": [
               0,
@@ -915,53 +914,111 @@
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 15,
+            "pressMs": 14,
             "stallMs": 67,
-            "stallAt": 65,
+            "stallAt": 2594,
             "gaps200": 0,
             "steps": 77,
-            "frames": 776,
+            "frames": 783,
             "seconds": 13.1,
-            "calib": 1.05,
-            "load": 5,
+            "calib": 1.02,
+            "load": 2.7,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T18:18:54.257Z",
-              "to": "2026-12-29T18:19:07.565Z",
+              "from": "2027-01-02T12:38:26.100Z",
+              "to": "2027-01-02T12:38:49.201Z",
               "load": [
-                4.7,
-                5
+                3.2,
+                2.7
               ],
               "jobs": [
-                "hands on parts by chance, 42006-1, least",
-                "sweep 42000-1",
-                "hands on parts by chance, 42121-1, least"
+                "sweep 42037-1"
               ],
-              "othersSeconds": 39.3,
-              "othersCores": 3
+              "othersSeconds": 25.8,
+              "othersCores": 1.1
             }
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": 0.59
+              },
+              "turned": -0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  -0.5235987781219128
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": 0.18
+              },
+              "turned": 0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  0.5235987755982989
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 133.823
+              "wayOff": 133.823,
+              "follows": {
+                "along": 0.98
+              },
+              "turned": 0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  0.5235987755982988
+                ],
+                "pulls": [],
+                "same": true
+              }
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 133.823
+              "wayOff": 133.823,
+              "follows": {
+                "along": 0.98
+              },
+              "turned": -0.524,
+              "home": {
+                "out": [
+                  0,
+                  30,
+                  -0.5235987755982988
+                ],
+                "pulls": [],
+                "same": true
+              }
             }
           ],
           "controlWent": [
@@ -995,10 +1052,10 @@
           ]
         }
       ],
-      "seconds": 16,
+      "seconds": 26,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T18:18:11.565Z",
+        "commit": "0f949c26c",
+        "date": "2027-01-02T12:38:23.670Z",
         "machine": "darwin arm64"
       }
     },
