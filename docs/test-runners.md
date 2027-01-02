@@ -188,7 +188,7 @@ The records in `data/` come from the main machine alone. So after a run the repo
 - every row whose stored frames are under 20 a second in their worst second;
 - every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names. A row may have two figures, played first and played after another row; only a figure that both records have is compared. One under 20 that the runner's earlier record lacks is played here too and named in the report, as nothing else would show it;
 - every row of the twelve functions whose figures differ by chip;
-- every row that no page measured on the runner, as it died there, was too slow or cut the row's motor off, though its verdict is the stored one;
+- every row that no page measured on the runner, as it died there, was too slow or had its motor cut off, though its verdict is the stored one;
 - a tenth of the rows that the runners found the same, drawn by chance each time, as an audit. `--audit 0.3` draws three tenths.
 
 The report gives three commands: one for the rows known beforehand, which can start at once beside the runners (it is printed when the run starts; the list is in `here-first.json` in the run's folder), one for those that the results call for, and one that takes both into the records:
