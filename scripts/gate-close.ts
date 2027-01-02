@@ -771,7 +771,7 @@ export function pageSection(now: Records, then: Records): string[] {
   return [
     ...against('Errors thrown on the page (their function or pair does not pass; any other holds its set from green until it is explained)', errors(now), errors(then)),
     ...against(`What the page found wrong in silence (each to be explained before the gate closes${SILENCE_COUNTS_AGAINST_GREEN ? '; until then it holds its set from green' : ', not counted against green'})`, silent(now), silent(then)),
-    ...listed("Not measured on a runner's page (it died, or was too slow), though the verdict is the stored one", Object.entries(now.seen ?? {}).flatMap(([run, sets]) => Object.entries(sets).filter(([, entry]) => ofGate(entry)).flatMap(([set, { machine, notSeen }]) => (notSeen ?? []).map((what) => `${set} ${what} in the ${run}, on ${machine}`)))),
+    ...listed("Not measured on a runner's page (it died, was too slow, or its motor was cut off), though the verdict is the stored one", Object.entries(now.seen ?? {}).flatMap(([run, sets]) => Object.entries(sets).filter(([, entry]) => ofGate(entry)).flatMap(([set, { machine, notSeen }]) => (notSeen ?? []).map((what) => `${set} ${what} in the ${run}, on ${machine}`)))),
     ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
   ];
 }

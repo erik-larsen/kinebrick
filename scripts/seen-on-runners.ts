@@ -2,7 +2,7 @@
 // keeps its older record (see take in scripts/runner/viewer.ts), so the loops that they saw move there, and what their pages found
 // wrong in silence, would be lost. data/viewer-seen.json keeps both, by run and set, for the gate's close and the rule for green.
 // A set that showed nothing has an entry too, so that it is told from one that nobody looked at; the rows that no page measured
-// (it died, or was too slow) are named in it. No frames, no verdicts: those in
+// (it died, was too slow, or its motor was cut off) are named in it. No frames, no verdicts: those in
 // data/ come from the main machine alone.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ export type SeenByRun = Record<string, Record<string, Seen>>; // { play: { '4205
 
 // A record of the sweep, of Play or of the pairs, as far as it is read here.
 type Met = { errors?: Heard[]; loops?: LoopMoved[] };
-type Stroke = { loops?: LoopMoved[]; loopsAgain?: LoopMoved[] };
+type Stroke = { loops?: LoopMoved[]; loopsAgain?: LoopMoved[]; motorGuard?: string };
 type Row = Met & { function: number; fps?: unknown; spring?: unknown; hangs?: unknown; runs?: (Met & { fps?: unknown })[]; further?: Met[]; B?: Stroke[] | unknown; errorsAgain?: Heard[]; loopsAgain?: LoopMoved[] };
 export type PageRecord = { functions?: Row[]; roll?: (Met & { worst?: number }) | null; rollFirst?: Met | null; rollAgain?: Met | null; asides?: Aside[]; models?: { model?: string; error?: string; errors?: Heard[] }[] };
 
@@ -65,10 +65,11 @@ export function loopsIn(r: PageRecord): SeenLoop[] {
 }
 
 // What of such a record was measured, and what was not. A row counts by what only a finished run leaves: the sweep's strokes, or
-// its figures of a spring or of a hanging part, and the frames of Play. One whose page died, or that was too slow, has a verdict too.
+// its figures of a spring or of a hanging part, and the frames of Play. One whose page died, or that was too slow, has a verdict too,
+// and so has one whose motor the sweep cut off or could not start (motorGuard, see drags/motor-run.ts).
 export function measuredIn(r: PageRecord): { yes: string[]; no: string[] } {
   const all: [string, boolean][] = [
-    ...(r.functions ?? []).map((f): [string, boolean] => [`fn ${f.function}`, [f.B, f.spring, f.hangs, f.fps, ...(f.runs ?? []).map((run) => run.fps)].some((x) => !!x && typeof x === 'object')]),
+    ...(r.functions ?? []).map((f): [string, boolean] => [`fn ${f.function}`, [f.B, f.spring, f.hangs, f.fps, ...(f.runs ?? []).map((run) => run.fps)].some((x) => !!x && typeof x === 'object') && !(Array.isArray(f.B) && f.B.some((b) => b.motorGuard))]),
     ...(r.roll ? [r.roll] : []).map((roll): [string, boolean] => ['roll', typeof roll.worst === 'number']),
     ...(r.models ?? []).map((m): [string, boolean] => [m.model ?? 'its model', !m.error]),
   ];

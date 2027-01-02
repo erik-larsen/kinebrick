@@ -406,7 +406,8 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         result.slowFirst.push(`${set} ${row}: ${words} on ${machine}`);
         add({ set, row, why: `its first figure on ${machine} is ${words}` });
       }
-      // A row whose page died there, or was too slow, has the stored verdict by chance: nobody has looked at it on this commit.
+      // A row whose page died there, was too slow, or cut its motor off has the stored verdict by chance: nobody has looked at it on
+      // this commit.
       for (const what of measuredIn(record as unknown as PageRecord).no) add({ set, row: byRow ? what.replace(/^fn /, 'function ') : null, why: 'no page measured it there, though its verdict is the stored one' });
       const differing = new Set(differ.map((d) => d.what));
       if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
@@ -556,9 +557,10 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
 }
 
 // The words over the rows that noteSeen gives back.
-const NOT_MEASURED = 'Not measured there (the page died, or it was too slow), though the verdict is the stored one, so nobody has looked at them on this commit:';
+const NOT_MEASURED = 'Not measured there (the page died, it was too slow, or its motor was cut off), though the verdict is the stored one, so nobody has looked at them on this commit:';
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
-// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands. `here`: what
+// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands (but of a run
+// that is a report only nothing is). `here`: what
 // this machine played of them, as "1-1 function 2", "1-1 roll" or, for a whole set, "1-1"; such a set of which no runner's record
 // came back is noted from its record here. Gives back the rows that no page measured, there or here.
 export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Set<string>()): string[] {
@@ -573,7 +575,7 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
     if (!found) continue;
     const record = found.records.get(set)!;
     const verdicts = verdictsOf(stage, kept.get(set) ?? {});
-    const same = { ...record, functions: (record.functions ?? []).filter((f) => verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
+    const same = { ...record, functions: (record.functions ?? []).filter((f) => REPORT_ONLY.includes(stage) || verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
     const { yes, no } = measuredIn(same);
     // A record without a row, a roll or a model says nothing of its set.
     if (!yes.length && !no.length && !record.functions?.length) continue;
@@ -589,15 +591,15 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
 
 // Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name; `sets`:
 // those asked for, as only their records are taken; `missing`: those of which none came back. A record with fewer functions
-// than the one there writes over it only where that one is from an earlier gate (from other code).
-// What their pages showed is noted too, also from a record that is not written, for a fault seen in such a run is still a fault seen.
+// than the one there writes over it only where that one is from an earlier gate (from other code). What their pages showed is noted
+// either way, for a fault seen in such a run is still a fault seen.
 export function takeReport(o: { checkout: string; commit: string; stage: string; sets: string[]; missing: string[]; files: Record<string, string> }): { text: string; toLookAt: boolean } {
   const folder = join(o.checkout, 'data', STAGES[o.stage].records);
   const taken: string[] = [];
   const problems: string[] = [];
   const gone: string[] = [];
-  const fuller: string[] = [];
   const there: { machine: string; records: ViewerRecords }[] = [];
+  const fuller: string[] = [];
   for (const [set, from] of Object.entries(o.files)) {
     if (!o.sets.includes(set)) {
       problems.push(`${set}: it was not asked for`);
@@ -609,11 +611,11 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
       problems.push(`${set}: ${text ? 'it does not say which machine made it' : `there is no ${from}`}`);
       continue;
     }
-    const machine = record.madeOn.split(':')[0];
-    there.push({ machine, records: new Map([[set, record]]) });
     const file = join(folder, `${set}.json`);
     const before: ViewerRecord = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
     const lost = (before.functions ?? []).map((f) => f.function).filter((n) => !record.functions?.some((f) => f.function === n));
+    const machine = record.madeOn.split(':')[0];
+    there.push({ machine, records: new Map([[set, record]]) });
     if (lost.length && before.commit && record.commit && (before.commit === record.commit || sameCodeAt(o.checkout, before.commit, record.commit, o.stage))) {
       fuller.push(`${set}: function ${lost.join(', ')}`);
       continue;
@@ -629,9 +631,9 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
   };
   list('In the record before and not in the new one, as this run does not play them:', gone);
+  list(NOT_MEASURED, unmeasured);
   list('Not taken, as the record there is of the same code and has these functions too:', fuller);
   list('No record came back. What was stored of them before, if anything, still stands:', o.missing);
-  list(NOT_MEASURED, unmeasured);
   list('Not taken:', problems);
   return { text: lines.join('\n'), toLookAt: problems.length + gone.length + fuller.length + o.missing.length + unmeasured.length > 0 };
 }

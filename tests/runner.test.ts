@@ -1009,9 +1009,9 @@ describe('a run that is a report only', () => {
     const seen = { commit: 'new', machine: 'a runner', loops: [{ loop: loop.loop, standing: 0, widest: 1, readings: 5, by: ['fn 1'] }], silent: [{ words: 'not drawn "a"' }] };
     takeReport({ checkout: top, commit: 'newer', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': write('kept/all.json', { madeOn, functions: [{ ...row(2), B: [] }] }) } });
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ floor: { '1-1': seen, '2-1': seen }, 'floor-all': { '1-1': { commit: 'newer', machine: 'a runner' } } });
-    const died = takeReport({ checkout: top, commit: 'newest', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': write('kept/all.json', { madeOn, functions: [{ ...row(2), B: [] }, { function: 3, verdict: 'not shown', why: 'the sweep failed: x' }] }) } });
+    const died = takeReport({ checkout: top, commit: 'newest', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': write('kept/all.json', { madeOn, functions: [{ ...row(2), B: [] }, { function: 3, verdict: 'not shown', why: 'the sweep failed: x' }, { ...row(4), B: [{}, { motorGuard: 'the motor did not start' }] }] }) } });
     expect(died).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured there[^]*- 1-1 fn 3, on a runner/) });
-    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']).toEqual({ '1-1': { commit: 'newest', machine: 'a runner', notSeen: ['fn 3'] } });
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']).toEqual({ '1-1': { commit: 'newest', machine: 'a runner', notSeen: ['fn 3', 'fn 4'] } });
   });
 
   it('keeps the fuller record of the same code, and names it, the sets that did not come back and those not asked for', () => {
@@ -1025,14 +1025,15 @@ describe('a run that is a report only', () => {
     // floor-all played both functions at this commit; floor now brings one of them.
     const fuller = { madeOn, commit: 'now', functions: [row(1), row(2)] };
     for (const set of ['1-1', '2-1']) write(`data/viewer-floor/${set}.json`, fuller);
-    const small = { madeOn, commit: 'now', functions: [row(1)] };
+    const loops = [{ loop: 'the loop of 40 links from p1', standing: 0, widest: 1, travel: 9, readings: 5 }];
+    const small = { madeOn, commit: 'now', functions: [{ ...row(1, 'not shown'), B: [{ loops }] }] };
     const take = (sets: string[], missing: string[], names: string[]) => takeReport({ checkout: top, commit: 'now', stage: 'floor', sets, missing, files: Object.fromEntries(names.map((set) => [set, write(`kept/${set}.json`, small)])) });
     const first = take(['1-1'], [], ['1-1']);
     expect(first.text).toContain('- 1-1: function 2');
     expect(first.toLookAt).toBe(true);
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor/1-1.json'), 'utf-8'))).toEqual(fuller);
-    // What its page showed is noted all the same.
-    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ floor: { '1-1': { commit: 'now', machine: 'a runner' } } });
+    // What its page showed is noted all the same, also where its verdict is another, as nobody plays the row here.
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8')).floor['1-1']).toMatchObject({ commit: 'now', loops: [{ loop: loops[0].loop }] });
     const second = take(['2-1'], ['2-1'], []);
     expect(second.text).toMatch(/No record came back.*\n\n- 2-1/);
     expect(second.toLookAt).toBe(true);
