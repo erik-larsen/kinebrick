@@ -546,7 +546,7 @@ describe("the viewer's runs", () => {
     w.runner.angle = 'vulkan';
     mkdirSync(join(w.checkout, 'scripts/drags'));
     mkdirSync(join(w.checkout, 'data/panel'));
-    const played = (verdict: string) => JSON.stringify({ commit: 'before', functions: [{ function: 1, verdict, fps: { worst: 60 } }, { function: 2, verdict: 'plays' }] });
+    const played = (verdict: string) => JSON.stringify({ commit: 'before', functions: [{ function: 1, verdict, fps: { worst: 60 } }, { function: 2, verdict: 'plays', fps: { worst: 60 } }] });
     for (const set of ['1-1', '2-1']) writeFileSync(join(w.checkout, 'data/panel', `${set}.json`), played('plays'));
     writeFileSync(join(w.checkout, 'scripts/drags/drawn-by.ts'), `import { existsSync } from 'node:fs';
 const said = await (await fetch(process.argv[2])).text();
@@ -827,6 +827,14 @@ describe("what this machine plays after the runners", () => {
     expect(report).toContain('3 a first figure on a runner under 20 frames a second');
     // Without a gate before, no frames are compared.
     expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }] }).then).toEqual([]);
+  });
+
+  it('plays a row that no page measured there, though its verdict is the stored one', () => {
+    const stored = records({ '1-1': [row(1, 'not shown'), row(2, 'not shown')] });
+    const there = records({ '1-1': [{ function: 1, verdict: 'not shown', why: 'the sweep failed: the page closed' }, row(2, 'not shown')] });
+    const c = compareRecords({ stage: 'sweep', sets: ['1-1'], stored, nothing: [], first: [], audit: 0, found: [{ machine: 'm', records: there, before: new Map() }] });
+    expect(c).toMatchObject({ differ: [], then: [{ set: '1-1', row: 'function 1', why: 'no page measured it there, though its verdict is the stored one' }] });
+    expect(c.then).toHaveLength(1);
   });
 
   it("names the rows of Play that are slower than in the machine's last round, and how far each push went", () => {
