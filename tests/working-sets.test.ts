@@ -197,8 +197,10 @@ describe('the Working sets menu', () => {
     const old = '0123456789abcdef0123456789abcdef01234567';
     const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
     expect(explainedAt([why, ends(old), ends(head)])).toEqual([why, ends(old)]);
-    // What the page found in silence is a report only.
-    expect(says(card({ ...error, kind: 'chain' }))).toEqual([4, null]);
+    // What the page found in silence holds it only where that counts (SILENCE_COUNTS_AGAINST_GREEN).
+    const silent = (counts: boolean) => { const s = statusOf(record, sweep, card({ ...error, kind: 'not drawn' }), undefined, undefined, undefined, undefined, undefined, [], null, [], counts); return [s.bucket, s.standing]; };
+    expect(silent(false)).toEqual([4, null]);
+    expect(silent(true)).toEqual([3, ['in silence, while it was worked: not drawn "x is null", not explained']]);
   });
 
   it('holds a set back with every other fault that is no single function\'s, and not where a record is missing', () => {
