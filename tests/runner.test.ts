@@ -592,11 +592,17 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(stdout).toContain('| 2-1 | function 1 | plays | does not play (it stopped) | second |');
     expect(stdout).toContain('| second | 2 | 2 | 1 |');
     expect(status).toBe(1);
-    // The row that differs is to be played here, and one of the three others as an audit.
+    // The row that differs is to be played here, one that is slow there and not as stored, and one of the others as an audit.
     const { first, then } = JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8'));
     expect(first).toEqual([]);
-    expect(then).toMatchObject([{ set: '2-1', row: 'function 1', why: 'its verdict differs' }, { audit: true, there: 'plays' }]);
-    expect(JSON.parse(readFileSync(join(w.out, 'here-then.json'), 'utf-8'))[0]).toBe('2-1 1');
+    expect(then).toHaveLength(3);
+    // In the order in which the sets came back.
+    expect(then).toEqual(expect.arrayContaining([
+      expect.objectContaining({ set: '2-1', row: 'function 1', why: 'its verdict differs' }),
+      expect.objectContaining({ set: '1-1', row: 'function 1', why: 'its first figure on second is 12 frames in its worst second, stored 60' }),
+      expect.objectContaining({ audit: true, there: 'plays' }),
+    ]));
+    expect(JSON.parse(readFileSync(join(w.out, 'here-then.json'), 'utf-8'))).toEqual(expect.arrayContaining(['1-1 1', '2-1 1']));
     expect(stdout).toContain(`KB_PANEL_ONLY="${join(w.out, 'here-then.json')}" KB_PANEL_OUT="${join(w.out, 'here-then')}" npx tsx scripts/drags/panel.ts http://localhost:5174 --all`);
     // No viewer and no browser is left.
     const pids = [...readFileSync(join(w.out, 'second/log.txt'), 'utf-8').matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
@@ -622,6 +628,15 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(stderr).toBe('');
     expect(stdout).toMatch(/This machine plays 1 rows itself:\*\* 1 its frames on a runner fell by a third or more\./);
     expect(status).toBe(0);
+  });
+
+  it('are read only for the sets asked for, though the folder of records kept holds others', () => {
+    const w = viewerWorld();
+    start(w, 'viewer', w.commit, 'play');
+    const { stdout } = start(w, 'share', w.commit, 'play', '1-1', '--audit', '0');
+    expect(stdout).toMatch(/play: 2 verdicts as the commit stores them, 0 differ\./);
+    expect(stdout).not.toContain('2-1');
+    expect(Object.keys(JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8')).machines)).toEqual(['1-1']);
   });
 
   it('are noted from the machine that made the record the run was held against, not from another that keeps one of the same commit', () => {
@@ -823,10 +838,22 @@ describe("what this machine plays after the runners", () => {
       ['2-1', 'function 1', 'its first figure on m is 12 frames in its worst second'],
     ]);
     const report = viewerReport('play', c, [], { first: '', then: '', take: '' });
-    expect(report).toContain('- 1-1 function 1: 5 frames in its worst second after another row on m');
+    expect(report).toContain('- 1-1 function 1 on m: 5 frames in its worst second after another row');
     expect(report).toContain('3 a first figure on a runner under 20 frames a second');
-    // Without a gate before, no frames are compared.
-    expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }] }).then).toEqual([]);
+  });
+
+  it('holds a machine without a gate before against the stored figures: each row that is slow there and not as stored is played and named', () => {
+    const stored = records({ '1-1': [{ ...row(1), afterAnother: { worst: 30 } }, row(2, 'plays', 20), row(3, 'plays', 19), row(4), { function: 5, verdict: 'plays' }] });
+    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 5 } }, row(2, 'plays', 19), row(3, 'plays', 3), row(4, 'plays', 20), row(5, 'plays', 12)] });
+    const o = { stage: 'play', sets: ['1-1'], stored, nothing: [], first: [], audit: 0 };
+    const c = compareRecords({ ...o, found: [{ machine: 'new', records: there, before: new Map() }] });
+    // Function 3 is stored slow: this machine plays it anyhow.
+    expect(c.then.map((h) => [h.row, h.why])).toEqual([
+      ['function 1', 'its first figure on new is 5 frames in its worst second after another row, stored 30'],
+      ['function 2', 'its first figure on new is 19 frames in its worst second, stored 20'],
+      ['function 5', 'its first figure on new is 12 frames in its worst second'],
+    ]);
+    expect(c.slowFirst).toContain('1-1 function 2 on new: 19 frames in its worst second, stored 20');
   });
 
   it('plays a row that no page measured there, though its verdict is the stored one', () => {

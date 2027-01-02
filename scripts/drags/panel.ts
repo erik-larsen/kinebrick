@@ -84,19 +84,16 @@ import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, S
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn, withOfTheSet } from './page-errors.ts';
+import { MOVED, noNumberIn, reasonOf, TURNS_MS } from './play-reason.ts';
 import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
-import { type LoopMoved, loopWords, ofThisRow } from '../loop-joints.ts';
+import { type LoopMoved, ofThisRow } from '../loop-joints.ts';
 
-const MOVED = 1; // LDU or degrees, as the check's MOVED
 const HOME_MOST = 0.5; // LDU or degrees: a control that ended further from where it began did not come home
 // The most an air row plays: its two waits for the air at their limit, and 30 s for the lever's turns.
 const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
-// The most a row of several controls plays: each of the 8012's twelve leg joints goes on until it stops, or
-// once round, there and back: about 100 radians in all, 65 s at TURNS_RPM.
-const TURNS_MS = 120_000;
-// Such a row plays at the page's own speed: at RPM a joint of the 8012's that turns 0.4 radians each way was
+// A row of several controls plays at the page's own speed: at RPM a joint of the 8012's that turns 0.4 radians each way was
 // there and back between two samples, and read as not moved.
 const TURNS_RPM = 15;
 // The most a pushed row plays for its ROUNDS rounds: the slowest, the 42065's function 5, takes 65 s.
@@ -164,13 +161,17 @@ const state = (v: Viewer) =>
     return { on: all.flatMap((b, i) => (b.classList.contains('on') ? [i] : [])), notes: [...document.querySelectorAll('ul.mechanisms .note')].filter((n) => !(n as HTMLElement).hidden).map((n) => n.textContent) };
   }, buttons));
 // A part's move against `against` (-1: the frame) since `before`, the larger of LDU and degrees.
-// With `atStart`, since the row's motor started (see keepStart).
+// With `atStart`, since the row's motor started (see keepStart). A place that is no number is kept in `noNumber`.
+let noNumber = new Set<number>(); // of the run under way
 const watch = async (v: Viewer, part: number, against: number, atStart = false) => {
   const parts = against >= 0 ? [part, against] : [part];
   const before = await timed(v.where(parts, atStart));
   return async () => {
     const [m] = await timed(v.moved(parts, before, against));
-    return Math.max(m.ldu, m.degrees);
+    const went = Math.max(m.ldu, m.degrees);
+    if (Number.isFinite(went)) return went;
+    noNumber.add(part);
+    return 0;
   };
 };
 
@@ -198,35 +199,18 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `rounds`: a pushed row's rounds (see push-rounds.ts): where each control turned back, in radians, against how far
 // the check turned it, how long they took, and why they fail, if they do.
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
+// `noNumber`: the parts whose place was no number in any reading or frame; the run does not pass then.
 // `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
 // `errors`: what went wrong on the page from the row's click to its pause (page-errors.ts). What went wrong before that and after it
 // is no doing of the row: it stands by the set, as `asides`.
 // `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
-type RunResult = { waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+type RunResult = { noNumber?: number[]; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 // By set: what went wrong on its pages between its rows' runs, and the loops of links at fault as its models opened.
 const asides = new Map<string, Aside[]>();
 const asidesOf = (set: string) => asides.get(set) ?? asides.set(set, []).get(set)!;
 const openedLoops = new Map<string, { model: string; loop: string; faults: string[] }[]>();
-
-// Why a run fails, the first that holds, or null where it passes.
-const reasonOf = (r: Omit<RunResult, 'reason'>) =>
-  r.air?.timedOut ? 'the air did not finish'
-  : r.air && !(r.air.reached.includes('down') && r.air.reached.includes('up')) ? `the valve did not reach a place (${['down', 'up'].filter((p) => !r.air!.reached.includes(p)).join(', ')})`
-  : r.controlMoved < MOVED ? 'the control did not move'
-  : !r.kept ? 'it stopped at an end without turning back'
-  : r.rounds?.why ? r.rounds.why
-  : r.moves.some(([, m]) => m < MOVED) ? `a listed part did not move (${r.moves.filter(([, m]) => m < MOVED).map(([p]) => `p${p}`).join(', ')})`
-  : r.controls && !r.controls.all ? `not every control had played within ${TURNS_MS / 1000} s`
-  : r.controls?.played.some((c) => c.moved < MOVED) ? `a further control did not move (${r.controls.played.filter((c) => c.moved < MOVED).map((c) => `p${c.part}`).join(', ')})`
-  : r.controls?.played.some((c) => c.shows.some(([, m]) => m < MOVED)) ? `a further control did not move its parts (${r.controls.played.flatMap((c) => c.shows.filter(([, m]) => m < MOVED).map(([p]) => `p${c.part}: p${p}`)).join(', ')})`
-  : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
-  : thrownIn(r.errors ?? []).length ? thrownIn(r.errors!).join(', ')
-  : loopWords(r.loops ?? []).length ? loopWords(r.loops!).join(', ')
-  : r.paused >= MOVED ? 'it moved while paused'
-  : !r.alone ? 'another row went on playing'
-  : null;
 
 // The set's record as it is stored, whatever folder this run writes to.
 const stored = (set: string) => (existsSync(`data/panel/${set}.json`) ? read(`data/panel/${set}.json`) : null) as { functions: { function: number; fps?: Partial<RowFigure> & { worst: number }; firstPlay?: FirstPlay }[] } | null;
@@ -282,6 +266,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   const row = panel.rows[i];
   const pushed = before === undefined && !framesOnly ? pushedControls(row, turnedByCheck(panel.set, row.n)) : [];
   freeze = 0;
+  noNumber = new Set();
   if (!afresh) {
     await timed(v.page.click('#reset', { timeout: ANSWER_MS }));
     await wait(v, 300);
@@ -395,7 +380,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     if (Date.now() - started >= PLAY_S * 1000 && (!running || (air?.strokes.length ?? 0) >= 2 || Date.now() - started >= AIR_PLAY_MS)) break;
   }
   await v.framesClose();
-  const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number][] | null;
+  const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number, number, number, number][] | null;
+  noNumberIn([...row.stays, ...byFrame].map(([p]) => p), each).forEach((p) => noNumber.add(p));
   const turnedBy = (await timed(v.page.evaluate('window.kbEach.turned()'))) as [number, number][];
   // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
   // way and is home again within 17 frames, less than there is between two samples ("a further control did not move").
@@ -453,6 +439,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     ...(loops.length ? { loops } : {}),
     ...(errors.length ? { errors } : {}),
     ...(waits.length ? { waits } : {}),
+    ...(noNumber.size ? { noNumber: [...noNumber] } : {}),
     ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),

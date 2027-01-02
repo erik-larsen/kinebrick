@@ -106,7 +106,7 @@ import { type Follows, handSaid, watchHand } from './hand-way.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { EACH_FRAME } from './each-frame.ts';
-import { Furthest, motorGuardOf, noNumberWords } from './motor-run.ts';
+import { Furthest, motorGuardOf, noNumberIn, noNumberWords, shownByHand, sweptVerdict } from './motor-run.ts';
 import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -825,6 +825,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const moves = (fn.moves ?? []).map(refOf);
   const stays = (fn.stays ?? []).map(refOf);
   const limits: string[] = [];
+  const noNumber = new Set<string>(); // the parts whose place was no number in any reading, of A or of B
   // Whether a first step went under 0.9 of its figure in the set's list, and no catch's ring shifted: the model is
   // then not set up as the function asks, whatever its parts do after (the check's rule, decision 264).
   let firstShort = false;
@@ -1085,6 +1086,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
             // to end. A ring shifted at the drag's end moved after the turn: its shift is added.
             const shiftMoves = parts.map(moveOf);
             const moved = parts.map((p: number[], i: number) => (summed[i][0] || summed[i][1] ? [Math.round(Math.max(summed[i][0], shiftMoves[i][0]) * 100) / 100, Math.round(Math.max(summed[i][1], shiftMoves[i][1]) * 100) / 100] : shiftMoves[i]));
+            // A sum that had a step without a number is none itself: the place at the end may have one again.
+            const noNumber = summed.map((x) => !x.every(Number.isFinite));
             const rebuilt = k.mech !== mechBefore;
             if (!rebuilt) k.kin.restore(snap);
             // A valve's lever restored to where it began: its drive taken afresh from there.
@@ -1095,10 +1098,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
               nextCall = performance.now() - t1;
               k.kin.restore(snap);
             }
-            return { went, past, ms, how, moved, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
+            return { went, past, ms, how, moved, noNumber, oneCall, nextCall, shiftedRing, rebuilt, gaveWay: (k.kin.stopsGivenWay ?? 0) - gaveWay, retakes: (k.kin.retakes ?? 0) - retakes, dropped };
           },
           { control, asked, beyond, way, step: MAX_STEP, parts: [...moves, ...stays].map((m: Ref) => [m.part, m.against]), dragEnd: listed, withIt },
-        )) as { went: number; past: number | null; ms: number; how: string; moved: [number, number][]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
+        )) as { went: number; past: number | null; ms: number; how: string; moved: [number, number][]; noNumber: boolean[]; oneCall: number | null; nextCall: number | null; shiftedRing: boolean; rebuilt: boolean; gaveWay: number; retakes: number; dropped: number };
         // The ways where the free-parts rule's holds gave way or it took the drag again (counts the
         // rule keeps; 0 without it), and how many samples of steps put back were dropped (decision
         // 498), on the error output.
@@ -1108,6 +1111,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         let { went, ms } = r;
         let moved = r.moved;
         if (r.how === 'motor') ({ went, ms, moved } = await runMotor(v, control, way, asked, [...moves, ...stays]));
+        noNumberIn([...moves, ...stays].map((m: Ref) => m.ref), moved, r.noNumber).forEach((ref) => noNumber.add(ref));
         // The time a step over the measured turn's steps after the first (the first is the one call).
         const steps = Math.max(1, Math.abs(went) / MAX_STEP);
         if (Math.abs(went) > 1e-6) msA.push(r.how === 'motor' || r.oneCall === null || steps <= 1 ? ms / steps : (ms - r.oneCall) / (steps - 1));
@@ -1154,7 +1158,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const B: unknown[] = [];
   const movedByB = new Set<string>();
   const controlsMovedByB = new Set<string>();
-  const noNumber = new Set<string>();
   // Controls worked together: no one drag of the pointer turns them all, so B is left out and A,
   // which turns them as the check does, decides; the record says so.
   if (fn.together && !viewerFor) B.push({ control: controls, together: true, left: 'worked together: no one drag turns them all; A turns them as the check does' });
@@ -1417,8 +1420,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const c = most.get(ref) ?? [0, 0];
     const controlMoved = c[0] >= MOVED || c[1] >= MOVED;
     // What a motor moved till the last guard cut it off shows nothing (see motorGuardOf).
-    if (!motorGuard) moved.forEach((m: string) => movedByB.add(m));
-    if (controlMoved && !motorGuard) controlsMovedByB.add(ref);
+    const shows = shownByHand({ guard: motorGuard, moved, controlMoved });
+    shows.moved.forEach((m: string) => movedByB.add(m));
+    if (shows.controlMoved) controlsMovedByB.add(ref);
     if (motorGuard) limits.push(`the motor ${ref}: ${motorGuard}`);
     furthest.noNumber.forEach((m) => noNumber.add(m));
     const stops = [...new Set([...stopsB, ...(await v.stops())])];
@@ -1481,7 +1485,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const fps = slowestFigures((B as any[]).map((b) => b.fps));
   // And its let-go's: the control's whose longest gap as it let go was the longest (see letGoFigures).
   const letGo = (B as any[]).map((b) => b.letGo as LetGoFigures | undefined).reduce((a, b) => (!b || (a && a.longestMs >= b.longestMs) ? a : b), undefined);
-  return { verdict: noNumber.size ? 'not decided' : aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: sweptVerdict({ noNumber: noNumber.size, a: aShows, b: bShows, firstShort: !!firstShort }), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The parts the list says are held, frozen, as Alt-click freezes their bodies.

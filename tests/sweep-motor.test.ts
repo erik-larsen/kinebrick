@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { judgedByHand } from '../scripts/drags/by-hand.ts';
 import { turnsFromHere, watchMotor } from '../scripts/drags/drag.ts';
-import { Furthest, motorGuardOf, noNumberWords } from '../scripts/drags/motor-run.ts';
+import { Furthest, motorGuardOf, noNumberIn, noNumberWords, shownByHand, sweptVerdict } from '../scripts/drags/motor-run.ts';
 
 // The viewer's motor as the sweep's motor run sees it: one joint, its angle after each frame's
 // turn, setup.onMoved called once a frame, pauseMotor, and setup.onMotorChanged called where it
@@ -250,5 +250,27 @@ describe("what a run of the sweep's motor is worth", () => {
     expect(furthest.most.get('p2 gear')).toEqual([1.23, 7]);
     expect(noNumberWords([...furthest.noNumber])).toEqual(['not decided: the place of p2 gear was no number']);
     expect(noNumberWords([])).toEqual([]);
+  });
+
+  it('finds the parts without a number in the one reading of part A, a part listed to stay among them', () => {
+    const refs = ['p2 gear', 'p3 beam', 'p4 axle'];
+    expect(noNumberIn(refs, [[0, 90], [0, 0], [0, 0]])).toEqual([]);
+    expect(noNumberIn(refs, [[0, 90], [NaN, 0], [0, NaN]])).toEqual(['p3 beam', 'p4 axle']);
+    // Its sum over the turn had a step without one, and its place at the end is a number again.
+    expect(noNumberIn(refs, [[0, 90], [0, 0], [0, 0]], [false, true, false])).toEqual(['p3 beam']);
+  });
+
+  it('does not decide a function with a part that had no number, whatever the others show', () => {
+    const shown = { noNumber: 0, a: true, b: true, firstShort: false };
+    expect(sweptVerdict(shown)).toBe('shown');
+    for (const less of [{ a: false }, { b: false }, { firstShort: true }]) expect(sweptVerdict({ ...shown, ...less })).toBe('not shown');
+    expect(sweptVerdict({ ...shown, noNumber: 1 })).toBe('not decided');
+    expect(sweptVerdict({ ...shown, a: false, noNumber: 1 })).toBe('not decided');
+  });
+
+  it('withholds what a motor moved that was cut off', () => {
+    const run = { guard: null, moved: ['p2 gear'], controlMoved: true };
+    expect(shownByHand(run)).toEqual({ moved: ['p2 gear'], controlMoved: true });
+    expect(shownByHand({ ...run, guard: 'cut off still turning after 60 s, at 57 of 180 degrees' })).toEqual({ moved: [], controlMoved: false });
   });
 });

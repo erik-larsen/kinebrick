@@ -298,17 +298,20 @@ function framesOf(record: ViewerRecord, beside?: ViewerRecord): Map<string, numb
 }
 
 // The figures under UNDER of a record that this other one of the same machine lacks: there is nothing to compare them with.
-function firstSlow(record: ViewerRecord, base: ViewerRecord): { row: string; words: string }[] {
+// With `stored`, for a machine that has no record of its own to compare with: those that are stored at UNDER or more, or not at all.
+function firstSlow(record: ViewerRecord, base: ViewerRecord, stored?: ViewerRecord): { row: string; words: string }[] {
   const found: { row: string; words: string }[] = [];
   const look = (row: string, now: number | undefined, was: number | undefined, when = '') => {
-    if (now !== undefined && now < UNDER && was === undefined) found.push({ row, words: `${now} frames in its worst second${when}` });
+    if (now === undefined || now >= UNDER || (was !== undefined && !(stored && was >= UNDER))) return;
+    found.push({ row, words: `${now} frames in its worst second${when}${was === undefined ? '' : `, stored ${was}`}` });
   };
+  const than = stored ?? base;
   for (const f of record.functions ?? []) {
-    const other = base.functions?.find((g) => g.function === f.function);
+    const other = than.functions?.find((g) => g.function === f.function);
     look(`function ${f.function}`, f.fps?.worst, other?.fps?.worst);
     look(`function ${f.function}`, f.afterAnother?.worst, other?.afterAnother?.worst, ' after another row');
   }
-  look('roll', record.roll?.worst, base.roll?.worst);
+  look('roll', record.roll?.worst, than.roll?.worst);
   return found;
 }
 
@@ -401,9 +404,9 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         }
         if (once !== undefined && worst < once && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
       }
-      // Only where a gate before is named: without one no frames are compared at all.
-      for (const { row, words } of byRow && before.size ? firstSlow(record, base) : []) {
-        result.slowFirst.push(`${set} ${row}: ${words} on ${machine}`);
+      // A machine without a gate before, a new one or a run without --base, has only the stored figures to be held against.
+      for (const { row, words } of byRow ? firstSlow(record, base, before.size ? undefined : was) : []) {
+        result.slowFirst.push(`${set} ${row} on ${machine}: ${words}`);
         add({ set, row, why: `its first figure on ${machine} is ${words}` });
       }
       // A row whose page died there, was too slow, or had its motor cut off, has the stored verdict by chance: nobody has looked at it on this commit.
@@ -524,7 +527,7 @@ export function viewerReport(stage: string, c: Compared, first: Here[], commands
     counts.set(why, (counts.get(why) ?? 0) + 1);
   }
   lines.push('', `**This machine plays ${first.length + c.then.length} ${what} itself:** ${[...counts].map(([why, n]) => `${n} ${why}`).join('; ') || 'none'}.`);
-  if (c.slowFirst.length) lines.push('', `**Under ${UNDER} frames a second at the first time a runner has the figure (${c.slowFirst.length}):** nothing there compares them, so this machine plays these rows.`, '', ...c.slowFirst.map((s) => `- ${s}`));
+  if (c.slowFirst.length) lines.push('', `**Under ${UNDER} frames a second at the first time a runner has the figure (${c.slowFirst.length}):** nothing of its own compares them, so this machine plays these rows.`, '', ...c.slowFirst.map((s) => `- ${s}`));
   const command = (words: string, rows: Here[], text: string) => {
     if (rows.length) lines.push('', `${words} (${rows.length}):`, '', '```bash', text, '```');
   };

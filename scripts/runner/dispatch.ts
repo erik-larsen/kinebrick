@@ -746,7 +746,7 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(Object.entries(machines).map(([set, machine]) => [set, join(o.kept, machine, commit, stage, `${set}.json`)])) : undefined;
   writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, kept: o.kept, machines, first, then: compared.then, missing: compared.missing, files }, null, 2));
   const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
-  const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
+  const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : `The runners' frames are kept, and those under 20 held against the stored ones. With --base <the gate before> they are held against their own there.`;
   return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
 }
 
