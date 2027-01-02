@@ -332,13 +332,14 @@ describe('the Working sets menu', () => {
   });
 });
 
-it("a record's stamp, in UTC, is shown as the day it was where the page is made", () => {
+it("a record's stamp, in UTC, is shown as the same day wherever the page is made", () => {
   const was = process.env.TZ;
   try {
-    process.env.TZ = 'America/New_York';
-    for (const stamp of ['2027-01-02T00:21', '2027-01-02T01:20:07.123Z', '2027-01-02T05:00', '2027-01-02']) expect([stamp, localDay(stamp)]).toEqual([stamp, stamp < '2027-01-02T05' && stamp.includes('T') ? '2027-01-01' : '2027-01-02']);
-    process.env.TZ = 'UTC';
-    expect(localDay('2027-01-02T00:21')).toBe('2027-01-02');
+    for (const zone of ['UTC', 'America/New_York', 'Asia/Tokyo']) {
+      process.env.TZ = zone;
+      expect(['2027-01-02T00:21', '2027-01-02T01:20:07.123Z', '2027-01-02T05:00', '2026-07-02T03:59:00Z', '2026-07-02T04:00:00Z'].map(localDay)).toEqual(['2027-01-01', '2027-01-01', '2027-01-02', '2026-07-01', '2026-07-02']);
+      expect(localDay('2027-01-02')).toBe('2027-01-02');
+    }
   } finally {
     if (was === undefined) delete process.env.TZ;
     else process.env.TZ = was;

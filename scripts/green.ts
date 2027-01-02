@@ -265,12 +265,16 @@ export const framesOf = (...all: (Frames | undefined)[]): [number, number, numbe
   return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
 
-// The day of a record's stamp where the page is made: the stamps are in UTC ("2027-01-02T00:21", with or without seconds
-// and a Z), which in the evening is already the next day. A stamp that is a day alone stays as it is.
+// The zone whose days the pages write: where the records are made, and not where a page is (GitHub makes the site's in UTC).
+const PAGES_ZONE = 'America/New_York';
+const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: PAGES_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+// The day of a record's stamp in that zone: the stamps are in UTC ("2027-01-02T00:21", with or without seconds and a Z),
+// which in the evening is already the next day. A stamp that is a day alone stays as it is.
 export const localDay = (stamp: string): string => {
   if (!stamp.includes('T')) return stamp.slice(0, 10);
-  const at = new Date(stamp.endsWith('Z') ? stamp : `${stamp}Z`);
-  return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const parts = DAY.formatToParts(new Date(stamp.endsWith('Z') ? stamp : `${stamp}Z`));
+  return ['year', 'month', 'day'].map((type) => parts.find((p) => p.type === type)!.value).join('-');
 };
 
 // When and at which commit a row's figures were taken: the row's own word, else its record's.
