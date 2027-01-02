@@ -344,9 +344,12 @@ const QUIET_GAP = 1.5;
 // Closing the loops has taken a push's step back where it leaves the pushed point less than this share of the step's way
 // (see closeKeepingPush).
 const PUSH_KEPT = 0.5;
-// Closed again with the pushed body kept, the rules that take no play may stand this many times as far off as closed as
-// usual: of the 26 places where the 4565's cars stood still, 21 went on at 1.5 times, all at 2, and from 3 on no step is refused.
-const PUSH_GAP = 3;
+// Closed again with the pushed body kept, the loops and the rules that take no play (gears, wheels on a track, holds) may
+// stand this far off, in LDU, and no further, however they stood before the step: a limit of its own, not a share of what
+// closing as usual leaves, by which each step could add a little, and not the loops' play, on which the 42055's link p263,
+// pulled by hand, went on with its loops 0.18 LDU open. Closing as usual leaves the 4565's 0.003 to 0.011 off on a curve;
+// over 7,300 pushed steps they stood 0.015 off at most.
+const PUSH_GAP = 0.02;
 // How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
 // parts), for them to be closed again with those bodies held (see closeQuietly).
 const QUIET_STIRRED = 1e-8;
@@ -6095,8 +6098,7 @@ export class Kinematics {
   }
 
   // Where closing the loops has taken a push's step back (PUSH_KEPT), they are closed again from where the step left them
-  // (`moved`) with the pushed body kept there, and left so if that leaves them about as close (PUSH_GAP), within their
-  // play. A turn's closing keeps the turned joint (see closeLoops); a push has none to keep, and the least motion that
+  // (`moved`) with the pushed body kept there, and left so if that closes them (PUSH_GAP). A turn's closing keeps the turned joint (see closeLoops); a push has none to keep, and the least motion that
   // closes a gap may be the pushed body's own way back: the cars of the train 4565, whose coupling magnets a step left
   // 0.001 to 0.01 LDU open on a curve, rolled back 1 to 2.4 LDU for each LDU pushed, which the drag took for having gone
   // past the pointer, and the train stopped short. Not kept from the start: a part on a linkage goes round a curve, a
@@ -6106,7 +6108,6 @@ export class Kinematics {
     const went = push.grab.clone().applyMatrix4(this.poses[push.body]).sub(from);
     if (went.dot(aimed) >= PUSH_KEPT * aimed.lengthSq()) return gap;
     const usual = this.snapshot();
-    const firm = Math.max(DEAD_POINT_GAP, PUSH_GAP * this.firmOpening());
     this.restore(moved);
     this.drag.held.add(push.body);
     let kept: number;
@@ -6116,7 +6117,7 @@ export class Kinematics {
     } finally {
       this.drag.held.delete(push.body);
     }
-    if (this.withinPlay(firm)) return kept;
+    if (kept <= PUSH_GAP && this.loopOpening().most <= PUSH_GAP && this.firmOpening() <= PUSH_GAP) return kept;
     this.restore(usual);
     return gap;
   }
@@ -11436,8 +11437,8 @@ export class Kinematics {
     return gaps.reduce((most, g, i) => (play[i] ? most : Math.max(most, Math.abs(g))), 0);
   }
 
-  private withinPlay(firm = DEAD_POINT_GAP): boolean {
-    if (this.firmOpening() > firm) return false;
+  private withinPlay(): boolean {
+    if (this.firmOpening() > DEAD_POINT_GAP) return false;
     for (const [j, budget] of this.loopBudgets()) {
       const joint = this.mech.joints[j];
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
