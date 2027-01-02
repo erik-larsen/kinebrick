@@ -915,6 +915,12 @@ describe("what this machine plays after the runners", () => {
     expect(c.then).toHaveLength(1);
   });
 
+  it('plays a row of Play again that was not finished there in its time, whatever is stored of it', () => {
+    const late = (n: number) => ({ function: n, verdict: 'not finished', reason: 'p9 came to 5 ends of 6 within 120 s, and it was still going', fps: { worst: 12 } });
+    const c = compareRecords({ stage: 'play', sets: ['1-1'], stored: records({ '1-1': [row(1), late(2), row(3)] }), nothing: [], first: [], audit: 0, found: [{ machine: 'm', records: records({ '1-1': [late(1), late(2), row(3)] }), before: new Map() }] });
+    expect(c.then.map((h) => [h.row, h.why])).toEqual([['function 1', 'its verdict differs'], ['function 2', 'no page measured it there, though its verdict is the stored one']]);
+  });
+
   it("names the rows of Play that are slower than in the machine's last round, and how far each push went", () => {
     const fps = (n: number, median: number, worst: number, gaps200: number, more = {}) => ({ function: n, verdict: 'plays', fps: { median, worst, gaps200 }, ...more });
     const before = records({ '1-1': [fps(1, 40, 20, 0), fps(2, 40, 20, 0), fps(3, 40, 20, 1), fps(4, 40, 10, 0), { ...fps(5, 12, 8, 0), afterAnother: { median: 30, worst: 20, gaps200: 0 } }] });

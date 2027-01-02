@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { EACH_FRAME } from '../scripts/drags/each-frame.ts';
-import { noNumberIn, type Played, reasonOf } from '../scripts/drags/play-reason.ts';
+import { noNumberIn, notFinished, type Played, reasonOf, verdictOf } from '../scripts/drags/play-reason.ts';
 
 // A row of two controls that played well: p1 shows p2, p3 shows p4, and p5 is listed to stay.
 const played: Played = { controlMoved: 90, kept: true, moves: [[2, 40]], controls: { all: true, played: [{ part: 1, moved: 90, shows: [[2, 40]] }, { part: 3, moved: 90, shows: [[4, 12]] }] }, stays: [[5, 0]], paused: 0, alone: true };
@@ -35,5 +35,35 @@ describe('why a row of Play does not pass', () => {
     expect(each[1][0]).toBe(5); // a clean figure, which tells nothing of the bad frame
     expect(noNumberIn([7, 8], each)).toEqual([8]);
     expect(noNumberIn([7, 8], null)).toEqual([]);
+  });
+});
+
+describe('a row still going as its time ran out', () => {
+  const slow: Played = { ...played, rounds: { why: null, left: 'p1902 came to 5 ends of 6' } };
+  const left = 'p1902 came to 5 ends of 6 within 120 s, and it was still going';
+
+  it('has no reason against it, but what it had still to do', () => {
+    expect([reasonOf(slow), notFinished(slow)]).toEqual([null, left]);
+    expect(notFinished(played)).toBe(null);
+    // Of several controls, one after the other: the one it was at has not moved all it will.
+    const some: Played = { ...played, controls: { all: false, played: [{ part: 1, moved: 90, shows: [[2, 40]] }, { part: 3, moved: 0, shows: [[4, 0]] }] } };
+    expect([reasonOf(some), notFinished(some)]).toEqual([null, 'not every control had played within 120 s, and it was still going']);
+    expect(reasonOf({ ...some, controls: { ...some.controls!, all: true } })).toBe('a further control did not move (p3)');
+  });
+
+  it('has a reason where the run shows another fault', () => {
+    expect(reasonOf({ ...slow, kept: false })).toBe('it stopped at an end without turning back');
+    expect(reasonOf({ ...slow, stays: [[5, 3]] })).toBe('a part listed to stay moved (p5 by 3)');
+  });
+
+  it('is not finished where no run shows a fault, and does not play where one does', () => {
+    const [good, late, bad] = [{ reason: null }, { reason: null, unfinished: left }, { reason: 'it moved while paused' }];
+    expect(verdictOf([good, good])).toEqual({ verdict: 'plays', reason: null });
+    for (const runs of [[late, good], [good, late], [late, late], [good, good, late]]) expect(verdictOf(runs)).toEqual({ verdict: 'not finished', reason: left });
+    for (const runs of [[bad, late], [late, bad], [bad, good]]) expect(verdictOf(runs)).toEqual({ verdict: 'does not play', reason: 'unsteady: one of two runs failed (it moved while paused)' });
+    expect(verdictOf([bad, bad])).toEqual({ verdict: 'does not play', reason: 'it moved while paused' });
+    expect(verdictOf([bad])).toEqual({ verdict: 'does not play', reason: 'it moved while paused' });
+    expect(verdictOf([bad, { reason: 'another row went on playing' }])).toEqual({ verdict: 'does not play', reason: 'it moved while paused; then another row went on playing' });
+    expect(verdictOf([late, good, bad])).toEqual({ verdict: 'does not play', reason: 'it moved while paused' });
   });
 });

@@ -219,17 +219,18 @@ export function markMisjudged(set: string, panel: Played | null, misjudged: Misj
 // function works by the check and is not held (a held one has another result), and its row does not play. The
 // card greys such a row, so neither the menu's test nor that of the pairs ever presses it: until gate 762 a set
 // was green because its bad rows were hidden. A function with no row has no record, and is not asked; nor is
-// a row that the test misjudges, nor a spring function while those don't count.
-export function rowsNotPlaying(record: SetRecord, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): { function: number; reason: string }[] {
+// a row that the test misjudges, nor a spring function while those don't count. A row that the test did not finish
+// (verdictOf in drags/play-reason.ts) has not been seen to play: it keeps its set from green too, till it is played to its end.
+export function rowsNotPlaying(record: SetRecord, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): { function: number; reason: string; unfinished?: true }[] {
   const rows = (panel?.functions ?? []).filter((f) => {
     const fn = record.curated.functions[f.function - 1];
     return record.generated?.functions?.[f.function - 1]?.result === 'works' && (springsCount || !fn?.springBack) && !f.verdict?.startsWith('plays') && !f.misjudged;
   });
-  return rows.map((f) => ({ function: f.function, reason: f.reason ?? 'no reason given' }));
+  return rows.map((f) => ({ function: f.function, reason: f.reason ?? 'no reason given', ...(f.verdict === 'not finished' ? { unfinished: true as const } : {}) }));
 }
 // The same, one line for each, or null where there are none.
 export function playFaults(record: SetRecord, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): string[] | null {
-  const faults = rowsNotPlaying(record, panel, springsCount).map((f) => `function ${f.function} does not play: ${f.reason}`);
+  const faults = rowsNotPlaying(record, panel, springsCount).map((f) => `function ${f.function} ${f.unfinished ? 'was not finished by the Play test' : 'does not play'}: ${f.reason}`);
   return faults.length ? faults : null;
 }
 

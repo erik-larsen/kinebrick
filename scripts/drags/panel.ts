@@ -13,7 +13,9 @@
 // A run passes when the control moved, it was still playing at the end (a motor that stops by
 // itself at an end, without turning back, isn't), every listed moving part moved, no listed staying
 // part moved, Pause held it still, and only one row played at a time. A function "plays" when both
-// runs pass; else "does not play", with the reason both runs share, or "unsteady" where one passed.
+// runs pass; else "does not play", with the reason both runs share, or "unsteady" where one passed; but "not finished"
+// where no run shows a fault and one was still going as its time ran out (TURNS_MS, ROUNDS_MS): the row is then to be
+// played again, on a faster machine (see verdictOf in play-reason.ts).
 // The card lists a function only where its record says it plays.
 //
 // An air row (stage 3, ruled 2026-12-09) plays as long as it takes its valve to `down` and `up`
@@ -84,8 +86,8 @@ import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, S
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn, withOfTheSet } from './page-errors.ts';
-import { MOVED, noNumberIn, reasonOf, TURNS_MS } from './play-reason.ts';
-import { pushedControls, ROUNDS, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
+import { MOVED, noNumberIn, notFinished, reasonOf, ROUNDS_MS, TURNS_MS, verdictOf, type Verdict } from './play-reason.ts';
+import { pushedControls, ROUNDS, roundsLeft, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
 import { type LoopMoved, ofThisRow } from '../loop-joints.ts';
@@ -96,8 +98,6 @@ const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
 // A row of several controls plays at the page's own speed: at RPM a joint of the 8012's that turns 0.4 radians each way was
 // there and back between two samples, and read as not moved.
 const TURNS_RPM = 15;
-// The most a pushed row plays for its ROUNDS rounds: the slowest, the 42065's function 5, takes 65 s.
-const ROUNDS_MS = 120_000;
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
@@ -197,15 +197,16 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `turned`: how far each control turned on its joint, in radians, the furthest from where it began (whole turns
 // too, where `controlMoved` ends at 180 degrees); for the gate's list alone (turnAlong in gate-close.ts).
 // `rounds`: a pushed row's rounds (see push-rounds.ts): where each control turned back, in radians, against how far
-// the check turned it, how long they took, and why they fail, if they do.
-type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null };
+// the check turned it, how long they took, and why they fail, if they do; `left`: what it had still to do as its time ran out.
+// `unfinished`: that, or the like of a row of several controls, for a run that shows no fault (see notFinished).
+type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null; left?: string };
 // `noNumber`: the parts whose place was no number in any reading or frame; the run does not pass then.
 // `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
 // `errors`: what went wrong on the page from the row's click to its pause (page-errors.ts). What went wrong before that and after it
 // is no doing of the row: it stands by the set, as `asides`.
 // `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
-type RunResult = { noNumber?: number[]; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
-type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
+type RunResult = { noNumber?: number[]; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null; unfinished?: string };
+type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; verdict: Verdict; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 // By set: what went wrong on its pages between its rows' runs, and the loops of links at fault as its models opened.
 const asides = new Map<string, Aside[]>();
@@ -222,6 +223,7 @@ const turnedByCheck = (set: string, n: number) => read(`data/sets/${set}.json`).
 async function playRounds(v: Viewer, i: number, first: number, pushed: PushedControl[], started: number): Promise<Rounds> {
   let ends: [number, number[], number][] = [];
   let played: PushedControl[] = [];
+  let going = false; // still at its rounds as its time ran out
   for (;;) {
     ends = (await timed(v.page.evaluate('window.kbEach.ends()'))) as typeof ends;
     // Null: its first control plays on alone (see `turned` in run); or the row stopped, or has one control.
@@ -230,15 +232,18 @@ async function playRounds(v: Viewer, i: number, first: number, pushed: PushedCon
     // After its last round a control of several stands at home: an end, where it has only one way to go.
     if (turn && turn.rounds >= ROUNDS) for (const [, at, last] of ends) at.push(last);
     const done = turn ? turn.rounds >= ROUNDS : played.every((c) => (ends.find(([part]) => part === c.part)?.[1].length ?? 0) >= 2 * ROUNDS);
-    if (done || Date.now() - started >= ROUNDS_MS || !(await state(v)).on.includes(i)) break;
+    if (done || !(await state(v)).on.includes(i)) break;
+    if ((going = Date.now() - started >= ROUNDS_MS)) break;
     await wait(v, SAMPLE_MS);
   }
   await timed(v.page.evaluate('window.kbEach.done()'));
   const endsOf = (c: PushedControl) => ends.find(([part]) => part === c.part)?.[1] ?? [];
+  const left = going ? played.map((c) => roundsLeft(c, endsOf(c))).find((what) => what) : undefined;
   return {
     seconds: Math.round((Date.now() - started) / 100) / 10,
     ends: played.map((c) => ({ part: c.part, check: c.reach, ends: endsOf(c).map((x) => Math.round(x * 1000) / 1000) })),
-    why: played.map((c) => whyRoundsFail(c, endsOf(c))).find((why) => why) ?? null,
+    why: played.map((c) => whyRoundsFail(c, endsOf(c), going)).find((why) => why) ?? null,
+    ...(left ? { left } : {}),
   };
 }
 
@@ -447,7 +452,9 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     load: Math.round(loadavg()[0] * 10) / 10,
     fps,
   };
-  return { ...r, reason: reasonOf(r) };
+  const reason = reasonOf(r);
+  const unfinished = reason ? null : notFinished(r);
+  return { ...r, reason, ...(unfinished ? { unfinished } : {}) };
 }
 
 const writeRecord = (set: string) => {
@@ -465,7 +472,7 @@ const writeRecord = (set: string) => {
     stalls: STALLS_NOT_JUDGED,
     ...(asides.get(set)?.length ? { asides: asides.get(set) } : {}),
     ...(openedLoops.get(set)?.length ? { openedLoops: openedLoops.get(set) } : {}),
-    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r).length ? { waits: waitsIn(r) } : {}), verdict: r.plays ? 'plays' : 'does not play', ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(openedBefore(r) ?? (r.firstPlay ? { firstPlay: r.firstPlay } : {})), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs, ...(r.further.length ? { further: r.further } : {}) })),
+    functions: rows.map((r) => ({ function: r.n, model: r.model, ...(waitsIn(r).length ? { waits: waitsIn(r) } : {}), verdict: r.verdict, ...(r.reason ? { reason: r.reason } : {}), freezeMs: r.freezeMs, load: r.load, ...(r.fps ? { fps: r.fps } : {}), ...(openedBefore(r) ?? (r.firstPlay ? { firstPlay: r.firstPlay } : {})), ...(r.afterAnother ? { afterAnother: r.afterAnother } : {}), ...(r.stall ? { stall: r.stall } : {}), seconds: r.seconds, runs: r.runs, ...(r.further.length ? { further: r.further } : {}) })),
   };
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}/${set}.json`, JSON.stringify(record, null, 2) + '\n');
@@ -603,10 +610,7 @@ for (const [set, model, panel] of models) {
       } finally {
         clearTimeout(timer);
       }
-      const passed = runs.slice(0, 2).filter((r) => !r.reason).length;
-      const twice = runs.length === 1 ? runs[0].reason : passed === 2 ? null : passed === 1 ? `unsteady: one of two runs failed (${runs.slice(0, 2).find((r) => r.reason)!.reason})` : runs[0].reason === runs[1].reason ? runs[0].reason : `${runs[0].reason}; then ${runs[1].reason}`;
-      // The runs after a stage 2 row, if any, must pass too.
-      const reason = twice ?? runs.slice(2).find((r) => r.reason)?.reason ?? null;
+      const { verdict, reason } = verdictOf(runs);
       const slowest = runs.reduce((a, b) => ((b.freezeMs ?? 0) > (a.freezeMs ?? 0) ? b : a));
       // The row's frames (see row-figure.ts), with further plays where its second run is not enough.
       const firstPlay = runs[0]?.fps ?? null;
@@ -634,10 +638,10 @@ for (const [set, model, panel] of models) {
       const third = betterFigures(runs[2]?.fps ?? null, runs[3]?.fps ?? null);
       const afterAnother = third && runs[2].after !== undefined ? { after: runs[2].after, ...(runs[2].fps && runs[3]?.fps ? { twice: true as const } : {}), ...third } : null;
       const stall = longestStall([...runs, ...further].map((x) => x.fps));
-      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: reason === null, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, firstPlay, further, afterAnother, stall, seconds: Math.round((Date.now() - rowStarted) / 1000) };
+      const r: RowResult = { set, model, n: row.n, name: row.name, control: row.control, runs, plays: verdict === 'plays', verdict, reason, freezeMs: slowest.freezeMs ?? 0, load: slowest.load ?? Math.round(loadavg()[0] * 10) / 10, fps, firstPlay, further, afterAnother, stall, seconds: Math.round((Date.now() - rowStarted) / 1000) };
       results.push(r);
       const show = (x: RunResult) => `control ${x.controlMoved}, moves ${JSON.stringify(x.moves)}, stays ${JSON.stringify(x.stays)}${x.putBack ? `, put back before ${JSON.stringify(x.putBack)}` : ''}${x.eachFrame ? `, stays frame by frame ${JSON.stringify(x.eachFrame)}` : ''}${x.controls ? `, controls ${JSON.stringify(x.controls.played.map((c) => [c.part, c.moved, c.shows]))}${x.controls.all ? '' : ' (not all)'}` : ''}, paused ${x.paused}, kept ${x.kept}, alone ${x.alone}${x.notes.length ? `, said: ${x.notes.join(' / ')}` : ''}`;
-      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `does not play: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms${r.fps.plays.of > 1 ? ` (${r.fps.plays.under} of ${r.fps.plays.of} plays under ${BAR_FPS})` : ''}; ` : ''}${r.firstPlay ? `first play ${r.firstPlay.worst}; ` : ''}${r.stall ? `longest stall ${r.stall.stallMs} ms, ${r.stall.stallAt} ms from the click; ` : ''}${r.afterAnother ? `after row ${r.afterAnother.after} worst second ${r.afterAnother.worst}; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
+      console.log(`${model.replace(/^.*\//, '')} fn${r.n} ${r.name}: ${r.plays ? 'plays' : `${verdict}: ${reason}`}; freeze ${r.freezeMs} ms at load ${r.load}; ${r.fps ? `${r.fps.median} frames a second, worst second ${r.fps.worst}, press ${r.fps.pressMs} ms${r.fps.plays.of > 1 ? ` (${r.fps.plays.under} of ${r.fps.plays.of} plays under ${BAR_FPS})` : ''}; ` : ''}${r.firstPlay ? `first play ${r.firstPlay.worst}; ` : ''}${r.stall ? `longest stall ${r.stall.stallMs} ms, ${r.stall.stallAt} ms from the click; ` : ''}${r.afterAnother ? `after row ${r.afterAnother.after} worst second ${r.afterAnother.worst}; ` : ''}${r.seconds} s; ${runs.map(show).join(' || ')}`);
       if (out) appendFileSync(out, JSON.stringify(r) + '\n');
     }
   } catch (e) {
@@ -663,7 +667,7 @@ if (opened) {
 if (lastSet !== null) writeRecord(lastSet);
 
 const count = (f: (r: RowResult) => boolean) => results.filter(f).length;
-console.log(`\nrows ${results.length}; plays ${count((r) => r.plays)}; does not play ${count((r) => !r.plays)}`);
+console.log(`\nrows ${results.length}; plays ${count((r) => r.plays)}; does not play ${count((r) => r.verdict === 'does not play')}; not finished ${count((r) => r.verdict === 'not finished')}`);
 const reasons = new Map<string, number>();
 for (const r of results) if (r.reason) {
   const kind = r.reason.replace(/ \(.*$/, '').replace(/:.*$/, '');

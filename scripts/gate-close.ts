@@ -385,7 +385,7 @@ function notPlaying(r: Records, set: string): string[] {
   return (r.panel.get(set)?.functions ?? []).flatMap((f: any) => {
     if (f.verdict?.startsWith('plays') || resultsOf(r, set)[f.function - 1]?.result !== 'works') return [];
     const said = (f.runs ?? []).flatMap((run: { notes?: string[] }) => run.notes ?? []).find((note: string) => note.startsWith('Stopped'));
-    return [`fn ${f.function} does not play: ${short(f.reason ?? '')}; ${said ? `the card said "${said}"` : 'the card gave no reason'}`];
+    return [`fn ${f.function} ${f.verdict === 'not finished' ? 'was not finished by the Play test' : 'does not play'}: ${short(f.reason ?? '')}; ${said ? `the card said "${said}"` : 'the card gave no reason'}`];
   });
 }
 
@@ -492,6 +492,7 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
 const NO_MENU = 'menu: not tested from the menu';
 const NO_PAIRS = 'pairs: pairs of rows not tested';
 const NO_PLAY = 'its row does not play: ';
+const NOT_FINISHED = 'its row was not finished by the Play test: ';
 
 // What keeps a set from green, by function number, and for the set as a whole; `again` its figures under
 // BAR that are no proof, to be measured again on a quiet machine. By every rule: each checked function
@@ -512,7 +513,7 @@ export function lacksOf(r: Records, set: string, silence = SILENCE_COUNTS_AGAINS
     else if (!isShown(r, set, i + 1)) add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
   });
   if (!counted) return null;
-  for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short(NO_PLAY + f.reason));
+  for (const f of rowsNotPlaying(record, playedOf(r, set))) add(f.function, short((f.unfinished ? NOT_FINISHED : NO_PLAY) + f.reason));
   const status = statusOf(record, r.viewer.get(set) ?? null, playedOf(r, set), r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined, undefined, undefined, r.explained, r.loops.get(set) ?? null, seenOf(r.seen, set), silence);
   const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : what.endsWith(IN_FIRST_PLAY) ? `${text}${IN_FIRST_PLAY}` : text));
   // A figure in words, with the load it was measured at.
@@ -591,7 +592,7 @@ export function greenSection(now: Records, then: Records, isNew = keeps, silence
   };
   const again = [...is.keys()].filter((set) => isRight(is.get(set)) && !isGreen(is.get(set)));
   // Those that only a row that does not play keeps from green: by the rule before gate 762 they were green.
-  const onlyRows = (l: Lacks) => !!l && l.functions.size > 0 && l.set.length === 0 && l.again.length === 0 && [...l.functions.values()].flat().every((what) => what.startsWith(NO_PLAY));
+  const onlyRows = (l: Lacks) => !!l && l.functions.size > 0 && l.set.length === 0 && l.again.length === 0 && [...l.functions.values()].flat().every((what) => what.startsWith(NO_PLAY) || what.startsWith(NOT_FINISHED));
   const hidden = [...is.keys()].filter((set) => onlyRows(is.get(set)));
   const row = (m: Misjudged) => `${m.set} fn ${m.function}: ${m.why} (the test is mended by ${m.mend})`;
   // Those that only what stands by the set as a whole keeps from green (see standingFaults): what this rule of 1 January 2027 takes out.
