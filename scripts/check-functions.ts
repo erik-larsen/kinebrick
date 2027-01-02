@@ -59,6 +59,9 @@
 //   npm run functions -- 855 --alone  every function that shares its set's process checked in one of its
 //                                     own too, and compared (see alsoAlone), not one in twenty;
 //                                     KINEBRICK_ALONE=1 asks the same, for a test runner
+//   npm run functions -- --whole-way  the functions marked as moving little (`movesLittle`, signed) turned on
+//                                     as far as the others too (see moved-little.ts): for a gate, and before
+//                                     a mark is signed or looked at again
 //   npm run functions -- --quick      only the quick sets (QUICK): a couple of minutes, for every
 //                                     change; the whole check takes about an hour
 //
@@ -120,6 +123,7 @@ import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
 import { combine, solveSymmetric } from '../src/linalg.ts';
+import { FAR, type LittleMark, littleLines, type Went, wentFar } from './moved-little.ts';
 import type { MotorMark } from '../src/shown-by.ts';
 import { FREE_PINS, freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
@@ -135,6 +139,8 @@ const REACH = 1.5;
 // three turns, enough for a part beyond a worm or a linear actuator (the 42100 Liebherr R 9800's
 // boom, through its actuators, goes 0.25 LDU at REACH and 3 at this).
 const LONG_REACH = 6 * Math.PI;
+// So is a control turned on that moved every part it should, but none of them FAR (see moved-little.ts), and
+// met no end: until one has gone FAR, or it meets an end.
 const PUSH = 20;
 // A part counts as moved if it went at least this far (LDU) or turned at least this much (degrees).
 const MOVED = 1;
@@ -261,6 +267,8 @@ type Stop = 'meets' | 'limit' | 'stuck' | 'free';
 type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck' | 'push ran out';
 // With --causes, nothing is dragged: each failing function's cause is worked out afresh.
 const causesOnly = process.env.KINEBRICK_CAUSES === '1';
+// Whether a function signed as moving little is turned on like the others (--whole-way).
+const wholeWay = process.env.KINEBRICK_WHOLE_WAY === '1' || process.argv.includes('--whole-way');
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
 // 104, 106 and 115). On; off with KINEBRICK_DEAD_POINT_TRAVEL=0, for measuring.
 const DEAD_POINT_TRAVEL = process.env.KINEBRICK_DEAD_POINT_TRAVEL !== '0';
@@ -291,6 +299,9 @@ interface Checked {
   goes?: (number | null)[]; // for each way the row states (see Fn.goes), how far its part goes that way for each radian the control turns as stated (LDU; below 0, it goes the wrong way); null where the control didn't turn
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
+  went?: Record<string, Went>; // the farthest each part in `moves` got from where it started, where the function works and one of them stayed under FAR (see moved-little.ts)
+  movedLittle?: true; // none of them went FAR, and some way of a control met no end. It doesn't decide the result
+  shortByMark?: true; // its controls were not turned on, as its list is signed as moving little (`movesLittle`); --whole-way does
   wrongMark?: string; // the list says that it is worked by its motor (`byMotor`), and its control sits in none
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
@@ -370,6 +381,8 @@ interface Fn {
   // list (from 1): one stick for two things. In the sweep by hand alone (see OTHER_WAY in drags/by-hand.ts) a part
   // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
+  // It moves its parts little by nature (see moved-little.ts): the report says no more of it, once signed.
+  movesLittle?: LittleMark;
   // Worked by its motor, not by a hand: its control is a motor or sits in one, so its Play shows it where the hand does
   // not (see src/shown-by.ts). It counts once signed. On a function whose control sits in no motor it is wrong, and the
   // check says so.
@@ -799,15 +812,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // Whether a part moved against its body, from the poses at `start` to now, or is a driving
   // ring a catch has shifted (`shifted`).
-  const moved = ({ part, body, apart }: { part: number; body: number; apart?: boolean }, start: Matrix4[], shifted: Map<number, number>, least = MOVED) => {
-    if (apart) return false; // a piston rod beside its cylinder, not in it (see rodApart)
-    if (shifted.has(part)) return true;
+  const moved = (m: { part: number; body: number; apart?: boolean }, start: Matrix4[], shifted: Map<number, number>, least = MOVED) => {
+    if (m.apart) return false; // a piston rod beside its cylinder, not in it (see rodApart)
+    if (shifted.has(m.part)) return true;
+    return wentFrom(m, start).some((x) => x >= least);
+  };
+  // How far a part is from where it was at `start`, against its body: LDU, degrees.
+  const wentFrom = ({ part, body }: { part: number; body: number }, start: Matrix4[]): Went => {
     const rel = (poses: Matrix4[]) => poses[body].clone().invert().multiply(poses[mech.bodyOf[part]]);
     const was = rel(start);
     const is = rel(kin.poses);
     const went = at[part].clone().applyMatrix4(is).distanceTo(at[part].clone().applyMatrix4(was));
     const q = new Quaternion().setFromRotationMatrix(was.clone().invert().multiply(is));
-    return went >= least || (2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180) / Math.PI >= least;
+    return [went, (2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180) / Math.PI];
   };
   // The body a control works: its own, or for a motor named as the control, what turns in it
   // (its output's axle), as the motor would turn it.
@@ -2173,6 +2190,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // Whether each control is worked the longer turn from the start (see slowPartsRule): for a
     // function whose controls share out its parts, their cause together too-little.
     let longShared = false;
+    // What ends the longer turn of a way: the parts moved, or one of them went FAR (see moved-little.ts), or both.
+    let [untilMoved, untilFar] = [true, false];
     // The parts held still while control `ref` is worked (see Fn.held).
     const heldFor = (ref: string) => (Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const workWay = (ref: string, wi: number) => {
@@ -2488,7 +2507,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const firstShort = why.slice(whyBefore).some((w) => !shiftedFirst.has(w));
       const early: Explained | null = loosePart !== undefined ? { cause: 'loose-part', detail: name(loosePart) } : firstShort ? { cause: 'first-failed' } : !trackRead ? { cause: 'track-not-read' } : null;
       if (!trackRead) why.push(tracks.length && tracks.every((l) => l.wheels.length > 0) ? 'no track is read round a control or a part the function lists' : tracks.length ? `${tracks.filter((l) => !l.wheels.length).length} of the ${tracks.length} tracks run round no wheel` : 'no track is read');
-      const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, hookUp: {} as Record<string, number>, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
+      const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, hookUp: {} as Record<string, number>, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], far: {} as Record<string, Went>, turnsOn: false, explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
       if ((kin.frames.includes(b) && standingAim < 0) || !link) {
         why.push(`${ref} ${kin.frames.includes(b) ? 'is part of the frame' : 'has no joint to work'}`);
         return nothing(early ?? { cause: 'control-fixed' });
@@ -2617,7 +2636,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       })();
       // The ways the row states of this control (see Fn.goes), by their place in the row; null for another control's.
       const stated = statedWays(fn).map((g) => ((g.control ?? [fn.control!].flat()[0]) === ref ? { goes: g, m: { ref: g.part, part: part(g.part) } } : null));
+      // The farthest each part to move got from its start, either way: LDU, degrees.
+      const far = moves.map((): Went => [0, 0]);
+      let askFar = untilFar;
       const bothWays = () => [1, -1].map((way) => {
+        const farThisWay = moves.map((): Went => [0, 0]);
         kin.restore(start);
         // How far each piston should slide, piece by piece, as its crank turns.
         let was = pistons.map((p) => pistonAt(p.sc, crankAngle(p.sc.crank)));
@@ -2631,6 +2654,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // function 6 took over an hour.
         const enough = (turned: number) => {
           if (reach !== LONG_REACH || Math.abs(turned) < REACH) return false;
+          if (askFar && !farThisWay.some(wentFar)) return false;
+          if (!untilMoved) return true;
           // A ring a rotary catch holds counts as moved once the catch has turned far enough to
           // shift it (see rotaryRings).
           const shiftedNow = rotaryRings.size ? new Map([...catchShifts(placedNow(), table, catches)].filter(([ring]) => rotaryRings.has(ring))) : new Map<number, number>();
@@ -2646,6 +2671,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const measure = (amount: number, parts: { part: number; body: number }[], after = () => {}) => (pushed ? pushMeasuring(b, control, { reach: amount, aim }, parts, after) : slideOf(b) >= 0 ? slideMeasuring(b, amount, parts, after) : ballOf(b) >= 0 ? ballMeasuring(b, control, amount, parts, after) : { ...turnMeasuring(b, amount, parts, after, enough), pushed: null });
         // Which parts to move got MOVED or more from their start at some step (see ON_THE_WAY).
         const gotThere = moves.map(() => false);
+        // A ring that a catch shifts stands where it was in the poses: how far is the catch's to say.
+        const farthest = (shifts = new Map<number, number>()) =>
+          moves.forEach((m, k) => {
+            const [ldu, degrees] = wentFrom(m, startPoses);
+            for (const most of [far, farThisWay]) most[k] = [Math.max(most[k][0], ldu, Math.abs(shifts.get(m.part) ?? 0)), Math.max(most[k][1], degrees)];
+          });
         // With --stops: the first pair of parts the viewer's collision test finds meeting, and how
         // far the control had turned then, against what its shaft turns in (or slid).
         const watching = stopsReport || collide ? collisionsNow() : null;
@@ -2680,6 +2711,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             if (hit) stop.met = { pair: hit, at: controlNow() };
           }
           if (ON_THE_WAY) moves.forEach((m, k) => (gotThere[k] ||= moved(m, startPoses, new Map())));
+          farthest();
           const now = pistons.map((p, k) => pistonAt(p.sc, crankAngle(p.sc.crank), was[k] === null ? undefined : was[k]! + last[k]));
           now.forEach((x, k) => {
             should[k] += x === null || was[k] === null ? NaN : Math.abs(x - was[k]!);
@@ -2729,6 +2761,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           groundCounts.push({ control: wi, way, turned: round(Math.abs(turned)), at: g ? Number(g.at.toFixed(4)) : null, part: g ? `p${g.part} ${parts[g.part].name}` : null, below: Number(deepest.toFixed(2)), tyre: g ? mech.treads.some((t) => t.part === g.part) || mech.roles[g.part] === 'tyre' || mech.roles[g.part] === 'rim' : null });
         }
         const shifted = catchShifts(placedNow(), table, catches);
+        farthest(shifted);
         const rates: Record<string, [number, number]> = {};
         listed.forEach((m, k) => (rates[m.ref] = Math.abs(turned) > 1e-6 ? [sig(went[k][0] / Math.abs(turned)), sig(went[k][1] / Math.abs(turned))] : [0, 0]));
         // Which way a hook goes for which way of the control: `rates` have no sign, and three winches read
@@ -2896,6 +2929,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // control, whose reach is in LDU.
       if (explained?.cause === 'too-little' && !slides) {
         reach = LONG_REACH;
+        askFar = !far.some(wentFar);
         each = bothWays();
         kin.restore(start);
         best = bestOf(each);
@@ -2971,7 +3005,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, ...(stated.length ? { goes: stated.map((_, k) => (each.find((w) => w.goes[k]?.asStated) ?? each.find((w) => w.goes[k]))?.goes[k]?.on ?? null) } : {}), expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, ...(stated.length ? { goes: stated.map((_, k) => (each.find((w) => w.goes[k]?.asStated) ?? each.find((w) => w.goes[k]))?.goes[k]?.on ?? null) } : {}), expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained, far: Object.fromEntries(moves.map((m, k) => [m.ref, far[k].map(round) as Went])), turnsOn: !slides && !pushed && ballOf(b) < 0 && !(reach === LONG_REACH && askFar) };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -2986,10 +3020,27 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // longer turn, and judged then, as one control is (see slowPartsRule).
     if (slowPartsRule && shared && !causesOnly && combined?.cause === 'too-little') {
       longShared = true;
+      untilFar = !ways.some((w) => Object.values(w.far).some(wentFar));
       ways = all.map(workWay);
-      longShared = false;
+      longShared = untilFar = false;
       combined = combineWays(fn, ways, why, freedPins, (still) => ways[0].explainStill(still))!;
     }
+    // A function that works, but moved no part FAR (see moved-little.ts): each control that nothing stopped is
+    // turned on, and judged then. The collisions that stopped a way are the last try's.
+    const turnedOn = (c: Checked | null): Checked | null => {
+      if (causesOnly || !goesOn(c, ways)) return c;
+      const stops = collisionStops.splice(0);
+      const before = ways;
+      [longShared, untilMoved, untilFar] = [true, false, true];
+      ways = all.map(workWay);
+      [longShared, untilMoved, untilFar] = [false, true, false];
+      const again = combineWays(fn, ways, why, freedPins, (still) => ways[0].explainStill(still));
+      if (again) return again;
+      ways = before;
+      collisionStops.splice(0, Infinity, ...stops);
+      return c;
+    };
+    combined = turnedOn(combined)!;
     // The collisions that stopped a way (collisionStops), beside the result.
     // A function whose kinds all turn without end (see endless.ts) works at most partly where a
     // collision stopped a control that is itself a part that turns without end, a wheel, sprocket
@@ -3046,13 +3097,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // The collisions that stopped a way are the try's whose result is kept.
         const stopsBefore = collisionStops.length;
         shiftFreed = pins;
-        const again = combineWays(fn, all.map(workWay), why, freedPins, null);
-        shiftFreed = new Set();
+        ways = all.map(workWay);
+        const again = combineWays(fn, ways, why, freedPins, null);
         if (again && RANK[again.result] < RANK[combined.result]) {
           collisionStops.splice(0, stopsBefore);
+          const last = turnedOn(again)!;
+          shiftFreed = new Set();
           for (const [pin, ref] of shiftFor) noteFreed([pin], ref);
-          return withFreedFor(withCollisions({ ...again, shiftPressed: [...pins].sort((a, b) => a - b) }));
+          return withFreedFor(withCollisions({ ...last, shiftPressed: [...pins].sort((a, b) => a - b) }));
         }
+        shiftFreed = new Set();
         why.length = whyBefore;
         freedPins = freedBefore;
         collisionStops.length = stopsBefore;
@@ -3188,7 +3242,14 @@ interface WayShare {
   lock: [number, number, Stop][] | null;
   stop: (Halt | null)[];
   explained: Explained | null;
+  far: Record<string, Went>; // the farthest each part to move got from its start
+  turnsOn: boolean; // it can be turned further: on its joint (a slide or a push goes its own length), and not yet done
 }
+
+// Whether to turn a function's controls on: it works, no part went FAR, and a control that can turn on has a way
+// that nothing stopped (see LONG_REACH).
+const canGoOn = (ways: WayShare[]) => ways.some((w) => w.turnsOn && w.stop.includes(null));
+const goesOn = (c: Checked | null, ways: WayShare[]) => c?.movedLittle === true && !c.shortByMark && canGoOn(ways);
 
 // A function's result from its controls' shares, in order, with the notes (`why`) they left and
 // the most friction pins any freed. `explainStill` says why parts no control moved are still,
@@ -3222,12 +3283,19 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
   const off = [...new Set(ways.flatMap((w) => w.off))];
   const strayed = [...new Set(ways.flatMap((w) => w.strayed))];
   const expected = ways.some((w) => Object.keys(w.expected).length) ? { expected: ways.map((w) => w.expected) } : {};
+  // How far each part to move got, by any control (see moved-little.ts).
+  const went = Object.fromEntries((fn.moves ?? []).map((m) => [m, [0, 1].map((k) => Math.max(...ways.map((w) => w.far[m]?.[k] ?? 0))) as Went]));
+  const near = Object.values(went).filter((w) => !wentFar(w)).length;
+  const ended = ways.every((w) => w.stop.every((h) => h === 'limit' || h === 'end of travel'));
+  const movedLittle = near > 0 && near === Object.keys(went).length && !ended;
+  const shortByMark = movedLittle && !!fn.movesLittle?.signedOff && !wholeWay && canGoOn(ways);
   return {
     result,
     turned: ways.map((w) => w.turned),
     ...(still.length ? { still } : {}),
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
+    ...(result === 'works' && near ? { went, ...(movedLittle ? { movedLittle: true as const } : {}), ...(shortByMark ? { shortByMark: true as const } : {}) } : {}),
     ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
     ...(goes.length ? { goes } : {}),
     ...expected,
@@ -3487,6 +3555,7 @@ async function main() {
   const isNamed = (f: string) => filters.some((x) => (x.includes('-') ? f === `${x}.json` : f.split('-')[0] === x));
   if (args.includes('--lock')) process.env.KINEBRICK_CHECK_LOCK = '1';
   if (args.includes('--stops')) process.env.KINEBRICK_CHECK_STOPS = '1';
+  if (args.includes('--whole-way')) process.env.KINEBRICK_WHOLE_WAY = '1';
   const causes = args.includes('--causes');
   if (causes) process.env.KINEBRICK_CAUSES = '1';
   // With the errata not yet signed off applied too (see src/errata.ts), to show a set before and
@@ -3506,7 +3575,7 @@ async function main() {
   // (see Kept). What it's compared on: the check's code, its options, the set's holds.
   const skipping = args.includes('--skip');
   const code = await codeDigest();
-  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS' && k !== 'KINEBRICK_WHOLE_WAY').sort(([a], [b]) => (a < b ? -1 : 1)));
   const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
@@ -3534,6 +3603,8 @@ async function main() {
   // How many functions have each cause, of the sets checked.
   const caused: Partial<Record<Cause, number>> = {};
   const notBack = { torn: 0, 'free-turned': 0, 'moved whole': 0 };
+  // The functions that kept their shorter turn by a signed mark (see moved-little.ts).
+  const keptShort: string[] = [];
   type Found = Omit<Awaited<ReturnType<typeof check>>, 'readings'> & { readings?: ModelReadings[] } | { timedOut: number } | { failed: string };
   type Process = Processes[number];
   // The sets whose process failed: their files are left as they were.
@@ -3624,6 +3695,12 @@ async function main() {
       const held = applyHolds(data.set, found.functions, heldResults);
       found = { ...found, functions: held.functions as Checked[], ...('counts' in found ? { counts: countsOf(held.functions as Checked[]) } : {}) };
       for (const note of held.notes) console.log(`${data.set}: ${note}`);
+      if (!causes) {
+        const { little, needless, short } = littleLines(data.set, data.curated.functions, held.functions as Checked[]);
+        keptShort.push(...short);
+        for (const line of little) console.log(`moved little: ${line}`);
+        for (const line of needless) console.log(`mark not needed: ${line}`);
+      }
       held.functions.forEach((f, i) => { const mark = foundOf(f as Checked)?.wrongMark; if (mark) console.log(`${data.set}: function ${i + 1}: ${mark}`); });
     }
     if (causes) {
@@ -3723,6 +3800,8 @@ async function main() {
       if (!kept) return 'no readings kept (its record was made before them, or its check did not finish)';
       if (kept.code !== code) return "the check's code changed";
       if (kept.options !== options) return "the check's options differ";
+      const short = (i: number) => foundOf(s.data.generated.functions[i])?.shortByMark;
+      if (s.data.curated.functions.some((fn: Fn, i: number) => short(i) && (wholeWay || !fn.movesLittle?.signedOff))) return 'a function kept its shorter turn by its mark, and is now to be turned the whole way';
       if (kept.holds !== holdsOf(s.data.set)) return 'its holds changed';
       if (kept.plan !== planOf(s)) return 'it would be shared out among processes otherwise';
       const r = await replayIn(s);
@@ -3735,7 +3814,10 @@ async function main() {
         while (next < files.length) {
           const s = files[next++];
           const why = await whyNot(s);
-          if (why === null) skipped.add(s.data.set);
+          if (why === null) {
+            skipped.add(s.data.set);
+            keptShort.push(...littleLines(s.data.set, s.data.curated.functions, s.data.generated?.functions ?? []).short);
+          }
           console.log(`${s.data.set}: ${why === null ? "skipped, its check can't have changed" : `checked: ${why}`}`);
         }
       }),
@@ -3835,7 +3917,8 @@ async function main() {
         continue;
       }
       // A control to a process, put together when the last is done; checked again whole if
-      // putting them together needs the first control's working (see combineWays).
+      // putting them together needs the first control's working (see combineWays), or its controls are to turn
+      // on (see goesOn).
       const shares: (Checked | null)[] = new Array(n).fill(null);
       let waysLeft = n;
       for (let w = 0; w < n; w++) {
@@ -3851,7 +3934,7 @@ async function main() {
             const seconds = Math.round(shares.reduce((sum, c) => sum + (c!.seconds ?? 0), 0) * 10) / 10;
             const collisionStops = shares.flatMap((c) => c!.collisionStops ?? []);
             const peak = Math.max(0, ...shares.map((c) => c!.peak ?? 0));
-            checked[i] = combined ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(Object.keys(past).length ? { plungedPast: past } : {}), ...(collisionStops.length ? { collisionStops } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
+            checked[i] = combined && !goesOn(combined, ways) ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(Object.keys(past).length ? { plungedPast: past } : {}), ...(collisionStops.length ? { collisionStops } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
           } else {
             // A control that failed as one process would have failed the function there too.
             const error = shares.find((c) => c && !c.way);
@@ -3887,6 +3970,7 @@ async function main() {
   // Of the functions that left a part not back, those that came back torn, and those that came
   // back whole but somewhere else (see notBackAs).
   if (notBack.torn + notBack['free-turned'] + notBack['moved whole']) console.log(`Not back: ${notBack.torn} came back torn, ${notBack['free-turned']} torn only where they move freely with the control held, ${notBack['moved whole']} came back whole but somewhere else`);
+  if (!causes) console.log(`Kept the shorter turn by a signed mark: ${keptShort.length} functions${wholeWay ? ' (--whole-way: those marked are turned the whole way too)' : ''}${keptShort.map((line) => `\n  ${line}`).join('')}`);
   if (byCount.length) console.log('Causes:\n' + byCount.map(([c, n]) => `  ${String(n).padStart(4)}  ${c} (${CAUSES[c].owner}): ${CAUSES[c].says}`).join('\n'));
   if (alike + unlike.length) console.log(`${alike + unlike.length} functions that shared a process checked in one of their own too: ${unlike.length ? `${unlike.length} NOT THE SAME, so something outlives a function (see alsoAlone): ${unlike.join(', ')}` : 'all the same'}`);
   if (unlike.length) process.exitCode = 1;

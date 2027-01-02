@@ -26,6 +26,7 @@ import { type LoopMoved, loopWords } from './loop-joints.ts';
 import { type LoopRecord, type LoopsRecord, recordFaults } from './loops-record.ts';
 import { errorWords, type Heard } from './drags/page-errors.ts';
 import { eachOnce, type PageRecord, readSeen, type Seen, type SeenByRun, seenOf, type Silent, silentIn } from './seen-on-runners.ts';
+import { littleLines } from './moved-little.ts';
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -116,9 +117,15 @@ export function checkSection(now: Records, then: Records): string[] {
   const results: string[] = [];
   const causes: string[] = [];
   const lists: string[] = [];
+  const [little, needless, under, short]: string[][] = [[], [], [], []];
   for (const set of new Set([...now.sets.keys(), ...then.sets.keys()])) {
     const [is, was] = [resultsOf(now, set), resultsOf(then, set)];
     if (is.length !== was.length) lists.push(`${set}: ${is.length}, had ${was.length}`);
+    const found = littleLines(set, now.sets.get(set)?.curated?.functions ?? [], is);
+    little.push(...found.little);
+    needless.push(...found.needless);
+    under.push(...found.under);
+    short.push(...found.short);
     for (let i = 0; i < Math.max(is.length, was.length); i++) {
       const [a, b] = [was[i], is[i]];
       const cause = (a?.cause ?? '') === (b?.cause ?? '') ? '' : ` (cause: ${a?.cause ?? 'none'} -> ${b?.cause ?? 'none'})`;
@@ -128,7 +135,13 @@ export function checkSection(now: Records, then: Records): string[] {
       else if (cause) causes.push(line);
     }
   }
-  return [`Now: ${count(now)}.`, `At the ref: ${count(then)}.`, ...listed('Functions with another result', results), ...listed('The same result by another cause', causes), ...listed('Sets with another number of functions (what is said of them by number, here and below, may be of two different functions)', lists)];
+  return [
+    `Now: ${count(now)}.`, `At the ref: ${count(then)}.`, ...listed('Functions with another result', results), ...listed('The same result by another cause', causes), ...listed('Sets with another number of functions (what is said of them by number, here and below, may be of two different functions)', lists),
+    ...listed('Moved little: works, but no listed part went 5 LDU or 5 degrees (each needs a mark in its list, or it is a lead)', little),
+    ...listed('Marked in the list as moving little, and does not', needless),
+    ...listed('Kept the shorter turn by a signed mark (at a gate none should: its check runs with --whole-way)', short),
+    ...listed('Listed parts that stayed under 5 LDU and 5 degrees where another went further (a list to read, no verdict)', under),
+  ];
 }
 
 // Whether a hand brings each control back (see pull-home.ts). `ends`: what each line of a set's record ends with.
