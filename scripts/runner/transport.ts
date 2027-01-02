@@ -4,7 +4,7 @@
 
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, symlinkSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { poolDir } from '../check-pool.ts';
 import { STAGES } from './runner.ts';
@@ -69,6 +69,13 @@ export function readList(file = LIST): RunnerList {
     if (wrong) throw new Error(`${file}: the runner "${r.name}" has no "${wrong}", or one that can't be used`);
   }
   return list;
+}
+
+// The names of this machine and of the runners' hosts, which must not get into the repository. A runner's own name in the list may.
+export function computerNames(file = LIST): string[] {
+  const runners: Runner[] = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf-8')).runners ?? []) : [];
+  const names = [hostname(), ...runners.flatMap((r) => r.host ?? [])];
+  return [...new Set(names.flatMap((name) => (/^[\d.]+$/.test(name) ? [name] : [name, name.split('.')[0]])))].filter((name) => name);
 }
 
 export interface Transport {
