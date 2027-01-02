@@ -107,10 +107,10 @@ import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, t
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { EACH_FRAME } from './each-frame.ts';
 import { Furthest, motorGuardOf, noNumberIn, noNumberWords, shownByHand, sweptVerdict } from './motor-run.ts';
+import { HANGS_CARRIED, judgeHangs, judgeRigid, judgeSpring, SPRING_ROUND_MS } from './row-judges.ts';
 import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
-const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
 const MAX_STEP = 0.035; // radians: the solver's largest turn step (MAX_TURN_STEP in kinematics.ts)
 const MOTOR_MOST_MS = 60_000;
 const MOTOR_STANDS = 60; // turns of a motor in which its output came no further: it stands at an end (see watchMotor)
@@ -141,16 +141,7 @@ const checkStopsRead = new Map<string, number[][]>();
 
 // A rigid row and the length of its hand's strokes, in pixels (see sweepRigid).
 const RIGID_STROKE = 120;
-// A spring row's judge (see sweepSpring): the slack on the check's share, the most a part may be left
-// off (LDU), and how long one round may take.
-const SPRING_SLACK = 0.05;
-const SPRING_BACK = 0.5;
-const SPRING_ROUND_MS = 60_000;
-// A hangs row's judge (see sweepHangs): the most a hanging part may tilt from where it hung (degrees),
-// how far what carries it must turn for that to prove anything (degrees; both as the check's HANG_TILT
-// and HANG_PROVED), how fast the control is kept turning (rpm) and for how long at most each way.
-const HANGS_TILT = 5;
-const HANGS_CARRIED = 10;
+// A hangs row (see sweepHangs): how fast the control is kept turning (rpm) and for how long at most each way.
 const HANGS_RPM = 60;
 const HANGS_WAY_MS = 30_000;
 const rigidRow = (fn: any) => !fn.control && Array.isArray(fn.stays) && fn.stays.length > 0 && Array.isArray(fn.mechanisms) && fn.mechanisms.length > 0 && fn.mechanisms.every((m: string) => /^rigid\b/.test(m));
@@ -501,7 +492,11 @@ async function sweepSet(set: string) {
   out.seconds = Math.round((Date.now() - started) / 1000);
   if (differs) {
     console.log(`${differs}; ${force && newMode ? 'its record written over (--force --new-mode)' : 'its record NOT written over (that takes --force --new-mode)'}`);
-    if (!(force && newMode)) return;
+    // Nothing is written: an error code, so that whoever started it does not take the set for one with nothing to play.
+    if (!(force && newMode)) {
+      process.exitCode = 1;
+      return;
+    }
   }
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile(set), JSON.stringify(out, null, 2) + '\n');
@@ -685,23 +680,20 @@ async function sweepSpring(file: string, fn: any, g: any, fnKey: string): Promis
     const a = k.interaction.springAccount();
     const after = place();
     let back = 0;
-    after.forEach((x, i) => (back = Math.max(back, Math.hypot(x[0] - before[i][0], x[1] - before[i][1], x[2] - before[i][2]))));
-    return { account: a, back, atRest: k.kin.springTargets(1 / 30).length === 0 };
+    const lost = new Map(); // the first part of each body that has no place
+    after.forEach((x, i) => {
+      const off = Math.hypot(x[0] - before[i][0], x[1] - before[i][1], x[2] - before[i][2]);
+      if (Number.isFinite(off)) back = Math.max(back, off);
+      else if (!lost.has(k.mech.bodyOf[i])) lost.set(k.mech.bodyOf[i], 'p' + i);
+    });
+    return { account: a, back, noNumber: [...lost.values()], atRest: k.kin.springTargets(1 / 30).length === 0 };
   })()`);
   await v.close();
   const seconds = Math.round((Date.now() - t0) / 1000);
   if ((out as any).why) return { verdict: 'not shown', why: `a spring row: ${(out as any).why}`, spring: true, seconds };
-  const { account, back, atRest } = out as { account: any; back: number; atRest: boolean };
-  const said: string[] = [];
-  if (!account || account.rounds < 1) said.push(`the row did not go round once in ${SPRING_ROUND_MS / 1000} s`);
-  shocks.forEach((sh, k) => {
-    const most = account?.shocks?.[k]?.most ?? 0;
-    const want = Math.min(0.5, (g?.springs?.[sh.ref] ?? 0.5) - SPRING_SLACK);
-    if (most < want - 1e-6) said.push(`${sh.ref} was pushed ${Math.round(most * 100)}% of its travel, where the check pushed it ${Math.round((g?.springs?.[sh.ref] ?? 0) * 100)}%`);
-  });
-  if (!atRest) said.push('not every spring was at rest');
-  if (back > SPRING_BACK) said.push(`a part was left ${Math.round(back * 100) / 100} LDU from where it stood`);
-  return { verdict: said.length ? 'not shown' : 'shown', ...(said.length ? { why: `a spring row: ${said.join('; ')}` } : {}), spring: { shocks: (account?.shocks ?? []).map((x: any) => Math.round(x.most * 100) / 100), back: Math.round(back * 100) / 100, rounds: account?.rounds ?? 0, settled: account?.settled ?? 0 }, seconds };
+  const { account, back, atRest, noNumber } = out as { account: any; back: number; atRest: boolean; noNumber: string[] };
+  const verdict = judgeSpring({ rounds: account?.rounds ?? 0, shocks: shocks.map((sh, k) => ({ ref: sh.ref, most: account?.shocks?.[k]?.most ?? 0, check: g?.springs?.[sh.ref] })), atRest, back, noNumber });
+  return { ...verdict, spring: { shocks: (account?.shocks ?? []).map((x: any) => Math.round(x.most * 100) / 100), back: Math.round(back * 100) / 100, rounds: account?.rounds ?? 0, settled: account?.settled ?? 0 }, seconds };
 }
 
 // A hangs row (the list's `hangs`; decision 755, stage 2): the viewer with its Weight option on, its
@@ -734,7 +726,13 @@ async function sweepHangs(file: string, fn: any, fnKey: string): Promise<Record<
     const stood = carriers.map((b) => k.kin.poses[b].clone());
     const turnOf = (b, was) => { const e = was.clone().invert().premultiply(k.kin.poses[b]).elements; return (Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))) * 180) / Math.PI; };
     let tilt = 0, carried = 0;
-    const look = () => { for (const [b, was] of hung) tilt = Math.max(tilt, between(was, up(b))); carriers.forEach((b, i) => (carried = Math.max(carried, turnOf(b, stood[i])))); };
+    const lost = new Set(); // the bodies that had no place in any reading
+    const look = () => {
+      for (const b of [...hung.keys(), ...carriers]) if (!k.kin.poses[b].elements.every(Number.isFinite)) lost.add(b);
+      for (const [b, was] of hung) if (!lost.has(b)) tilt = Math.max(tilt, between(was, up(b)));
+      carriers.forEach((b, i) => { if (!lost.has(b)) carried = Math.max(carried, turnOf(b, stood[i])); });
+    };
+    const lostParts = () => [...lost].map((b) => 'p' + (hanging.find((p) => body(p) === b) ?? k.mech.bodyOf.indexOf(b)));
     const from = k.interaction.weighStats();
     const why = k.interaction.startMotor(control, k.setup.camera.position, false);
     if (why && !k.interaction.motorRunning()) return { why };
@@ -756,18 +754,14 @@ async function sweepHangs(file: string, fn: any, fnKey: string): Promise<Record<
     const atRest = await rest();
     look();
     const to = k.interaction.weighStats();
-    return { tilt, carried, atRest, steps: to.steps - from.steps, frames: to.frames - from.frames, most: to.most };
+    return { tilt, carried, noNumber: lostParts(), atRest, steps: to.steps - from.steps, frames: to.frames - from.frames, most: to.most };
   })()`);
   await v.close();
   const seconds = Math.round((Date.now() - t0) / 1000);
   if ((out as any).why) return { verdict: 'not shown', why: `a hangs row: ${(out as any).why}`, hangs: true, seconds };
-  const { tilt, carried, atRest, steps, frames, most } = out as { tilt: number; carried: number; atRest: boolean; steps: number; frames: number; most: number };
+  const { tilt, carried, atRest, steps, frames, most, noNumber } = out as { tilt: number; carried: number; atRest: boolean; steps: number; frames: number; most: number; noNumber: string[] };
   const round = (x: number) => Math.round(x * 100) / 100;
-  const said: string[] = [];
-  if (carried < HANGS_CARRIED) said.push(`what carries the hanging parts turned only ${round(carried)} degrees`);
-  if (tilt > HANGS_TILT) said.push(`a hanging part tilted ${round(tilt)} degrees`);
-  if (!atRest) said.push('the hanging parts did not come to rest');
-  return { verdict: said.length ? 'not shown' : 'shown', ...(said.length ? { why: `a hangs row: ${said.join('; ')}` } : {}), hangs: { tilt: round(tilt), carried: round(carried), steps, frames, mostMs: round(most) }, seconds };
+  return { ...judgeHangs({ tilt, carried, atRest, noNumber }), hangs: { tilt: round(tilt), carried: round(carried), steps, frames, mostMs: round(most) }, seconds };
 }
 
 async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<string, any>> {
@@ -780,8 +774,6 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
   await timed('collisions', collisionsReady(v));
   v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
   const B: { part: string; seen: boolean; closeView?: CloseView; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
-  const said: string[] = [];
-  const played: string[] = [];
   const onPlayNow = () => v.page.evaluate(() => ((window as any).kinebrick.kin.onPlay as number) ?? 0);
   for (const s of (fn.stays as string[]).map(refOf)) {
     progress(`${fnKey} rigid ${s.ref}`);
@@ -803,21 +795,10 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
       time.B += (Date.now() - tB) / 1000;
     }
     B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), ...(!seen && v.closeRanOut ? { closeRanOut: v.closeRanOut } : {}), strokes });
-    // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
-    // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
-    // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
-    // not a way to move: PLAY_CAP LDU or more on play counts as a motion by hand (decision 732).
-    const most = Math.max(0, ...strokes.filter((x) => !x.onPlay).map((x) => x.ldu));
-    const onPlayMost = Math.max(0, ...strokes.filter((x) => x.onPlay).map((x) => x.ldu));
-    if (!seen || !strokes.length) said.push(`${s.ref} could not be seen`);
-    else if (most >= MOVED) said.push(`${s.ref} moved ${most} LDU by hand`);
-    else if (onPlayMost >= PLAY_CAP) said.push(`${s.ref} moved ${onPlayMost} LDU by hand on play`);
-    if (onPlayMost >= MOVED && onPlayMost < PLAY_CAP) played.push(`${s.ref} ${onPlayMost} LDU`);
   }
   await v.close();
   for (const k of Object.keys(time)) time[k] = Math.round(time[k]);
-  const notes = [...(said.length ? [`a rigid row: ${said.join('; ')}`] : []), ...(played.length ? [`moved on play only, not counted: ${played.join('; ')}`] : [])];
-  return { verdict: said.length ? 'not shown' : 'shown', ...(notes.length ? { why: notes.join('; ') } : {}), rigid: true, B, time };
+  return { ...judgeRigid(B), rigid: true, B, time };
 }
 
 async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: string) => Promise<Viewer>) | null = null, fnKey = ''): Promise<Record<string, any>> {

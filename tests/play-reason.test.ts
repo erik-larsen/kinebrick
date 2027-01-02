@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { EACH_FRAME } from '../scripts/drags/each-frame.ts';
-import { noNumberIn, notFinished, type Played, reasonOf, verdictOf } from '../scripts/drags/play-reason.ts';
+import { eachFrameOf, noNumberIn, notFinished, type Played, reasonOf, verdictOf } from '../scripts/drags/play-reason.ts';
 
 // A row of two controls that played well: p1 shows p2, p3 shows p4, and p5 is listed to stay.
 const played: Played = { controlMoved: 90, kept: true, moves: [[2, 40]], controls: { all: true, played: [{ part: 1, moved: 90, shows: [[2, 40]] }, { part: 3, moved: 90, shows: [[4, 12]] }] }, stays: [[5, 0]], paused: 0, alone: true };
@@ -35,6 +35,10 @@ describe('why a row of Play does not pass', () => {
     expect(each[1][0]).toBe(5); // a clean figure, which tells nothing of the bad frame
     expect(noNumberIn([7, 8], each)).toEqual([8]);
     expect(noNumberIn([7, 8], null)).toEqual([]);
+  });
+
+  it('has the page watch the parts listed to move and the control at each frame too, behind those whose figures are read by their place', () => {
+    expect(eachFrameOf({ stays: [[5, -1]], moves: [[2, 1]] }, [[3, -1], [4, -1]], [1, 6])).toEqual([[5, -1], [3, -1], [4, -1], [2, 1], [1, 6]]);
   });
 });
 

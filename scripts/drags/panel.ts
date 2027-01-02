@@ -86,7 +86,7 @@ import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, S
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn, withOfTheSet } from './page-errors.ts';
-import { MOVED, noNumberIn, notFinished, reasonOf, ROUNDS_MS, TURNS_MS, verdictOf, type Verdict } from './play-reason.ts';
+import { eachFrameOf, MOVED, noNumberIn, notFinished, reasonOf, ROUNDS_MS, TURNS_MS, verdictOf, type Verdict } from './play-reason.ts';
 import { pushedControls, ROUNDS, roundsLeft, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
@@ -323,7 +323,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   await timed(v.loopsOpen());
   // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
   const byFrame = (row.controls ?? []).flatMap((c) => [[c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1] as [number, number], ...c.shows]);
-  await keepStart(v, [...row.stays, ...byFrame], row.controls?.map((c) => c.part) ?? [row.control], pushed);
+  const atEachFrame = eachFrameOf(row, byFrame, [row.control, own ? own[1] : -1]);
+  await keepStart(v, atEachFrame, row.controls?.map((c) => c.part) ?? [row.control], pushed);
   const called = `fn ${row.n}${before === undefined ? '' : ` after fn ${panel.rows[before].n}`}`;
   await timed(putAside(v, asidesOf(panel.set), `before ${called}`));
   await click(v, i);
@@ -386,7 +387,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   }
   await v.framesClose();
   const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number, number, number, number][] | null;
-  noNumberIn([...row.stays, ...byFrame].map(([p]) => p), each).forEach((p) => noNumber.add(p));
+  noNumberIn(atEachFrame.map(([p]) => p), each).forEach((p) => noNumber.add(p));
+  ((await timed(v.page.evaluate('window.kbEach.lost()'))) as number[]).forEach((p) => noNumber.add(p));
   const turnedBy = (await timed(v.page.evaluate('window.kbEach.turned()'))) as [number, number][];
   // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
   // way and is home again within 17 frames, less than there is between two samples ("a further control did not move").

@@ -25,6 +25,11 @@ export interface Played {
   alone: boolean;
 }
 
+// The parts that the page watches at each frame, each with the part it is measured against: first those listed to stay and the
+// controls of a row of several with what they show, whose figures panel.ts reads by their place in this list; then the
+// parts listed to move and the control, which are there only so that a frame without a place is seen.
+export const eachFrameOf = (row: { stays: [number, number][]; moves: [number, number][] }, byFrame: [number, number][], control: [number, number]) => [...row.stays, ...byFrame, ...row.moves, control];
+
 // The parts of `parts` that had a frame in which their place was no number, by what the page kept of each at every frame
 // (EACH_FRAME's stop()): its figures leave such a frame out.
 export const noNumberIn = (parts: number[], each: number[][] | null) => parts.filter((_, i) => (each?.[i]?.[4] ?? 0) > 0);
