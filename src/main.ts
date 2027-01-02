@@ -46,6 +46,7 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
+import { FrameTime } from './frame-time.ts';
 import { DEFAULT_RPM, InteractionSetup, NO_HELPER, setUpInteraction, type Valve, WENT_WRONG } from './interaction.ts';
 import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
@@ -457,8 +458,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenSinceFrame = true;
 });
 
-renderer.setAnimationLoop(() => {
+const frameTime = new FrameTime();
+renderer.setAnimationLoop((at) => {
   const now = performance.now();
+  frameTime.begin(at);
   const frame = now - fpsFrame;
   fpsFrame = now;
   const wasHidden = hiddenSinceFrame;
@@ -485,6 +488,7 @@ renderer.setAnimationLoop(() => {
     beforeDraw();
     outlines.render();
     badgeRenderer.render(scene, camera);
+    frameTime.end(performance.now());
   };
   try {
     onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
@@ -2136,6 +2140,7 @@ async function start() {
   }
 
   const setup: InteractionSetup = {
+    frameTime,
     renderer,
     camera,
     controls,

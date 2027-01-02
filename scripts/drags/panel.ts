@@ -204,7 +204,16 @@ type Rounds = { seconds: number; ends: { part: number; check: [number, number]; 
 // `errors`: what went wrong on the page from the row's click to its pause (page-errors.ts). What went wrong before that and after it
 // is no doing of the row: it stands by the set, as `asides`.
 // `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
-type RunResult = { waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; reached?: number; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
+// `pushFrames`: for such a row, each of its push's frames in the middle (see pushAccount in src/interaction.ts): how many frames,
+// how many of them had missed their first refresh, the steps, those taken in the time lost in such frames, and in ms the
+// push, the drawing after it, what was left before the refresh, and the time between two refreshes as the page reads it.
+type PushAccount = { asked: number; went: number; frames: number; late: number; more: number; steps: number; stepMs: number; drawMs: number; leftMs: number; refreshMs: number | null };
+type PushFrames = Omit<PushAccount, 'asked' | 'went'>;
+const pushFramesOf = (a: PushAccount): PushFrames => {
+  const each = (sum: number, of: number) => Math.round((10 * sum) / Math.max(1, of)) / 10;
+  return { frames: a.frames, late: a.late, more: a.more, steps: a.steps, stepMs: each(a.stepMs, a.frames), drawMs: each(a.drawMs, a.frames), leftMs: each(a.leftMs, a.late), refreshMs: a.refreshMs };
+};
+type RunResult = { pushFrames?: PushFrames; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; reached?: number; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 // By set: what went wrong on its pages between its rows' runs, and the loops of links at fault as its models opened.
@@ -331,7 +340,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : Math.max(RPM, row.rpm ?? 0)})`));
   let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
-  const pushAccount = () => timed(v.page.evaluate(`window.kinebrick.interaction.pushAccount?.() ?? null`)) as Promise<{ asked: number; went: number } | null>;
+  const pushAccount = () => timed(v.page.evaluate(`window.kinebrick.interaction.pushAccount?.() ?? null`)) as Promise<PushAccount | null>;
   await pushAccount();
   await v.framesOpen(true);
   await timed(v.loopsOpen());
@@ -466,6 +475,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     load: Math.round(loadavg()[0] * 10) / 10,
     fps,
     ...(reached === undefined ? {} : { reached }),
+    ...(account?.frames ? { pushFrames: pushFramesOf(account) } : {}),
   };
   return { ...r, reason: reasonOf(r) };
 }

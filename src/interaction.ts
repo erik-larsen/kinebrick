@@ -44,6 +44,7 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
+import type { FrameTime } from './frame-time.ts';
 import { Kinematics, type KinematicsState, LEAST_SLIDE_STEP, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { type Arrival, goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushAsFarAs, pushOn, turnRound, pushDirections, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
@@ -186,6 +187,8 @@ const MOTOR_FRAME_BUDGET = 30; // ms
 // A part that is pushed (see runPush) starts no further step of a frame's way after this. A card row's push asks for the
 // speed of a turn (see pushSpeed), many steps a frame, and took them until MOTOR_FRAME_BUDGET was spent: the 42065's body,
 // a light model, went at 27 frames a second for 60 (join 764). So it goes somewhat slower than asked, and smoothly.
+// A frame that has missed its first refresh by then all the same is shown no sooner for stopping here: the push goes on
+// while its next step, as long as the last, fits before the refresh the frame will be shown at anyway (see FrameTime).
 const PUSH_FRAME_BUDGET = 6; // ms
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
@@ -312,6 +315,7 @@ const SLIP_BY_HAND = true;
 const clutchName = (name: string) => name.replace(/^.* - /, '').toLowerCase();
 
 export interface InteractionSetup {
+  frameTime?: FrameTime; // what each frame has time for, on the page (see runPush)
   renderer: WebGLRenderer;
   camera: Camera;
   controls: OrbitControls;
@@ -729,6 +733,10 @@ export function setUpInteraction(s: InteractionSetup) {
   // How far a push was asked to go (LDU) and how far it went, in the frames that no end cut short, since last read (see
   // pushAccount): what the budget of its frames leaves of its speed.
   let pushed = { asked: 0, went: 0 };
+  // And its frames, for the Play test: how many, how many had missed their first refresh, the steps (or tries) taken in the time
+  // that is lost in those, and in ms the steps, the drawing and what was still left, all added up.
+  const noFrames = () => ({ frames: 0, late: 0, more: 0, steps: 0, stepMs: 0, drawMs: 0, leftMs: 0 });
+  let pushedFrames = noFrames();
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2794,15 +2802,38 @@ export function setUpInteraction(s: InteractionSetup) {
     const started = performance.now();
     // Its first arrival at an end takes as many frames as its tries need, at least one try in each (see Arrival).
     if (motorHeldIn !== s.kin) push.closing = null;
-    const closing: Arrival = { at: push.closing ?? null, more: () => performance.now() - started < PUSH_FRAME_BUDGET };
-    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET); attempt++) {
+    // Whether there is time for another step (see PUSH_FRAME_BUDGET): `since`, when the last one began.
+    let since = started;
+    const time = () => {
+      const now = performance.now();
+      if (now - started < PUSH_FRAME_BUDGET) return true;
+      return (s.frameTime?.left(now) ?? 0) > now - since;
+    };
+    // A step begins, or a try of one.
+    const stepping = () => {
+      const now = performance.now();
+      if (now - started >= PUSH_FRAME_BUDGET && moved + tried > 0) pushedFrames.more++;
+      pushedFrames.steps++;
+      since = now;
+    };
+    let tried = 0; // the tries of an arrival in this frame
+    const closing: Arrival = {
+      at: push.closing ?? null,
+      more: () => {
+        tried++;
+        if (!time()) return false;
+        stepping();
+        return true;
+      },
+    };
+    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || time()); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
         motorHeldIn = s.kin;
       }
       stuck = false;
-      while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < PUSH_FRAME_BUDGET)) {
+      while (moved < distance - 1e-9 && (moved === 0 || time())) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see goOnJoint and pushOn).
@@ -2812,6 +2843,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
         const end = push.ends?.get(push.goes ?? 0);
         const hint = end !== undefined && push.jointEach ? ((end - jointWas) * push.goes!) / push.jointEach : undefined;
+        stepping();
         const { how, went } = pushOn(s.kin, body, push.grabStart, push, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
@@ -2843,6 +2875,16 @@ export function setUpInteraction(s: InteractionSetup) {
         if (legDone) break;
       }
     }
+    const ended = performance.now();
+    const left = s.frameTime?.left(ended) ?? null;
+    pushedFrames.frames++;
+    pushedFrames.stepMs += ended - started;
+    pushedFrames.drawMs += s.frameTime?.drawing ?? 0;
+    if (left !== null) {
+      pushedFrames.late++;
+      pushedFrames.leftMs += left;
+    }
+    s.frameTime?.pushed(ended);
     if (!stuck && !legDone && !closing.at) pushed = { asked: pushed.asked + distance, went: pushed.went + moved };
     // With no round to say so: one that has moved, or met something, is not grabbed elsewhere (see grabAgain).
     if (!motorRound && (moved > 0 || ranInto)) push.row = false;
@@ -3505,8 +3547,9 @@ export function setUpInteraction(s: InteractionSetup) {
     motorRunning: () => motorPart >= 0,
     // How far pushes were asked to go and went since this was last asked (see `pushed`).
     pushAccount: () => {
-      const was = pushed;
+      const was = { ...pushed, ...pushedFrames, refreshMs: s.frameTime?.refresh ?? null };
       pushed = { asked: 0, went: 0 };
+      pushedFrames = noFrames();
       return was;
     },
     // Why the part kept moving stopped by itself, else null (see endMotor).
