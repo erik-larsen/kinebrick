@@ -7,6 +7,9 @@
 //      control's whole way, or SHORT_LEAST radians where that is more;
 //   2. the same end comes at places more than SPREAD radians apart; or
 //   3. the motor stops (panel.ts tells: the row is no longer playing).
+// A row still going as its time runs out (ROUNDS_MS in panel.ts) is judged by the ends it came to. Where they show no
+// fault it is not finished, which is no verdict of the row but of the machine's pace (the 42110's doors on an iMac, 5 ends
+// of 6 in 120 s, and 44 s for all of them on a faster one): see roundsLeft.
 // Not for an endless control nor a spring row: they have no such ends.
 import type { PanelRow } from '../../src/panel-rows.ts';
 
@@ -31,10 +34,12 @@ export const turnsBack = ({ reach }: PushedControl) => Math.max(0.02 * (reach[1]
 const round = (x: number) => Math.round(x * 100) / 100;
 
 // Why its rounds fail, or null. `ends`: where it turned back, in radians from where it began, one way and the other
-// in turn; the page's sign of a turn need not be the check's, so the one that fits better is taken.
-export function whyRoundsFail({ part, reach }: PushedControl, ends: number[]): string | null {
+// in turn; the page's sign of a turn need not be the check's, so the one that fits better is taken. `going`: it was
+// still at it as its time ran out, so that the ends it has not come to are no fault.
+export function whyRoundsFail({ part, reach }: PushedControl, ends: number[], going = false): string | null {
   const seen = ends.slice(0, 2 * ROUNDS);
-  if (seen.length < 2 * ROUNDS) return `p${part} came to ${seen.length} ends of ${2 * ROUNDS}`;
+  if (seen.length < 2 * ROUNDS && !going) return `p${part} came to ${seen.length} ends of ${2 * ROUNDS}`;
+  if (seen.length < 2) return null; // one end alone tells neither which side it is nor whether it comes there again
   const sides = [seen.filter((_, k) => k % 2 === 0), seen.filter((_, k) => k % 2 === 1)].sort((a, b) => a[0] - b[0]);
   const shortBy = ([least, most]: [number, number]) => [Math.max(...sides[0]) - least, most - Math.min(...sides[1])];
   const short = Math.min(Math.max(...shortBy(reach)), Math.max(...shortBy([-reach[1], -reach[0]])));
@@ -46,3 +51,6 @@ export function whyRoundsFail({ part, reach }: PushedControl, ends: number[]): s
   }
   return null;
 }
+
+// What a control still at its rounds as the time ran out has not come to yet, or null where it has.
+export const roundsLeft = ({ part }: PushedControl, ends: number[]): string | null => (ends.length < 2 * ROUNDS ? `p${part} came to ${ends.length} ends of ${2 * ROUNDS}` : null);

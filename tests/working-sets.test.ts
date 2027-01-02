@@ -152,6 +152,8 @@ describe('the Working sets menu', () => {
     const says = (r: ReturnType<typeof two>, panel: ReturnType<typeof card>, springsCount?: boolean) => { const s = statusOf(r, sweep, panel, menu, undefined, undefined, springsCount); return [s.bucket, s.play]; };
     expect(says(two(), card('plays'))).toEqual([4, null]);
     expect(says(two(), card('does not play'))).toEqual([3, ['function 2 does not play: the boom did not move']]);
+    // Nor is it green where the test's time ran out on the row: nobody has seen it play.
+    expect(says(two(), card('not finished'))).toEqual([3, ['function 2 was not finished by the Play test: the boom did not move']]);
     // No row, no record: a function with nothing for Play to work, or one that is skipped.
     expect(says(two(), card())).toEqual([4, null]);
     // One that does not work by the check, or is held, is counted there; a spring row not at all yet.

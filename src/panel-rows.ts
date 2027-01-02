@@ -175,7 +175,7 @@ export type PanelGrey = { n: number; name: string; does: string; why: string; ha
 // cylinder's part, every function's together, listed or not (its record's `freedFor`; see DrivePins).
 export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[]; drivePins?: Record<number, number[]> };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
-export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
+export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play' | 'not finished'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
 type Fn = {
   does: string;
@@ -368,7 +368,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (tried?.verdict === 'plays') return void panel.rows.push(row);
     panel.trial.push(row);
     const byHand = shownBy(fn, verdict, undefined) !== null;
-    panel.cannot.push({ n, name, does: fn.does, why: `${byHand ? '' : 'it does not go by hand, and '}${tried ? `it does not play in the viewer yet: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet'}`, ...(byHand ? { hand: true } : {}) });
+    panel.cannot.push({ n, name, does: fn.does, why: `${byHand ? '' : 'it does not go by hand, and '}${tried ? `${tried.verdict === 'not finished' ? 'its Play was not finished in the test' : 'it does not play in the viewer yet'}: ${tried.reason ?? 'no reason given'}` : 'its Play is not tested yet'}`, ...(byHand ? { hand: true } : {}) });
   });
   for (const group of groups.values()) if (group.length > 1) for (const row of group) row.group = group.map((r) => r.n);
   return panels;

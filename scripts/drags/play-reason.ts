@@ -6,6 +6,8 @@ export const MOVED = 1; // LDU or degrees, as the check's MOVED
 // The most a row of several controls plays: each of the 8012's twelve leg joints goes on until it stops, or
 // once round, there and back: about 100 radians in all, 65 s at TURNS_RPM (panel.ts).
 export const TURNS_MS = 120_000;
+// The most a pushed row plays for its ROUNDS rounds (push-rounds.ts): the slowest, the 42065's function 5, takes 65 s.
+export const ROUNDS_MS = 120_000;
 
 // What the reason is read from: a run's record, without the rest of it.
 export interface Played {
@@ -13,7 +15,7 @@ export interface Played {
   air?: { reached: string[]; timedOut: boolean };
   controlMoved: number;
   kept: boolean;
-  rounds?: { why: string | null };
+  rounds?: { why: string | null; left?: string };
   moves: [number, number][];
   controls?: { all: boolean; played: { part: number; moved: number; shows: [number, number][] }[] };
   stays: [number, number][];
@@ -32,7 +34,7 @@ export const eachFrameOf = (row: { stays: [number, number][]; moves: [number, nu
 // (EACH_FRAME's stop()): its figures leave such a frame out.
 export const noNumberIn = (parts: number[], each: number[][] | null) => parts.filter((_, i) => (each?.[i]?.[4] ?? 0) > 0);
 
-// Why a run fails, the first that holds, or null where it passes.
+// Why a run fails, the first that holds, or null where it passes, or where it is only not finished (see notFinished).
 export const reasonOf = (r: Played) =>
   r.noNumber?.length ? `the place of ${r.noNumber.map((p) => `p${p}`).join(', ')} was no number`
   : r.air?.timedOut ? 'the air did not finish'
@@ -41,12 +43,36 @@ export const reasonOf = (r: Played) =>
   : !r.kept ? 'it stopped at an end without turning back'
   : r.rounds?.why ? r.rounds.why
   : r.moves.some(([, m]) => m < MOVED) ? `a listed part did not move (${r.moves.filter(([, m]) => m < MOVED).map(([p]) => `p${p}`).join(', ')})`
-  : r.controls && !r.controls.all ? `not every control had played within ${TURNS_MS / 1000} s`
-  : r.controls?.played.some((c) => c.moved < MOVED) ? `a further control did not move (${r.controls.played.filter((c) => c.moved < MOVED).map((c) => `p${c.part}`).join(', ')})`
-  : r.controls?.played.some((c) => c.shows.some(([, m]) => m < MOVED)) ? `a further control did not move its parts (${r.controls.played.flatMap((c) => c.shows.filter(([, m]) => m < MOVED).map(([p]) => `p${c.part}: p${p}`)).join(', ')})`
+  : r.controls?.all && r.controls.played.some((c) => c.moved < MOVED) ? `a further control did not move (${r.controls.played.filter((c) => c.moved < MOVED).map((c) => `p${c.part}`).join(', ')})`
+  : r.controls?.all && r.controls.played.some((c) => c.shows.some(([, m]) => m < MOVED)) ? `a further control did not move its parts (${r.controls.played.flatMap((c) => c.shows.filter(([, m]) => m < MOVED).map(([p]) => `p${c.part}: p${p}`)).join(', ')})`
   : r.stays.some(([, m]) => m >= MOVED) ? `a part listed to stay moved (${r.stays.filter(([, m]) => m >= MOVED).map(([p, m]) => `p${p} by ${m}`).join(', ')})`
   : thrownIn(r.errors ?? []).length ? thrownIn(r.errors!).join(', ')
   : loopWords(r.loops ?? []).length ? loopWords(r.loops!).join(', ')
   : r.paused >= MOVED ? 'it moved while paused'
   : !r.alone ? 'another row went on playing'
   : null;
+
+// What a run that shows no fault had still to do as its time ran out, or null where it was done. It tells how fast the
+// machine is and not whether the row plays, so it is no reason against the row (the orchestrator, 2 January 2027).
+export const notFinished = (r: Played): string | null =>
+  r.controls && !r.controls.all ? `not every control had played within ${TURNS_MS / 1000} s, and it was still going`
+  : r.rounds?.left ? `${r.rounds.left} within ${ROUNDS_MS / 1000} s, and it was still going`
+  : null;
+
+// What a row's runs make of it: it plays where every one passes; it is not finished where none shows a fault and one or
+// more were still going as their time ran out; else it does not play. The first two are its two runs from the model as
+// loaded, those after them the runs after a stage 2 row.
+export type Verdict = 'plays' | 'does not play' | 'not finished';
+export function verdictOf(runs: { reason: string | null; unfinished?: string }[]): { verdict: Verdict; reason: string | null } {
+  const [first, second] = runs;
+  const bad = runs.slice(0, 2).filter((r) => r.reason);
+  const twice =
+    bad.length === 0 ? null
+    : runs.length === 1 || (bad.length === 2 && first.reason === second.reason) ? first.reason
+    : bad.length === 1 ? `unsteady: one of two runs failed (${bad[0].reason})`
+    : `${first.reason}; then ${second.reason}`;
+  const reason = twice ?? runs.slice(2).find((r) => r.reason)?.reason ?? null;
+  if (reason) return { verdict: 'does not play', reason };
+  const left = [...new Set(runs.flatMap((r) => r.unfinished ?? []))];
+  return left.length ? { verdict: 'not finished', reason: left.join('; then ') } : { verdict: 'plays', reason: null };
+}

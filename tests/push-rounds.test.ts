@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pushedControls, turnsBack, whyRoundsFail } from '../scripts/drags/push-rounds.ts';
+import { pushedControls, roundsLeft, turnsBack, whyRoundsFail } from '../scripts/drags/push-rounds.ts';
 import type { PanelRow } from '../src/panel-rows.ts';
 
 // The figures are those of 29 December 2026: how far the check turned each control, and where the motor turned back.
@@ -21,6 +21,20 @@ describe('the rounds of a pushed row', () => {
     expect(whyRoundsFail(arm, [0.1, -1.52, 0.1, -0.68, 0.1, -1.52])).toBe('p299 ended 0.84 rad short of the check, of 1.62');
     expect(whyRoundsFail(wing, [1.52, -1.22, 1.51, -0.83, 1.52, -0.92])).toBe('p2530 came to the same end at -1.22 and at -0.83 rad');
     expect(whyRoundsFail(wing, [1.52, -0.9, 1.51])).toBe('p2530 came to 3 ends of 6');
+  });
+
+  it('are no fault of a row still at them as its time ran out, where the ends it came to are right', () => {
+    // The 42110's door on an iMac, 2 January 2027: 5 ends in 120.1 s, and all 6 in 119.2 s the time after.
+    const door = { part: 1902, reach: [-1.5, 0] as [number, number] };
+    const five = [1.754, 0.007, 1.754, 0.007, 1.754];
+    expect(whyRoundsFail(door, five)).toBe('p1902 came to 5 ends of 6'); // it had stopped
+    expect(whyRoundsFail(door, five, true)).toBe(null);
+    expect(roundsLeft(door, five)).toBe('p1902 came to 5 ends of 6');
+    expect(roundsLeft(door, [...five, 0.007])).toBe(null);
+    for (const few of [[], [1.754], [1.754, 0.007]]) expect(whyRoundsFail(door, few, true)).toBe(null);
+    // A fault that the ends it came to show already is one, whatever the time.
+    expect(whyRoundsFail(door, [0.7, 0.007, 0.7], true)).toBe('p1902 ended 0.8 rad short of the check, of 1.5');
+    expect(whyRoundsFail(wing, [1.52, -1.22, 1.51, -0.83], true)).toBe('p2530 came to the same end at -1.22 and at -0.83 rad');
   });
 
   it('are asked of pushed controls that have ends alone', () => {
