@@ -539,7 +539,7 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   const combined = new Array(motions[0].length).fill(0);
   motions.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * amounts[i] * scale)));
   const before = kin.snapshot();
-  kin.advance(combined, 1);
+  kin.advance(combined, 1, -1, { body, point: g });
   // (A train pushed past the end of its track is blocked there too, as by a buffer stop.)
   if (!allowed() || kin.pastBuffer()) {
     if (TRACE) trace({ event: 'push blocked', body, limit: kin.atLimit() });

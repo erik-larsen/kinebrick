@@ -610,11 +610,11 @@ export function takePushStep(kin: Kinematics, body: number, grab: () => Vector3,
   if (!step) return null;
   const before = step.sized ? kin.snapshot() : null;
   const want = grab().add(kin.pointVelocity(step.motion, body, grab()));
-  kin.advance(step.motion, 1);
+  kin.advance(step.motion, 1, -1, { body, point: grab() });
   if (!before || (grab().distanceTo(want) <= LONG_STEP_OFF && !kin.openPastLock())) return step;
   kin.restore(before);
   const short = stepOf(false);
-  if (short) kin.advance(short.motion, 1);
+  if (short) kin.advance(short.motion, 1, -1, { body, point: grab() });
   return short;
 }
 
@@ -1241,7 +1241,7 @@ export function setUpInteraction(s: InteractionSetup) {
           }
           if (step) {
             want = g.clone().add(s.kin.pointVelocity(step.motion, d.body, g));
-            s.kin.advance(step.motion, 1);
+            s.kin.advance(step.motion, 1, -1, { body: d.body, point: g });
           }
         } else {
           for (;;) {

@@ -340,6 +340,12 @@ const QUIET_CLOSE = 1000;
 const STANDING_LEAST = 1e-6;
 const STANDING_STILL = 1e-3;
 const QUIET_GAP = 1.5;
+// Closing the loops has taken a push's step back where it leaves the pushed point less than this share of the step's way
+// (see closeKeepingPush).
+const PUSH_KEPT = 0.5;
+// Closed again with the pushed body kept, the rules that take no play may stand this many times as far off as closed as
+// usual: of the 26 places where the 4565's cars stood still, 21 went on at 1.5 times, all at 2, and from 3 on no step is refused.
+const PUSH_GAP = 3;
 // How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
 // parts), for them to be closed again with those bodies held (see closeQuietly).
 const QUIET_STIRRED = 1e-8;
@@ -616,6 +622,9 @@ export interface Options {
   // Whether a closing where only racks stand open is done the quick way: the answer for one lone open
   // rack kept from step to step, and the end at RACK_CLOSED (see closeLoops).
   quickRacks: boolean;
+  // Whether a push's step that closing the loops takes back is closed again with the pushed body kept (see
+  // closeKeepingPush).
+  keepPushed: boolean;
   // The three null spaces of a model on the ground (see freeMotionsOf) worked one from another: the springs held
   // and then the frame kept still only add rows to what the first was taken apart for, so each is the one before
   // it cut down by its own rows (see grownNull). False: each taken apart afresh, as before.
@@ -685,6 +694,7 @@ export const experiments: Options = {
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
   quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
+  keepPushed: setting('KINEBRICK_KEEP_PUSHED') !== '0',
   nestNulls: setting('KINEBRICK_NEST_NULLS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
@@ -6157,6 +6167,33 @@ export class Kinematics {
     return gap;
   }
 
+  // Where closing the loops has taken a push's step back (PUSH_KEPT), they are closed again from where the step left them
+  // (`moved`) with the pushed body kept there, and left so if that leaves them about as close (PUSH_GAP), within their
+  // play. A turn's closing keeps the turned joint (see closeLoops); a push has none to keep, and the least motion that
+  // closes a gap may be the pushed body's own way back: the cars of the train 4565, whose coupling magnets a step left
+  // 0.001 to 0.01 LDU open on a curve, rolled back 1 to 2.4 LDU for each LDU pushed, which the drag took for having gone
+  // past the pointer, and the train stopped short. Not kept from the start: a part on a linkage goes round a curve, a
+  // step goes straight, and it is the closing that brings it onto its way (1 January 2027).
+  private closeKeepingPush(push: { body: number; grab: Vector3 }, from: Vector3, to: Vector3, moved: KinematicsState, gap: number): number {
+    const aimed = to.clone().sub(from);
+    const went = push.grab.clone().applyMatrix4(this.poses[push.body]).sub(from);
+    if (went.dot(aimed) >= PUSH_KEPT * aimed.lengthSq()) return gap;
+    const usual = this.snapshot();
+    const firm = Math.max(DEAD_POINT_GAP, PUSH_GAP * this.firmOpening());
+    this.restore(moved);
+    this.drag.held.add(push.body);
+    let kept: number;
+    try {
+      this.seatShafts();
+      kept = this.closeLoopsHeld(-1);
+    } finally {
+      this.drag.held.delete(push.body);
+    }
+    if (this.withinPlay(firm)) return kept;
+    this.restore(usual);
+    return gap;
+  }
+
   // How far a loop's joint may stand open while a drag's step closes the loops, or null: as far as it stood
   // before the drag, while the drag leaves it where it is on the frame. A drag may leave its own linkage a hair
   // open, where that nearly locks (the 8880 Super Car's rear arm p113, 0.0003 LDU). Dragging a front arm next,
@@ -11529,8 +11566,8 @@ export class Kinematics {
     return gaps.reduce((most, g, i) => (play[i] ? most : Math.max(most, Math.abs(g))), 0);
   }
 
-  private withinPlay(): boolean {
-    if (this.firmOpening() > DEAD_POINT_GAP) return false;
+  private withinPlay(firm = DEAD_POINT_GAP): boolean {
+    if (this.firmOpening() > firm) return false;
     for (const [j, budget] of this.loopBudgets()) {
       const joint = this.mech.joints[j];
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
@@ -12140,7 +12177,9 @@ export class Kinematics {
   // (without turning the joint `keep`, if given). Keep steps small (a few LDU, a few
   // degrees): the motion is only exact at the start of the step.
   // Returns how far apart the joints are left (see closeLoops).
-  advance(motion: number[], amount: number, keep = -1): number {
+  // `pushed`: the body a push moves, and the point it is pushed at, where it is now (see closeKeepingPush).
+  advance(motion: number[], amount: number, keep = -1, pushed: { body: number; point: Vector3 } | null = null): number {
+    const push = pushed && this.options.keepPushed && !this.drag.held.has(pushed.body) ? { body: pushed.body, grab: pushed.point.clone().applyMatrix4(this.poses[pushed.body].clone().invert()) } : null;
     this.notePivots(motion);
     // Least motion: a step that leaves the car where it is (steering it) keeps it there while the
     // loops are closed, and doesn't set it down again, as a car held still for a drag (see settle).
@@ -12181,7 +12220,10 @@ export class Kinematics {
         for (const b of mountsHeld) this.drag.held.add(b);
         if (this.options.leastMotion && this.drag.turning?.joint === keep) this.drag.standing ??= this.standingOpen();
         const stood = keep >= 0 ? this.jointAngles[keep] : 0;
+        const pushedAt = () => push!.grab.clone().applyMatrix4(this.poses[push!.body]);
+        const pushedFrom = push ? pushedAt() : null;
         this.move(m, amount);
+        const pushedTo = push ? pushedAt() : null;
         this.closingTurn = keep >= 0 ? this.jointAngles[keep] - stood : 0;
         // A support that arrives under a resting body in the step (a lobe coming round under a push
         // rod's foot that stood on the plate): where it rests on now, after the move, counts too.
@@ -12196,12 +12238,13 @@ export class Kinematics {
         }
         let gap: number;
         try {
-          const moved = this.options.loopPlay && this.closingStill.length ? this.snapshot() : null;
+          const moved = push || (this.options.loopPlay && this.closingStill.length) ? this.snapshot() : null;
           // (In a step of no drag, the springs on their way home, what stood open before the drag that pressed them.)
           const standing = this.drag.turning === null ? this.drag.stoodBefore : this.drag.turning.joint === keep ? this.drag.standing : null;
           if (standing) this.closingStands = this.stillStanding(standing);
           gap = this.closeLoops(keep);
-          if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
+          if (moved && this.options.loopPlay && this.closingStill.length && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
+          if (push) gap = this.closeKeepingPush(push, pushedFrom!, pushedTo!, moved!, gap);
         } finally {
           this.closingTurn = 0;
           this.closingStands = null;
