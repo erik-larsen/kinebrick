@@ -214,6 +214,17 @@ export function switchesOf(rows: PanelRow[], record: SetRecord, roles: Record<st
   return pairsOf(rows, those((n) => steers(record, n)), those((n) => motorWorks(record, n, roles))).length;
 }
 
+// Whether a run's pages and its script are the same at two commits.
+function sameCodeAt(checkout: string, a: string, b: string, run: string): boolean {
+  if (![a, b].every((at) => /^[0-9a-f]{7,40}$/.test(at))) return false;
+  try {
+    execFileSync('git', ['diff', '--quiet', a, b, '--', 'src', `scripts/drags/${STAGES[run].script}.ts`], { cwd: checkout, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false; // they differ, or there is no such commit here
+  }
+}
+
 // The same for a commit in a checkout.
 export function olderRecordsAt(checkout: string, commit: string, stage: string, sets: string[]): string | null {
   if (!BEFORE[stage]) return null;
@@ -227,16 +238,8 @@ export function olderRecordsAt(checkout: string, commit: string, stage: string, 
   };
   const same = new Map<string, boolean>();
   const sameCode = (at: string, run: string) => {
-    if (!/^[0-9a-f]{7,40}$/.test(at)) return false;
     const key = `${at} ${run}`;
-    if (!same.has(key)) {
-      try {
-        git('diff', '--quiet', at, commit, '--', 'src', `scripts/drags/${STAGES[run].script}.ts`);
-        same.set(key, true);
-      } catch {
-        same.set(key, false); // it differs, or there is no such commit here
-      }
-    }
+    if (!same.has(key)) same.set(key, sameCodeAt(checkout, at, commit, run));
     return same.get(key)!;
   };
   const [holds, kinds] = [read<Hold[]>('data/holds.json', []), read<{ kinds: Kind[] }>('data/mechanisms.json', { kinds: [] }).kinds];
@@ -294,6 +297,21 @@ function framesOf(record: ViewerRecord, beside?: ViewerRecord): Map<string, numb
   return frames;
 }
 
+// The figures under UNDER of a record that this other one of the same machine lacks: there is nothing to compare them with.
+function firstSlow(record: ViewerRecord, base: ViewerRecord): { row: string; words: string }[] {
+  const found: { row: string; words: string }[] = [];
+  const look = (row: string, now: number | undefined, was: number | undefined, when = '') => {
+    if (now !== undefined && now < UNDER && was === undefined) found.push({ row, words: `${now} frames in its worst second${when}` });
+  };
+  for (const f of record.functions ?? []) {
+    const other = base.functions?.find((g) => g.function === f.function);
+    look(`function ${f.function}`, f.fps?.worst, other?.fps?.worst);
+    look(`function ${f.function}`, f.afterAnother?.worst, other?.afterAnother?.worst, ' after another row');
+  }
+  look('roll', record.roll?.worst, base.roll?.worst);
+  return found;
+}
+
 const keyOf = (h: { set: string; row: string | null }) => `${h.set} ${h.row ?? ''}`;
 
 // The rows that the main machine plays whatever the runners find, so that it can start with them at once.
@@ -327,6 +345,7 @@ export interface Compared {
   same: number;
   untold: ViewerDifference[]; // see differences
   once: ViewerDifference[]; // the pairs that failed once and passed when played again, there or in the stored record
+  slowFirst: string[]; // the figures under UNDER that the runner has for the first time, which nothing compares
   fresh: string[]; // sets with no stored record
   missing: string[]; // sets of which no record came back
   then: Here[]; // what the main machine plays beside knownHere
@@ -336,7 +355,7 @@ export interface Compared {
 export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
-  const result: Compared = { differ: [], same: 0, untold: [], once: [], fresh: [], missing: [], then: [] };
+  const result: Compared = { differ: [], same: 0, untold: [], once: [], slowFirst: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
     if (REPORT_ONLY.includes(stage)) return;
@@ -381,6 +400,11 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
           else if (Math.abs(worst - once) >= once * MOVED && worst !== once) add({ set, row, why: `stored slow, and its frames on ${machine} moved from ${once} to ${worst}` });
         }
         if (once !== undefined && worst < once && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
+      }
+      // Only where a gate before is named: without one no frames are compared at all.
+      for (const { row, words } of byRow && before.size ? firstSlow(record, base) : []) {
+        result.slowFirst.push(`${set} ${row}: ${words} on ${machine}`);
+        add({ set, row, why: `its first figure on ${machine} is ${words}` });
       }
       const differing = new Set(differ.map((d) => d.what));
       if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
@@ -427,21 +451,22 @@ export function speedsOf(found: Found[]): Speeds {
     const loads: [number, number][] = [];
     for (const [set, record] of records) {
       for (const f of record.functions ?? []) {
-        if (!f.fps) continue;
-        const was = before.get(set)?.functions?.find((g) => g.function === f.function)?.fps;
-        const now = f.fps;
-        if (was) compared++;
-        else alone++;
         const reached = (f.runs ?? []).flatMap((r) => (r.reached === undefined ? [] : [r.reached]));
         if (reached.length) pushed.push(`${set} function ${f.function}: ${reached.join(', ')}`);
-        table.push(`| ${[set, f.function, machine, was?.median ?? '', now.median ?? '', was?.worst ?? '', now.worst ?? '', was?.gaps200 ?? '', now.gaps200 ?? '', reached.join(', ')].join(' | ')} |`);
-        if (!was) continue;
-        if (was.load !== undefined && now.load !== undefined) loads.push([was.load, now.load]);
-        const why: string[] = [];
-        if (was.median && now.median !== undefined && now.median <= was.median * SLOWER) why.push(`middle value from ${was.median} to ${now.median}`);
-        if (was.gaps200 !== undefined && now.gaps200 !== undefined && now.gaps200 >= was.gaps200 + GAPS) why.push(`gaps from ${was.gaps200} to ${now.gaps200}`);
-        if (was.worst !== undefined && now.worst !== undefined && was.worst >= LOW && now.worst < LOW) why.push(`worst second from ${was.worst} to ${now.worst}`);
-        if (why.length) named.push(`${set} function ${f.function} (${machine}): ${why.join('; ')}`);
+        const earlier = before.get(set)?.functions?.find((g) => g.function === f.function);
+        for (const [now, was, name] of [[f.fps, earlier?.fps, `${f.function}`], [f.afterAnother, earlier?.afterAnother, `${f.function} after another row`]] as const) {
+          if (!now) continue;
+          if (was) compared++;
+          else alone++;
+          table.push(`| ${[set, name, machine, was?.median ?? '', now.median ?? '', was?.worst ?? '', now.worst ?? '', was?.gaps200 ?? '', now.gaps200 ?? '', reached.join(', ')].join(' | ')} |`);
+          if (!was) continue;
+          if (was.load !== undefined && now.load !== undefined) loads.push([was.load, now.load]);
+          const why: string[] = [];
+          if (was.median && now.median !== undefined && now.median <= was.median * SLOWER) why.push(`middle value from ${was.median} to ${now.median}`);
+          if (was.gaps200 !== undefined && now.gaps200 !== undefined && now.gaps200 >= was.gaps200 + GAPS) why.push(`gaps from ${was.gaps200} to ${now.gaps200}`);
+          if (was.worst !== undefined && now.worst !== undefined && was.worst >= LOW && now.worst < LOW) why.push(`worst second from ${was.worst} to ${now.worst}`);
+          if (why.length) named.push(`${set} function ${name} (${machine}): ${why.join('; ')}`);
+        }
       }
     }
     if (!loads.length) continue;
@@ -449,7 +474,7 @@ export function speedsOf(found: Found[]): Speeds {
     const apart = Math.max(then, now) > Math.min(then, now) * BUSIER;
     busy.push(`${machine}: load ${then} then, ${now} now${apart ? '. **Not alike: these rows say nothing about the code**' : ''}`);
   }
-  const lines = [`**Speed against the last round on the same machine:** ${compared} rows compared, ${named.length} slower${alone ? `; ${alone} rows have no figures of that machine to compare with` : ''}. Every row is in speeds.md.`];
+  const lines = [`**Speed against the last round on the same machine:** ${compared} figures compared, ${named.length} slower${alone ? `; ${alone} have none of that machine to be compared with` : ''}. Every one is in speeds.md.`];
   if (busy.length) lines.push('', ...busy.map((b) => `- ${b}`));
   if (named.length) lines.push('', ...named.map((n) => `- ${n}`));
   if (pushed.length) lines.push('', `**How far each pushed row's push went, by run (1: as far as asked), ${pushed.length} rows:**`, '', ...pushed.map((n) => `- ${n}`));
@@ -493,10 +518,11 @@ export function viewerReport(stage: string, c: Compared, first: Here[], commands
   const what = BY_ROW.includes(stage) ? 'rows' : 'sets';
   const counts = new Map<string, number>();
   for (const h of [...first, ...c.then]) {
-    const why = h.why.startsWith('its frames on') ? 'its frames on a runner fell by a third or more' : h.why.startsWith('stored slow, and its') ? 'stored slow, and its frames on a runner moved by a tenth or more' : h.why;
+    const why = h.why.startsWith('its frames on') ? 'its frames on a runner fell by a third or more' : h.why.startsWith('its first figure on') ? `a first figure on a runner under ${UNDER} frames a second` : h.why.startsWith('stored slow, and its') ? 'stored slow, and its frames on a runner moved by a tenth or more' : h.why;
     counts.set(why, (counts.get(why) ?? 0) + 1);
   }
   lines.push('', `**This machine plays ${first.length + c.then.length} ${what} itself:** ${[...counts].map(([why, n]) => `${n} ${why}`).join('; ') || 'none'}.`);
+  if (c.slowFirst.length) lines.push('', `**Under ${UNDER} frames a second at the first time a runner has the figure (${c.slowFirst.length}):** nothing there compares them, so this machine plays these rows.`, '', ...c.slowFirst.map((s) => `- ${s}`));
   const command = (words: string, rows: Here[], text: string) => {
     if (rows.length) lines.push('', `${words} (${rows.length}):`, '', '```bash', text, '```');
   };
@@ -528,9 +554,10 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
 }
 
 // The words over the rows that noteSeen gives back.
-const NOT_MEASURED = 'Not measured there (the page died, or it was too slow), though the verdict is the stored one, so nobody has looked at them on this commit:';
+const NOT_MEASURED = 'Not measured there (the page died, it was too slow, or its motor was cut off), though the verdict is the stored one, so nobody has looked at them on this commit:';
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
-// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands. `here`: what
+// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands (but of a run
+// that is a report only nothing is). `here`: what
 // this machine played of them, as "1-1 function 2", "1-1 roll" or, for a whole set, "1-1"; such a set of which no runner's record
 // came back is noted from its record here. Gives back the rows that no page measured, there or here.
 export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Set<string>()): string[] {
@@ -545,7 +572,7 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
     if (!found) continue;
     const record = found.records.get(set)!;
     const verdicts = verdictsOf(stage, kept.get(set) ?? {});
-    const same = { ...record, functions: (record.functions ?? []).filter((f) => verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
+    const same = { ...record, functions: (record.functions ?? []).filter((f) => REPORT_ONLY.includes(stage) || verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
     const { yes, no } = measuredIn(same);
     // A record without a row, a roll or a model says nothing of its set.
     if (!yes.length && !no.length && !record.functions?.length) continue;
@@ -559,16 +586,22 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
   return left;
 }
 
-// Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name.
-// What their pages showed is noted too, for a fault seen in such a run is still a fault seen, and the two runs on the floor share
-// their records: the one taken later writes over the other's.
-export function takeReport(o: { checkout: string; commit: string; stage: string; files: Record<string, string> }): { text: string; toLookAt: boolean } {
+// Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name; `sets`:
+// those asked for, as only their records are taken; `missing`: those of which none came back. A record with fewer functions
+// than the one there writes over it only where that one is from an earlier gate (from other code). What their pages showed is noted
+// either way, for a fault seen in such a run is still a fault seen.
+export function takeReport(o: { checkout: string; commit: string; stage: string; sets: string[]; missing: string[]; files: Record<string, string> }): { text: string; toLookAt: boolean } {
   const folder = join(o.checkout, 'data', STAGES[o.stage].records);
   const taken: string[] = [];
   const problems: string[] = [];
   const gone: string[] = [];
   const there: { machine: string; records: ViewerRecords }[] = [];
+  const fuller: string[] = [];
   for (const [set, from] of Object.entries(o.files)) {
+    if (!o.sets.includes(set)) {
+      problems.push(`${set}: it was not asked for`);
+      continue;
+    }
     const text = existsSync(from) ? readFileSync(from, 'utf-8') : null;
     const record: ViewerRecord & { madeOn?: string } = text ? JSON.parse(text) : {};
     if (!text || !record.madeOn) {
@@ -578,12 +611,16 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
     const file = join(folder, `${set}.json`);
     const before: ViewerRecord = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
     const lost = (before.functions ?? []).map((f) => f.function).filter((n) => !record.functions?.some((f) => f.function === n));
+    const machine = record.madeOn.split(':')[0];
+    there.push({ machine, records: new Map([[set, record]]) });
+    if (lost.length && before.commit && record.commit && (before.commit === record.commit || sameCodeAt(o.checkout, before.commit, record.commit, o.stage))) {
+      fuller.push(`${set}: function ${lost.join(', ')}`);
+      continue;
+    }
     if (lost.length) gone.push(`${set}: function ${lost.join(', ')}`);
     mkdirSync(folder, { recursive: true });
     writeFileSync(file, text);
-    const machine = record.madeOn.split(':')[0];
     taken.push(machine);
-    there.push({ machine, records: new Map([[set, record]]) });
   }
   const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, there.flatMap(({ records }) => [...records.keys()]), there) : [];
   const lines = [`${o.stage}: ${taken.length} records put into ${folder}, made on ${[...new Set(taken)].sort().join(' and ') || 'no machine'}.`];
@@ -592,8 +629,10 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
   };
   list('In the record before and not in the new one, as this run does not play them:', gone);
   list(NOT_MEASURED, unmeasured);
+  list('Not taken, as the record there is of the same code and has these functions too:', fuller);
+  list('No record came back. What was stored of them before, if anything, still stands:', o.missing);
   list('Not taken:', problems);
-  return { text: lines.join('\n'), toLookAt: problems.length + unmeasured.length > 0 };
+  return { text: lines.join('\n'), toLookAt: problems.length + gone.length + fuller.length + o.missing.length + unmeasured.length > 0 };
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against

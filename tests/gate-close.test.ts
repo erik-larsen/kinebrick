@@ -89,6 +89,12 @@ describe("the gate's report", () => {
     expect(under(lines, 'Holds of the ref that are gone here')).toEqual(['4-1 fn 1: not decided, the check finds works: a travel of 0.2 rad']);
   });
 
+  it('names the motors that the sweep cut off or could not start', () => {
+    const swept = { functions: [{ function: 2, verdict: 'not shown', B: [{ control: 'p7 motor', motorGuard: 'the motor did not start' }, { control: 'p8 motor' }] }] };
+    const found = sweepSection(records({ 'viewer/1-1.json': swept, 'viewer-floor/1-1.json': swept }), records({}));
+    expect(under(found, 'Motors that the sweep cut off or could not start')).toEqual(['1-1 fn 2, the motor p7 motor: the motor did not start', '1-1 fn 2, the motor p7 motor on the floor: the motor did not start']);
+  });
+
   it('tells a slow figure from one that is no proof', () => {
     const lines = framesSection(now, then);
     expect(under(lines, 'Under 10 at a load of 12 or less, and not so at the ref')).toEqual(['2-1 fn 2: 8 (middle second 60), by the Play test at load 12; at the ref 60']);

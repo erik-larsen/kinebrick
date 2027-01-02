@@ -106,6 +106,7 @@ import { type Follows, handSaid, watchHand } from './hand-way.ts';
 import { type Began, began, hasEnd, onFloor, PULL_TITLES, pullHome, pullLines, type PullLines, type PullsHome, stayed, under } from './pull-home.ts';
 import { AIR_WAIT_MS, collisionsReady, firstSteps, refOf, type Ref } from './first.ts';
 import { EACH_FRAME } from './each-frame.ts';
+import { Furthest, motorGuardOf, noNumberWords } from './motor-run.ts';
 import { type Heard, thrownIn } from './page-errors.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
@@ -1153,6 +1154,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const B: unknown[] = [];
   const movedByB = new Set<string>();
   const controlsMovedByB = new Set<string>();
+  const noNumber = new Set<string>();
   // Controls worked together: no one drag of the pointer turns them all, so B is left out and A,
   // which turns them as the check does, decides; the record says so.
   if (fn.together && !viewerFor) B.push({ control: controls, together: true, left: 'worked together: no one drag turns them all; A turns them as the check does' });
@@ -1211,11 +1213,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       return ground > 0 ? k.mech.bodies[ground].parts[0] : -1;
     }, control);
     const watch = [control, ...parts, ...(standingPart >= 0 ? [standingPart] : [])];
-    const most = new Map<string, [number, number]>();
-    const note = (ref: string, ldu: number, degrees: number) => {
-      const was = most.get(ref) ?? [0, 0];
-      most.set(ref, [Math.max(was[0], round(ldu)), Math.max(was[1], round(degrees))]);
-    };
+    const furthest = new Furthest();
+    const most = furthest.most;
+    const note = (ref: string, ldu: number, degrees: number) => furthest.note(ref, ldu, degrees);
     // `notMade`: the way could not be made, and what lay over the control then; `cut`: the same of a stroke after its
     // first. Neither is a short way. `home`: the pulls back (see pull-home.ts).
     const drags: { kind: string; amount: number; strokes?: number; fromLast?: boolean; movesLimited?: number; wayOff?: number | null; follows?: Follows; turned?: number | null; notMade?: string; cut?: string; sameWay?: true; home?: PullsHome }[] = [];
@@ -1234,7 +1234,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         note(m.ref, r.ldu, r.degrees);
       }
     };
-    let motorGuard = false;
+    let motorGuard: string | null = null;
     if (isMotor) {
       const before = await v.where(watch);
       // Left running until its output has turned as far as the check turned this control (as part A's runMotor runs it),
@@ -1254,21 +1254,31 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await v.page.mouse.down();
       await v.page.mouse.up();
       await v.page.keyboard.up('Control');
-      const over = 'window.sweepEnded || window.kinebrick.interaction.motorPaused()';
-      motorGuard = !(await v.page.waitForFunction(over, null, { timeout: MOTOR_MOST_MS }).then(() => true, () => false));
+      // Till it runs, what the page says meanwhile is kept: why it does not start, if it never does.
+      const over = `(() => {
+        const label = document.getElementById('label');
+        if (!window.sweepRan && label?.textContent && label.style.display !== 'none' && !label.querySelector('.name')) window.sweepSaid = label.textContent;
+        return window.sweepEnded || window.kinebrick.interaction.motorPaused();
+      })()`;
+      const ended = await v.page.waitForFunction(over, null, { timeout: MOTOR_MOST_MS }).then(() => true, (e) => {
+        if (e.name === 'TimeoutError') return false;
+        throw e;
+      });
       // The motor's output, as part A's runMotor measures it: its body never moves, but the part
       // it drives turns on its joint (the 42113's motor, which read 0 so).
-      const output = await v.page.evaluate(() => {
+      const { output, ran, lost, said } = await v.page.evaluate(() => {
         const w = window as any;
+        const said = (w.sweepSaid ?? '') as string;
         w.kinebrick.interaction.pauseMotor(true);
         w.sweepUnwatch();
-        return w.sweepFurthest as number;
+        return { output: w.sweepFurthest as number, ran: w.sweepRan as boolean, lost: w.sweepNoNumber as number, said };
       });
+      motorGuard = motorGuardOf({ over: ended, ran, furthest: output, asked: askedB, seconds: MOTOR_MOST_MS / 1000, said });
       await v.framesClose();
       await measure(before);
-      const furthest = (await v.page.evaluate('window.kbEach.stop()')) as [number, number, number, number][] | null;
-      furthest?.forEach(([, , ldu, degrees], i) => note(listedParts[i].ref, ldu, degrees));
-      note(ref, 0, (output * 180) / Math.PI);
+      const each = (await v.page.evaluate('window.kbEach.stop()')) as [number, number, number, number, number][] | null;
+      each?.forEach(([, , ldu, degrees, frames], i) => note(listedParts[i].ref, frames ? NaN : ldu, degrees));
+      note(ref, 0, lost ? NaN : (output * 180) / Math.PI);
     } else {
       // What a plain press freed is recorded as pinsAsked.
       ({ said: shift, asked: pinsAskedB } = await pressPins(v, control));
@@ -1406,8 +1416,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const staysMoved = stays.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);
     const c = most.get(ref) ?? [0, 0];
     const controlMoved = c[0] >= MOVED || c[1] >= MOVED;
-    moved.forEach((m: string) => movedByB.add(m));
-    if (controlMoved) controlsMovedByB.add(ref);
+    // What a motor moved till the last guard cut it off shows nothing (see motorGuardOf).
+    if (!motorGuard) moved.forEach((m: string) => movedByB.add(m));
+    if (controlMoved && !motorGuard) controlsMovedByB.add(ref);
+    if (motorGuard) limits.push(`the motor ${ref}: ${motorGuard}`);
+    furthest.noNumber.forEach((m) => noNumber.add(m));
     const stops = [...new Set([...stopsB, ...(await v.stops())])];
     await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
     const windows = [...windowsB, ...(await v.takeFrames())];
@@ -1416,7 +1429,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // Drawn from close by, where few people look from: the figures say so, here and as the function's.
     const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
     const letGo = letGoFigures(windows);
-    const kept: Record<string, unknown> = { control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(motorGuard ? { motorGuard: `still turning after ${MOTOR_MOST_MS / 1000} s` } : {}), ...(loops.length ? { loops } : {}), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops };
+    const kept: Record<string, unknown> = { control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(motorGuard ? { motorGuard } : {}), ...(loops.length ? { loops } : {}), ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops };
     B.push(kept);
     time.B += (Date.now() - tB) / 1000 - pulling;
     await v.close();
@@ -1459,6 +1472,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     ...(aShows ? [] : [`A: ${moves.filter((m: Ref) => !movedByA.has(m.ref)).map((m: Ref) => m.ref).join(', ') || 'none'} not moved${staysMovedByA.size ? `; ${[...staysMovedByA].join(', ')} listed to stay moved` : ''}`]),
     ...(bShows ? [] : [`B: ${B.some((b: any) => !b.seen) ? 'the control could not be seen' : moves.length === 0 ? 'the control not moved by hand' : 'no listed part moved by hand'}`]),
     ...limits,
+    ...noNumberWords([...noNumber]),
   ].join('; ');
   // The farthest the control turned in a way that a collision stopped, and the pair that stopped it.
   const stopped = (A as any[]).filter((a) => a.stops.length).sort((a, b) => Math.abs(b.went) - Math.abs(a.went))[0];
@@ -1467,7 +1481,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const fps = slowestFigures((B as any[]).map((b) => b.fps));
   // And its let-go's: the control's whose longest gap as it let go was the longest (see letGoFigures).
   const letGo = (B as any[]).map((b) => b.letGo as LetGoFigures | undefined).reduce((a, b) => (!b || (a && a.longestMs >= b.longestMs) ? a : b), undefined);
-  return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: noNumber.size ? 'not decided' : aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The parts the list says are held, frozen, as Alt-click freezes their bodies.
