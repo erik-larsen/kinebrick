@@ -20,6 +20,7 @@ import { type Aside, withOfTheSet } from '../drags/page-errors.ts';
 import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
 import { loopsIn, measuredIn, type PageRecord, readSeen, SEEN, seenText, silentIn, whyNot } from '../seen-on-runners.ts';
 import { STAGES } from './runner.ts';
+import { computerNames } from './transport.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
 const FELL = 1 / 3;
@@ -593,17 +594,35 @@ const NOT_MEASURED = 'Not measured (the page died, it was too slow, or its motor
 // The record of a set that is stored after a run, as far as it is of that run: what this machine played of it, without the rows that
 // it was not asked for, and whether that was the whole set; or, of a run on the floor, the runner's record that was taken (`on`).
 type PlayedHere = { record: PageRecord; whole: boolean; on?: string };
-// What a page said as it failed, fit for the repository: its first line, without addresses, paths and the names of computers.
-export const plainly = (words: string) =>
-  words
-    .replace(/\x1b\[[0-9;]*m/g, '')
-    .trim()
-    .split('\n')[0]
-    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"`)]+/gi, '(an address)')
-    .replace(/(['"`])(~?\/|[a-z]:\\)[^'"`]*\1/gi, '(a path)')
-    .replace(/(^|[\s('"`=:])(~?\/|[a-z]:\\)[^\s'"`)]+/gi, '$1(a path)')
+// The words without the paths in them that stand in no quotes. A folder's name may have spaces, so a path goes on to the last
+// word with a slash, or to a file's name with its ending, unless a comma, a colon or another path comes before.
+const FILE = /\.[a-z]\w{0,4}(:\d+)*[,;:.]?$/i;
+const withoutPaths = (words: string): string =>
+  words.replace(/(^|[\s('"`=:])((?:~?\/|[a-z]:\\)[^\s'"`)][^'"`)]*)/gi, (_, before: string, found: string) => {
+    const parts = found.split(' ');
+    let last = 0;
+    for (let k = 1; k < parts.length && !FILE.test(parts[last]) && !/[,;:]$/.test(parts[k - 1]) && !/^(~?\/|[a-z]:\\)/i.test(parts[k]); k++) {
+      if (/[\\/]/.test(parts[k]) || FILE.test(parts[k])) last = k;
+    }
+    return before + ['(a path)', ...(last + 1 < parts.length ? [withoutPaths(parts.slice(last + 1).join(' '))] : [])].join(' ');
+  });
+// What a page said as it failed, fit for the repository: its first line, without addresses, paths and the names of computers:
+// `names`, those that this machine knows of, and whatever a failed look-up of a name was for.
+export const plainly = (words: string, names = computerNames()) =>
+  withoutPaths(
+    words
+      .replace(/\x1b\[[0-9;]*m/g, '')
+      .trim()
+      .split('\n')[0]
+      .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"`)]+/gi, '(an address)')
+      .replace(/(['"`])(~?\/|[a-z]:\\)[^'"`]*\1/gi, '(a path)'),
+  )
     .replace(/[^\s'"`()]+[\\/][^\s'"`()]+[\\/][^\s'"`()]*/g, '(a path)')
     .replace(/\b(\d{1,3}(\.\d{1,3}){3}|localhost|[\w-]+(\.[\w-]+)*\.(local|lan|home|internal))\b(:\d+)?/gi, '(an address)')
+    .replace(/(\b(?:ENOTFOUND|EAI_AGAIN|resolve host(?:name)?:?) +['"`]?)[\w.-]+/gi, '$1(an address)')
+    .split(/([\w.-]+)/)
+    .map((word) => (names.some((name) => name.toLowerCase() === word.toLowerCase().replace(/\.$/, '')) ? '(an address)' : word))
+    .join('')
     .slice(0, 200);
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
 // before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands (but of a run

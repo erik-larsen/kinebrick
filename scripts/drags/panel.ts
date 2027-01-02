@@ -82,7 +82,7 @@ import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { panelsOf, type Panel, type PanelRecord } from '../../src/panel-rows.ts';
 import { AIR_WAIT_MS } from '../../src/airPlay.ts';
-import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
+import { seenAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, STALLS_NOT_JUDGED, withoutWaits, type FrameFigures, type Stall, type Viewer } from './drag.ts';
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn, withOfTheSet } from './page-errors.ts';
@@ -392,7 +392,6 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   await v.framesClose();
   const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number, number, number, number][] | null;
   noNumberIn(atEachFrame.map(([p]) => p), each).forEach((p) => noNumber.add(p));
-  ((await timed(v.page.evaluate('window.kbEach.lost()'))) as number[]).forEach((p) => noNumber.add(p));
   const turnedBy = (await timed(v.page.evaluate('window.kbEach.turned()'))) as [number, number][];
   // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
   // way and is home again within 17 frames, less than there is between two samples ("a further control did not move").
@@ -405,7 +404,13 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   }
   const fps = frameFigures((await v.takeFrames()).map(withoutWaits), v.calibMs, 1);
   const waits = await waitsOf(v);
-  const { rounds, loops } = await loopsAfter(v, panel.set, async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started, atTurn) : null));
+  const { rounds, loops, lost } = await seenAfter(
+    v,
+    panel.set,
+    async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started, atTurn) : null),
+    async () => (await timed(v.page.evaluate('window.kbEach.lost()'))) as number[],
+  );
+  lost.forEach((p) => noNumber.add(p));
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
   // A row's group (PanelRow.group) shares its play state: its rows listed are all marked playing.

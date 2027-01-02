@@ -170,6 +170,37 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect(w.kbFrames.onFrame).toBe(null);
   });
 
+  it('sees a place that is no number in the rounds after the stop too, and keeps the ends of a control that had one', () => {
+    const { w, pose, frame } = page();
+    const to = (radians: number) => (pose(1, new Matrix4().makeRotationZ(radians)), frame());
+    const nowhere = new Matrix4().setPosition(0, NaN, 0);
+    w.kbEach.watch([[2, -1]], [], [[1, 0.05]]);
+    w.kinebrick.interaction.startMotor(1);
+    for (const a of [0.3, 0.7, 0.5]) to(a);
+    w.kbEach.stop();
+    expect(w.kbEach.lost()).toEqual([]);
+    pose(2, nowhere); // a listed part, for one frame of the second round
+    frame();
+    pose(2, new Matrix4());
+    for (const a of [0, -0.4]) to(a);
+    expect(w.kbEach.lost()).toEqual([2]);
+    pose(1, nowhere); // the pushed control itself
+    frame();
+    for (const a of [0, 0.6, 0.4]) to(a);
+    expect(w.kbEach.ends()[0][1].map((x: number) => +x.toFixed(6))).toEqual([0.7, -0.4, 0.6]);
+    expect(w.kbEach.lost()).toEqual([2, 1]);
+  });
+
+  it('sees a place that is no number as a motor starts, before a frame is drawn', () => {
+    const { w, pose, frame } = page();
+    w.kbEach.watch([], [], [[1, 0.05]]);
+    pose(1, new Matrix4().setPosition(0, NaN, 0));
+    w.kinebrick.interaction.startMotor(1);
+    pose(1, new Matrix4());
+    frame();
+    expect(w.kbEach.lost()).toEqual([1]);
+  });
+
   it('keeps the ends of a control in its own turns alone, and home as the other end of one that goes one way', () => {
     const { w, pose, frame } = page();
     const to = (one: number, other: number) => (pose(1, new Matrix4().makeRotationZ(one)), pose(2, new Matrix4().makeRotationZ(other)), frame());

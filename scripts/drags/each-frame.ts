@@ -13,7 +13,8 @@
 //   stop(): no more; gives for each pair the largest figure (LDU or degrees, as motionOf in drag.ts) and in
 //     how many frames it was 1 or more, then the largest of each (LDU, degrees), and in how many frames its place was
 //     no number, which no figure counts; null if no motor started.
-//   lost(): a part of each body, listed or not, whose place was no number in any frame: one of `pairs` where the body has one.
+//   lost(): a part of each body, listed or not, whose place was no number in any frame, after stop() as well, until done():
+//     one of `pairs` where the body has one.
 //     So the output of a motor is asked too, which the page names only once the motor runs.
 // `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
 //   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
@@ -54,6 +55,7 @@ export const EACH_FRAME = `(() => {
   // A motor starts, on a control of its own turn: the turn before is over. A control that can go only one way came to
   // one end in it, and home is its other.
   const begins = (part) => {
+    lookForLost();
     for (const a of playing?.against ?? []) {
       if (a.way && a.ends.length % 2) a.ends.push(a.way > 0 ? a.most : a.least);
       a.way = 0;
@@ -90,7 +92,10 @@ export const EACH_FRAME = `(() => {
     if (!pushed.some((c) => c.against)) return;
     const at = places();
     for (const c of pushed) for (const a of c.against ?? []) {
-      a.at = turnOf(a, against(at, c.part, a.part));
+      const now = against(at, c.part, a.part);
+      // A frame without a place tells no angle, and would leave it none for good: lost() names the part.
+      if (!now.elements.every(Number.isFinite)) continue;
+      a.at = turnOf(a, now);
       if (c !== playing) continue;
       [a.most, a.least] = [Math.max(a.most, a.at), Math.min(a.least, a.at)];
       const turnedBack = a.way >= 0 && a.most - a.at > c.back ? -1 : a.way <= 0 && a.at - a.least > c.back ? 1 : 0;
@@ -98,6 +103,18 @@ export const EACH_FRAME = `(() => {
       if (a.way) a.ends.push(a.way > 0 ? a.most : a.least);
       [a.way, a.most, a.least] = [turnedBack, a.at, a.at];
     }
+  };
+  const lookForLost = () => {
+    k.kin.poses.forEach((pose, body) => {
+      if (pose.elements.every(Number.isFinite)) return;
+      const part = pairs.find(([part]) => k.mech.bodyOf[part] === body)?.[0] ?? k.mech.bodyOf.indexOf(body);
+      if (part >= 0) lost.add(part);
+    });
+  };
+  // At each frame after stop(), while pushed controls play their rounds.
+  const lookAtRounds = () => {
+    lookForLost();
+    lookAtEnds();
   };
   // Pins freed after the start may take the part measured against out of the frame: a part that is still in it goes on for
   // it, from where that one stood then.
@@ -130,11 +147,7 @@ export const EACH_FRAME = `(() => {
       watched[i].most = Math.max(watched[i].most, went);
       if (went >= 1) watched[i].frames++;
     });
-    k.kin.poses.forEach((pose, body) => {
-      if (pose.elements.every(Number.isFinite)) return;
-      const part = pairs.find(([part]) => k.mech.bodyOf[part] === body)?.[0] ?? k.mech.bodyOf.indexOf(body);
-      if (part >= 0) lost.add(part);
-    });
+    lookForLost();
   };
   const started = () => {
     if (!waiting) return;
@@ -169,7 +182,7 @@ export const EACH_FRAME = `(() => {
     stop: () => {
       if (watched) look();
       const out = watched && watched.map((x) => [x.most, x.frames, x.ldu, x.degrees, x.noNumber]);
-      [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtEnds : null];
+      [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtRounds : null];
       return out;
     },
     lost: () => [...lost],

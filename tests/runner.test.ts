@@ -1,12 +1,12 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir, uptime } from 'node:os';
+import { hostname, tmpdir, uptime } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, shareAgain, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit, upFor } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
-import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
+import { computerNames, pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
 import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, plainly, take, takeReport, takeRows, speedsOf, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
@@ -1189,11 +1189,31 @@ describe('a run that is a report only', () => {
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8')).floor['1-1'].notSeen).toEqual(['fn 1 (on three: the sweep failed: page.goto: net::ERR at (an address))']);
   });
 
+  it('knows the names of this machine and of the hosts in the list, whole and without their domain', () => {
+    const top = mkdtempSync(join(tmpdir(), 'runners-names-'));
+    folders.push(top);
+    const list = join(top, 'runners.json');
+    expect(computerNames(list)).toContain(hostname());
+    writeFileSync(list, JSON.stringify({ runners: [{ name: 'one', host: 'big-pc.example.com' }, { name: 'two', host: '192.168.1.20' }, { name: 'three' }] }));
+    expect(computerNames(list)).toEqual(expect.arrayContaining([hostname(), 'big-pc.example.com', 'big-pc', '192.168.1.20']));
+    expect(computerNames(list)).not.toContain('192');
+  });
+
   it('keeps of an error what tells nothing of a computer', () => {
     expect(plainly("\u001b[31mcannot read '/Users/some one/My Files/a.ts' or /home/x/b.ts:3:4, C:\\Users\\x\\c.ts, ~/d.ts\nsecond line")).toBe('cannot read (a path) or (a path) (a path) (a path)');
     expect(plainly('no answer from localhost:5174, 192.168.1.20:22, big-mac.local or file:///tmp/x')).toBe('no answer from (an address), (an address), (an address) or (an address)');
     expect(plainly('at /Users/x/Library/Application Support/Claude/y.ts')).not.toMatch(/Users|Claude/);
-    for (const words of ['the motor was cut off after 60 s', 'p12 came to 5 ends of 6 within 120 s', 'not every row and/or roll, at 3 LDU/s', 'the page closed']) expect(plainly(words)).toBe(words);
+    // A path with spaces in no quotes, to its end and no further.
+    expect(plainly('at /Users/x/Library/Application Support/Claude/y.ts')).toBe('at (a path)');
+    expect(plainly('no such file /Users/some one/My Big Files/a file.ts:3, and/or the page closed')).toBe('no such file (a path) and/or the page closed');
+    expect(plainly('from /home/x/a.ts to /home/some one/b.ts was too slow')).toBe('from (a path) to (a path) was too slow');
+    // The names of computers, without a domain too.
+    expect(plainly('getaddrinfo ENOTFOUND my-mac')).toBe('getaddrinfo ENOTFOUND (an address)');
+    expect(plainly("Could not resolve host 'my-mac'")).toBe("Could not resolve host '(an address)'");
+    expect(plainly('no answer from Big-Mac:5174, big-mac.example.com. or pc', ['big-mac', 'big-mac.example.com', 'pc'])).toBe('no answer from (an address):5174, (an address) or (an address)');
+    expect(plainly('the big-macs of a pcb', ['big-mac', 'pc'])).toBe('the big-macs of a pcb');
+    expect(plainly(`${hostname()} closed`)).toBe('(an address) closed');
+    for (const words of ['the motor was cut off after 60 s', 'p12 came to 5 ends of 6 within 120 s', 'not every row and/or roll, at 3 LDU/s', 'it played 5 / 6 rounds', 'the page closed']) expect(plainly(words)).toBe(words);
   });
 
   it('keeps the fuller record of the same code, and names it, the sets that did not come back and those not asked for', () => {

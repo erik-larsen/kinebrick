@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loopsAfter, nextPage, rollSeen } from '../scripts/drags/drag.ts';
+import { nextPage, rollSeen, seenAfter } from '../scripts/drags/drag.ts';
 import type { LoopMoved } from '../scripts/loop-joints.ts';
 
 // What the sweep and the Play test see of the chains, tracks and belts must reach their records, whatever page it was seen on (found wanted by a review, 1 January 2027).
@@ -33,7 +33,9 @@ describe("a pushed row's rounds", () => {
     const said: LoopMoved[] = [];
     const v = page(said);
     await v.loopsOpen();
-    expect(await loopsAfter({ takeLoops: async () => [...(await v.takeLoops())] }, '1-1', async () => (said.push(torn), 3))).toEqual({ rounds: 3, loops: [torn] });
+    const lost: number[] = [];
+    const rounds = async () => (said.push(torn), lost.push(12), 3);
+    expect(await seenAfter({ takeLoops: async () => [...(await v.takeLoops())] }, '1-1', rounds, async () => [...lost])).toEqual({ rounds: 3, loops: [torn], lost: [12] });
   });
 });
 
