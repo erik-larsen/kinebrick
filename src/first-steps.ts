@@ -12,6 +12,7 @@ import { type Mechanism, motorOutput } from './mechanism.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { slideSteps, staysWhereSlid } from './slide.ts';
 import { otherWayRound, wayOf } from './way-as-built.ts';
+import { stepsWithCleanUp, withCleanUp } from './page-errors.ts';
 
 // What a first step came to. `went` of `asked`: LDU for a slide, radians for a turn, both from the place in the
 // model as loaded; for a ring set to a click-in place, 1 of 1 where it stands there and 0 where not. `met`: the
@@ -281,7 +282,7 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
   const link = k.kin.parentLink(stepBody(k, control));
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
   const letGo = holdThese(k, held);
-  try {
+  yield* stepsWithCleanUp(function* () {
     // Counted as built, as the end of the first try may read the mechanism afresh (see goesHomeSteps).
     const stands = () => {
       const now = k.kin.parentLink(stepBody(k, control));
@@ -293,9 +294,7 @@ function* controlHomeSteps(k: any, control: number, held: number[], rounds: bool
       yield* shiftOrTurnFirstSteps(k, control, 2 * Math.PI * target, null, slice);
       if (Math.abs(stands() - 2 * Math.PI * target) <= BACK_TURN) break;
     }
-  } finally {
-    letGo();
-  }
+  }, letGo);
 }
 
 // The same for the eye, not a trial: noted in k.turnedHome, by which the test of the pairs of rows (scripts/drags) tells
@@ -359,7 +358,7 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
 // The steps run with the model standing where it was at each pause, and after them: a trial that nobody sees.
 function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
   const stood = k.kin.snapshot();
-  try {
+  return yield* stepsWithCleanUp(function* () {
     for (;;) {
       k.setup.longStep = true; // (the sweep counts no stop for it)
       const next = steps.next();
@@ -370,11 +369,10 @@ function* unseen<T>(k: any, steps: Generator<void, T>): Generator<void, T> {
       yield;
       k.kin.restore(trial);
     }
-  } finally {
-    steps.return(undefined as T);
+  }, () => steps.return(undefined as T), () => {
     k.setup.longStep = false;
     k.kin.restore(stood);
-  }
+  });
 }
 
 // Whether a part, turned out to `out` first where that is given, comes home once the controls have, and whether they
@@ -385,11 +383,10 @@ function* clearsTheWay(k: any, part: number, out: number | null, controls: numbe
     const link = k.kin.parentLink(body);
     if (!link) return false;
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    try {
-      yield* turnFar(k.kin, link.joint, target - turnsOf(k, link.joint), () => k.setup.blockedBy() === null, slice, k.matrices);
-    } finally {
-      k.kin.letGoAfterDrag();
-    }
+    yield* stepsWithCleanUp(
+      () => turnFar(k.kin, link.joint, target - turnsOf(k, link.joint), () => k.setup.blockedBy() === null, slice, k.matrices),
+      () => k.kin.letGoAfterDrag(),
+    );
     return Math.abs(turnsOf(k, link.joint) - target) <= BACK_TURN;
   };
   const turned = turnedBy(k, part);
@@ -398,11 +395,7 @@ function* clearsTheWay(k: any, part: number, out: number | null, controls: numbe
   let all = true;
   for (const control of controls) {
     const letGo = holdThese(k, held);
-    try {
-      if (!(yield* turnTo(control, 0))) all = false;
-    } finally {
-      letGo();
-    }
+    if (!(yield* stepsWithCleanUp(() => turnTo(control, 0), letGo))) all = false;
   }
   return { part: yield* turnTo(turned, 0), controls: all };
 }
@@ -427,7 +420,7 @@ function movesApart(k: any, control: number, held: number[], met: [number, numbe
   const before = k.kin.snapshot();
   const letGo = holdThese(k, held);
   k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-  try {
+  return withCleanUp(() => {
     const motion = k.kin.jointMotion(link.joint);
     if (!motion) return false;
     const [a, b] = met.map((p) => k.mech.bodyOf[p]);
@@ -438,11 +431,7 @@ function movesApart(k: any, control: number, held: number[], met: [number, numbe
       const by: Vector3 = k.kin.pointVelocity(motion, a, p).clone();
       return (met[0] === met[1] ? by : by.sub(k.kin.pointVelocity(motion, b, p))).length() > 1e-6;
     });
-  } finally {
-    k.kin.letGoAfterDrag();
-    letGo();
-    k.kin.restore(before);
-  }
+  }, () => k.kin.letGoAfterDrag(), letGo, () => k.kin.restore(before));
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
@@ -504,17 +493,20 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
     // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,
     // with the viewer's own collision stop (decision 267's look at the 8110's catches).
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    try {
-      yield* turnFar(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice, k.matrices);
-    } finally {
-      k.kin.letGoAfterDrag();
-    }
+    yield* stepsWithCleanUp(
+      () => turnFar(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice, k.matrices),
+      () => k.kin.letGoAfterDrag(),
+    );
   }
   // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
   const left = by - turnsOf(k, link.joint);
   const went = Math.abs(by) - Math.abs(left);
-  const why = by !== 0 && went < STEP_LEAST * Math.abs(by) ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
+  const short = by !== 0 && went < STEP_LEAST * Math.abs(by);
+  if (short) yield; // one more try against what it met: in a frame of its own (see turnInPieces)
+  const why = short ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
+  if (short) yield; // and what the step's end does, in the next
+  yield* shiftRead(k, slice);
   k.setup.onDragEnded(true);
   return { done, went, asked: Math.abs(by), ...why };
 }
@@ -527,7 +519,7 @@ function whyShort(k: any, body: number, joint: number, way: number): { met: [num
   const stops = watchedStops(k);
   k.setup.longStep = true; // (a trial: the sweep counts no stop for it)
   k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(joint) !== null, joint);
-  try {
+  return withCleanUp(() => {
     const motion = k.kin.jointMotion(joint);
     const turns = ({ part, fork }: { part: number; fork: Vector3 }) => {
       const b = k.mech.bodyOf[part];
@@ -536,11 +528,16 @@ function whyShort(k: any, body: number, joint: number, way: number): { met: [num
     const shifted = (k.catchesOff?.() ?? []).filter(turns).map(({ ring }: { ring: number }) => ring);
     k.kin.turnJoint(joint, way * 0.02, stops.allowed);
     return { met: stops.met(), shifted };
-  } finally {
+  }, () => {
     k.setup.longStep = false;
     k.kin.letGoAfterDrag();
-    k.kin.restore(before);
-  }
+  }, () => k.kin.restore(before));
+}
+
+// Pauses till the page's helper has read the mechanism with the ring shifted that the step's end now shifts, where it is
+// at that (see shiftReads in main.ts): the page stays live meanwhile. Not for steps done at once.
+function* shiftRead(k: any, slice: number): Generator<void, void> {
+  while (slice < Infinity && k.setup.shiftReads?.()) yield;
 }
 
 // A driving ring from where it stands (`slide`) to its click-in place `nearest`. Whether it went there.
@@ -569,11 +566,13 @@ function* ringSteps(k: any, part: number, slide: any, nearest: number, slice: nu
           k.kin.letGoAfterDrag();
           const due = k.catchShiftsNow().find(([ring]: [number, number]) => ring === slide.part || ring === part);
           if (due && Math.abs(due[1] - nearest) < 1e-6) {
+            yield* shiftRead(k, slice);
             k.setup.onDragEnded();
             return Math.abs((k.setup.slideOf(part)?.position ?? NaN) - nearest) < 1e-6;
           }
           // A place on the way there: taken, and the catch turned on from it.
           if (due && Math.abs(due[1] - nearest) < Math.abs(from - nearest) - 1e-6) {
+            yield* shiftRead(k, slice);
             k.setup.onDragEnded();
             nearer = Math.abs((k.setup.slideOf(part)?.position ?? NaN) - due[1]) < 1e-6;
             break;

@@ -1,0 +1,342 @@
+{
+  "set": "8208-1",
+  "commit": "bf04bff3b",
+  "date": "2027-01-02T13:41:27.256Z",
+  "load": 2.7,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 49,
+  "seconds": 23,
+  "functions": [
+    {
+      "function": 1,
+      "does": "The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin).",
+      "verdict": "shown",
+      "fps": {
+        "window": 2,
+        "median": 60,
+        "worst": 59.9,
+        "longestMs": 17,
+        "pressMs": 16,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 128,
+        "frames": 251,
+        "seconds": 4.2,
+        "calib": 1.05,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-02T13:41:30.512Z",
+          "to": "2027-01-02T13:41:50.431Z",
+          "load": [
+            2.7,
+            2.9
+          ],
+          "jobs": [
+            "sweep 8081-1",
+            "sweep 42039-1"
+          ],
+          "othersSeconds": 56.2,
+          "othersCores": 2.8
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 49
+      },
+      "msOneCall": 9,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 1,
+        "B": 10,
+        "back": 10
+      },
+      "stop": {
+        "control": "p36 32073",
+        "way": 1,
+        "went": 0.796,
+        "asked": 1.5,
+        "by": [
+          "32/34"
+        ]
+      },
+      "stops": [
+        "32/34",
+        "3/41"
+      ],
+      "A": [
+        {
+          "control": "p36 32073",
+          "way": 1,
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              40
+            ]
+          },
+          "asked": 1.5,
+          "went": 0.796,
+          "ms": 33,
+          "msOneCall": 9,
+          "msNextCall": 1,
+          "stops": [
+            "32/34"
+          ],
+          "moved": {
+            "p42 3706": [
+              28.69,
+              45.6
+            ],
+            "p43 3706": [
+              28.69,
+              45.6
+            ],
+            "p47 3705": [
+              15.91,
+              78.75
+            ],
+            "p49 2994": [
+              16.57,
+              78.75
+            ]
+          }
+        },
+        {
+          "control": "p36 32073",
+          "way": -1,
+          "shift": {
+            "seen": true,
+            "said": [],
+            "freed": [
+              40
+            ]
+          },
+          "asked": 1.5,
+          "went": -0.796,
+          "ms": 24,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [
+            "3/41"
+          ],
+          "moved": {
+            "p42 3706": [
+              28.69,
+              45.6
+            ],
+            "p43 3706": [
+              28.69,
+              45.6
+            ],
+            "p47 3705": [
+              15.91,
+              78.75
+            ],
+            "p49 2994": [
+              16.57,
+              78.75
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p36 32073",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 60,
+            "worst": 59.9,
+            "longestMs": 17,
+            "pressMs": 16,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 128,
+            "frames": 251,
+            "seconds": 4.2,
+            "calib": 1.05,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T13:41:30.512Z",
+              "to": "2027-01-02T13:41:50.431Z",
+              "load": [
+                2.7,
+                2.9
+              ],
+              "jobs": [
+                "sweep 8081-1",
+                "sweep 42039-1"
+              ],
+              "othersSeconds": 56.2,
+              "othersCores": 2.8
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 49
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "follows": {
+                "along": 0.33
+              },
+              "turned": -0.797,
+              "home": {
+                "out": [
+                  15.52,
+                  45.68,
+                  -0.797191628722139
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "follows": {
+                "along": 0.34
+              },
+              "turned": 0.796,
+              "home": {
+                "out": [
+                  15.5,
+                  45.59,
+                  0.7956955810075049
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 1.38
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 18.36,
+              "follows": {
+                "along": 1
+              },
+              "turned": 0.315,
+              "home": {
+                "out": [
+                  6.27,
+                  18.04,
+                  0.3148851435270811
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 3.2
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 18.36,
+              "follows": {
+                "along": 1
+              },
+              "turned": -0.315,
+              "home": {
+                "out": [
+                  6.28,
+                  18.06,
+                  -0.31512586789572045
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 3.29
+                  }
+                ]
+              }
+            }
+          ],
+          "controlWent": [
+            15.52,
+            45.68
+          ],
+          "moved": [
+            "p42 3706",
+            "p43 3706",
+            "p47 3705",
+            "p49 2994"
+          ],
+          "went": {
+            "p42 3706": [
+              27.99,
+              45.68
+            ],
+            "p43 3706": [
+              27.99,
+              45.68
+            ],
+            "p47 3705": [
+              15.52,
+              70.37
+            ],
+            "p49 2994": [
+              16.16,
+              70.37
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "3/41",
+            "32/34"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p36 32073",
+          "judged": "stands",
+          "why": "stopped at +0.796 rad (32/34); -0.796 rad (3/41); kinds fork-steering, friction-brake"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 23
+    }
+  ]
+}

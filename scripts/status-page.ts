@@ -14,8 +14,10 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
+import { shownBy } from '../src/shown-by.ts';
 import { CAUSES } from './causes.ts';
-import { blockedPairs, bucketOf, framesOf, type Locomotion, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
+import { blockedPairs, bucketOf, explainedNow, framesOf, localDay, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, type Swept, takenAt, workingSets } from './green.ts';
+import type { LoopsRecord } from './loops-record.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -31,6 +33,8 @@ const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu'
 const paired = (set: string): Pairs | null => (existsSync(join('data', 'pairs', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'pairs', `${set}.json`), 'utf-8')) : null);
 // The locomotion gate's record (scripts/drags/locomote.ts), or null where the set has none.
 const locomoted = (set: string): Locomotion | null => (existsSync(join('data', 'locomotion', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'locomotion', `${set}.json`), 'utf-8')) : null);
+// The record of its chains, tracks and belts (scripts/loops.ts), or null where the set has none.
+const looped = (set: string): LoopsRecord | null => (existsSync(join('data', 'loops', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'loops', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv[2] ?? join('dist', 'status.html');
 
@@ -81,25 +85,32 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     const play = playRows.get(f.function);
     const frames = framesOf(f.fps, play?.fps);
     const taken = !frames ? null : f.fps?.worst === frames[0] ? takenAt(sweep!, f) : takenAt(panel!, play!);
-    return [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', frames, taken]];
+    return [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, shownBy(curated[f.function - 1], f.verdict, play?.verdict) === 'by Play' ? 'by Play, not by hand' : (f.verdict ?? ''), frames, taken]];
   }));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
-  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set));
+  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set), undefined, undefined, explainedNow(), looped(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Its rows that stood still while the mechanism was read afresh, each as [function, the longest wait in seconds].
+    waits: [...new Set(longWaits(panel).map((w) => w.function))].map((n) => [n, Math.max(...longWaits(panel).filter((w) => w.function === n).flatMap((w) => w.s))]),
+    // Its functions whose row's first play is not yet measured; one measured below the bar is in `slow` (see
+    // FIRST_PLAY_COUNTS in green.ts).
+    firstPlaysMissing: status.firstPlaysMissing,
     // Where its frame figures were taken, as [date, commit, how many] (see figuresFrom in green.ts).
     figures: status.figures,
     // Its spring functions, by number, while they don't count towards green (see green.ts).
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
-    menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
+    menu: statusOf(set, sweep, panel, undefined, undefined, undefined, undefined, undefined, explainedNow()).bucket === 4 ? status.menu : null,
     // Its rows that do not play, where every function that counts works by the check.
     play: bucketOf(results, curated, false) === 4 ? status.play : null,
     // Why it fails the test of the pairs of rows, likewise.
-    pairs: statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
+    pairs: statusOf(set, sweep, panel, menuTested(set.set), undefined, undefined, undefined, undefined, explainedNow()).bucket === 4 ? status.pairs : null,
+    // What went wrong that is no single function's doing and that nobody has explained, where every function that counts works by the check.
+    standing: bucketOf(results, curated, false) === 4 ? status.standing : null,
     // The pairs of rows where what the earlier row left stands in the later one's way: a report, no fault.
     blocked: blockedPairs(paired(set.set)),
     name: row.name ?? '',
@@ -123,7 +134,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, no proof (see noProof in green.ts), part, LDU moved], or null.
     roll,
     // When the sweep timed it, and at which commit.
-    swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,
+    swept: sweep ? [localDay(sweep.date), sweep.commit] : null,
   });
 }
 
@@ -137,7 +148,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   if (state) now[state.bucket]++;
 }
 if (points[points.length - 1].slice(2).join() !== now.join()) points.push([Math.floor(Date.now() / 1000), 'not committed', ...now]);
-const data = { commit, date: new Date().toISOString().slice(0, 10), causes: CAUSES, sets, history: points };
+const data = { commit, date: localDay(new Date().toISOString()), causes: CAUSES, sets, history: points };
 const page = readFileSync(join('scripts', 'status-page.html'), 'utf-8').replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('</', '<\\/'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, page);

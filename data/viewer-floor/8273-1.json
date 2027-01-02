@@ -1,0 +1,206 @@
+{
+  "madeOn": "imac-pro: its verdicts count, its frame figures are that machine's",
+  "set": "8273-1",
+  "commit": "99933c4ef",
+  "date": "2027-01-01T01:38:46.291Z",
+  "load": 16,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 791,
+  "seconds": 29,
+  "functions": [
+    {
+      "function": 10,
+      "does": "The four rear wheels are on a bogie that rocks on one cross axle through the frame, so both rear axles stay on the ground over bumps.",
+      "verdict": "not shown",
+      "fps": {
+        "window": 2,
+        "median": 60,
+        "worst": 45,
+        "longestMs": 267,
+        "pressMs": 255,
+        "stallMs": 267,
+        "stallAt": 0,
+        "gaps200": 1,
+        "steps": 0,
+        "frames": 696,
+        "seconds": 11.9,
+        "calib": 3.56,
+        "load": 15.1,
+        "cores": 20,
+        "pages": 4,
+        "loaded": true,
+        "beside": {
+          "from": "2027-01-01T01:38:59.968Z",
+          "to": "2027-01-01T01:39:15.676Z",
+          "load": [
+            15.5,
+            15.1
+          ],
+          "jobs": [],
+          "othersSeconds": 69,
+          "othersCores": 4.4
+        }
+      },
+      "letGo": {
+        "worst": 60,
+        "longestMs": 17,
+        "ms": 44
+      },
+      "why": "A: p4004 56145, p4008 56145 not moved; B: no listed part moved by hand",
+      "msOneCall": 288,
+      "msNextCall": 166,
+      "msPerStep": null,
+      "time": {
+        "open": 11,
+        "collisions": 0,
+        "first": 0,
+        "reach": 2,
+        "A": 1,
+        "B": 15,
+        "back": 1
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p219 2905",
+          "way": 1,
+          "asked": 0.09,
+          "went": 0,
+          "ms": 288,
+          "msOneCall": 288,
+          "msNextCall": 166,
+          "stops": [],
+          "moved": {
+            "p4004 56145": [
+              0,
+              0
+            ],
+            "p4008 56145": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p219 2905",
+          "way": -1,
+          "asked": 0.22,
+          "went": 0,
+          "ms": 160,
+          "msOneCall": 160,
+          "msNextCall": 164,
+          "stops": [],
+          "moved": {
+            "p4004 56145": [
+              0,
+              0
+            ],
+            "p4008 56145": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p219 2905",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 60,
+            "worst": 45,
+            "longestMs": 267,
+            "pressMs": 255,
+            "stallMs": 267,
+            "stallAt": 0,
+            "gaps200": 1,
+            "steps": 0,
+            "frames": 696,
+            "seconds": 11.9,
+            "calib": 3.56,
+            "load": 15.1,
+            "cores": 20,
+            "pages": 4,
+            "loaded": true,
+            "beside": {
+              "from": "2027-01-01T01:38:59.968Z",
+              "to": "2027-01-01T01:39:15.676Z",
+              "load": [
+                15.5,
+                15.1
+              ],
+              "jobs": [],
+              "othersSeconds": 69,
+              "othersCores": 4.4
+            }
+          },
+          "letGo": {
+            "worst": 60,
+            "longestMs": 17,
+            "ms": 44
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  0
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "round",
+              "amount": -1.5,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  0
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            0,
+            0
+          ],
+          "moved": [],
+          "went": {
+            "p4004 56145": [
+              0,
+              0
+            ],
+            "p4008 56145": [
+              0,
+              0
+            ]
+          },
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 29
+    }
+  ]
+}

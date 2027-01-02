@@ -8,9 +8,10 @@ import { Matrix4, Vector3 } from 'three';
 import type { Kinematics, KinematicsState, Options } from './kinematics.ts';
 import { type Mechanism, motorOutput } from './mechanism.ts';
 import type { PanelRow } from './panel-rows.ts';
-import { pointDirections, pushDirections } from './push.ts';
+import { goesAsBefore, pushDirections } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { holdPawls, stepsWorked } from './steps.ts';
+import { withCleanUp } from './page-errors.ts';
 
 // How slowly a body may move, as a part of the fastest one's speed, and still count as moving.
 const MOVING = 1e-4;
@@ -52,14 +53,14 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3, seenFrom
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const start = performance.now();
   const putSlidesBack = letGoOwnSlides(mech, body);
-  try {
+  return withCleanUp(() => {
     holdPawls(kin, stepsWorked(kin, body));
     if (kin.turnsLikeAKnob(body)) kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
     else {
       if (kin.hingeStuck(body, [grab])) return new Set();
       const directions = pushDirections(kin, body, now());
       if (!directions) return new Set();
-      kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+      kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, now, directions));
     }
     const motion = kin.jointMotion(link.joint, false);
     if (!motion) return new Set();
@@ -80,11 +81,10 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3, seenFrom
       return speeds.flatMap((speed, b) => (most > 0 && speed > MOVING * most ? [b] : []));
     };
     return seenFrom === null ? goesAlong(kin, body, moving) : new Set(moving(seenFrom));
-  } finally {
+  }, () => {
     kin.letGoAfterDrag();
     kin.stepHeld = new Set();
-    putSlidesBack();
-  }
+  }, putSlidesBack);
 }
 
 // The bodies that have gone along with a motion of `body` since the bodies were at `from`, by more

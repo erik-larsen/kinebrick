@@ -192,10 +192,13 @@ function show(s) {
   const said = (xs) => xs.map(([what, worst, press]) => `${what} ${worst} in its worst second` + (press !== null && press !== undefined ? `, ${press.toLocaleString('en')} ms at the press` : '')).join('; ');
   if (s.play) d.append(el('p', 'why', `Not green: Play does not work yet on every row of its Mechanisms card, though the function check finds that these functions work: ${s.play.join('; ')}.`));
   if (s.pairs) d.append(el('p', 'why', `Not green: a row of its Mechanisms card fails when it is played after another: ${s.pairs.join('; ')}.`));
+  if (s.standing) d.append(el('p', 'why', `Not green: something went wrong that is no single function's doing, and it is not explained yet: ${s.standing.join('; ')}.`));
   if (s.menu) d.append(el('p', 'why', `Not green: opened from the model menu, Play does not work on every row of its Mechanisms card: ${s.menu.join('; ')}.`));
   if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));
+  if (s.waits?.length) d.append(el('p', 'sub', `Stands still for a while in Play, its page live, as the mechanism is worked out afresh: ${s.waits.map(([n, w]) => `fn ${n} for ${w} s`).join(', ')}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
+  if (s.firstPlaysMissing.length) d.append(el('p', 'sub', `Not yet measured in the first play of their row, which counts against the bar of 10 frames a second too: ${s.firstPlaysMissing.map((n) => `fn ${n}`).join(', ')}.`));
   if (s.blocked.length) d.append(el('p', 'sub', `Not counted as a fault, but read at each gate: played after another row, a row's control is blocked by what the other row left in its way: ${s.blocked.join('; ')}.`));
   if (s.figures.length > 1) d.append(el('p', 'sub', `Its frame figures were taken at different times: ${s.figures.map(([date, commit, n]) => `${n} on ${date} (${commit})`).join(', ')}.`));
   if (s.joins.length) {
@@ -370,6 +373,13 @@ if (DATA) {
   for (const [n, text] of [[share(sum('works'), checked).split(' ')[0], `${share(sum('works'), checked).split(' ').slice(1).join(' ')} of the checked functions work`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working'], ...(sum('kept') ? [[sum('kept'), 'come back only along the way they went (the solver alone ends elsewhere)']] : [])]) {
     const span = el('span');
     span.append(el('b', '', n.toLocaleString('en')), ' ' + text);
+    totals.append(span);
+  }
+  // The rows whose first play is not yet measured, and those of the green sets among them.
+  const missing = (some) => some.reduce((n, s) => n + s.firstPlaysMissing.length, 0);
+  if (missing(sets)) {
+    const span = el('span');
+    span.append(el('b', '', missing(sets).toLocaleString('en')), ` rows not yet measured in their first play, ${missing(sets.filter((s) => s.bucket === 4)).toLocaleString('en')} of them in green sets`);
     totals.append(span);
   }
   // The sets with a joint made by hand, and the functions that work only with one.

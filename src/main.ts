@@ -38,7 +38,7 @@ import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
-import { alongTheGround } from './along-the-ground.ts';
+import { alongTheGround, readFrom } from './along-the-ground.ts';
 import { Collisions, connectedPairs, keptTouching, packedFileName, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushDirections, pushStep } from './push.ts';
@@ -46,7 +46,7 @@ import { keptPivots } from './keptPivots.ts';
 import { freedKey, keptPressPins, pinsKey } from './keptPins.ts';
 import { pivotsKey } from './pivotsKey.ts';
 import { ConnectionTable, libraryConnections, markFlexible, normalizePartName } from './connections.ts';
-import { DEFAULT_RPM, InteractionSetup, setUpInteraction, type Valve } from './interaction.ts';
+import { DEFAULT_RPM, InteractionSetup, NO_HELPER, setUpInteraction, type Valve, WENT_WRONG } from './interaction.ts';
 import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
@@ -54,6 +54,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, pathsBack, Pivots, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey, rowsToRead } from './readings.ts';
+import { type RingPlace, type RingRow, withRings } from './rings-ahead.ts';
 import { ShapesNoted, tellShapes } from './shapes-told.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -64,8 +65,9 @@ import { onlyAgainstWorm } from './inference/friction.ts';
 import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
-import { LoopPath, loopLinks } from './paths.ts';
-import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
+import { linksOf, ridersOf } from './loop-links.ts';
+import { LoopPath } from './paths.ts';
+import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slidesReadAs, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
@@ -100,6 +102,7 @@ import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
 import { applyJoins, type Joins, joinSetOf } from './joins.ts';
+import { type Kind, noteThrown, type PageError, PageErrors, throwOn, type UnderWay } from './page-errors.ts';
 // Each set's joins made by hand (src/joins.ts), by file name.
 const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
@@ -245,12 +248,30 @@ const SOFT_FRAMES = 3;
 // "Show first, play second" in start), and then for a moment.
 const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
 const PLAY_NOW = 'Ready to play: drag a part';
+
+// Every error that nobody caught, from here on (see src/page-errors.ts). What was under the hand says so beside it, and a
+// row of the Mechanisms card under its name; what moved by itself, and a part kept turning with no row, in the summary.
+const pageErrors = new PageErrors();
+pageErrors.listen(window, ({ doing, row }: PageError) => {
+  if (!(['springs', 'weight', 'air'].includes(doing) || (doing === 'motor' && row === null))) return;
+  const summary = document.getElementById('summary')!;
+  summary.textContent = WENT_WRONG;
+  setTimeout(() => summary.textContent === WENT_WRONG && (summary.textContent = ''), 6000);
+});
 // How long one slice of building the collision test's search trees in idle time takes at most, in
 // ms (see prepareCollisions): half a frame at 60 a second, so the view keeps turning smoothly.
 const PREPARE_SLICE = 8;
-// How many of the card's rows have their reading made ahead at a time (see readRowsAhead): half of what is kept
-// (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than four such rows.
+// How many of the card's rows have their reading made ahead at a time (see readRowsAhead). With RINGS_AHEAD
+// fewer than are kept (KEPT_READINGS), so that a gearbox's own readings are not all pushed out. No set has more than
+// four such rows.
 const ROWS_AHEAD = 6;
+// And how many places of the driving rings (see rings-ahead.ts), in the rows' order.
+const RINGS_AHEAD = 12;
+// The most a motor or a first step waits for the helper's reading of a shift (see shiftReads), in ms: then the page
+// makes it itself. The helper may have a question about pins and another reading before it, 1 to 3 s each.
+const SHIFT_WAITS_MOST = 10_000;
+// What the row says meanwhile, in its own line of the card.
+const SHIFT_WAITS = 'Working out how it now moves…';
 // How far tyres may scrub sideways, as a percentage of how far they roll, e.g. ?scrub=10, if
 // not the model's own (see modelSettings in ldr.ts).
 const SCRUB_PARAM = percent(params.get('scrub'));
@@ -457,13 +478,20 @@ renderer.setAnimationLoop(() => {
     showFps(Math.round((fpsNow.frames * 1000) / fpsNow.ms), Math.round((fpsFrames.length * 1000) / fpsFramesMs), Math.round((slowest.length * 1000) / slowestMs));
     fpsNow = { frames: 0, ms: 0 };
   }
-  onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
-  lastFrame = now;
-  controls.update();
-  scene.updateMatrixWorld();
-  beforeDraw();
-  outlines.render();
-  badgeRenderer.render(scene, camera);
+  const draw = () => {
+    lastFrame = now;
+    controls.update();
+    scene.updateMatrixWorld();
+    beforeDraw();
+    outlines.render();
+    badgeRenderer.render(scene, camera);
+  };
+  try {
+    onFrame(Math.min((now - lastFrame) / 1000, 0.1)); // a hidden tab pauses frames; don't jump
+  } catch (err) {
+    throwOn(err, draw); // drawn all the same: the picture stood still for as long as it threw
+  }
+  draw();
 });
 
 // ---------------------------------------------------------------------------
@@ -851,7 +879,7 @@ async function start() {
   let helperMayStart = false; // once the first collision pass has its answer (see startPinWorker)
   let helperReady = false; // told to get ready for questions about pins (see readRowsAhead)
   let asked = 0;
-  const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | null) => void>();
+  const answers = new Map<number, (pins: number[], why?: 'more' | 'joints' | 'helper' | null) => void>();
   // Started once the first collision pass has its answer (see read), so the two helpers don't
   // share the machine (on the 42114, each made the other's work twice as slow), or at once if a
   // drag asks for pins before then.
@@ -860,6 +888,7 @@ async function start() {
     try {
       pinWorker = new Worker(new URL('./pinWorker.ts', import.meta.url), { type: 'module' });
     } catch {
+      silentFault('no helper', 'the helper for pins and readings could not be started');
       return;
     }
     pinWorker.onmessage = (e: MessageEvent) => {
@@ -881,6 +910,21 @@ async function start() {
       if (e.data.key !== undefined) {
         aside.delete(e.data.key);
         if (e.data.answer) keptReadings.keep(e.data.key, readingBack(e.data.answer, paths));
+        else cannotCome.add(e.data.key);
+        if (shiftWait?.key === e.data.key) endShiftWait();
+        setTimeout(readRowsAhead, 0);
+        return;
+      }
+      if (e.data.ready) {
+        aside.delete(READY_ASKED);
+        setTimeout(readRowsAhead, 0);
+        return;
+      }
+      if (e.data.ringPlaces) {
+        aside.delete(RINGS_ASKED);
+        ringPlaces = (e.data.ringPlaces as RingPlace[]).slice(0, RINGS_AHEAD);
+        ringsLeft = ringPlaces.slice();
+        ringsOfRowFirst(rowPressed);
         setTimeout(readRowsAhead, 0);
         return;
       }
@@ -888,11 +932,13 @@ async function start() {
       answers.delete(e.data.ask);
       setTimeout(readRowsAhead, 0);
     };
-    pinWorker.onerror = () => {
+    pinWorker.onerror = (e) => {
+      silentFault('no helper', `the helper for pins and readings failed${e.message ? `: ${e.message}` : ''}`);
       pinWorker = null;
       helperReady = false;
       aside.clear();
-      for (const answer of answers.values()) answer([]);
+      endShiftWait();
+      for (const answer of answers.values()) answer([], 'helper');
       answers.clear();
     };
     // What the parts touch as built, told at once where the kept collision pass has it; else the helper asks.
@@ -923,12 +969,15 @@ async function start() {
       kin.drag = holds;
     }
   };
+  // A question about pins was answered with none as its helper failed: the line of the row that plays says so (see `start`).
+  let helperFailed = false;
+  const unanswered = (why: 'more' | 'joints' | 'helper' | null | undefined) => void (helperFailed ||= why === 'helper');
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean, worm = false) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
-      if (!pinWorker) return resolve([]);
+      if (!pinWorker) return unanswered('helper'), resolve([]);
       asked++;
-      answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
+      answers.set(asked, (pins, why) => (unanswered(why), resolve(pins.filter((pin) => !freed.has(pin)))));
       pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, worm, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
   // Whether Play works a row's control as the model is read: it hangs on a joint, needs not turn a worm from
@@ -961,11 +1010,11 @@ async function start() {
   const pinsToShift = (part: number) =>
     slidMoved
       ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching, lasting), part)))
-      : new Promise<{ pins: number[]; why: 'more' | 'joints' | null }>((resolve) => {
+      : new Promise<{ pins: number[]; why: 'more' | 'joints' | 'helper' | null }>((resolve) => {
       startPinWorker();
-      if (!pinWorker) return resolve({ pins: [], why: 'more' });
+      if (!pinWorker) return unanswered('helper'), resolve({ pins: [], why: 'helper' });
       asked++;
-      answers.set(asked, (pins, why) => resolve({ pins: pins.filter((pin) => !freed.has(pin)), why: why ?? null }));
+      answers.set(asked, (pins, why) => (unanswered(why), resolve({ pins: pins.filter((pin) => !freed.has(pin)), why: why ?? null })));
       pinWorker.postMessage({ ask: asked, part, freed: [...freed], shift: true });
     });
   // Frees friction pins, working the mechanism out afresh from the parts as built, as a shift
@@ -1006,16 +1055,74 @@ async function start() {
   // too with the pins that Play on a row of the card will free (see readRowsAhead). The reading's key, and
   // whether it was asked for now: not if it is kept or on its way already.
   const aside = new Set<string>(); // the keys of the readings asked for that haven't come
-  const readAhead = (more: number[]): { key: string; asked: boolean } => {
-    const free = readFree(more);
-    const given = keptForFree(more);
-    const key = keyOfReading(parts, free, given);
-    if (keptReadings.has(key) || aside.has(key)) return { key, asked: false };
+  const cannotCome = new Set<string>(); // and of those that the helper could not send: the page makes them itself
+  const readAhead = (more: number[]): { key: string; asked: boolean } => askReading(parts, readFree(more), keptForFree(more));
+  const askReading = (placed: PlacedPart[], free: Set<number>, given: number[] | Pivots | null): { key: string; asked: boolean } => {
+    const key = keyOfReading(placed, free, given);
+    if (keptReadings.has(key) || aside.has(key) || cannotCome.has(key)) return { key, asked: false };
     startPinWorker();
     if (!pinWorker) return { key, asked: false };
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, given, lasting), key });
+    pinWorker.postMessage({ reading: readingAsked(placed, paths, free, slid, given, lasting), key });
     return { key, asked: true };
+  };
+  // A shift's reading being made beside the page, which a motor or a first step waits for (see shiftReads): its key, and
+  // since when. `shiftWaited`: how long each took since a row was last played, in ms, for the Play test.
+  // `motor`: a motor waits, not a first step nor a row's start; `then`: what goes on once it is over (see pinsReads).
+  let shiftWait: { key: string; since: number; motor: boolean; then?: () => void } | null = null;
+  let shiftWaited: number[] = [];
+  // What is wrong and throws nothing: kept with the errors (see src/page-errors.ts), and told in the console the first time.
+  let underWay: () => Partial<UnderWay> = () => ({}); // set once the model can be played with
+  const silentFault = (kind: Exclude<Kind, 'thrown'>, words: string, part: number | null = null) => {
+    if (pageErrors.found(kind, words, { ...underWay(), part })) console.warn(`kinebrick, ${kind}: ${words}`);
+  };
+  // The bands and strings that can't be drawn where they now are: drawn at every frame, each is told once until it can be
+  // again, or the mechanism is read afresh.
+  const undrawn = new Set<string>();
+  const drawnWell = (name: string, why: string | null, part: number | null) => {
+    if (!why) return void undrawn.delete(name);
+    if (!undrawn.has(name)) silentFault('not drawn', `${name}: ${why}`, part);
+    undrawn.add(name);
+  };
+  let rowSays: (text: string | null) => void = () => {}; // the row last played, its line: null, what it said before
+  const endShiftWait = () => {
+    if (!shiftWait) return;
+    const { since, then } = shiftWait;
+    shiftWaited.push(performance.now() - since);
+    shiftWait = null;
+    rowSays(null);
+    then?.();
+  };
+  // Whether the shift that is now due must wait for its reading: asked for here, if it is neither kept nor on its way.
+  // Not where the reading would ask for a slide too (see next-slide.ts), nor before the helper runs: the page reads then.
+  const shiftReads = (): boolean => {
+    if (shiftWait) {
+      if (performance.now() - shiftWait.since > SHIFT_WAITS_MOST) endShiftWait();
+      return shiftWait !== null;
+    }
+    if (!helperMayStart || !pinWorker || nextSlide.asksNow()) return false;
+    const moves = shiftMoves(partsNow());
+    if (!moves.size) return false;
+    const placed = placedAfter(moves);
+    const { key } = askReading(placed, readFree(), keptForFree([], placed));
+    if (!aside.has(key)) return false;
+    shiftWait = { key, since: performance.now(), motor: interaction.motorRunning() };
+    rowSays(SHIFT_WAITS);
+    return true;
+  };
+  // The same for the pins that a row frees before it plays: where the reading that needs is asked for here or still on its
+  // way, the row starts once it is there. Read in the click's own frame, the page stood still for it: 3 to 7 s on a slow
+  // machine, in the row played first after the model opened (the 42083's function 9). Null: nothing to wait for.
+  const pinsReads = (pins: number[]): Promise<void> | null => {
+    if (!pins.length || !helperMayStart || !pinWorker || nextSlide.asksNow()) return null;
+    const { key } = readAhead(pins);
+    if (!aside.has(key)) return null;
+    endShiftWait();
+    return new Promise((resolve) => {
+      const wait = (shiftWait = { key, since: performance.now(), motor: false, then: resolve });
+      rowSays(SHIFT_WAITS);
+      setTimeout(() => shiftWait === wait && endShiftWait(), SHIFT_WAITS_MOST);
+    });
   };
   let slipReading = ''; // the key of the one a slip clutch waits for, among them
   // The readings that Play on the card's rows will need, made ahead by the helper one after another, so that
@@ -1023,8 +1130,45 @@ async function start() {
   // afresh at each reading of the parts as loaded, as each row's differs with the pins free by then. Asked
   // for one at a time, and none while a question about pins waits, as the helper answers in turn.
   let rowsAhead: number[][] | null = null; // the pins of each still to ask for; null: not planned yet
+  // And the readings that the rows' driving rings will need as their catches shift them (see rings-ahead.ts): first those of
+  // the row last played, which may be waiting for one; the others once the helper is ready for questions.
+  let ringPlaces: RingPlace[] | null = null; // worked out once, by the helper, of the model as loaded
+  const RINGS_ASKED = 'rings'; // stands in `aside` till that answer comes
+  const READY_ASKED = 'ready'; // and this till the helper is ready for questions
+  let loadedSliders: Slider[] = [];
+  let ringsLeft: RingPlace[] = []; // those still to ask for
+  let rowPressed = -1; // the card's row last played
+  const ringsOfRowFirst = (row: number) => {
+    rowPressed = row;
+    ringsLeft = [...ringsLeft.filter((r) => r.rows.includes(row)), ...ringsLeft.filter((r) => !r.rows.includes(row))];
+  };
   function readRowsAhead() {
     if (!helperMayStart || aside.size || answers.size) return;
+    // Rings only as Play on a row reads them: with no pin freed, nothing slid, and the parts' meshes and paths as loaded.
+    const forRings = mechanisms !== null && pinWorker !== null && !freed.size && !holding.size && !slid.size && lasting === builtMeshes;
+    if (forRings && !ringPlaces && isLoaded(parts)) {
+      loadedSliders = sliders;
+      const rows: RingRow[] = catches.length ? playable(mechanisms!, OPTIONS.includes('paneltest')).map(({ n, control, controls, way, first, moves, shift }) => ({ n, control, controls, way, first, moves, shift })) : [];
+      if (!rows.length) ringPlaces = [];
+      else {
+        // The mechanism as read here: some 10 ms to send, where a reading of its own took the helper 2 to 3 s.
+        try {
+          pinWorker!.postMessage({ rings: rows, read: { mech, paths }, slides: modelSettings(modelText).slides });
+          aside.add(RINGS_ASKED);
+          return;
+        } catch (error) {
+          console.warn('The mechanism could not be sent for the places of its rings', error);
+          ringPlaces = [];
+        }
+      }
+    }
+    // Asks for the next of them; false where none is left. One known already: the next, in a task of its own.
+    const askRings = () => {
+      const next = ringsLeft.shift();
+      if (next && !askReading(withRings({ parts: startParts, table, sliders: loadedSliders }, next.rings), readFree(), loadedPivots.get('') ?? null).asked) setTimeout(readRowsAhead, 0);
+      return next !== undefined;
+    };
+    if (forRings && ringsLeft[0]?.rows.includes(rowPressed) && askRings()) return;
     if (mechanisms && !slid.size && isLoaded(parts)) {
       rowsAhead ??= rowsToRead(playable(mechanisms, OPTIONS.includes('paneltest')), new Set([...freed, ...holding])).slice(0, ROWS_AHEAD);
       const pins = rowsAhead.shift();
@@ -1037,7 +1181,11 @@ async function start() {
     if (pinWorker && !helperReady) {
       pinWorker.postMessage({ ready: true });
       helperReady = true;
+      // Nothing is sent behind it: a row played meanwhile would wait for that too.
+      aside.add(READY_ASKED);
+      return;
     }
+    if (forRings) askRings();
   }
   // Whether a part asked to slide has moved along its slide since the model was loaded.
   let slidMoved = false;
@@ -1141,9 +1289,14 @@ async function start() {
   let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
   airPlay?.set(kin);
   let sliders: Slider[] = [];
+  // Where the parts were read last against the model file's own coordinates (see readFrom): its slides are given in those.
+  const asRead = new Matrix4();
   let sticks: Stick[] = [];
   let catches: Catch[] = [];
-  let placeLinks: (((travel: number) => Matrix4[]) | null)[] = [];
+  let placeLinks: (ReturnType<typeof linksOf> | null)[] = [];
+  // The parts that ride on a link (see ridersOf), as the model file has them, and each one's place on its link.
+  let riders: Map<number, number[]> | null = null;
+  let onLinks: { loop: number; k: number; part: number; place: Matrix4 }[] = [];
   let axes = new Group();
   axes.visible = OPTIONS.includes('axes');
   ldrawSpace.add(axes);
@@ -1237,9 +1390,9 @@ async function start() {
   // With `more` pins freed too, for a reading made ahead.
   const readFree = (more: number[] = []) => (freed.size || holding.size || more.length ? new Set([...freed, ...holding, ...more, ...turnsAsLoaded]) : freed);
   // The kept pins of such a reading are kept by the pins freed alone.
-  const keptForFree = (more: number[] = []) => {
+  const keptForFree = (more: number[] = [], placed = parts) => {
     const pins = new Set([...freed, ...holding, ...more]);
-    return isLoaded(parts) ? keptFor(pins) : (loadedPivots.get(freedKey(pins)) ?? null);
+    return isLoaded(placed) ? keptFor(pins) : (loadedPivots.get(freedKey(pins)) ?? null);
   };
   // The key a reading of the parts so placed is kept by, with the pins `free` freed, the kept pins it is given and the
   // meshes that last.
@@ -1247,6 +1400,7 @@ async function start() {
   // `shifted` and `geared`: see Collisions.watch.
   function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null, geared: [number, Set<number>][] = []) {
     const wasMech = mech;
+    endShiftWait();
     parts = placed;
     if (placed === startParts) lasting = builtMeshes;
     // The model's kept pins (see keptFor) are given for the parts as loaded, and after a shift what that reading found
@@ -1255,10 +1409,17 @@ async function start() {
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
     const given = keptForFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free, given), () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
+    const key = keyOfReading(parts, free, given);
+    if (known && placed === startParts) keptReadings.keepFirst(key, known);
+    mech = known ?? keptReadings.mechanism(key, () => inferMechanism(parts, table, roles, paths, free, false, given, slid, touching, lasting));
     if (asLoaded && mech.pivots) loadedPivots.set(freedKey([...freed, ...holding]), mech.pivots);
     if (holding.size) mech = holdAgain(mech, holding);
     rowsAhead = null;
+    // Back as loaded, what was dropped or pushed out since is asked for again.
+    if (asLoaded && ringPlaces) {
+      ringsLeft = ringPlaces.slice();
+      ringsOfRowFirst(rowPressed);
+    }
     setTimeout(readRowsAhead, 0);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -1310,14 +1471,31 @@ async function start() {
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
     airPlay?.set(kin);
-    sliders = findSliders(parts, mech, table, modelSettings(modelText).slides);
+    if (placed === startParts) asRead.identity();
+    sliders = findSliders(parts, mech, table, slidesReadAs(modelSettings(modelText).slides, asRead));
     sticks = findSticks(parts, roles, sliders);
     catches = findCatches(parts, sliders, mech.roles, catches);
     partObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     shapeObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     hoses.read(mech.bodyOf);
     // Where each chain's or track's links go as it moves round (see paths.ts).
-    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined, loop.path.middle) : null));
+    placeLinks = mech.loops.map((loop, l) => {
+      if (!loop.links.length) return null; // a rubber band: see showBands
+      const placed = linksOf(mech, l, partObjects.map((obj) => obj.userData.startMatrix));
+      if (placed.why) silentFault('not drawn', `the loop of ${loop.links.length} links from p${loop.links[0]} ${parts[loop.links[0]].name} stands still: ${placed.why}`, loop.links[0]);
+      return placed;
+    });
+    riders ??= ridersOf(startParts, mech.loops, mech.loose, table);
+    onLinks = mech.loops.flatMap((loop, l) =>
+      loop.links.flatMap((link, k) => {
+        const from = partObjects[link].userData.startMatrix.clone().invert();
+        return (riders!.get(link) ?? []).map((part) => ({ loop: l, k, part, place: from.clone().multiply(partObjects[part].userData.startMatrix) }));
+      }),
+    );
+    undrawn.clear();
+    for (const { path, links, unhooked } of mech.loops) {
+      if (unhooked) silentFault('no hook', `what hangs on the chain from p${links[0]} ${path.skin} is not carried along: ${unhooked}`, links[0] ?? null);
+    }
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1398,7 +1576,8 @@ async function start() {
               worker.terminate();
               resolve(e.data.near);
             };
-            worker.onerror = () => {
+            worker.onerror = (e) => {
+              silentFault('no helper', `the helper for the collision pass failed, and the page tests the pairs itself${e.message ? `: ${e.message}` : ''}`);
               worker.terminate();
               onPage();
             };
@@ -1407,6 +1586,7 @@ async function start() {
             const transfer = arrays.flatMap((s) => s.meshes.flatMap((m) => [m.position.buffer, ...(m.index ? [m.index.buffer] : [])]));
             worker.postMessage({ shapes: arrays, pairs, matrices: placedAt.map((m) => m.toArray()) }, transfer);
           } catch {
+            silentFault('no helper', 'the helper for the collision pass could not be started, and the page tests the pairs itself');
             onPage();
           }
         });
@@ -1537,14 +1717,21 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     }
     // A chain's or track's links go round it as far as it has moved, carried by what its first
-    // wheel turns in.
+    // wheel turns in, or stand still together (see linksOf).
     mech.loops.forEach((loop, l) => {
       const place = placeLinks[l];
       if (!place) return;
-      const placements = place(kin.loopTravel(l));
+      const placements = place.at(kin.loopTravel(l));
+      // And what rides on a link goes with it.
+      for (const rider of onLinks) {
+        if (rider.loop !== l) continue;
+        const obj = partObjects[rider.part];
+        obj.matrix.multiplyMatrices(kin.poses[place.body], placements[rider.k]).multiply(rider.place);
+        obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+      }
       loop.links.forEach((part, k) => {
         const obj = partObjects[part];
-        obj.matrix.multiplyMatrices(kin.poses[loop.wheels[0].mount], placements[k]);
+        obj.matrix.multiplyMatrices(kin.poses[place.body], placements[k]);
         obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
       });
     });
@@ -1570,7 +1757,8 @@ async function start() {
         strings[i] = new Mesh(undefined, material);
         ldrawSpace.add(strings[i]);
       }
-      const points = kin.stringPoints(i);
+      const { points, straight } = kin.stringDrawn(i);
+      drawnWell(`string ${i}`, straight ? null : 'no straight run between two pulleys', partOn(s.start?.body));
       const path = new CurvePath<Vector3>();
       for (let k = 1; k < points.length; k++) path.add(new LineCurve3(points[k - 1], points[k]));
       strings[i].geometry.dispose();
@@ -1607,15 +1795,19 @@ async function start() {
     // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
     showPoses();
     const [was, turns, places] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0)), kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose))];
+    const frame = kin.poses[0].clone();
+    // As the frame sees it, or where the frame has tipped since it settled, as it stands on the floor (see readFrom).
+    const { moved, stands } = readFrom(frame, kin.settlingOf(0), kin.groundY !== null);
+    const back = (stands ? moved : frame).clone().invert();
     // The point the camera follows (see followedNow), where it is before the reading: a body the
     // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
-    // point is found again on it after (the frame's own point carries over as it is).
-    const followed = followedBody() !== 0 ? followedNow(false) : null;
-    const frame = kin.poses[0].clone();
-    // The model read afresh is settled onto its footing again (see Kinematics.settleFooting), so
-    // it's carried by how far it has moved since it settled, not by its settling over again.
-    const moved = frame.clone().multiply(kin.settlingOf(0).invert());
-    const back = frame.clone().invert();
+    // point is found again on it after (the frame's own point carries over as it is, but where the frame is read tipped).
+    const followed = stands || followedBody() !== 0 ? followedNow(false) : null;
+    if (stands) {
+      now = now.map((p) => ({ ...p, matrix: stands.clone().multiply(p.matrix) }));
+      for (const place of places) place.premultiply(stands);
+      asRead.premultiply(stands);
+    }
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     // (A bent hose's pieces as their bodies have them, not as they are drawn.)
     for (const piece of hoses.bent) partObjects[piece].matrix.copy(placeByBody(piece));
@@ -1628,7 +1820,7 @@ async function start() {
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
     collisions?.passWhereItOverlaps(partMatrices());
-    if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
+    if (followed && (stands || followedBody() !== 0)) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
   }
 
@@ -1637,6 +1829,7 @@ async function start() {
   // Loop.carriers), rather than as the pieces LDCad drew it with for where they were in the model
   // file, which are hidden. A band whose circles don't lie in one plane keeps its pieces.
   const bands: Mesh[] = [];
+  const partOn = (body: number | undefined) => (body === undefined || !mech.bodyOf.includes(body) ? null : mech.bodyOf.indexOf(body));
   function showBands() {
     mech.loops.forEach((loop, i) => {
       if (loop.links.length) return;
@@ -1647,9 +1840,11 @@ async function start() {
       let path: LoopPath;
       try {
         path = new LoopPath(points);
-      } catch {
+      } catch (err) {
+        drawnWell(`rubber band ${i}`, (err as Error).message, partOn(loop.carriers[0]));
         return;
       }
+      drawnWell(`rubber band ${i}`, null, null);
       if (!bands[i]) {
         const drawn = shapeObjects.filter((_, k) => drawnShapes[k].path === loop.path);
         drawn.forEach((obj) => (obj.visible = false));
@@ -1696,14 +1891,8 @@ async function start() {
   // column, steered, came apart at its universal joints, whose crosses turn with one shaft only.
   // `posedAs`: parts whose bodies are posed as another body was, by that body (see afterSlide).
   function readAsBuilt(moves: Map<number, Matrix4>, posedAs = new Map<number, number>()) {
-    const back = kin.poses[0].clone().invert();
-    // A move as the frame sees it, made to a part as it was built: the same move, as the part's
-    // body sees it.
-    const asBuilt = (i: number, by: Matrix4) => {
-      const body = back.clone().multiply(kin.poses[mech.bodyOf[i]]);
-      return body.clone().invert().multiply(by).multiply(body);
-    };
-    const placed = parts.map((p, i) => (moves.has(i) ? { ...p, matrix: asBuilt(i, moves.get(i)!).multiply(p.matrix) } : p));
+    const asBuilt = moveAsBuilt();
+    const placed = placedAfter(moves, asBuilt);
     partObjects.forEach((obj, i) => {
       obj.matrix.copy(obj.userData.startMatrix);
       if (moves.has(i)) obj.matrix.premultiply(asBuilt(i, moves.get(i)!));
@@ -1714,6 +1903,19 @@ async function start() {
     before = turnedBefore(mech, was, was.joints.map((_, j) => wasBefore[j] ?? 0));
     poseAsBefore(was, wasKin.poses, wasKin.jointAngles, posedAs);
     showPoses();
+  }
+
+  // A move as the frame sees it, made to a part as it was built: the same move, as the part's body sees it.
+  function moveAsBuilt() {
+    const back = kin.poses[0].clone().invert();
+    return (i: number, by: Matrix4) => {
+      const body = back.clone().multiply(kin.poses[mech.bodyOf[i]]);
+      return body.clone().invert().multiply(by).multiply(body);
+    };
+  }
+  // The parts as readAsBuilt reads them after those moves.
+  function placedAfter(moves: Map<number, Matrix4>, asBuilt = moveAsBuilt()): PlacedPart[] {
+    return parts.map((p, i) => (moves.has(i) ? { ...p, matrix: asBuilt(i, moves.get(i)!).multiply(p.matrix) } : p));
   }
 
   // Slides a part (a driving ring) to one of its click-in positions, then works the mechanism
@@ -1759,21 +1961,30 @@ async function start() {
   // left a joint open, as the check does (see jointLeftOpen): not after every drag, where each fresh
   // reading would take the last gap for the model's own and the next would come on top of it.
   function meshAfresh(firstStep = false) {
-    const now = partsNow();
-    const shifts = catchShifts(now, table, catches);
-    const moves = new Map<number, Matrix4>();
     // A catch's ring slid is read as a shift is, as built (see readAsBuilt); gears that now mesh,
     // or no longer do, only where they now are.
-    if (shifts.size) {
-      for (const [ring, to] of shifts) {
-        const slider = sliderOf(ring)!;
-        const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
-        for (const i of slider.riders ?? [ring]) moves.set(i, by);
-      }
-      readAsBuilt(moves);
-    }
+    const moves = shiftMoves(partsNow());
+    if (moves.size) readAsBuilt(moves);
     const geared = meshedOtherwise(mech, kin.poses, lastingNow());
     if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()), geared);
+  }
+
+  // A model's own slide in the coordinates of its file, where the parts were read tipped (see asRead).
+  function asBuilt(slider: Slider): Slider {
+    if (!slider.origin || !slider.dir) return slider;
+    const back = asRead.clone().invert();
+    return { ...slider, origin: slider.origin.clone().applyMatrix4(back), dir: slider.dir.clone().transformDirection(back) };
+  }
+
+  // The moves of the rings that the catches now hold at another click-in place, with the parts `now` there.
+  function shiftMoves(now: PlacedPart[]): Map<number, Matrix4> {
+    const moves = new Map<number, Matrix4>();
+    for (const [ring, to] of catchShifts(now, table, catches)) {
+      const slider = sliderOf(ring)!;
+      const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
+      for (const i of slider.riders ?? [ring]) moves.set(i, by);
+    }
+    return moves;
   }
 
   // Where a sliding part is and how it slides, or null if it doesn't.
@@ -1785,7 +1996,7 @@ async function start() {
       at: new Vector3().setFromMatrixPosition(now[slider.part].matrix).applyMatrix4(kin.poses[0]),
       dir: slideDirection(now, table, slider).transformDirection(kin.poses[0]),
       position: sliderPosition(now, table, slider),
-      built: sliderPosition(startParts, table, slider),
+      built: sliderPosition(startParts, table, asBuilt(slider)),
       positions: slider.positions,
     };
   }
@@ -1943,6 +2154,7 @@ async function start() {
     },
     onFreezeChanged: showFrozen,
     onMotorChanged: () => showMotor(),
+    rowPlayed: () => playingRow?.n ?? null,
     onHandMotor: () => handRpm(),
     onTurned: (part, angle) => {
       const sense = interaction.turnSense(part, startCamera.position);
@@ -1967,7 +2179,9 @@ async function start() {
       const back = kin.poses[0].clone().invert();
       return catchShiftDue(parts, (i) => back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(parts[i].matrix), table, catches);
     },
+    shiftReads,
     onMotionStarted: () => {
+      airThrew = false;
       startFocus();
       softStart = SOFT_FRAMES;
     },
@@ -2060,7 +2274,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { turnedHome: new Set<number>(), hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
+  const viewerApi = { turnedHome: new Set<number>(), hoses, errors: pageErrors.list, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, wayAsBuilt, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null, shiftWaits: () => ({ waited: shiftWaited, waiting: shiftWait ? performance.now() - shiftWait.since : 0 }) };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2173,6 +2387,7 @@ async function start() {
   const ROW_MOVED = 0.1;
   let rowHovered = false;
   let playingRow: PanelRow | null = null;
+  underWay = () => ({ doing: interaction.dragBusy() ? 'drag' : interaction.motorPart() >= 0 ? 'motor' : 'other', row: playingRow?.n ?? null });
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
@@ -2192,12 +2407,23 @@ async function start() {
     rowMoved.set(playingRow.n, parts);
   };
   let softStart = 0;
+  // Where a step of the air throws, the model is put back, and the air does no more until something else is set moving.
+  let airThrew = false;
+  const airStep = (air: AirPlay, seconds: number) => {
+    try {
+      return air.frameOrBack(kin, seconds, () => setup.blockedBy() === null);
+    } catch (err) {
+      noteThrown(err, { doing: 'air', row: playingRow?.n ?? null });
+      airThrew = true;
+      throwOn(err, showPoses);
+    }
+  };
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
     // An air row paused on the Mechanisms card stops the air too, where it is (see startAir).
     const airPaused = interaction.airRow() && interaction.motorPaused();
-    if (airPlay && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+    if (airPlay && !interaction.dragBusy() && !airPaused && !airThrew && airStep(airPlay, seconds) > 0) {
       interaction.motionsChanged();
       showPoses();
     }
@@ -2289,6 +2515,7 @@ async function start() {
   showMotor = () => {
     const chosen = interaction.motorRunning();
     const paused = interaction.motorPaused();
+    if (shiftWait?.motor && !chosen) endShiftWait(); // stopped while it waited
     // While a part is kept turning, the play hints are off (see Appearance.playing).
     appearance.playing = chosen && !paused;
     pauseButton.disabled = !chosen;
@@ -2494,7 +2721,8 @@ async function start() {
           await glide(seen, STEP_GLIDE_MS);
           return cardSet.undone === undone;
         }
-        if (performance.now() - since < FIRST_STEP_SLICE_MS) continue;
+        // While it waits for a reading (see shiftReads) it asks once a frame, and not over and over.
+        if (!shiftWait && performance.now() - since < FIRST_STEP_SLICE_MS) continue;
         await glide(seen, STEP_GLIDE_MS);
         if (cardSet.undone === undone) seen = placedNow();
         await nextFrame();
@@ -2785,8 +3013,27 @@ async function start() {
     showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
-      start: (row, tell, next) => {
+      start: (row, tellRow, nextRow) => {
         playing = null;
+        // The row before says nothing more: the card has cleared its line.
+        rowSays = () => {};
+        endShiftWait();
+        ringsOfRowFirst(row.n);
+        shiftWaited = [];
+        // What the row's line says, for after a wait for a shift's reading (see shiftReads): not told while it waits.
+        let said: Parameters<typeof tellRow> = [''];
+        // And where it stops or can't start once the helper for the pins has failed, that too.
+        helperFailed = false;
+        const tell: typeof tellRow = (...now) => {
+          if (helperFailed && now[0] && !now[1]) now = [`${now[0]}. ${NO_HELPER}`, ...now.slice(1)] as typeof now;
+          said = now;
+          if (!shiftWait) tellRow(...now);
+        };
+        const next: typeof nextRow = (text, on, tip) => {
+          said = [text, on, tip];
+          nextRow(text, on, tip);
+        };
+        rowSays = (text) => (text === null ? tellRow(...said) : tellRow(text, true));
         // The row's held parts are frozen again first, where freeing pins let them go (see startHeld).
         const go = () => {
           const why = firstSteps.startHeld(viewerApi, row.held ?? [], cardSet.frozen, begin);
@@ -2831,6 +3078,7 @@ async function start() {
             const why = go();
             if (why && !interaction.motorRunning()) tell(why);
           });
+          said = [text];
           return text;
         };
         const steps = prepareRow(row, tell);
@@ -2839,17 +3087,43 @@ async function start() {
         const ask = interaction.askMotor();
         // A row whose check pressed Shift on its control has the pins that press freed (`shift`)
         // freed first, after any first steps, as a user presses Shift on it.
+        const shiftPins = () => (row.shift ?? []).filter((pin) => !freed.has(pin));
         const shift = () => {
-          const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
+          const pins = shiftPins();
           if (pins.length) freePins(pins, row.n);
         };
-        if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
-        if (row.shift) shift();
+        // Once their reading is there, where it is still being made (see pinsReads); false where the row was stopped meanwhile.
+        const shiftSoon = async (): Promise<boolean> => {
+          await pinsReads(shiftPins());
+          if (!interaction.stillAsked(ask)) {
+            tell('');
+            return false;
+          }
+          shift();
+          return true;
+        };
+        if (steps) return later(row.shift ? steps.then((ready): unknown => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shiftSoon())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
+        const wait = pinsReads(shiftPins());
+        if (!wait) shift();
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        if (!asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part))) return go();
-        return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
+        const asks = () => asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part));
+        const freeHeld = () => pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n)));
+        if (wait) {
+          return later(wait.then((): unknown => {
+            if (!interaction.stillAsked(ask)) {
+              tell('');
+              return false;
+            }
+            shift();
+            if (!asks()) return true;
+            tell('Finding the pins that hold it…', true);
+            return freeHeld();
+          }), SHIFT_WAITS);
+        }
+        if (!asks()) return go();
+        return later(freeHeld(), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),

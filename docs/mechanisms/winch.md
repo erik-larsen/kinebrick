@@ -4,7 +4,7 @@ A drum winds a string or cable, over pulleys, to a hook, a grab or a boom. (Movi
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The crank at the back of the cab's left side winds the winch, raising or lowering the hook, which hangs on its string over a pulley at the boom tip and round its own pulley.
 
-Used in 27 of the 186 surveyed sets, by 30 functions. Kinebrick: 30 works.
+Used in 27 of the 186 surveyed sets, by 30 functions. Kinebrick: 29 works, 1 partly.
 
 ## By decade
 
@@ -58,7 +58,7 @@ Each detail by the set it first appears in.
 
 **2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck)**
 
-- *hook:* The black gear on the end of the reel's axle, at the foot of the upper boom section, winds the hook up and down: the string is tied to the yellow reel on the same 7-long axle and runs over the upper boom's tip to the hook. (works)
+- *hook:* The black gear on the end of the reel's axle, at the foot of the upper boom section, winds the hook up and down: the string is tied to the yellow reel on the same 7-long axle and runs over the upper boom's tip to the hook. (partly)
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 

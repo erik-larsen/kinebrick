@@ -1147,3 +1147,36 @@ describe('a control that the parts an earlier row moved stand in the way of', ()
     for (const swing of swings) expect(swing).toBeGreaterThan(1);
   }, 120_000);
 });
+
+// A driving ring due at another place has the mechanism read afresh; while the page's helper still reads it (see
+// shiftReads in main.ts), the motor waits, and is not stopped by that.
+describe('a motor whose shift waits for its reading', () => {
+  it.skipIf(missing(INLINE_ENGINE))('stands still until it is there, then shifts and goes on (the 858)', async () => {
+    const v = await viewer(INLINE_ENGINE);
+    let [due, reads] = [false, false];
+    const shifts: number[] = [];
+    let frame = 0;
+    v.s.shiftDue = () => due;
+    v.s.shiftReads = () => due && reads;
+    v.s.onDragEnded = () => { shifts.push(frame); due = false; };
+    expect(v.interaction.startMotor(43, v.seenFrom, false)).toBeNull();
+    const go = (frames: number) => v.run(frames, () => frame++);
+    await go(10);
+    [due, reads] = [true, true];
+    await go(1); // the frame in which the ring's place is found to be another
+    const at = v.pose(43);
+    await go(60);
+    expect(v.moved(at, v.pose(43))).toBe(0);
+    expect(shifts).toEqual([]);
+    expect(v.interaction.motorRunning()).toBe(true);
+    reads = false;
+    await go(1);
+    expect(shifts).toEqual([71]);
+    // What it goes on by is a frame's turn: the time it stood is not made up for.
+    const step = v.moved(at, v.pose(43));
+    await go(10);
+    expect(step).toBe(0);
+    expect(v.moved(at, v.pose(43))).toBeGreaterThan(1);
+    expect(v.interaction.motorRunning()).toBe(true);
+  });
+});

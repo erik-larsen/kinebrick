@@ -8,104 +8,167 @@
     {
       "function": 1,
       "model": "omr/42078-1 Mack Anthem.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            0.3
+          ]
+        },
+        {
+          "play": "after fn 12",
+          "s": [
+            0.6
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 844,
-      "load": 2.1,
+      "freezeMs": 480,
+      "load": 2,
       "fps": {
-        "median": 23,
-        "worst": 16,
-        "longestMs": 233,
-        "pressMs": 153,
-        "stallMs": 233,
-        "stallAt": 0,
-        "gaps200": 2,
-        "steps": 520,
-        "frames": 187,
-        "seconds": 8.1,
-        "calib": 1,
-        "load": 2.1,
+        "median": 27,
+        "worst": 24,
+        "longestMs": 250,
+        "pressMs": 174,
+        "stallMs": 250,
+        "stallAt": 4,
+        "gaps200": 1,
+        "steps": 605,
+        "frames": 210,
+        "seconds": 8,
+        "calib": 0.99,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:21:27.692Z",
-          "to": "2026-12-31T03:21:35.989Z",
+          "from": "2027-01-02T14:21:27.116Z",
+          "to": "2027-01-02T14:21:35.288Z",
           "load": [
-            2.1,
-            2.1
+            2.2,
+            2
           ],
-          "jobs": [
-            "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
+          "jobs": [],
+          "othersSeconds": 2.7,
+          "othersCores": 0.3
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 23,
+        "worst": 15,
+        "longestMs": 317,
+        "pressMs": 7,
+        "stallMs": 317,
+        "stallAt": 23,
+        "gaps200": 1,
+        "steps": 506,
+        "frames": 184,
+        "seconds": 8.1,
+        "calib": 0.98,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:55:26.555Z",
+          "to": "2027-01-01T08:55:35.612Z",
+          "load": [
+            2.2,
+            2.2
           ],
-          "othersSeconds": 3.5,
-          "othersCores": 0.4
+          "jobs": [],
+          "othersSeconds": 6.4,
+          "othersCores": 0.7
+        },
+        "waited": [
+          0.8
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:55:37.632Z",
+          "each": [
+            {
+              "worst": 15,
+              "median": 23,
+              "longestMs": 317,
+              "pressMs": 7,
+              "load": 2.2,
+              "waited": [
+                0.8
+              ]
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 23,
-        "worst": 5,
-        "longestMs": 883,
-        "pressMs": 5,
-        "stallMs": 883,
-        "stallAt": 2120,
-        "gaps200": 4,
-        "steps": 531,
-        "frames": 224,
-        "seconds": 11.1,
-        "calib": 1,
-        "load": 1.9,
+        "median": 38,
+        "worst": 16,
+        "longestMs": 750,
+        "pressMs": 10,
+        "stallMs": 750,
+        "stallAt": 25,
+        "gaps200": 2,
+        "steps": 656,
+        "frames": 330,
+        "seconds": 10.6,
+        "calib": 0.99,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:21:44.488Z",
-          "to": "2026-12-31T03:21:55.735Z",
+          "from": "2027-01-02T14:21:43.873Z",
+          "to": "2027-01-02T14:21:55.223Z",
           "load": [
-            2.1,
-            1.9
+            2.6,
+            2.9
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 7.5,
-          "othersCores": 0.7
+          "jobs": [],
+          "othersSeconds": 4.1,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 883,
-        "stallAt": 2120,
-        "gaps200": 4,
+        "stallMs": 750,
+        "stallAt": 25,
+        "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:21:44.488Z",
-          "to": "2026-12-31T03:21:55.735Z",
+          "from": "2027-01-02T14:21:43.873Z",
+          "to": "2027-01-02T14:21:55.223Z",
           "load": [
-            2.1,
-            1.9
+            2.6,
+            2.9
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 7.5,
-          "othersCores": 0.7
+          "jobs": [],
+          "othersSeconds": 4.1,
+          "othersCores": 0.4
         }
       },
       "seconds": 42,
       "runs": [
         {
-          "controlMoved": 74.2,
+          "controlMoved": 104.9,
           "moves": [
             [
               537,
-              24.7
+              33.1
             ],
             [
               502,
-              39.2
+              42.4
             ],
             [
               512,
-              37.7
+              43.4
             ]
           ],
           "stays": [
@@ -118,6 +181,9 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "waits": [
+            0.3
+          ],
           "turned": [
             [
               1146,
@@ -131,127 +197,123 @@
               0
             ]
           ],
-          "freezeMs": 844,
-          "load": 2.1,
+          "freezeMs": 265,
+          "load": 2.2,
           "fps": {
-            "median": 23,
-            "worst": 15,
-            "longestMs": 333,
-            "pressMs": 209,
-            "stallMs": 333,
-            "stallAt": 10,
+            "median": 35,
+            "worst": 18,
+            "longestMs": 300,
+            "pressMs": 6,
+            "stallMs": 300,
+            "stallAt": 20,
             "gaps200": 1,
-            "steps": 492,
-            "frames": 187,
-            "seconds": 8.5,
-            "calib": 1,
-            "load": 2.1,
+            "steps": 565,
+            "frames": 245,
+            "seconds": 8,
+            "calib": 0.99,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:21:16.394Z",
-              "to": "2026-12-31T03:21:24.999Z",
+              "from": "2027-01-02T14:21:15.899Z",
+              "to": "2027-01-02T14:21:24.315Z",
               "load": [
-                1.8,
-                2.1
+                2,
+                2.2
               ],
-              "jobs": [
-                "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
-              ],
-              "othersSeconds": 6.4,
-              "othersCores": 0.7
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 74.3,
-          "moves": [
-            [
-              537,
-              24.9
-            ],
-            [
-              502,
-              35.3
-            ],
-            [
-              512,
-              39.1
-            ]
-          ],
-          "stays": [
-            [
-              324,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              1146,
-              1.83
-            ]
-          ],
-          "eachFrame": [
-            [
-              324,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 457,
-          "load": 2.1,
-          "fps": {
-            "median": 23,
-            "worst": 16,
-            "longestMs": 233,
-            "pressMs": 153,
-            "stallMs": 233,
-            "stallAt": 0,
-            "gaps200": 2,
-            "steps": 520,
-            "frames": 187,
-            "seconds": 8.1,
-            "calib": 1,
-            "load": 2.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T03:21:27.692Z",
-              "to": "2026-12-31T03:21:35.989Z",
-              "load": [
-                2.1,
-                2.1
-              ],
-              "jobs": [
-                "first worker: the 8862's rows 7 and 9 on the page (test old, first-worker-ways)"
-              ],
-              "othersSeconds": 3.5,
+              "jobs": [],
+              "othersSeconds": 3.3,
               "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 116.8,
+          "controlMoved": 103.4,
           "moves": [
             [
               537,
-              39
+              35
             ],
             [
               502,
-              51.5
+              43.5
             ],
             [
               512,
-              50.8
+              42.6
+            ]
+          ],
+          "stays": [
+            [
+              324,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1146,
+              1.83
+            ]
+          ],
+          "eachFrame": [
+            [
+              324,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 480,
+          "load": 2,
+          "fps": {
+            "median": 27,
+            "worst": 24,
+            "longestMs": 250,
+            "pressMs": 174,
+            "stallMs": 250,
+            "stallAt": 4,
+            "gaps200": 1,
+            "steps": 605,
+            "frames": 210,
+            "seconds": 8,
+            "calib": 0.99,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:21:27.116Z",
+              "to": "2027-01-02T14:21:35.288Z",
+              "load": [
+                2.2,
+                2
+              ],
+              "jobs": [],
+              "othersSeconds": 2.7,
+              "othersCores": 0.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 93.2,
+          "moves": [
+            [
+              537,
+              35.8
+            ],
+            [
+              502,
+              46.8
+            ],
+            [
+              512,
+              50.4
             ]
           ],
           "stays": [
@@ -270,6 +332,9 @@
               0
             ]
           ],
+          "waits": [
+            0.6
+          ],
           "turned": [
             [
               1146,
@@ -283,36 +348,34 @@
               0
             ]
           ],
-          "freezeMs": 441,
-          "load": 1.9,
+          "freezeMs": 385,
+          "load": 2.9,
           "fps": {
-            "median": 23,
-            "worst": 5,
-            "longestMs": 883,
-            "pressMs": 5,
-            "stallMs": 883,
-            "stallAt": 2120,
-            "gaps200": 4,
-            "steps": 531,
-            "frames": 224,
-            "seconds": 11.1,
-            "calib": 1,
-            "load": 1.9,
+            "median": 38,
+            "worst": 16,
+            "longestMs": 750,
+            "pressMs": 10,
+            "stallMs": 750,
+            "stallAt": 25,
+            "gaps200": 2,
+            "steps": 656,
+            "frames": 330,
+            "seconds": 10.6,
+            "calib": 0.99,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:21:44.488Z",
-              "to": "2026-12-31T03:21:55.735Z",
+              "from": "2027-01-02T14:21:43.873Z",
+              "to": "2027-01-02T14:21:55.223Z",
               "load": [
-                2.1,
-                1.9
+                2.6,
+                2.9
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 7.5,
-              "othersCores": 0.7
+              "jobs": [],
+              "othersSeconds": 4.1,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -320,8 +383,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -329,78 +392,76 @@
       "function": 2,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 1330,
-      "load": 5.3,
+      "freezeMs": 894,
+      "load": 3.6,
       "fps": {
         "median": 27,
         "worst": 23,
-        "longestMs": 167,
-        "pressMs": 97,
-        "stallMs": 167,
-        "stallAt": 10,
+        "longestMs": 183,
+        "pressMs": 103,
+        "stallMs": 183,
+        "stallAt": 6,
         "gaps200": 0,
-        "steps": 228,
-        "frames": 229,
-        "seconds": 8.8,
+        "steps": 233,
+        "frames": 233,
+        "seconds": 8.7,
         "calib": 1.02,
-        "load": 5.3,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T22:38:40.116Z",
-          "to": "2026-12-29T22:38:48.999Z",
+          "from": "2026-12-31T09:12:03.919Z",
+          "to": "2026-12-31T09:12:12.722Z",
           "load": [
-            5.2,
-            5.3
+            3.6,
+            3.9
           ],
           "jobs": [
-            "Play in Node, 42115-1 p1468",
-            "third worker: motor's ends on two heads, the card's other turned rows"
+            "solver owner: what gives way where a contact guides, 13 rows one after another"
           ],
-          "othersSeconds": 32.3,
-          "othersCores": 3.6
+          "othersSeconds": 12.7,
+          "othersCores": 1.4
         }
       },
       "stall": {
-        "stallMs": 183,
-        "stallAt": 0,
-        "gaps200": 0,
+        "stallMs": 333,
+        "stallAt": 5,
+        "gaps200": 1,
         "beside": {
-          "from": "2026-12-29T22:38:28.565Z",
-          "to": "2026-12-29T22:38:37.479Z",
+          "from": "2026-12-31T09:11:52.269Z",
+          "to": "2026-12-31T09:12:01.298Z",
           "load": [
-            5.1,
-            5.3
+            3.2,
+            3.7
           ],
           "jobs": [
-            "Play in Node, 42115-1 p1468",
-            "third worker: motor's ends on two heads, the card's other turned rows"
+            "solver owner: what gives way where a contact guides, 13 rows one after another"
           ],
-          "othersSeconds": 31.3,
-          "othersCores": 3.5
+          "othersSeconds": 13.3,
+          "othersCores": 1.5
         }
       },
-      "seconds": 24,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 171,
+          "controlMoved": 170,
           "moves": [
             [
               36,
-              175.4
+              175.9
             ],
             [
               42,
-              174
+              174.7
             ],
             [
               324,
-              174.5
+              176.4
             ],
             [
               405,
-              9.9
+              8.9
             ],
             [
               414,
@@ -430,59 +491,58 @@
               0
             ]
           ],
-          "freezeMs": 1330,
-          "load": 5.3,
+          "freezeMs": 894,
+          "load": 3.6,
           "fps": {
             "median": 27,
-            "worst": 22,
-            "longestMs": 183,
-            "pressMs": 97,
-            "stallMs": 183,
-            "stallAt": 0,
-            "gaps200": 0,
+            "worst": 17,
+            "longestMs": 333,
+            "pressMs": 199,
+            "stallMs": 333,
+            "stallAt": 5,
+            "gaps200": 1,
             "steps": 229,
             "frames": 229,
-            "seconds": 8.8,
+            "seconds": 8.9,
             "calib": 1.02,
-            "load": 5.3,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:38:28.565Z",
-              "to": "2026-12-29T22:38:37.479Z",
+              "from": "2026-12-31T09:11:52.269Z",
+              "to": "2026-12-31T09:12:01.298Z",
               "load": [
-                5.1,
-                5.3
+                3.2,
+                3.7
               ],
               "jobs": [
-                "Play in Node, 42115-1 p1468",
-                "third worker: motor's ends on two heads, the card's other turned rows"
+                "solver owner: what gives way where a contact guides, 13 rows one after another"
               ],
-              "othersSeconds": 31.3,
-              "othersCores": 3.5
+              "othersSeconds": 13.3,
+              "othersCores": 1.5
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 175,
+          "controlMoved": 171.8,
           "moves": [
             [
               36,
-              175.3
+              179.7
             ],
             [
               42,
-              178.4
+              173.8
             ],
             [
               324,
-              171.9
+              175.6
             ],
             [
               405,
-              9.3
+              9.5
             ],
             [
               414,
@@ -502,7 +562,7 @@
           "turned": [
             [
               199,
-              35.92
+              35.69
             ]
           ],
           "eachFrame": [
@@ -512,129 +572,287 @@
               0
             ]
           ],
-          "freezeMs": 568,
-          "load": 5,
+          "freezeMs": 544,
+          "load": 3.9,
           "fps": {
             "median": 27,
             "worst": 23,
-            "longestMs": 167,
-            "pressMs": 97,
-            "stallMs": 167,
-            "stallAt": 10,
+            "longestMs": 183,
+            "pressMs": 103,
+            "stallMs": 183,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 228,
-            "frames": 229,
-            "seconds": 8.8,
+            "steps": 233,
+            "frames": 233,
+            "seconds": 8.7,
             "calib": 1.02,
-            "load": 5.3,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T22:38:40.116Z",
-              "to": "2026-12-29T22:38:48.999Z",
+              "from": "2026-12-31T09:12:03.919Z",
+              "to": "2026-12-31T09:12:12.722Z",
               "load": [
-                5.2,
-                5.3
+                3.6,
+                3.9
               ],
               "jobs": [
-                "Play in Node, 42115-1 p1468",
-                "third worker: motor's ends on two heads, the card's other turned rows"
+                "solver owner: what gives way where a contact guides, 13 rows one after another"
               ],
-              "othersSeconds": 32.3,
-              "othersCores": 3.6
+              "othersSeconds": 12.7,
+              "othersCores": 1.4
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T22:46:34.550Z",
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:12:14.546Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 31,
+        "worst": 18,
+        "longestMs": 333,
+        "pressMs": 194,
+        "stallMs": 333,
+        "stallAt": 0,
+        "gaps200": 1,
+        "steps": 244,
+        "frames": 244,
+        "seconds": 8.5,
+        "calib": 0.99,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:55:39.835Z",
+          "to": "2027-01-01T08:55:48.443Z",
+          "load": [
+            2.5,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 5.9,
+          "othersCores": 0.7
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:55:50.249Z",
+          "each": [
+            {
+              "worst": 18,
+              "median": 31,
+              "longestMs": 333,
+              "pressMs": 194,
+              "load": 2.4
+            }
+          ]
+        }
       }
     },
     {
       "function": 3,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 1094,
-      "load": 1.7,
+      "freezeMs": 424,
+      "load": 2.7,
       "fps": {
-        "median": 40,
-        "worst": 32,
-        "longestMs": 167,
-        "pressMs": 55,
-        "stallMs": 167,
+        "median": 43,
+        "worst": 35,
+        "longestMs": 150,
+        "pressMs": 54,
+        "stallMs": 150,
         "stallAt": 8,
         "gaps200": 0,
-        "steps": 280,
-        "frames": 280,
-        "seconds": 7.3,
-        "calib": 0.98,
-        "load": 2.2,
+        "steps": 302,
+        "frames": 302,
+        "seconds": 7.2,
+        "calib": 0.99,
+        "load": 2.5,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T00:21:38.007Z",
-          "to": "2026-12-31T00:21:45.380Z",
+          "from": "2027-01-02T14:22:07.460Z",
+          "to": "2027-01-02T14:22:14.742Z",
           "load": [
-            1.7,
-            2.2
+            2.7,
+            2.5
           ],
           "jobs": [],
-          "othersSeconds": 1.4,
-          "othersCores": 0.2
+          "othersSeconds": 2.4,
+          "othersCores": 0.3
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 40,
+        "worst": 21,
+        "longestMs": 333,
+        "pressMs": 131,
+        "stallMs": 333,
+        "stallAt": 6,
+        "gaps200": 1,
+        "steps": 266,
+        "frames": 266,
+        "seconds": 7.4,
+        "calib": 1,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:55:52.454Z",
+          "to": "2027-01-01T08:55:59.943Z",
+          "load": [
+            2.4,
+            2.5
+          ],
+          "jobs": [],
+          "othersSeconds": 5.9,
+          "othersCores": 0.8
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:56:01.828Z",
+          "each": [
+            {
+              "worst": 21,
+              "median": 40,
+              "longestMs": 333,
+              "pressMs": 131,
+              "load": 2.5
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 37,
+        "median": 41,
         "worst": 14,
         "longestMs": 783,
-        "pressMs": 10,
+        "pressMs": 8,
         "stallMs": 783,
-        "stallAt": 25,
+        "stallAt": 24,
         "gaps200": 2,
-        "steps": 290,
-        "frames": 322,
-        "seconds": 9.5,
-        "calib": 0.98,
-        "load": 2.1,
+        "steps": 302,
+        "frames": 335,
+        "seconds": 9.3,
+        "calib": 0.99,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T00:21:53.255Z",
-          "to": "2026-12-31T00:22:02.860Z",
+          "from": "2027-01-02T14:22:22.558Z",
+          "to": "2027-01-02T14:22:31.912Z",
           "load": [
-            2.2,
-            2.1
+            2.7,
+            2.4
           ],
           "jobs": [],
-          "othersSeconds": 1.3,
-          "othersCores": 0.1
+          "othersSeconds": 3.6,
+          "othersCores": 0.4
         }
       },
       "stall": {
         "stallMs": 783,
-        "stallAt": 25,
+        "stallAt": 24,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T00:21:53.255Z",
-          "to": "2026-12-31T00:22:02.860Z",
+          "from": "2027-01-02T14:22:22.558Z",
+          "to": "2027-01-02T14:22:31.912Z",
           "load": [
-            2.2,
-            2.1
+            2.7,
+            2.4
           ],
           "jobs": [],
-          "othersSeconds": 1.3,
-          "othersCores": 0.1
+          "othersSeconds": 3.6,
+          "othersCores": 0.4
         }
       },
-      "seconds": 38,
+      "seconds": 36,
       "runs": [
+        {
+          "controlMoved": 169.6,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 502,
+                "moved": 179.7,
+                "shows": [
+                  [
+                    502,
+                    179.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "turned": [
+            [
+              502,
+              9.87
+            ],
+            [
+              512,
+              9.87
+            ]
+          ],
+          "freezeMs": 424,
+          "load": 2.7,
+          "fps": {
+            "median": 43,
+            "worst": 30,
+            "longestMs": 183,
+            "pressMs": 60,
+            "stallMs": 183,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 292,
+            "frames": 292,
+            "seconds": 7.2,
+            "calib": 0.99,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:21:57.932Z",
+              "to": "2027-01-02T14:22:05.220Z",
+              "load": [
+                2.9,
+                2.7
+              ],
+              "jobs": [],
+              "othersSeconds": 2.6,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        },
         {
           "controlMoved": 171.1,
           "moves": [],
@@ -647,11 +865,11 @@
             "played": [
               {
                 "part": 502,
-                "moved": 179.9,
+                "moved": 180,
                 "shows": [
                   [
                     502,
-                    179.9
+                    180
                   ]
                 ]
               }
@@ -661,112 +879,47 @@
           "turned": [
             [
               502,
-              9.85
+              10.23
             ],
             [
               512,
-              9.85
+              10.23
             ]
           ],
-          "freezeMs": 1094,
-          "load": 1.7,
+          "freezeMs": 141,
+          "load": 2.5,
           "fps": {
-            "median": 40,
-            "worst": 26,
-            "longestMs": 183,
-            "pressMs": 56,
-            "stallMs": 183,
-            "stallAt": 2,
-            "gaps200": 0,
-            "steps": 271,
-            "frames": 271,
-            "seconds": 7.3,
-            "calib": 0.98,
-            "load": 1.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T00:21:28.396Z",
-              "to": "2026-12-31T00:21:35.762Z",
-              "load": [
-                1.6,
-                1.7
-              ],
-              "jobs": [],
-              "othersSeconds": 0.9,
-              "othersCores": 0.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.8,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 502,
-                "moved": 179.9,
-                "shows": [
-                  [
-                    502,
-                    179.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              502,
-              9.97
-            ],
-            [
-              512,
-              9.97
-            ]
-          ],
-          "freezeMs": 127,
-          "load": 2.2,
-          "fps": {
-            "median": 40,
-            "worst": 32,
-            "longestMs": 167,
-            "pressMs": 55,
-            "stallMs": 167,
+            "median": 43,
+            "worst": 35,
+            "longestMs": 150,
+            "pressMs": 54,
+            "stallMs": 150,
             "stallAt": 8,
             "gaps200": 0,
-            "steps": 280,
-            "frames": 280,
-            "seconds": 7.3,
-            "calib": 0.98,
-            "load": 2.2,
+            "steps": 302,
+            "frames": 302,
+            "seconds": 7.2,
+            "calib": 0.99,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T00:21:38.007Z",
-              "to": "2026-12-31T00:21:45.380Z",
+              "from": "2027-01-02T14:22:07.460Z",
+              "to": "2027-01-02T14:22:14.742Z",
               "load": [
-                1.7,
-                2.2
+                2.7,
+                2.5
               ],
               "jobs": [],
-              "othersSeconds": 1.4,
-              "othersCores": 0.2
+              "othersSeconds": 2.4,
+              "othersCores": 0.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 172.7,
+          "controlMoved": 177.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -777,11 +930,11 @@
             "played": [
               {
                 "part": 502,
-                "moved": 179.6,
+                "moved": 179.9,
                 "shows": [
                   [
                     502,
-                    179.6
+                    179.9
                   ]
                 ]
               }
@@ -791,41 +944,41 @@
           "turned": [
             [
               502,
-              10.26
+              10.03
             ],
             [
               512,
-              10.26
+              10.03
             ]
           ],
-          "freezeMs": 821,
-          "load": 2.1,
+          "freezeMs": 123,
+          "load": 2.4,
           "fps": {
-            "median": 37,
+            "median": 41,
             "worst": 14,
             "longestMs": 783,
-            "pressMs": 10,
+            "pressMs": 8,
             "stallMs": 783,
-            "stallAt": 25,
+            "stallAt": 24,
             "gaps200": 2,
-            "steps": 290,
-            "frames": 322,
-            "seconds": 9.5,
-            "calib": 0.98,
-            "load": 2.1,
+            "steps": 302,
+            "frames": 335,
+            "seconds": 9.3,
+            "calib": 0.99,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T00:21:53.255Z",
-              "to": "2026-12-31T00:22:02.860Z",
+              "from": "2027-01-02T14:22:22.558Z",
+              "to": "2027-01-02T14:22:31.912Z",
               "load": [
-                2.2,
-                2.1
+                2.7,
+                2.4
               ],
               "jobs": [],
-              "othersSeconds": 1.3,
-              "othersCores": 0.1
+              "othersSeconds": 3.6,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -833,104 +986,167 @@
         }
       ],
       "from": {
-        "commit": "a0fadae55",
-        "date": "2026-12-31T00:27:33.237Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
     {
       "function": 5,
       "model": "omr/42078-1 Mack Anthem.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            1.2
+          ]
+        },
+        {
+          "play": "after fn 12",
+          "s": [
+            0.6
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 1357,
-      "load": 1.8,
+      "freezeMs": 128,
+      "load": 2.4,
       "fps": {
-        "median": 59,
+        "median": 60,
         "worst": 52,
         "longestMs": 150,
-        "pressMs": 120,
+        "pressMs": 125,
         "stallMs": 150,
-        "stallAt": 3,
+        "stallAt": 10,
         "gaps200": 0,
-        "steps": 308,
-        "frames": 309,
+        "steps": 310,
+        "frames": 311,
         "seconds": 5.4,
-        "calib": 1,
-        "load": 1.6,
+        "calib": 0.99,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:22:07.704Z",
-          "to": "2026-12-31T03:22:13.120Z",
+          "from": "2027-01-02T14:22:42.604Z",
+          "to": "2027-01-02T14:22:47.997Z",
           "load": [
-            1.8,
-            1.6
+            2.4,
+            2.3
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
+          "jobs": [],
+          "othersSeconds": 2.6,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 57,
+        "worst": 47,
+        "longestMs": 233,
+        "pressMs": 6,
+        "stallMs": 233,
+        "stallAt": 21,
+        "gaps200": 1,
+        "steps": 321,
+        "frames": 323,
+        "seconds": 5.8,
+        "calib": 1,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:56:04.039Z",
+          "to": "2027-01-01T08:56:11.270Z",
+          "load": [
+            2.5,
+            2.5
           ],
-          "othersSeconds": 1.7,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 4.4,
+          "othersCores": 0.6
+        },
+        "waited": [
+          1.4
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:56:13.068Z",
+          "each": [
+            {
+              "worst": 47,
+              "median": 57,
+              "longestMs": 233,
+              "pressMs": 6,
+              "load": 2.5,
+              "waited": [
+                1.4
+              ]
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
         "median": 60,
-        "worst": 14,
-        "longestMs": 783,
-        "pressMs": 8,
-        "stallMs": 783,
-        "stallAt": 2005,
-        "gaps200": 3,
-        "steps": 311,
-        "frames": 344,
-        "seconds": 8.1,
-        "calib": 1,
-        "load": 1.7,
+        "worst": 15,
+        "longestMs": 767,
+        "pressMs": 5,
+        "stallMs": 767,
+        "stallAt": 19,
+        "gaps200": 2,
+        "steps": 361,
+        "frames": 394,
+        "seconds": 8.2,
+        "calib": 0.99,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:22:21.100Z",
-          "to": "2026-12-31T03:22:29.188Z",
+          "from": "2027-01-02T14:22:55.764Z",
+          "to": "2027-01-02T14:23:04.628Z",
           "load": [
-            1.8,
-            1.7
+            2.4,
+            2.3
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.5,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 3.7,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 933,
-        "stallAt": 3,
-        "gaps200": 1,
+        "stallMs": 767,
+        "stallAt": 19,
+        "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:21:59.304Z",
-          "to": "2026-12-31T03:22:05.504Z",
+          "from": "2027-01-02T14:22:55.764Z",
+          "to": "2027-01-02T14:23:04.628Z",
           "load": [
-            1.9,
-            1.8
+            2.4,
+            2.3
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 1.8,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 3.7,
+          "othersCores": 0.4
         }
       },
       "seconds": 33,
       "runs": [
         {
-          "controlMoved": 56.7,
+          "controlMoved": 61.7,
           "moves": [
             [
               884,
-              72
+              78.2
             ]
           ],
           "stays": [],
@@ -955,18 +1171,21 @@
               },
               {
                 "part": 889,
-                "moved": 64.6,
+                "moved": 65,
                 "offHome": 0,
                 "shows": [
                   [
                     922,
-                    81.4
+                    81.9
                   ]
                 ]
               }
             ],
             "all": true
           },
+          "waits": [
+            1.2
+          ],
           "turned": [
             [
               851,
@@ -977,132 +1196,44 @@
               1.13
             ]
           ],
-          "freezeMs": 1357,
-          "load": 1.8,
+          "freezeMs": 125,
+          "load": 2.4,
           "fps": {
             "median": 60,
-            "worst": 5,
-            "longestMs": 933,
-            "pressMs": 901,
-            "stallMs": 933,
-            "stallAt": 3,
-            "gaps200": 1,
-            "steps": 310,
-            "frames": 311,
-            "seconds": 6.2,
-            "calib": 1,
-            "load": 1.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T03:21:59.304Z",
-              "to": "2026-12-31T03:22:05.504Z",
-              "load": [
-                1.9,
-                1.8
-              ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 1.8,
-              "othersCores": 0.3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 56.8,
-          "moves": [
-            [
-              884,
-              72
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "2 of 2"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 851,
-                "moved": 65.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    884,
-                    82.2
-                  ]
-                ]
-              },
-              {
-                "part": 889,
-                "moved": 64.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    922,
-                    81.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "turned": [
-            [
-              851,
-              1.14
-            ],
-            [
-              889,
-              1.13
-            ]
-          ],
-          "freezeMs": 138,
-          "load": 1.6,
-          "fps": {
-            "median": 59,
             "worst": 52,
             "longestMs": 150,
-            "pressMs": 120,
+            "pressMs": 4,
             "stallMs": 150,
-            "stallAt": 3,
+            "stallAt": 18,
             "gaps200": 0,
-            "steps": 308,
-            "frames": 309,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 1.6,
+            "steps": 296,
+            "frames": 298,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:22:07.704Z",
-              "to": "2026-12-31T03:22:13.120Z",
+              "from": "2027-01-02T14:22:34.032Z",
+              "to": "2027-01-02T14:22:40.399Z",
               "load": [
-                1.8,
-                1.6
+                2.4,
+                2.4
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 1.7,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 2.4,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 59.4,
+          "controlMoved": 57.2,
           "moves": [
             [
               884,
-              75.5
+              72.6
             ]
           ],
           "stays": [],
@@ -1127,12 +1258,12 @@
               },
               {
                 "part": 889,
-                "moved": 64.8,
+                "moved": 64.9,
                 "offHome": 0,
                 "shows": [
                   [
                     922,
-                    81.6
+                    81.8
                   ]
                 ]
               }
@@ -1149,36 +1280,121 @@
               1.13
             ]
           ],
-          "freezeMs": 140,
-          "load": 1.6,
+          "freezeMs": 128,
+          "load": 2.4,
           "fps": {
             "median": 60,
-            "worst": 14,
-            "longestMs": 783,
-            "pressMs": 8,
-            "stallMs": 783,
-            "stallAt": 2005,
-            "gaps200": 3,
-            "steps": 311,
-            "frames": 344,
-            "seconds": 8.1,
-            "calib": 1,
-            "load": 1.7,
+            "worst": 52,
+            "longestMs": 150,
+            "pressMs": 125,
+            "stallMs": 150,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 310,
+            "frames": 311,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:22:21.100Z",
-              "to": "2026-12-31T03:22:29.188Z",
+              "from": "2027-01-02T14:22:42.604Z",
+              "to": "2027-01-02T14:22:47.997Z",
               "load": [
-                1.8,
-                1.7
+                2.4,
+                2.3
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
+              "jobs": [],
+              "othersSeconds": 2.6,
+              "othersCores": 0.5
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 59.8,
+          "moves": [
+            [
+              884,
+              75.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 851,
+                "moved": 65.3,
+                "offHome": 0,
+                "shows": [
+                  [
+                    884,
+                    82.2
+                  ]
+                ]
+              },
+              {
+                "part": 889,
+                "moved": 64.7,
+                "offHome": 0,
+                "shows": [
+                  [
+                    922,
+                    81.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "waits": [
+            0.6
+          ],
+          "turned": [
+            [
+              851,
+              1.14
+            ],
+            [
+              889,
+              1.13
+            ]
+          ],
+          "freezeMs": 127,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 15,
+            "longestMs": 767,
+            "pressMs": 5,
+            "stallMs": 767,
+            "stallAt": 19,
+            "gaps200": 2,
+            "steps": 361,
+            "frames": 394,
+            "seconds": 8.2,
+            "calib": 0.99,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:22:55.764Z",
+              "to": "2027-01-02T14:23:04.628Z",
+              "load": [
+                2.4,
+                2.3
               ],
-              "othersSeconds": 2.5,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 3.7,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -1186,8 +1402,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -1195,95 +1411,138 @@
       "function": 7,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 819,
-      "load": 1.8,
+      "freezeMs": 389,
+      "load": 2,
       "fps": {
-        "median": 46,
-        "worst": 28,
+        "median": 37,
+        "worst": 32,
         "longestMs": 100,
-        "pressMs": 47,
+        "pressMs": 48,
         "stallMs": 100,
-        "stallAt": 4,
+        "stallAt": 5,
         "gaps200": 0,
-        "steps": 506,
-        "frames": 256,
+        "steps": 475,
+        "frames": 233,
         "seconds": 6.2,
-        "calib": 1,
-        "load": 1.5,
+        "calib": 0.99,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:22:32.102Z",
-          "to": "2026-12-31T03:22:38.437Z",
+          "from": "2027-01-02T14:23:15.476Z",
+          "to": "2027-01-02T14:23:21.775Z",
           "load": [
-            1.6,
-            1.5
+            2,
+            2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.5,
+          "jobs": [],
+          "othersSeconds": 2.6,
           "othersCores": 0.4
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 32,
+        "worst": 21,
+        "longestMs": 200,
+        "pressMs": 106,
+        "stallMs": 200,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 410,
+        "frames": 203,
+        "seconds": 6.7,
+        "calib": 0.99,
+        "load": 3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:56:15.293Z",
+          "to": "2027-01-01T08:56:22.139Z",
+          "load": [
+            2.7,
+            3
+          ],
+          "jobs": [],
+          "othersSeconds": 4,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:56:23.972Z",
+          "each": [
+            {
+              "worst": 21,
+              "median": 32,
+              "longestMs": 200,
+              "pressMs": 106,
+              "load": 3
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 30,
+        "median": 49,
         "worst": 15,
-        "longestMs": 767,
-        "pressMs": 2,
-        "stallMs": 767,
-        "stallAt": 1000,
+        "longestMs": 717,
+        "pressMs": 4,
+        "stallMs": 717,
+        "stallAt": 18,
         "gaps200": 2,
-        "steps": 410,
-        "frames": 240,
-        "seconds": 8.6,
-        "calib": 1,
-        "load": 1.8,
+        "steps": 557,
+        "frames": 313,
+        "seconds": 8.1,
+        "calib": 0.99,
+        "load": 2.1,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:22:55.988Z",
-          "to": "2026-12-31T03:23:04.700Z",
+          "from": "2027-01-02T14:23:29.829Z",
+          "to": "2027-01-02T14:23:37.967Z",
           "load": [
-            1.8,
-            1.8
+            2,
+            2.1
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 10,
-          "othersCores": 1.1
+          "jobs": [],
+          "othersSeconds": 2.8,
+          "othersCores": 0.3
         }
       },
       "stall": {
-        "stallMs": 767,
-        "stallAt": 1000,
+        "stallMs": 717,
+        "stallAt": 18,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:22:55.988Z",
-          "to": "2026-12-31T03:23:04.700Z",
+          "from": "2027-01-02T14:23:29.829Z",
+          "to": "2027-01-02T14:23:37.967Z",
           "load": [
-            1.8,
-            1.8
+            2,
+            2.1
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 10,
-          "othersCores": 1.1
+          "jobs": [],
+          "othersSeconds": 2.8,
+          "othersCores": 0.3
         }
       },
-      "seconds": 35,
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 413.8,
+          "controlMoved": 409,
           "moves": [
             [
               1890,
-              534
+              492.1
             ]
           ],
           "stays": [
@@ -1309,34 +1568,32 @@
               0
             ]
           ],
-          "freezeMs": 819,
-          "load": 1.8,
+          "freezeMs": 127,
+          "load": 2,
           "fps": {
-            "median": 46,
-            "worst": 28,
-            "longestMs": 100,
-            "pressMs": 47,
-            "stallMs": 100,
-            "stallAt": 4,
+            "median": 49,
+            "worst": 29,
+            "longestMs": 133,
+            "pressMs": 51,
+            "stallMs": 133,
+            "stallAt": 227,
             "gaps200": 0,
-            "steps": 506,
-            "frames": 256,
-            "seconds": 6.2,
-            "calib": 1,
-            "load": 1.5,
+            "steps": 541,
+            "frames": 273,
+            "seconds": 6.1,
+            "calib": 0.99,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:22:32.102Z",
-              "to": "2026-12-31T03:22:38.437Z",
+              "from": "2027-01-02T14:23:06.835Z",
+              "to": "2027-01-02T14:23:13.000Z",
               "load": [
-                1.6,
-                1.5
+                2.3,
+                2.2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
+              "jobs": [],
               "othersSeconds": 2.5,
               "othersCores": 0.4
             }
@@ -1344,11 +1601,11 @@
           "reason": null
         },
         {
-          "controlMoved": 420.2,
+          "controlMoved": 405.7,
           "moves": [
             [
               1890,
-              537.4
+              524.8
             ]
           ],
           "stays": [
@@ -1374,46 +1631,44 @@
               0
             ]
           ],
-          "freezeMs": 312,
-          "load": 1.7,
+          "freezeMs": 389,
+          "load": 2,
           "fps": {
-            "median": 33,
-            "worst": 28,
-            "longestMs": 150,
-            "pressMs": 51,
-            "stallMs": 150,
-            "stallAt": 220,
+            "median": 37,
+            "worst": 32,
+            "longestMs": 100,
+            "pressMs": 48,
+            "stallMs": 100,
+            "stallAt": 5,
             "gaps200": 0,
-            "steps": 439,
-            "frames": 221,
-            "seconds": 6.8,
-            "calib": 1,
-            "load": 1.7,
+            "steps": 475,
+            "frames": 233,
+            "seconds": 6.2,
+            "calib": 0.99,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:22:40.818Z",
-              "to": "2026-12-31T03:22:47.744Z",
+              "from": "2027-01-02T14:23:15.476Z",
+              "to": "2027-01-02T14:23:21.775Z",
               "load": [
-                1.8,
-                1.7
+                2,
+                2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.3,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 2.6,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 548.7,
+          "controlMoved": 241.5,
           "moves": [
             [
               1890,
-              754.8
+              384.2
             ]
           ],
           "stays": [
@@ -1445,36 +1700,34 @@
               0
             ]
           ],
-          "freezeMs": 339,
-          "load": 1.8,
+          "freezeMs": 293,
+          "load": 2.1,
           "fps": {
-            "median": 30,
+            "median": 49,
             "worst": 15,
-            "longestMs": 767,
-            "pressMs": 2,
-            "stallMs": 767,
-            "stallAt": 1000,
+            "longestMs": 717,
+            "pressMs": 4,
+            "stallMs": 717,
+            "stallAt": 18,
             "gaps200": 2,
-            "steps": 410,
-            "frames": 240,
-            "seconds": 8.6,
-            "calib": 1,
-            "load": 1.8,
+            "steps": 557,
+            "frames": 313,
+            "seconds": 8.1,
+            "calib": 0.99,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:22:55.988Z",
-              "to": "2026-12-31T03:23:04.700Z",
+              "from": "2027-01-02T14:23:29.829Z",
+              "to": "2027-01-02T14:23:37.967Z",
               "load": [
-                1.8,
-                1.8
+                2,
+                2.1
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 10,
-              "othersCores": 1.1
+              "jobs": [],
+              "othersSeconds": 2.8,
+              "othersCores": 0.3
             }
           },
           "reason": null,
@@ -1482,8 +1735,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -1491,99 +1744,142 @@
       "function": 8,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 1173,
+      "freezeMs": 365,
       "load": 2.1,
       "fps": {
-        "median": 41,
-        "worst": 28,
-        "longestMs": 100,
-        "pressMs": 46,
-        "stallMs": 100,
-        "stallAt": 4,
+        "median": 48,
+        "worst": 30,
+        "longestMs": 150,
+        "pressMs": 49,
+        "stallMs": 150,
+        "stallAt": 218,
         "gaps200": 0,
-        "steps": 506,
-        "frames": 252,
-        "seconds": 6.3,
-        "calib": 1,
-        "load": 2.1,
+        "steps": 535,
+        "frames": 267,
+        "seconds": 6.1,
+        "calib": 0.99,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:23:16.533Z",
-          "to": "2026-12-31T03:23:22.908Z",
+          "from": "2027-01-02T14:23:48.863Z",
+          "to": "2027-01-02T14:23:55.050Z",
           "load": [
             2.1,
-            2.1
+            2.4
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 1.9,
+          "jobs": [],
+          "othersSeconds": 2.1,
           "othersCores": 0.3
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 41,
+        "worst": 21,
+        "longestMs": 200,
+        "pressMs": 105,
+        "stallMs": 200,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 500,
+        "frames": 249,
+        "seconds": 6.4,
+        "calib": 1,
+        "load": 2.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:56:26.188Z",
+          "to": "2027-01-01T08:56:32.657Z",
+          "load": [
+            3,
+            2.8
+          ],
+          "jobs": [],
+          "othersSeconds": 4,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:56:34.447Z",
+          "each": [
+            {
+              "worst": 21,
+              "median": 41,
+              "longestMs": 200,
+              "pressMs": 105,
+              "load": 2.8
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 41,
-        "worst": 17,
-        "longestMs": 733,
-        "pressMs": 6,
-        "stallMs": 733,
+        "median": 34,
+        "worst": 15,
+        "longestMs": 717,
+        "pressMs": 5,
+        "stallMs": 717,
         "stallAt": 20,
         "gaps200": 2,
-        "steps": 508,
-        "frames": 290,
-        "seconds": 8.3,
-        "calib": 1,
-        "load": 2,
+        "steps": 479,
+        "frames": 260,
+        "seconds": 8.4,
+        "calib": 0.99,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:23:31.433Z",
-          "to": "2026-12-31T03:23:39.800Z",
+          "from": "2027-01-02T14:24:03.060Z",
+          "to": "2027-01-02T14:24:11.503Z",
           "load": [
-            2.1,
-            2
+            2.5,
+            2.2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.2,
+          "jobs": [],
+          "othersSeconds": 2.9,
           "othersCores": 0.3
         }
       },
       "stall": {
-        "stallMs": 733,
+        "stallMs": 717,
         "stallAt": 20,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:23:31.433Z",
-          "to": "2026-12-31T03:23:39.800Z",
+          "from": "2027-01-02T14:24:03.060Z",
+          "to": "2027-01-02T14:24:11.503Z",
           "load": [
-            2.1,
-            2
+            2.5,
+            2.2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.2,
+          "jobs": [],
+          "othersSeconds": 2.9,
           "othersCores": 0.3
         }
       },
-      "seconds": 35,
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 273.5,
+          "controlMoved": 221.4,
           "moves": [
             [
               1723,
-              211.3
+              203.3
             ],
             [
               1724,
-              180.1
+              211.8
             ]
           ],
           "stays": [],
@@ -1597,34 +1893,87 @@
               0.63
             ]
           ],
-          "freezeMs": 1173,
+          "freezeMs": 365,
           "load": 2.1,
           "fps": {
-            "median": 46,
-            "worst": 25,
-            "longestMs": 99,
-            "pressMs": 51,
+            "median": 47,
+            "worst": 31,
+            "longestMs": 100,
+            "pressMs": 48,
             "stallMs": 100,
-            "stallAt": 0,
+            "stallAt": 2,
             "gaps200": 0,
-            "steps": 510,
-            "frames": 256,
-            "seconds": 6.2,
-            "calib": 1,
+            "steps": 523,
+            "frames": 266,
+            "seconds": 6,
+            "calib": 0.99,
             "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:23:07.922Z",
-              "to": "2026-12-31T03:23:14.165Z",
+              "from": "2027-01-02T14:23:40.379Z",
+              "to": "2027-01-02T14:23:46.488Z",
               "load": [
-                1.8,
+                2.1,
                 2.1
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
+              "jobs": [],
+              "othersSeconds": 2.3,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 266.9,
+          "moves": [
+            [
+              1723,
+              206.2
+            ],
+            [
+              1724,
+              211.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              1706,
+              0.63
+            ]
+          ],
+          "freezeMs": 290,
+          "load": 2.4,
+          "fps": {
+            "median": 48,
+            "worst": 30,
+            "longestMs": 150,
+            "pressMs": 49,
+            "stallMs": 150,
+            "stallAt": 218,
+            "gaps200": 0,
+            "steps": 535,
+            "frames": 267,
+            "seconds": 6.1,
+            "calib": 0.99,
+            "load": 2.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:23:48.863Z",
+              "to": "2027-01-02T14:23:55.050Z",
+              "load": [
+                2.1,
+                2.4
               ],
+              "jobs": [],
               "othersSeconds": 2.1,
               "othersCores": 0.3
             }
@@ -1632,15 +1981,15 @@
           "reason": null
         },
         {
-          "controlMoved": 266.6,
+          "controlMoved": 312.4,
           "moves": [
             [
               1723,
-              200.2
+              281
             ],
             [
               1724,
-              196.5
+              281
             ]
           ],
           "stays": [],
@@ -1654,92 +2003,33 @@
               0.63
             ]
           ],
-          "freezeMs": 322,
-          "load": 2.1,
+          "freezeMs": 292,
+          "load": 2.2,
           "fps": {
-            "median": 41,
-            "worst": 28,
-            "longestMs": 100,
-            "pressMs": 46,
-            "stallMs": 100,
-            "stallAt": 4,
-            "gaps200": 0,
-            "steps": 506,
-            "frames": 252,
-            "seconds": 6.3,
-            "calib": 1,
-            "load": 2.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T03:23:16.533Z",
-              "to": "2026-12-31T03:23:22.908Z",
-              "load": [
-                2.1,
-                2.1
-              ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 1.9,
-              "othersCores": 0.3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 304.5,
-          "moves": [
-            [
-              1723,
-              251
-            ],
-            [
-              1724,
-              230.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              1706,
-              0.63
-            ]
-          ],
-          "freezeMs": 628,
-          "load": 1.9,
-          "fps": {
-            "median": 41,
-            "worst": 17,
-            "longestMs": 733,
-            "pressMs": 6,
-            "stallMs": 733,
+            "median": 34,
+            "worst": 15,
+            "longestMs": 717,
+            "pressMs": 5,
+            "stallMs": 717,
             "stallAt": 20,
             "gaps200": 2,
-            "steps": 508,
-            "frames": 290,
-            "seconds": 8.3,
-            "calib": 1,
-            "load": 2,
+            "steps": 479,
+            "frames": 260,
+            "seconds": 8.4,
+            "calib": 0.99,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:23:31.433Z",
-              "to": "2026-12-31T03:23:39.800Z",
+              "from": "2027-01-02T14:24:03.060Z",
+              "to": "2027-01-02T14:24:11.503Z",
               "load": [
-                2.1,
-                2
+                2.5,
+                2.2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.2,
+              "jobs": [],
+              "othersSeconds": 2.9,
               "othersCores": 0.3
             }
           },
@@ -1748,8 +2038,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -1757,107 +2047,150 @@
       "function": 9,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 1333,
-      "load": 1.8,
+      "freezeMs": 582,
+      "load": 2.5,
       "fps": {
-        "median": 27,
+        "median": 25,
         "worst": 24,
-        "longestMs": 116,
-        "pressMs": 55,
-        "stallMs": 117,
-        "stallAt": 0,
+        "longestMs": 100,
+        "pressMs": 50,
+        "stallMs": 100,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 687,
-        "frames": 217,
-        "seconds": 8.2,
-        "calib": 1,
-        "load": 1.9,
+        "steps": 850,
+        "frames": 211,
+        "seconds": 8.5,
+        "calib": 0.99,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:23:54.237Z",
-          "to": "2026-12-31T03:24:02.588Z",
+          "from": "2027-01-02T14:24:25.582Z",
+          "to": "2027-01-02T14:24:34.190Z",
           "load": [
-            1.8,
-            1.9
+            2.5,
+            2.7
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.3,
+          "jobs": [],
+          "othersSeconds": 2.8,
           "othersCores": 0.3
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 26,
+        "worst": 20,
+        "longestMs": 217,
+        "pressMs": 110,
+        "stallMs": 217,
+        "stallAt": 5,
+        "gaps200": 1,
+        "steps": 668,
+        "frames": 212,
+        "seconds": 8.3,
+        "calib": 1,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:56:36.667Z",
+          "to": "2027-01-01T08:56:45.115Z",
+          "load": [
+            2.8,
+            2.9
+          ],
+          "jobs": [],
+          "othersSeconds": 5.4,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:56:46.960Z",
+          "each": [
+            {
+              "worst": 20,
+              "median": 26,
+              "longestMs": 217,
+              "pressMs": 110,
+              "load": 2.9
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 27,
-        "worst": 13,
-        "longestMs": 800,
-        "pressMs": 13,
-        "stallMs": 800,
-        "stallAt": 28,
+        "median": 24,
+        "worst": 15,
+        "longestMs": 767,
+        "pressMs": 10,
+        "stallMs": 767,
+        "stallAt": 24,
         "gaps200": 2,
-        "steps": 714,
-        "frames": 259,
-        "seconds": 10.5,
-        "calib": 1,
-        "load": 2.1,
+        "steps": 840,
+        "frames": 246,
+        "seconds": 10.7,
+        "calib": 0.99,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:24:10.953Z",
-          "to": "2026-12-31T03:24:21.581Z",
+          "from": "2027-01-02T14:24:42.554Z",
+          "to": "2027-01-02T14:24:53.398Z",
           "load": [
-            1.9,
-            2.1
+            2.6,
+            2.3
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.9,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 4.3,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 800,
-        "stallAt": 28,
+        "stallMs": 767,
+        "stallAt": 24,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:24:10.953Z",
-          "to": "2026-12-31T03:24:21.581Z",
+          "from": "2027-01-02T14:24:42.554Z",
+          "to": "2027-01-02T14:24:53.398Z",
           "load": [
-            1.9,
-            2.1
+            2.6,
+            2.3
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.9,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 4.3,
+          "othersCores": 0.4
         }
       },
       "seconds": 42,
       "runs": [
         {
-          "controlMoved": 165.2,
+          "controlMoved": 178.6,
           "moves": [
             [
               1960,
-              107.3
+              128.8
             ],
             [
               2188,
-              107.8
+              129.6
             ],
             [
               1898,
-              41.1
+              49.4
             ],
             [
               2118,
-              41.3
+              49.7
             ]
           ],
           "stays": [
@@ -1873,7 +2206,7 @@
           "turned": [
             [
               2084,
-              67.82
+              81.02
             ]
           ],
           "eachFrame": [
@@ -1883,58 +2216,56 @@
               0
             ]
           ],
-          "freezeMs": 1333,
-          "load": 1.8,
+          "freezeMs": 582,
+          "load": 2.5,
           "fps": {
-            "median": 27,
-            "worst": 23,
-            "longestMs": 117,
-            "pressMs": 56,
-            "stallMs": 117,
-            "stallAt": 11,
+            "median": 25,
+            "worst": 24,
+            "longestMs": 100,
+            "pressMs": 53,
+            "stallMs": 100,
+            "stallAt": 8,
             "gaps200": 0,
-            "steps": 685,
-            "frames": 219,
-            "seconds": 8.3,
-            "calib": 1,
-            "load": 1.8,
+            "steps": 820,
+            "frames": 210,
+            "seconds": 8.5,
+            "calib": 0.99,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:23:43.189Z",
-              "to": "2026-12-31T03:23:51.624Z",
+              "from": "2027-01-02T14:24:14.222Z",
+              "to": "2027-01-02T14:24:22.872Z",
               "load": [
-                1.9,
-                1.8
+                2.2,
+                2.4
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.7,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 3,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.7,
+          "controlMoved": 177,
           "moves": [
             [
               1960,
-              107.6
+              133.4
             ],
             [
               2188,
-              108
+              134.1
             ],
             [
               1898,
-              41.2
+              51.1
             ],
             [
               2118,
-              41.4
+              51.4
             ]
           ],
           "stays": [
@@ -1950,7 +2281,7 @@
           "turned": [
             [
               2084,
-              67.9
+              83.66
             ]
           ],
           "eachFrame": [
@@ -1961,57 +2292,55 @@
             ]
           ],
           "freezeMs": 510,
-          "load": 1.9,
+          "load": 2.6,
           "fps": {
-            "median": 27,
+            "median": 25,
             "worst": 24,
-            "longestMs": 116,
-            "pressMs": 55,
-            "stallMs": 117,
-            "stallAt": 0,
+            "longestMs": 100,
+            "pressMs": 50,
+            "stallMs": 100,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 687,
-            "frames": 217,
-            "seconds": 8.2,
-            "calib": 1,
-            "load": 1.9,
+            "steps": 850,
+            "frames": 211,
+            "seconds": 8.5,
+            "calib": 0.99,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:23:54.237Z",
-              "to": "2026-12-31T03:24:02.588Z",
+              "from": "2027-01-02T14:24:25.582Z",
+              "to": "2027-01-02T14:24:34.190Z",
               "load": [
-                1.8,
-                1.9
+                2.5,
+                2.7
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.3,
+              "jobs": [],
+              "othersSeconds": 2.8,
               "othersCores": 0.3
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 177.3,
+          "controlMoved": 155.5,
           "moves": [
             [
               1960,
-              110.9
+              131
             ],
             [
               2188,
-              111.4
+              131.8
             ],
             [
               1898,
-              42.5
+              50.3
             ],
             [
               2118,
-              42.6
+              50.6
             ]
           ],
           "stays": [
@@ -2033,7 +2362,7 @@
           "turned": [
             [
               2084,
-              70.63
+              82.7
             ]
           ],
           "eachFrame": [
@@ -2043,36 +2372,34 @@
               0
             ]
           ],
-          "freezeMs": 461,
+          "freezeMs": 502,
           "load": 2.1,
           "fps": {
-            "median": 27,
-            "worst": 13,
-            "longestMs": 800,
-            "pressMs": 13,
-            "stallMs": 800,
-            "stallAt": 28,
+            "median": 24,
+            "worst": 15,
+            "longestMs": 767,
+            "pressMs": 10,
+            "stallMs": 767,
+            "stallAt": 24,
             "gaps200": 2,
-            "steps": 714,
-            "frames": 259,
-            "seconds": 10.5,
-            "calib": 1,
-            "load": 2.1,
+            "steps": 840,
+            "frames": 246,
+            "seconds": 10.7,
+            "calib": 0.99,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:24:10.953Z",
-              "to": "2026-12-31T03:24:21.581Z",
+              "from": "2027-01-02T14:24:42.554Z",
+              "to": "2027-01-02T14:24:53.398Z",
               "load": [
-                1.9,
-                2.1
+                2.6,
+                2.3
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.9,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 4.3,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -2080,8 +2407,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -2089,111 +2416,154 @@
       "function": 10,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 1186,
-      "load": 2.3,
+      "freezeMs": 510,
+      "load": 2,
       "fps": {
-        "median": 25,
+        "median": 24,
         "worst": 23,
-        "longestMs": 150,
-        "pressMs": 76,
-        "stallMs": 150,
-        "stallAt": 5,
+        "longestMs": 133,
+        "pressMs": 86,
+        "stallMs": 133,
+        "stallAt": 11,
         "gaps200": 0,
-        "steps": 585,
-        "frames": 223,
-        "seconds": 8.9,
-        "calib": 1,
-        "load": 2.5,
+        "steps": 706,
+        "frames": 222,
+        "seconds": 9.2,
+        "calib": 0.99,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:24:24.880Z",
-          "to": "2026-12-31T03:24:33.935Z",
+          "from": "2027-01-02T14:25:08.212Z",
+          "to": "2027-01-02T14:25:17.530Z",
           "load": [
-            2.1,
-            2.5
+            2,
+            2.6
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
+          "jobs": [],
+          "othersSeconds": 3.5,
+          "othersCores": 0.4
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 25,
+        "worst": 20,
+        "longestMs": 250,
+        "pressMs": 142,
+        "stallMs": 250,
+        "stallAt": 6,
+        "gaps200": 1,
+        "steps": 588,
+        "frames": 220,
+        "seconds": 9.1,
+        "calib": 1,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:56:49.208Z",
+          "to": "2027-01-01T08:56:58.447Z",
+          "load": [
+            2.9,
+            2.7
           ],
-          "othersSeconds": 2.5,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 5.3,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:57:00.463Z",
+          "each": [
+            {
+              "worst": 20,
+              "median": 25,
+              "longestMs": 250,
+              "pressMs": 142,
+              "load": 2.7
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
-        "median": 25,
-        "worst": 16,
-        "longestMs": 750,
-        "pressMs": 13,
-        "stallMs": 750,
-        "stallAt": 27,
+        "median": 24,
+        "worst": 15,
+        "longestMs": 717,
+        "pressMs": 10,
+        "stallMs": 717,
+        "stallAt": 25,
         "gaps200": 2,
-        "steps": 621,
-        "frames": 259,
-        "seconds": 11.2,
-        "calib": 1,
+        "steps": 714,
+        "frames": 258,
+        "seconds": 11.3,
+        "calib": 0.99,
         "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:24:54.170Z",
-          "to": "2026-12-31T03:25:05.464Z",
+          "from": "2027-01-02T14:25:25.881Z",
+          "to": "2027-01-02T14:25:37.282Z",
           "load": [
-            2.5,
+            2.7,
             2.4
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.9,
+          "jobs": [],
+          "othersSeconds": 3.8,
           "othersCores": 0.3
         }
       },
       "stall": {
-        "stallMs": 750,
-        "stallAt": 27,
+        "stallMs": 717,
+        "stallAt": 25,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:24:54.170Z",
-          "to": "2026-12-31T03:25:05.464Z",
+          "from": "2027-01-02T14:25:25.881Z",
+          "to": "2027-01-02T14:25:37.282Z",
           "load": [
-            2.5,
+            2.7,
             2.4
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.9,
+          "jobs": [],
+          "othersSeconds": 3.8,
           "othersCores": 0.3
         }
       },
-      "seconds": 45,
+      "seconds": 44,
       "runs": [
         {
-          "controlMoved": 175.9,
+          "controlMoved": 175.1,
           "moves": [
             [
               1640,
-              177.5
+              178.3
             ],
             [
               1980,
-              35.1
+              40.2
             ],
             [
               2144,
-              34.9
+              39.9
             ],
             [
               2087,
-              66.5
+              76
             ],
             [
               2299,
-              66
+              75.5
             ]
           ],
           "stays": [
@@ -2209,7 +2579,7 @@
           "turned": [
             [
               2083,
-              57.57
+              65.31
             ]
           ],
           "eachFrame": [
@@ -2219,62 +2589,60 @@
               0
             ]
           ],
-          "freezeMs": 1186,
-          "load": 2.3,
+          "freezeMs": 510,
+          "load": 2,
           "fps": {
-            "median": 25,
-            "worst": 23,
+            "median": 24,
+            "worst": 22,
             "longestMs": 150,
-            "pressMs": 76,
+            "pressMs": 91,
             "stallMs": 150,
-            "stallAt": 5,
+            "stallAt": 6,
             "gaps200": 0,
-            "steps": 585,
-            "frames": 223,
-            "seconds": 8.9,
-            "calib": 1,
-            "load": 2.5,
+            "steps": 691,
+            "frames": 219,
+            "seconds": 9.2,
+            "calib": 0.99,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:24:24.880Z",
-              "to": "2026-12-31T03:24:33.935Z",
+              "from": "2027-01-02T14:24:56.121Z",
+              "to": "2027-01-02T14:25:05.436Z",
               "load": [
                 2.1,
-                2.5
+                2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.5,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 3.6,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 173.2,
+          "controlMoved": 171.4,
           "moves": [
             [
               1640,
-              174.3
+              169.8
             ],
             [
               1980,
-              36.2
+              41.2
             ],
             [
               2144,
-              36
+              40.9
             ],
             [
               2087,
-              68.3
+              77.9
             ],
             [
               2299,
-              68
+              77.4
             ]
           ],
           "stays": [
@@ -2290,7 +2658,7 @@
           "turned": [
             [
               2083,
-              59.08
+              66.61
             ]
           ],
           "eachFrame": [
@@ -2300,62 +2668,60 @@
               0
             ]
           ],
-          "freezeMs": 457,
-          "load": 2.4,
+          "freezeMs": 468,
+          "load": 2.6,
           "fps": {
-            "median": 25,
+            "median": 24,
             "worst": 23,
             "longestMs": 133,
-            "pressMs": 70,
+            "pressMs": 86,
             "stallMs": 133,
-            "stallAt": 2,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 602,
-            "frames": 223,
-            "seconds": 8.9,
-            "calib": 1,
-            "load": 2.4,
+            "steps": 706,
+            "frames": 222,
+            "seconds": 9.2,
+            "calib": 0.99,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:24:36.632Z",
-              "to": "2026-12-31T03:24:45.695Z",
+              "from": "2027-01-02T14:25:08.212Z",
+              "to": "2027-01-02T14:25:17.530Z",
               "load": [
-                2.3,
-                2.4
+                2,
+                2.6
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.5,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 3.5,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 175.6,
+          "controlMoved": 162.2,
           "moves": [
             [
               1640,
-              179.8
+              155.8
             ],
             [
               1980,
-              37.2
+              41.8
             ],
             [
               2144,
-              36.9
+              41.5
             ],
             [
               2087,
-              70.3
+              79
             ],
             [
               2299,
-              69.9
+              78.5
             ]
           ],
           "stays": [
@@ -2377,7 +2743,7 @@
           "turned": [
             [
               2083,
-              60.95
+              67.71
             ]
           ],
           "eachFrame": [
@@ -2387,35 +2753,33 @@
               0
             ]
           ],
-          "freezeMs": 883,
+          "freezeMs": 465,
           "load": 2.4,
           "fps": {
-            "median": 25,
-            "worst": 16,
-            "longestMs": 750,
-            "pressMs": 13,
-            "stallMs": 750,
-            "stallAt": 27,
+            "median": 24,
+            "worst": 15,
+            "longestMs": 717,
+            "pressMs": 10,
+            "stallMs": 717,
+            "stallAt": 25,
             "gaps200": 2,
-            "steps": 621,
-            "frames": 259,
-            "seconds": 11.2,
-            "calib": 1,
+            "steps": 714,
+            "frames": 258,
+            "seconds": 11.3,
+            "calib": 0.99,
             "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:24:54.170Z",
-              "to": "2026-12-31T03:25:05.464Z",
+              "from": "2027-01-02T14:25:25.881Z",
+              "to": "2027-01-02T14:25:37.282Z",
               "load": [
-                2.5,
+                2.7,
                 2.4
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.9,
+              "jobs": [],
+              "othersSeconds": 3.8,
               "othersCores": 0.3
             }
           },
@@ -2424,104 +2788,173 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
     {
       "function": 11,
       "model": "omr/42078-1 Mack Anthem.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            1.2
+          ]
+        },
+        {
+          "play": "second",
+          "s": [
+            1
+          ]
+        },
+        {
+          "play": "after fn 12",
+          "s": [
+            0.6
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 1614,
-      "load": 2.5,
+      "freezeMs": 605,
+      "load": 2.1,
       "fps": {
-        "median": 27,
-        "worst": 2,
-        "longestMs": 983,
-        "pressMs": 888,
-        "stallMs": 983,
-        "stallAt": 3,
+        "median": 28,
+        "worst": 21,
+        "longestMs": 267,
+        "pressMs": 10,
+        "stallMs": 267,
+        "stallAt": 25,
         "gaps200": 1,
-        "steps": 1160,
-        "frames": 243,
-        "seconds": 9.9,
-        "calib": 1,
-        "load": 2,
+        "steps": 1493,
+        "frames": 253,
+        "seconds": 9.6,
+        "calib": 0.99,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:25:36.195Z",
-          "to": "2026-12-31T03:25:46.222Z",
+          "from": "2027-01-02T14:26:02.350Z",
+          "to": "2027-01-02T14:26:13.060Z",
           "load": [
             2.1,
-            2
+            2.2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
+          "jobs": [],
+          "othersSeconds": 6.5,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 25,
+        "worst": 16,
+        "longestMs": 433,
+        "pressMs": 9,
+        "stallMs": 433,
+        "stallAt": 24,
+        "gaps200": 1,
+        "steps": 1080,
+        "frames": 231,
+        "seconds": 9.4,
+        "calib": 1,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:57:02.681Z",
+          "to": "2027-01-01T08:57:13.696Z",
+          "load": [
+            2.6,
+            2.6
           ],
-          "othersSeconds": 4.5,
-          "othersCores": 0.4
+          "jobs": [],
+          "othersSeconds": 8.1,
+          "othersCores": 0.7
+        },
+        "waited": [
+          1.5
+        ],
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:57:16.243Z",
+          "each": [
+            {
+              "worst": 16,
+              "median": 25,
+              "longestMs": 433,
+              "pressMs": 9,
+              "load": 2.6,
+              "waited": [
+                1.5
+              ]
+            }
+          ]
         }
       },
       "afterAnother": {
         "after": 12,
         "median": 27,
-        "worst": 4,
-        "longestMs": 883,
-        "pressMs": 11,
-        "stallMs": 883,
-        "stallAt": 2025,
+        "worst": 14,
+        "longestMs": 783,
+        "pressMs": 10,
+        "stallMs": 783,
+        "stallAt": 24,
         "gaps200": 3,
-        "steps": 1194,
-        "frames": 281,
-        "seconds": 12,
-        "calib": 1,
-        "load": 2.5,
+        "steps": 1674,
+        "frames": 323,
+        "seconds": 12.9,
+        "calib": 0.99,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:26:08.633Z",
-          "to": "2026-12-31T03:26:20.773Z",
+          "from": "2027-01-02T14:26:30.293Z",
+          "to": "2027-01-02T14:26:43.909Z",
           "load": [
-            2.4,
-            2.5
+            2,
+            2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.9,
-          "othersCores": 0.2
+          "jobs": [],
+          "othersSeconds": 4.9,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 1017,
-        "stallAt": 4,
-        "gaps200": 1,
+        "stallMs": 783,
+        "stallAt": 24,
+        "gaps200": 3,
         "beside": {
-          "from": "2026-12-31T03:25:09.345Z",
-          "to": "2026-12-31T03:25:19.405Z",
+          "from": "2027-01-02T14:26:30.293Z",
+          "to": "2027-01-02T14:26:43.909Z",
           "load": [
-            2.4,
-            2.3
+            2,
+            2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 3,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 4.9,
+          "othersCores": 0.4
         }
       },
-      "seconds": 75,
+      "seconds": 68,
       "runs": [
         {
-          "controlMoved": 170.4,
+          "controlMoved": 161.5,
           "moves": [
             [
               2068,
-              106
+              101.4
             ]
           ],
           "stays": [],
@@ -2559,7 +2992,7 @@
             "all": true
           },
           "rounds": {
-            "seconds": 21.7,
+            "seconds": 19.2,
             "ends": [
               {
                 "part": 2051,
@@ -2574,7 +3007,7 @@
                   -1.09,
                   0.11,
                   -1.09,
-                  0.065
+                  0
                 ]
               },
               {
@@ -2590,12 +3023,15 @@
                   -1.09,
                   0.11,
                   -1.09,
-                  0
+                  -0.029
                 ]
               }
             ],
             "why": null
           },
+          "waits": [
+            1.2
+          ],
           "turned": [
             [
               2051,
@@ -2606,170 +3042,44 @@
               1.09
             ]
           ],
-          "freezeMs": 980,
-          "load": 2.2,
+          "freezeMs": 586,
+          "load": 2.1,
           "fps": {
             "median": 27,
-            "worst": 1,
-            "longestMs": 1017,
-            "pressMs": 936,
-            "stallMs": 1017,
-            "stallAt": 4,
+            "worst": 21,
+            "longestMs": 283,
+            "pressMs": 4,
+            "stallMs": 283,
+            "stallAt": 18,
             "gaps200": 1,
-            "steps": 1159,
-            "frames": 243,
-            "seconds": 9.9,
-            "calib": 1,
+            "steps": 1342,
+            "frames": 242,
+            "seconds": 9,
+            "calib": 0.99,
             "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:25:09.345Z",
-              "to": "2026-12-31T03:25:19.405Z",
+              "from": "2027-01-02T14:25:39.458Z",
+              "to": "2027-01-02T14:25:49.741Z",
               "load": [
                 2.4,
                 2.3
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 3,
-              "othersCores": 0.3
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 167.7,
-          "moves": [
-            [
-              2068,
-              104.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "1 of 2"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 2051,
-                "moved": 189.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2068,
-                    116.2
-                  ]
-                ]
-              },
-              {
-                "part": 2270,
-                "moved": 189.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    2287,
-                    116.2
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "rounds": {
-            "seconds": 21.5,
-            "ends": [
-              {
-                "part": 2051,
-                "check": [
-                  -1.09,
-                  0.11
-                ],
-                "ends": [
-                  0.11,
-                  -1.09,
-                  0.11,
-                  -1.09,
-                  0.11,
-                  -1.09,
-                  0.06
-                ]
-              },
-              {
-                "part": 2270,
-                "check": [
-                  -0.11,
-                  1.09
-                ],
-                "ends": [
-                  0.11,
-                  -1.09,
-                  0.11,
-                  -1.09,
-                  0.11,
-                  -1.09,
-                  0
-                ]
-              }
-            ],
-            "why": null
-          },
-          "turned": [
-            [
-              2051,
-              1.09
-            ],
-            [
-              2270,
-              1.09
-            ]
-          ],
-          "freezeMs": 1604,
-          "load": 2.4,
-          "fps": {
-            "median": 27,
-            "worst": 2,
-            "longestMs": 983,
-            "pressMs": 888,
-            "stallMs": 983,
-            "stallAt": 3,
-            "gaps200": 1,
-            "steps": 1160,
-            "frames": 243,
-            "seconds": 9.9,
-            "calib": 1,
-            "load": 2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-31T03:25:36.195Z",
-              "to": "2026-12-31T03:25:46.222Z",
-              "load": [
-                2.1,
-                2
-              ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 4.5,
+              "jobs": [],
+              "othersSeconds": 3.7,
               "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 189,
+          "controlMoved": 172.3,
           "moves": [
             [
               2068,
-              119.9
+              111.9
             ]
           ],
           "stays": [],
@@ -2783,12 +3093,12 @@
             "played": [
               {
                 "part": 2051,
-                "moved": 190.5,
+                "moved": 189.6,
                 "offHome": 0,
                 "shows": [
                   [
                     2068,
-                    125
+                    116.2
                   ]
                 ]
               },
@@ -2806,6 +3116,47 @@
             ],
             "all": true
           },
+          "rounds": {
+            "seconds": 18.8,
+            "ends": [
+              {
+                "part": 2051,
+                "check": [
+                  -1.09,
+                  0.11
+                ],
+                "ends": [
+                  0.11,
+                  -1.09,
+                  0.11,
+                  -1.09,
+                  0.11,
+                  -1.09,
+                  0
+                ]
+              },
+              {
+                "part": 2270,
+                "check": [
+                  -0.11,
+                  1.09
+                ],
+                "ends": [
+                  0.11,
+                  -1.09,
+                  0.11,
+                  -1.09,
+                  0.11,
+                  -1.09,
+                  0
+                ]
+              }
+            ],
+            "why": null
+          },
+          "waits": [
+            1
+          ],
           "turned": [
             [
               2051,
@@ -2816,36 +3167,121 @@
               1.09
             ]
           ],
-          "freezeMs": 1614,
-          "load": 2.5,
+          "freezeMs": 592,
+          "load": 2.1,
           "fps": {
-            "median": 27,
-            "worst": 4,
-            "longestMs": 883,
-            "pressMs": 11,
-            "stallMs": 883,
-            "stallAt": 2025,
-            "gaps200": 3,
-            "steps": 1194,
-            "frames": 281,
-            "seconds": 12,
-            "calib": 1,
-            "load": 2.5,
+            "median": 28,
+            "worst": 21,
+            "longestMs": 267,
+            "pressMs": 10,
+            "stallMs": 267,
+            "stallAt": 25,
+            "gaps200": 1,
+            "steps": 1493,
+            "frames": 253,
+            "seconds": 9.6,
+            "calib": 0.99,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:26:08.633Z",
-              "to": "2026-12-31T03:26:20.773Z",
+              "from": "2027-01-02T14:26:02.350Z",
+              "to": "2027-01-02T14:26:13.060Z",
               "load": [
-                2.4,
-                2.5
+                2.1,
+                2.2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
+              "jobs": [],
+              "othersSeconds": 6.5,
+              "othersCores": 0.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.8,
+          "moves": [
+            [
+              2068,
+              112.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 2051,
+                "moved": 191.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2068,
+                    122.3
+                  ]
+                ]
+              },
+              {
+                "part": 2270,
+                "moved": 189.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2287,
+                    116.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "waits": [
+            0.6
+          ],
+          "turned": [
+            [
+              2051,
+              1.09
+            ],
+            [
+              2270,
+              1.09
+            ]
+          ],
+          "freezeMs": 605,
+          "load": 2.1,
+          "fps": {
+            "median": 27,
+            "worst": 14,
+            "longestMs": 783,
+            "pressMs": 10,
+            "stallMs": 783,
+            "stallAt": 24,
+            "gaps200": 3,
+            "steps": 1674,
+            "frames": 323,
+            "seconds": 12.9,
+            "calib": 0.99,
+            "load": 2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:26:30.293Z",
+              "to": "2027-01-02T14:26:43.909Z",
+              "load": [
+                2,
+                2
               ],
-              "othersSeconds": 2.9,
-              "othersCores": 0.2
+              "jobs": [],
+              "othersSeconds": 4.9,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -2853,66 +3289,163 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
     {
       "function": 12,
       "model": "omr/42078-1 Mack Anthem.mpd",
+      "waits": [
+        {
+          "play": "first",
+          "s": [
+            0.6
+          ]
+        },
+        {
+          "play": "second",
+          "s": [
+            0.6
+          ]
+        },
+        {
+          "play": "further 1",
+          "s": [
+            0.6
+          ]
+        },
+        {
+          "play": "further 2",
+          "s": [
+            0.6
+          ]
+        }
+      ],
       "verdict": "plays",
-      "freezeMs": 1633,
-      "load": 2.5,
+      "freezeMs": 503,
+      "load": 1.9,
       "fps": {
-        "median": 54,
+        "median": 55,
         "worst": 3,
-        "longestMs": 867,
-        "pressMs": 5,
-        "stallMs": 867,
-        "stallAt": 20,
-        "gaps200": 4,
-        "steps": 289,
-        "frames": 327,
-        "seconds": 9.2,
-        "calib": 1,
-        "load": 2.6,
+        "longestMs": 850,
+        "pressMs": 4,
+        "stallMs": 850,
+        "stallAt": 18,
+        "gaps200": 3,
+        "steps": 336,
+        "frames": 379,
+        "seconds": 9.3,
+        "calib": 0.99,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:26:25.109Z",
-          "to": "2026-12-31T03:26:34.297Z",
+          "from": "2027-01-02T14:27:12.304Z",
+          "to": "2027-01-02T14:27:22.241Z",
           "load": [
-            2.5,
-            2.6
+            1.7,
+            1.6
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
+          "jobs": [],
+          "othersSeconds": 3.9,
+          "othersCores": 0.4
+        },
+        "plays": {
+          "of": 3,
+          "under": 3
+        }
+      },
+      "firstPlay": {
+        "median": 54,
+        "worst": 3,
+        "longestMs": 967,
+        "pressMs": 4,
+        "stallMs": 967,
+        "stallAt": 19,
+        "gaps200": 3,
+        "steps": 332,
+        "frames": 373,
+        "seconds": 9.8,
+        "calib": 1,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:57:18.485Z",
+          "to": "2027-01-01T08:57:28.994Z",
+          "load": [
+            2.6,
+            2.7
           ],
-          "othersSeconds": 2.8,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 10.5,
+          "othersCores": 1
+        },
+        "waited": [
+          0.8
+        ],
+        "plays": {
+          "of": 3,
+          "under": 3
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:58:01.003Z",
+          "each": [
+            {
+              "worst": 3,
+              "median": 54,
+              "longestMs": 967,
+              "pressMs": 4,
+              "load": 2.7,
+              "waited": [
+                0.8
+              ]
+            },
+            {
+              "worst": 3,
+              "median": 54,
+              "longestMs": 967,
+              "pressMs": 9,
+              "load": 2.6,
+              "waited": [
+                0.8
+              ]
+            },
+            {
+              "worst": 2,
+              "median": 54,
+              "longestMs": 983,
+              "pressMs": 1,
+              "load": 2.6,
+              "waited": [
+                0.7
+              ]
+            }
+          ]
         }
       },
       "stall": {
-        "stallMs": 867,
-        "stallAt": 20,
-        "gaps200": 4,
+        "stallMs": 850,
+        "stallAt": 18,
+        "gaps200": 3,
         "beside": {
-          "from": "2026-12-31T03:26:25.109Z",
-          "to": "2026-12-31T03:26:34.297Z",
+          "from": "2027-01-02T14:27:12.304Z",
+          "to": "2027-01-02T14:27:22.241Z",
           "load": [
-            2.5,
-            2.6
+            1.7,
+            1.6
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page"
-          ],
-          "othersSeconds": 2.8,
-          "othersCores": 0.3
+          "jobs": [],
+          "othersSeconds": 3.9,
+          "othersCores": 0.4
         }
       },
-      "seconds": 26,
+      "seconds": 50,
       "runs": [
         {
           "controlMoved": 13.2,
@@ -2956,6 +3489,9 @@
             ],
             "all": true
           },
+          "waits": [
+            0.6
+          ],
           "turned": [
             [
               2631,
@@ -2966,46 +3502,44 @@
               0.22
             ]
           ],
-          "freezeMs": 1633,
-          "load": 2.5,
+          "freezeMs": 503,
+          "load": 1.9,
           "fps": {
             "median": 54,
             "worst": 3,
-            "longestMs": 867,
-            "pressMs": 5,
-            "stallMs": 867,
-            "stallAt": 20,
-            "gaps200": 4,
-            "steps": 289,
-            "frames": 327,
+            "longestMs": 833,
+            "pressMs": 12,
+            "stallMs": 833,
+            "stallAt": 27,
+            "gaps200": 3,
+            "steps": 332,
+            "frames": 374,
             "seconds": 9.2,
-            "calib": 1,
-            "load": 2.6,
+            "calib": 0.99,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:26:25.109Z",
-              "to": "2026-12-31T03:26:34.297Z",
+              "from": "2027-01-02T14:26:47.577Z",
+              "to": "2027-01-02T14:26:57.373Z",
               "load": [
-                2.5,
-                2.6
+                2.1,
+                1.9
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
-              ],
-              "othersSeconds": 2.8,
-              "othersCores": 0.3
+              "jobs": [],
+              "othersSeconds": 4,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 13,
+          "controlMoved": 11.5,
           "moves": [
             [
               2631,
-              13
+              11.5
             ]
           ],
           "stays": [],
@@ -3042,6 +3576,9 @@
             ],
             "all": true
           },
+          "waits": [
+            0.6
+          ],
           "turned": [
             [
               2631,
@@ -3052,35 +3589,209 @@
               0.22
             ]
           ],
-          "freezeMs": 762,
-          "load": 3.4,
+          "freezeMs": 480,
+          "load": 1.7,
           "fps": {
             "median": 54,
             "worst": 3,
-            "longestMs": 850,
-            "pressMs": 10,
-            "stallMs": 850,
-            "stallAt": 26,
-            "gaps200": 4,
-            "steps": 287,
-            "frames": 326,
+            "longestMs": 833,
+            "pressMs": 14,
+            "stallMs": 833,
+            "stallAt": 29,
+            "gaps200": 3,
+            "steps": 328,
+            "frames": 371,
             "seconds": 9.2,
-            "calib": 1,
-            "load": 3.4,
+            "calib": 0.99,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:26:37.515Z",
-              "to": "2026-12-31T03:26:46.704Z",
+              "from": "2027-01-02T14:26:59.940Z",
+              "to": "2027-01-02T14:27:09.753Z",
               "load": [
-                2.5,
-                3.4
+                1.9,
+                1.9
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page"
+              "jobs": [],
+              "othersSeconds": 3.6,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        }
+      ],
+      "further": [
+        {
+          "controlMoved": 11.5,
+          "moves": [
+            [
+              2631,
+              11.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 2631,
+                "moved": 13.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2631,
+                    13.2
+                  ]
+                ]
+              },
+              {
+                "part": 2665,
+                "moved": 13.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2665,
+                    13.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "waits": [
+            0.6
+          ],
+          "turned": [
+            [
+              2631,
+              0.22
+            ],
+            [
+              2665,
+              0.22
+            ]
+          ],
+          "freezeMs": 492,
+          "load": 1.6,
+          "fps": {
+            "median": 55,
+            "worst": 3,
+            "longestMs": 850,
+            "pressMs": 4,
+            "stallMs": 850,
+            "stallAt": 18,
+            "gaps200": 3,
+            "steps": 336,
+            "frames": 379,
+            "seconds": 9.3,
+            "calib": 0.99,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:27:12.304Z",
+              "to": "2027-01-02T14:27:22.241Z",
+              "load": [
+                1.7,
+                1.6
               ],
-              "othersSeconds": 4,
+              "jobs": [],
+              "othersSeconds": 3.9,
+              "othersCores": 0.4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 13.2,
+          "moves": [
+            [
+              2631,
+              11.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 2631,
+                "moved": 13.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2631,
+                    13.2
+                  ]
+                ]
+              },
+              {
+                "part": 2665,
+                "moved": 13.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    2665,
+                    13.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "waits": [
+            0.6
+          ],
+          "turned": [
+            [
+              2631,
+              0.22
+            ],
+            [
+              2665,
+              0.22
+            ]
+          ],
+          "freezeMs": 486,
+          "load": 2,
+          "fps": {
+            "median": 55,
+            "worst": 3,
+            "longestMs": 817,
+            "pressMs": 12,
+            "stallMs": 817,
+            "stallAt": 28,
+            "gaps200": 3,
+            "steps": 337,
+            "frames": 380,
+            "seconds": 9.2,
+            "calib": 0.99,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T14:27:24.807Z",
+              "to": "2027-01-02T14:27:34.635Z",
+              "load": [
+                1.6,
+                1.7
+              ],
+              "jobs": [],
+              "othersSeconds": 4.2,
               "othersCores": 0.4
             }
           },
@@ -3088,8 +3799,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     },
@@ -3097,91 +3808,134 @@
       "function": 13,
       "model": "omr/42078-1 Mack Anthem.mpd",
       "verdict": "plays",
-      "freezeMs": 868,
-      "load": 2.5,
+      "freezeMs": 152,
+      "load": 1.9,
       "fps": {
-        "median": 41,
-        "worst": 28,
-        "longestMs": 200,
-        "pressMs": 63,
-        "stallMs": 200,
-        "stallAt": 3,
+        "median": 44,
+        "worst": 36,
+        "longestMs": 167,
+        "pressMs": 59,
+        "stallMs": 167,
+        "stallAt": 9,
         "gaps200": 0,
-        "steps": 333,
-        "frames": 333,
-        "seconds": 8.9,
-        "calib": 1,
-        "load": 3.2,
+        "steps": 359,
+        "frames": 359,
+        "seconds": 8.5,
+        "calib": 0.99,
+        "load": 2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:26:49.942Z",
-          "to": "2026-12-31T03:26:58.950Z",
+          "from": "2027-01-02T14:27:48.094Z",
+          "to": "2027-01-02T14:27:56.665Z",
           "load": [
-            3.4,
-            3.2
+            1.9,
+            2
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
-          ],
-          "othersSeconds": 6.2,
-          "othersCores": 0.7
+          "jobs": [],
+          "othersSeconds": 3.2,
+          "othersCores": 0.4
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
         }
       },
-      "afterAnother": {
-        "after": 12,
-        "median": 37,
-        "worst": 15,
-        "longestMs": 767,
-        "pressMs": 11,
-        "stallMs": 767,
-        "stallAt": 26,
+      "firstPlay": {
+        "median": 32,
+        "worst": 20,
+        "longestMs": 450,
+        "pressMs": 147,
+        "stallMs": 450,
+        "stallAt": 5325,
         "gaps200": 2,
-        "steps": 333,
-        "frames": 364,
-        "seconds": 11.2,
+        "steps": 330,
+        "frames": 326,
+        "seconds": 9.8,
         "calib": 1,
         "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-31T03:27:18.616Z",
-          "to": "2026-12-31T03:27:29.921Z",
+          "from": "2027-01-01T08:58:03.263Z",
+          "to": "2027-01-01T08:58:13.181Z",
           "load": [
-            2.9,
+            2.7,
             2.7
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
+          "jobs": [],
+          "othersSeconds": 8.8,
+          "othersCores": 0.9
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:58:15.052Z",
+          "each": [
+            {
+              "worst": 20,
+              "median": 32,
+              "longestMs": 450,
+              "pressMs": 147,
+              "load": 2.7
+            }
+          ]
+        }
+      },
+      "afterAnother": {
+        "after": 12,
+        "median": 43,
+        "worst": 15,
+        "longestMs": 717,
+        "pressMs": 10,
+        "stallMs": 717,
+        "stallAt": 26,
+        "gaps200": 2,
+        "steps": 364,
+        "frames": 396,
+        "seconds": 10.6,
+        "calib": 0.99,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-02T14:28:04.411Z",
+          "to": "2027-01-02T14:28:15.108Z",
+          "load": [
+            2,
+            1.9
           ],
-          "othersSeconds": 8,
-          "othersCores": 0.7
+          "jobs": [],
+          "othersSeconds": 3.9,
+          "othersCores": 0.4
         }
       },
       "stall": {
-        "stallMs": 767,
+        "stallMs": 717,
         "stallAt": 26,
         "gaps200": 2,
         "beside": {
-          "from": "2026-12-31T03:27:18.616Z",
-          "to": "2026-12-31T03:27:29.921Z",
+          "from": "2027-01-02T14:28:04.411Z",
+          "to": "2027-01-02T14:28:15.108Z",
           "load": [
-            2.9,
-            2.7
+            2,
+            1.9
           ],
-          "jobs": [
-            "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
-          ],
-          "othersSeconds": 8,
-          "othersCores": 0.7
+          "jobs": [],
+          "othersSeconds": 3.9,
+          "othersCores": 0.4
         }
       },
-      "seconds": 44,
+      "seconds": 40,
       "runs": [
         {
-          "controlMoved": 159.5,
+          "controlMoved": 166.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -3192,11 +3946,11 @@
             "played": [
               {
                 "part": 1890,
-                "moved": 179.1,
+                "moved": 179.3,
                 "shows": [
                   [
                     1890,
-                    179.1
+                    179.3
                   ]
                 ]
               }
@@ -3206,57 +3960,55 @@
           "turned": [
             [
               1890,
-              12.19
+              11.89
             ],
             [
               1892,
-              12.19
+              11.89
             ],
             [
               1894,
-              12.19
+              11.89
             ],
             [
               1896,
-              12.19
+              11.89
             ]
           ],
-          "freezeMs": 773,
-          "load": 3.1,
+          "freezeMs": 152,
+          "load": 1.9,
           "fps": {
-            "median": 41,
-            "worst": 28,
-            "longestMs": 200,
-            "pressMs": 63,
-            "stallMs": 200,
-            "stallAt": 3,
+            "median": 44,
+            "worst": 33,
+            "longestMs": 167,
+            "pressMs": 60,
+            "stallMs": 167,
+            "stallAt": 11,
             "gaps200": 0,
-            "steps": 333,
-            "frames": 333,
-            "seconds": 8.9,
-            "calib": 1,
-            "load": 3.2,
+            "steps": 357,
+            "frames": 358,
+            "seconds": 8.5,
+            "calib": 0.99,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:26:49.942Z",
-              "to": "2026-12-31T03:26:58.950Z",
+              "from": "2027-01-02T14:27:37.190Z",
+              "to": "2027-01-02T14:27:45.795Z",
               "load": [
-                3.4,
-                3.2
+                2,
+                1.9
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
-              ],
-              "othersSeconds": 6.2,
-              "othersCores": 0.7
+              "jobs": [],
+              "othersSeconds": 3,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.6,
+          "controlMoved": 167.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -3281,57 +4033,55 @@
           "turned": [
             [
               1890,
-              12.4
+              11.91
             ],
             [
               1892,
-              12.4
+              11.91
             ],
             [
               1894,
-              12.4
+              11.91
             ],
             [
               1896,
-              12.4
+              11.91
             ]
           ],
-          "freezeMs": 177,
-          "load": 3,
+          "freezeMs": 131,
+          "load": 2,
           "fps": {
-            "median": 37,
-            "worst": 27,
-            "longestMs": 183,
-            "pressMs": 66,
-            "stallMs": 183,
-            "stallAt": 3,
+            "median": 44,
+            "worst": 36,
+            "longestMs": 167,
+            "pressMs": 59,
+            "stallMs": 167,
+            "stallAt": 9,
             "gaps200": 0,
-            "steps": 327,
-            "frames": 328,
-            "seconds": 9.1,
-            "calib": 1,
-            "load": 3.1,
+            "steps": 359,
+            "frames": 359,
+            "seconds": 8.5,
+            "calib": 0.99,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:27:01.280Z",
-              "to": "2026-12-31T03:27:10.474Z",
+              "from": "2027-01-02T14:27:48.094Z",
+              "to": "2027-01-02T14:27:56.665Z",
               "load": [
-                3.1,
-                3.1
+                1.9,
+                2
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
-              ],
-              "othersSeconds": 7.2,
-              "othersCores": 0.8
+              "jobs": [],
+              "othersSeconds": 3.2,
+              "othersCores": 0.4
             }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.9,
+          "controlMoved": 160.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -3342,11 +4092,11 @@
             "played": [
               {
                 "part": 1890,
-                "moved": 179.8,
+                "moved": 179.2,
                 "shows": [
                   [
                     1890,
-                    179.8
+                    179.2
                   ]
                 ]
               }
@@ -3356,51 +4106,49 @@
           "turned": [
             [
               1890,
-              12.62
+              12.08
             ],
             [
               1892,
-              12.62
+              12.08
             ],
             [
               1894,
-              12.62
+              12.08
             ],
             [
               1896,
-              12.62
+              12.08
             ]
           ],
-          "freezeMs": 868,
-          "load": 2.5,
+          "freezeMs": 126,
+          "load": 1.8,
           "fps": {
-            "median": 37,
+            "median": 43,
             "worst": 15,
-            "longestMs": 767,
-            "pressMs": 11,
-            "stallMs": 767,
+            "longestMs": 717,
+            "pressMs": 10,
+            "stallMs": 717,
             "stallAt": 26,
             "gaps200": 2,
-            "steps": 333,
-            "frames": 364,
-            "seconds": 11.2,
-            "calib": 1,
-            "load": 2.7,
+            "steps": 364,
+            "frames": 396,
+            "seconds": 10.6,
+            "calib": 0.99,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-31T03:27:18.616Z",
-              "to": "2026-12-31T03:27:29.921Z",
+              "from": "2027-01-02T14:28:04.411Z",
+              "to": "2027-01-02T14:28:15.108Z",
               "load": [
-                2.9,
-                2.7
+                2,
+                1.9
               ],
-              "jobs": [
-                "first worker: the 8862's valves after row 8, on the page (first-worker-join)"
-              ],
-              "othersSeconds": 8,
-              "othersCores": 0.7
+              "jobs": [],
+              "othersSeconds": 3.9,
+              "othersCores": 0.4
             }
           },
           "reason": null,
@@ -3408,8 +4156,8 @@
         }
       ],
       "from": {
-        "commit": "cfc92f331",
-        "date": "2026-12-31T03:27:32.460Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T14:28:16.802Z",
         "machine": "darwin arm64"
       }
     }

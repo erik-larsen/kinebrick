@@ -6,6 +6,7 @@ import { freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial } from './infe
 import { Kinematics } from './kinematics.ts';
 import { goesByPushOnly, pushGoes } from './push.ts';
 import { Vector3 } from 'three';
+import { withCleanUp } from './page-errors.ts';
 
 // Whether `part` can move in `mech`: it isn't part of a frame, and the joint it turns on has a
 // motion, exact or, as a drag holds it, on play (see Kinematics.dragMoves); a part a drag would
@@ -34,12 +35,13 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
 export function goesOnPlay(mech: Mechanism, kin: Kinematics, part: number): boolean {
   const [holds, before] = [kin.drag, kin.snapshot()];
   kin.letGoAfterDrag();
-  try {
-    return !onlyAgainstWorm(mech, kin, part) && kin.dragMoves(kin.whole(mech.bodyOf[part]), true);
-  } finally {
-    kin.restore(before);
-    kin.drag = holds;
-  }
+  return withCleanUp(
+    () => !onlyAgainstWorm(mech, kin, part) && kin.dragMoves(kin.whole(mech.bodyOf[part]), true),
+    () => kin.restore(before),
+    () => {
+      kin.drag = holds;
+    },
+  );
 }
 
 // Whether Play on a row looks for the friction pins that hold its control: where that does not go as the model

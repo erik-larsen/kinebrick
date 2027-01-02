@@ -24,6 +24,11 @@ export class NextSlide {
     this.wanted = part;
   }
 
+  // Whether the reading at the end of this step's drag asks for the next step's slide too.
+  asksNow(): boolean {
+    return this.wanted >= 0 && !this.slid.has(this.wanted) && this.upright(this.wanted);
+  }
+
   // The end of a step's drag: `readings` makes the readings that are due, if any.
   during(readings: () => void) {
     const part = this.wanted;

@@ -98,7 +98,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesByPushOnly, type Going, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushOn, pushGoes, pushStep, turnRound } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, type Going, holdForPush, goesAsBefore, pushDirections, pushAsFarAs, pushOn, pushGoes, pushStep, turnRound } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -121,6 +121,7 @@ import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
 import { combine, solveSymmetric } from '../src/linalg.ts';
 import { FAR, type LittleMark, littleLines, type Went, wentFar } from './moved-little.ts';
+import type { MotorMark } from '../src/shown-by.ts';
 import { FREE_PINS, freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
@@ -295,6 +296,7 @@ interface Checked {
   wrong?: string[];
   went?: Record<string, Went>; // the farthest each part in `moves` got from where it started, where the function works and one of them stayed under FAR (see moved-little.ts)
   movedLittle?: true; // none of them went FAR, and some way of a control met no end. It doesn't decide the result
+  wrongMark?: string; // the list says that it is worked by its motor (`byMotor`), and its control sits in none
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
   springsHome?: ([number, number] | null)[][]; // for each control, each way: let go at the way's end, its springs came home through the poses the drag had kept (see Kinematics.springsBackOnTrail): how far out they are left (LDU), and how far by the solver's own way alone; null for the others. It doesn't decide the result
@@ -375,6 +377,10 @@ interface Fn {
   otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
   // It moves its parts little by nature (see moved-little.ts): the report says no more of it, once signed.
   movesLittle?: LittleMark;
+  // Worked by its motor, not by a hand: its control is a motor or sits in one, so its Play shows it where the hand does
+  // not (see src/shown-by.ts). It counts once signed. On a function whose control sits in no motor it is wrong, and the
+  // check says so.
+  byMotor?: MotorMark;
   // Which way a part goes for which way the control turns, where a booklet's page shows both or the row's
   // text says them (see ways.ts): checked beside the rest, and a part that goes the other way, or no way,
   // is not "works" but "partly", with the cause wrong-way.
@@ -1050,7 +1056,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (!none) {
       const directions = pushDirections(kin, body, g);
       if (directions === 0) return -1;
-      kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, g) === directions);
+      kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, () => g, directions));
       none = kin.jointMotion(link.joint, false) === null;
       kin.letGoAfterDrag();
     }
@@ -1113,7 +1119,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const start = along();
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
@@ -1123,7 +1129,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const before = along();
       const { how, went: far } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
       if (how === 'stuck' && raiseScrub()) {
-        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
         continue;
       }
       if (how !== 'moved') halt = how === 'blocked' ? 'limit' : 'stuck';
@@ -1193,7 +1199,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       return 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(axis), q.w);
     };
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
     let length = 0;
@@ -1235,7 +1241,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const grab = 'back' in to ? to.back.grab : (start?.grab ?? at[control]);
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     // The way it goes: back along the earlier push, or the way its joint carries the point.
     const going: Going = 'back' in to ? { ...to.back.going, dir: to.back.going.dir.clone() } : { dir: start ? start.dir.clone().multiplyScalar(Math.sign(to.reach)) : new Vector3() };
     if ('back' in to) turnRound(going);
@@ -3129,6 +3135,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     } catch (err) {
       found = { result: 'error', cause: 'bad-reference', why: [(err as Error).message] };
     }
+    if (fn.byMotor) {
+      const parts = [fn.control ?? []].flat().map((ref) => Number(/^p(\d+)/.exec(ref)?.[1]));
+      const inMotor = (p: number) => mech.roles[p] === 'motor' || mech.connections.some((c) => c.motor && (c.male === p || c.female === p));
+      if (!parts.length || !parts.every(inMotor)) found = { ...found, wrongMark: 'marked as worked by its motor, but its control sits in none' };
+    }
     const seconds = Math.round((Date.now() - started) / 100) / 10;
     if (process.env.KINEBRICK_TIMES === '1') console.error(`function ${i + 1}: ${found.result}, ${seconds} s`);
     // The working set's counts for this function (decision 266), then reset: printed only when
@@ -3677,6 +3688,7 @@ async function main() {
         for (const line of little) console.log(`moved little: ${line}`);
         for (const line of needless) console.log(`mark not needed: ${line}`);
       }
+      held.functions.forEach((f, i) => { const mark = foundOf(f as Checked)?.wrongMark; if (mark) console.log(`${data.set}: function ${i + 1}: ${mark}`); });
     }
     if (causes) {
       // Only the causes change: the results stay those of the commit they were checked at.

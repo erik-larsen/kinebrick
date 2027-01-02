@@ -1,0 +1,330 @@
+{
+  "set": "8110-1",
+  "commit": "bf04bff3b",
+  "date": "2027-01-02T13:32:43.100Z",
+  "load": 7.3,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag, the lifted ones on the floor",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true,
+    "floor": true
+  },
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
+  "parts": 1867,
+  "seconds": 37,
+  "functions": [
+    {
+      "function": 5,
+      "does": "Both portal axles swing about the frame (pendulum suspension), each sprung by two shock absorbers, so the wheels follow rough ground.",
+      "verdict": "shown",
+      "fps": {
+        "window": 2,
+        "median": 36,
+        "worst": 14,
+        "longestMs": 217,
+        "pressMs": 218,
+        "stallMs": 217,
+        "stallAt": 3,
+        "gaps200": 1,
+        "steps": 66,
+        "frames": 218,
+        "seconds": 7.2,
+        "calib": 1.13,
+        "load": 7.1,
+        "cores": 12,
+        "pages": 3,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-02T13:32:49.293Z",
+          "to": "2027-01-02T13:33:03.475Z",
+          "load": [
+            7,
+            7.1
+          ],
+          "jobs": [
+            "sweep 42125-1",
+            "sweep 42115-1"
+          ],
+          "othersSeconds": 59.6,
+          "othersCores": 4.2
+        }
+      },
+      "letGo": {
+        "worst": 53,
+        "longestMs": 83,
+        "ms": 162
+      },
+      "msOneCall": 3,
+      "msNextCall": 0,
+      "msPerStep": null,
+      "time": {
+        "open": 8,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 21,
+        "back": 7
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p951 64179",
+          "way": 1,
+          "asked": 0.04,
+          "went": 0,
+          "ms": 3,
+          "msOneCall": 3,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p951 64179",
+          "way": -1,
+          "asked": 0.05,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p608 32278",
+          "way": 1,
+          "asked": 0.05,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        },
+        {
+          "control": "p608 32278",
+          "way": -1,
+          "asked": 0.12,
+          "went": 0,
+          "ms": 0,
+          "msOneCall": 0,
+          "msNextCall": 0,
+          "stops": [],
+          "moved": {}
+        }
+      ],
+      "B": [
+        {
+          "control": "p951 64179",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 36,
+            "worst": 14,
+            "longestMs": 217,
+            "pressMs": 218,
+            "stallMs": 217,
+            "stallAt": 3,
+            "gaps200": 1,
+            "steps": 66,
+            "frames": 218,
+            "seconds": 7.2,
+            "calib": 1.13,
+            "load": 7.1,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T13:32:49.293Z",
+              "to": "2027-01-02T13:33:03.475Z",
+              "load": [
+                7,
+                7.1
+              ],
+              "jobs": [
+                "sweep 42125-1",
+                "sweep 42115-1"
+              ],
+              "othersSeconds": 59.6,
+              "othersCores": 4.2
+            }
+          },
+          "letGo": {
+            "worst": 53,
+            "longestMs": 67,
+            "ms": 154
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.546,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.051,
+              "home": {
+                "out": [
+                  0.04,
+                  0.04,
+                  -0.00011510922817272328
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.546,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.042,
+              "home": {
+                "out": [
+                  0.03,
+                  0.02,
+                  0.00007748574430636797
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            10.68,
+            2.68
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "1753/1799",
+            "1092/1091",
+            "690/689"
+          ]
+        },
+        {
+          "control": "p608 32278",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 40,
+            "worst": 20,
+            "longestMs": 133,
+            "pressMs": 103,
+            "stallMs": 133,
+            "stallAt": 1035,
+            "gaps200": 0,
+            "steps": 77,
+            "frames": 232,
+            "seconds": 6.6,
+            "calib": 1.05,
+            "load": 7.2,
+            "cores": 12,
+            "pages": 3,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T13:33:06.724Z",
+              "to": "2027-01-02T13:33:20.133Z",
+              "load": [
+                7,
+                7.2
+              ],
+              "jobs": [
+                "sweep 42125-1",
+                "sweep 42115-1"
+              ],
+              "othersSeconds": 63.9,
+              "othersCores": 4.8
+            }
+          },
+          "letGo": {
+            "worst": 53,
+            "longestMs": 83,
+            "ms": 162
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 1.484,
+              "follows": {
+                "along": null
+              },
+              "turned": -0.081,
+              "home": {
+                "out": [
+                  0.01,
+                  0.01,
+                  0.00011287224321474308
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 1.484,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.034,
+              "home": {
+                "out": [
+                  0,
+                  0,
+                  0.000013949043218550495
+                ],
+                "pulls": [],
+                "atHome": true
+              }
+            }
+          ],
+          "controlWent": [
+            16.13,
+            5.55
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {},
+          "staysMoved": [],
+          "stops": [
+            "670/784",
+            "690/689",
+            "670/776"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p951 64179",
+          "judged": "to compare with the booklet",
+          "byHand": true,
+          "why": "a travel of 0.2 rad or less each way, stopped at 2.68 degrees by hand (1753/1799, 1092/1091, 690/689)"
+        }
+      ],
+      "stopVerdict": "shown",
+      "byHand": {
+        "stop": "shown",
+        "why": "a sprung axle rocks a few degrees: a short travel is true; page 73 gives no extent"
+      },
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 37
+    }
+  ]
+}

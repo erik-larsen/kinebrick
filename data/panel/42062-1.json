@@ -9,62 +9,178 @@
       "function": 1,
       "model": "omr/42062-1 Container Yard.mpd",
       "verdict": "plays",
-      "freezeMs": 166,
-      "load": 7.3,
+      "freezeMs": 83,
+      "load": 3.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
+        "pressMs": 13,
         "stallMs": 17,
-        "stallAt": 9,
+        "stallAt": 2,
         "gaps200": 0,
-        "steps": 499,
-        "frames": 319,
-        "seconds": 5.3,
-        "calib": 1.05,
-        "load": 7.5,
+        "steps": 488,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T21:59:11.500Z",
-          "to": "2026-12-29T21:59:16.855Z",
+          "from": "2027-01-02T15:52:37.602Z",
+          "to": "2027-01-02T15:52:42.854Z",
           "load": [
-            7.3,
-            7.5
+            3.1,
+            2.9
           ],
-          "jobs": [
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 4, step part 0.25, cut-off 0.003",
-            "42115-1 function 5"
+          "jobs": [],
+          "othersSeconds": 4.8,
+          "othersCores": 0.9
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        }
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 29,
+        "stallMs": 50,
+        "stallAt": 8,
+        "gaps200": 0,
+        "steps": 490,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:47:53.456Z",
+          "to": "2027-01-01T08:47:58.730Z",
+          "load": [
+            2.6,
+            2.5
           ],
-          "othersSeconds": 35.6,
-          "othersCores": 6.6
+          "jobs": [],
+          "othersSeconds": 2.9,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:00.382Z",
+          "each": [
+            {
+              "worst": 58,
+              "median": 60,
+              "longestMs": 50,
+              "pressMs": 29,
+              "load": 2.5
+            }
+          ]
         }
       },
       "stall": {
-        "stallMs": 67,
-        "stallAt": 7,
+        "stallMs": 50,
+        "stallAt": 2,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T21:59:04.087Z",
-          "to": "2026-12-29T21:59:09.462Z",
+          "from": "2027-01-02T15:52:30.302Z",
+          "to": "2027-01-02T15:52:35.584Z",
           "load": [
-            7.7,
-            7.5
+            2.9,
+            3.1
           ],
-          "jobs": [
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 4, step part 0.25, cut-off 0.003",
-            "42114-1 function 1, 2, 3, 4, 5, 6, 7"
-          ],
-          "othersSeconds": 32.6,
-          "othersCores": 6.1
+          "jobs": [],
+          "othersSeconds": 2.8,
+          "othersCores": 0.5
         }
       },
       "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 22.3,
+          "moves": [
+            [
+              87,
+              22.3
+            ],
+            [
+              88,
+              22.3
+            ],
+            [
+              183,
+              28.3
+            ],
+            [
+              186,
+              28.3
+            ]
+          ],
+          "stays": [
+            [
+              188,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "turned": [
+            [
+              116,
+              0.39
+            ]
+          ],
+          "eachFrame": [
+            [
+              188,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 83,
+          "load": 3.1,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 27,
+            "stallMs": 50,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 490,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2027-01-02T15:52:30.302Z",
+              "to": "2027-01-02T15:52:35.584Z",
+              "load": [
+                2.9,
+                3.1
+              ],
+              "jobs": [],
+              "othersSeconds": 2.8,
+              "othersCores": 0.5
+            }
+          },
+          "reason": null
+        },
         {
           "controlMoved": 22.3,
           "moves": [
@@ -108,125 +224,42 @@
               0
             ]
           ],
-          "freezeMs": 166,
-          "load": 7.3,
-          "fps": {
-            "median": 60,
-            "worst": 54,
-            "longestMs": 67,
-            "pressMs": 35,
-            "stallMs": 67,
-            "stallAt": 7,
-            "gaps200": 0,
-            "steps": 493,
-            "frames": 314,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 7.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false,
-            "beside": {
-              "from": "2026-12-29T21:59:04.087Z",
-              "to": "2026-12-29T21:59:09.462Z",
-              "load": [
-                7.7,
-                7.5
-              ],
-              "jobs": [
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 4, step part 0.25, cut-off 0.003",
-                "42114-1 function 1, 2, 3, 4, 5, 6, 7"
-              ],
-              "othersSeconds": 32.6,
-              "othersCores": 6.1
-            }
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 20.5,
-          "moves": [
-            [
-              87,
-              20.5
-            ],
-            [
-              88,
-              20.5
-            ],
-            [
-              183,
-              26
-            ],
-            [
-              186,
-              26
-            ]
-          ],
-          "stays": [
-            [
-              188,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "turned": [
-            [
-              116,
-              0.39
-            ]
-          ],
-          "eachFrame": [
-            [
-              188,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 72,
-          "load": 7.5,
+          "freezeMs": 53,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
+            "pressMs": 13,
             "stallMs": 17,
-            "stallAt": 9,
+            "stallAt": 2,
             "gaps200": 0,
-            "steps": 499,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 7.5,
+            "steps": 488,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T21:59:11.500Z",
-              "to": "2026-12-29T21:59:16.855Z",
+              "from": "2027-01-02T15:52:37.602Z",
+              "to": "2027-01-02T15:52:42.854Z",
               "load": [
-                7.3,
-                7.5
+                3.1,
+                2.9
               ],
-              "jobs": [
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 4, step part 0.25, cut-off 0.003",
-                "42115-1 function 5"
-              ],
-              "othersSeconds": 35.6,
-              "othersCores": 6.6
+              "jobs": [],
+              "othersSeconds": 4.8,
+              "othersCores": 0.9
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T22:00:49.139Z",
+        "commit": "c0ac2d159",
+        "date": "2027-01-02T15:52:44.526Z",
         "machine": "darwin arm64"
       }
     },
@@ -413,86 +446,127 @@
         "commit": "a9839b4a3",
         "date": "2026-12-31T04:43:48.249Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 30,
+        "stallMs": 50,
+        "stallAt": 5,
+        "gaps200": 0,
+        "steps": 493,
+        "frames": 312,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:01.402Z",
+          "to": "2027-01-01T08:48:06.662Z",
+          "load": [
+            2.7,
+            2.6
+          ],
+          "jobs": [],
+          "othersSeconds": 2.5,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:08.324Z",
+          "each": [
+            {
+              "worst": 58,
+              "median": 60,
+              "longestMs": 50,
+              "pressMs": 30,
+              "load": 2.6
+            }
+          ]
+        }
       }
     },
     {
       "function": 5,
       "model": "omr/42062-1 Container Yard.mpd",
       "verdict": "plays",
-      "freezeMs": 74,
-      "load": 7.9,
+      "freezeMs": 147,
+      "load": 3.4,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 15,
-        "stallMs": 33,
-        "stallAt": 234,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "stallMs": 17,
+        "stallAt": 12,
         "gaps200": 0,
-        "steps": 492,
-        "frames": 318,
+        "steps": 493,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.05,
-        "load": 7.8,
+        "calib": 1,
+        "load": 3.2,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T21:59:33.608Z",
-          "to": "2026-12-29T21:59:38.954Z",
+          "from": "2026-12-31T09:09:34.898Z",
+          "to": "2026-12-31T09:09:40.181Z",
           "load": [
-            7.8,
-            7.8
+            3.4,
+            3.2
           ],
           "jobs": [
-            "42115-1 function 5",
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 4, step part 0.25, cut-off 0.003"
+            "solver owner: what gives way where a contact guides, 13 rows one after another"
           ],
-          "othersSeconds": 30.6,
-          "othersCores": 5.7
+          "othersSeconds": 8.3,
+          "othersCores": 1.6
         }
       },
       "stall": {
-        "stallMs": 33,
-        "stallAt": 234,
+        "stallMs": 50,
+        "stallAt": 10,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-29T21:59:33.608Z",
-          "to": "2026-12-29T21:59:38.954Z",
+          "from": "2026-12-31T09:09:27.567Z",
+          "to": "2026-12-31T09:09:32.885Z",
           "load": [
-            7.8,
-            7.8
+            3.4,
+            3.4
           ],
           "jobs": [
-            "42115-1 function 5",
-            "third worker: motor's ends on two heads, the card's other turned rows",
-            "42100-1 4, step part 0.25, cut-off 0.003"
+            "solver owner: what gives way where a contact guides, 13 rows one after another"
           ],
-          "othersSeconds": 30.6,
-          "othersCores": 5.7
+          "othersSeconds": 8.4,
+          "othersCores": 1.6
         }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 9.8,
+          "controlMoved": 14.8,
           "moves": [
             [
               406,
-              9.8
+              14.8
             ],
             [
               407,
-              9.8
+              14.8
             ],
             [
               597,
-              12.4
+              18.7
             ],
             [
               601,
-              18.6
+              18.7
             ]
           ],
           "stays": [
@@ -527,38 +601,36 @@
               0
             ]
           ],
-          "freezeMs": 61,
-          "load": 7.8,
+          "freezeMs": 147,
+          "load": 3.4,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 15,
-            "stallMs": 33,
-            "stallAt": 234,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 29,
+            "stallMs": 50,
+            "stallAt": 10,
             "gaps200": 0,
-            "steps": 492,
-            "frames": 318,
+            "steps": 490,
+            "frames": 314,
             "seconds": 5.3,
-            "calib": 1.05,
-            "load": 7.8,
+            "calib": 1,
+            "load": 3.4,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T21:59:33.608Z",
-              "to": "2026-12-29T21:59:38.954Z",
+              "from": "2026-12-31T09:09:27.567Z",
+              "to": "2026-12-31T09:09:32.885Z",
               "load": [
-                7.8,
-                7.8
+                3.4,
+                3.4
               ],
               "jobs": [
-                "42115-1 function 5",
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 4, step part 0.25, cut-off 0.003"
+                "solver owner: what gives way where a contact guides, 13 rows one after another"
               ],
-              "othersSeconds": 30.6,
-              "othersCores": 5.7
+              "othersSeconds": 8.4,
+              "othersCores": 1.6
             }
           },
           "reason": null
@@ -615,47 +687,90 @@
               0
             ]
           ],
-          "freezeMs": 74,
-          "load": 7.9,
+          "freezeMs": 64,
+          "load": 3.2,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 14,
-            "stallMs": 33,
-            "stallAt": 89,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "stallMs": 17,
+            "stallAt": 12,
             "gaps200": 0,
-            "steps": 497,
-            "frames": 318,
+            "steps": 493,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.05,
-            "load": 7.9,
+            "calib": 1,
+            "load": 3.2,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T21:59:40.986Z",
-              "to": "2026-12-29T21:59:46.349Z",
+              "from": "2026-12-31T09:09:34.898Z",
+              "to": "2026-12-31T09:09:40.181Z",
               "load": [
-                7.8,
-                7.9
+                3.4,
+                3.2
               ],
               "jobs": [
-                "42115-1 function 5",
-                "third worker: motor's ends on two heads, the card's other turned rows",
-                "42100-1 4, step part 0.25, cut-off 0.003"
+                "solver owner: what gives way where a contact guides, 13 rows one after another"
               ],
-              "othersSeconds": 30.4,
-              "othersCores": 5.7
+              "othersSeconds": 8.3,
+              "othersCores": 1.6
             }
           },
           "reason": null
         }
       ],
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T22:00:49.139Z",
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:09:41.829Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 28,
+        "stallMs": 50,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 490,
+        "frames": 313,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:09.345Z",
+          "to": "2027-01-01T08:48:14.627Z",
+          "load": [
+            2.6,
+            2.5
+          ],
+          "jobs": [],
+          "othersSeconds": 2.7,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:16.275Z",
+          "each": [
+            {
+              "worst": 57,
+              "median": 60,
+              "longestMs": 50,
+              "pressMs": 28,
+              "load": 2.5
+            }
+          ]
+        }
       }
     },
     {
@@ -873,6 +988,51 @@
         "commit": "6845be051",
         "date": "2026-12-29T22:00:49.139Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 26,
+        "stallMs": 50,
+        "stallAt": 13,
+        "gaps200": 0,
+        "steps": 479,
+        "frames": 316,
+        "seconds": 5.4,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:17.299Z",
+          "to": "2027-01-01T08:48:22.705Z",
+          "load": [
+            2.3,
+            2.3
+          ],
+          "jobs": [],
+          "othersSeconds": 3.5,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:24.414Z",
+          "each": [
+            {
+              "worst": 57,
+              "median": 60,
+              "longestMs": 50,
+              "pressMs": 26,
+              "load": 2.3
+            }
+          ]
+        }
       }
     },
     {
@@ -1126,6 +1286,51 @@
         "commit": "cfc92f331",
         "date": "2026-12-31T03:17:14.169Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 52,
+        "longestMs": 117,
+        "pressMs": 47,
+        "stallMs": 117,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 980,
+        "frames": 321,
+        "seconds": 5.5,
+        "calib": 0.98,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:25.444Z",
+          "to": "2027-01-01T08:48:30.957Z",
+          "load": [
+            2.3,
+            2.3
+          ],
+          "jobs": [],
+          "othersSeconds": 2.5,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:32.638Z",
+          "each": [
+            {
+              "worst": 52,
+              "median": 60,
+              "longestMs": 117,
+              "pressMs": 47,
+              "load": 2.3
+            }
+          ]
+        }
       }
     },
     {
@@ -1327,6 +1532,51 @@
         "commit": "6845be051",
         "date": "2026-12-29T22:00:49.139Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 51,
+        "longestMs": 150,
+        "pressMs": 25,
+        "stallMs": 150,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 479,
+        "frames": 304,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:33.699Z",
+          "to": "2027-01-01T08:48:38.960Z",
+          "load": [
+            2.3,
+            2.3
+          ],
+          "jobs": [],
+          "othersSeconds": 2.8,
+          "othersCores": 0.5
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:40.637Z",
+          "each": [
+            {
+              "worst": 51,
+              "median": 60,
+              "longestMs": 150,
+              "pressMs": 25,
+              "load": 2.3
+            }
+          ]
+        }
       }
     },
     {
@@ -1548,6 +1798,51 @@
         "commit": "6845be051",
         "date": "2026-12-29T22:00:49.139Z",
         "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 59,
+        "worst": 51,
+        "longestMs": 167,
+        "pressMs": 33,
+        "stallMs": 167,
+        "stallAt": 2454,
+        "gaps200": 0,
+        "steps": 309,
+        "frames": 307,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 2.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:48:41.669Z",
+          "to": "2027-01-01T08:48:47.026Z",
+          "load": [
+            2.2,
+            2.2
+          ],
+          "jobs": [],
+          "othersSeconds": 3.3,
+          "othersCores": 0.6
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:48:48.681Z",
+          "each": [
+            {
+              "worst": 51,
+              "median": 59,
+              "longestMs": 167,
+              "pressMs": 33,
+              "load": 2.2
+            }
+          ]
+        }
       }
     }
   ]

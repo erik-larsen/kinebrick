@@ -21,52 +21,52 @@
       "fps": {
         "window": 2,
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
+        "worst": 59.9,
+        "longestMs": 17,
         "pressMs": 16,
-        "stallMs": 33,
-        "stallAt": 636,
+        "stallMs": 17,
+        "stallAt": 13,
         "gaps200": 0,
         "steps": 31,
-        "frames": 261,
-        "seconds": 4.4,
-        "calib": 1.02,
-        "load": 5.3,
+        "frames": 258,
+        "seconds": 4.3,
+        "calib": 1.1,
+        "load": 5.4,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T19:52:11.041Z",
-          "to": "2026-12-29T19:52:20.726Z",
+          "from": "2027-01-01T15:16:28.619Z",
+          "to": "2027-01-01T15:16:44.359Z",
           "load": [
-            5,
-            5.3
+            5.9,
+            5.4
           ],
           "jobs": [
-            "sweep 9390-1",
-            "42131-1 6, step part 0.5, cut-off 0.003",
-            "sweep 8824-1",
-            "motor frames, 42054-1 p1345"
+            "sweep 8261-1",
+            "same poses, 42115-1",
+            "sweep 42084-1"
           ],
-          "othersSeconds": 47,
-          "othersCores": 4.9
+          "othersSeconds": 57.1,
+          "othersCores": 3.6
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 48
+        "ms": 51
       },
       "msOneCall": 27,
-      "msNextCall": 5,
-      "msPerStep": 10,
+      "msNextCall": 4,
+      "msPerStep": 11,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 10
+        "B": 10,
+        "back": 6
       },
       "stop": {
         "control": "p194 32016",
@@ -94,9 +94,9 @@
             "went": 0
           },
           "went": 0.22,
-          "ms": 82,
+          "ms": 84,
           "msOneCall": 27,
-          "msNextCall": 5,
+          "msNextCall": 4,
           "stops": [
             "96/185",
             "95/114"
@@ -181,61 +181,120 @@
           "fps": {
             "window": 2,
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
+            "worst": 59.9,
+            "longestMs": 17,
             "pressMs": 16,
-            "stallMs": 33,
-            "stallAt": 636,
+            "stallMs": 17,
+            "stallAt": 13,
             "gaps200": 0,
             "steps": 31,
-            "frames": 261,
-            "seconds": 4.4,
-            "calib": 1.02,
-            "load": 5.3,
+            "frames": 258,
+            "seconds": 4.3,
+            "calib": 1.1,
+            "load": 5.4,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T19:52:11.041Z",
-              "to": "2026-12-29T19:52:20.726Z",
+              "from": "2027-01-01T15:16:28.619Z",
+              "to": "2027-01-01T15:16:44.359Z",
               "load": [
-                5,
-                5.3
+                5.9,
+                5.4
               ],
               "jobs": [
-                "sweep 9390-1",
-                "42131-1 6, step part 0.5, cut-off 0.003",
-                "sweep 8824-1",
-                "motor frames, 42054-1 p1345"
+                "sweep 8261-1",
+                "same poses, 42115-1",
+                "sweep 42084-1"
               ],
-              "othersSeconds": 47,
-              "othersCores": 4.9
+              "othersSeconds": 57.1,
+              "othersCores": 3.6
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 48
+            "ms": 51
           },
           "shift": [],
           "drags": [
             {
               "kind": "round",
-              "amount": 1.5
+              "amount": 1.5,
+              "follows": {
+                "along": 0.42
+              },
+              "turned": 0.221,
+              "home": {
+                "out": [
+                  8.83,
+                  12.67,
+                  0.2212071019434203
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "round",
-              "amount": -1.5
+              "amount": -1.5,
+              "follows": {
+                "along": 0.5
+              },
+              "turned": -0.221,
+              "home": {
+                "out": [
+                  8.82,
+                  12.66,
+                  -0.22094962579563815
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 2
+                  }
+                ]
+              }
             },
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 4.679
+              "wayOff": 4.679,
+              "follows": {
+                "along": 1
+              },
+              "turned": 0.221,
+              "home": {
+                "out": [
+                  8.82,
+                  12.66,
+                  0.2209918088709059
+                ],
+                "pulls": [],
+                "same": true
+              }
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 4.679
+              "wayOff": 4.679,
+              "follows": {
+                "along": 1
+              },
+              "turned": -0.221,
+              "home": {
+                "out": [
+                  8.81,
+                  12.65,
+                  -0.22074493419379518
+                ],
+                "pulls": [],
+                "same": true
+              }
             }
           ],
           "controlWent": [
@@ -301,10 +360,10 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12,
+      "seconds": 18,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T19:52:09.190Z",
+        "commit": "63e1bb8c1",
+        "date": "2027-01-01T15:16:26.708Z",
         "machine": "darwin arm64"
       }
     },

@@ -379,7 +379,57 @@
           "reason": null,
           "after": 2
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:10:11.823Z",
+        "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "stallMs": 17,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 471,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 2.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:10:48.108Z",
+          "to": "2027-01-01T08:10:53.374Z",
+          "load": [
+            2.6,
+            2.4
+          ],
+          "jobs": [],
+          "othersSeconds": 4.2,
+          "othersCores": 0.8
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:10:55.027Z",
+          "each": [
+            {
+              "worst": 60,
+              "median": 60,
+              "longestMs": 17,
+              "pressMs": 11,
+              "load": 2.4
+            }
+          ]
+        }
+      }
     },
     {
       "function": 2,
@@ -755,72 +805,120 @@
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:10:11.823Z",
+        "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 633,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:10:55.754Z",
+          "to": "2027-01-01T08:11:01.064Z",
+          "load": [
+            2.2,
+            2
+          ],
+          "jobs": [],
+          "othersSeconds": 4.4,
+          "othersCores": 0.8
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:11:02.699Z",
+          "each": [
+            {
+              "worst": 60,
+              "median": 60,
+              "longestMs": 17,
+              "pressMs": 9,
+              "load": 2
+            }
+          ]
+        }
+      }
     },
     {
       "function": 3,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "plays",
-      "freezeMs": 44,
-      "load": 3.7,
+      "freezeMs": 84,
+      "load": 2.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
+        "pressMs": 4,
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 1,
         "gaps200": 0,
         "steps": 84,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1.05,
-        "load": 3.7,
+        "calib": 1.01,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false,
         "beside": {
-          "from": "2026-12-30T02:09:33.923Z",
-          "to": "2026-12-30T02:09:39.149Z",
+          "from": "2026-12-31T09:31:11.641Z",
+          "to": "2026-12-31T09:31:16.860Z",
           "load": [
-            3.7,
-            3.7
+            2.6,
+            2.7
           ],
           "jobs": [
-            "third worker: two rows on three heads",
-            "42131-1 7, step part 0.25, cut-off 0.0003"
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
           ],
-          "othersSeconds": 15.7,
-          "othersCores": 3
+          "othersSeconds": 13.3,
+          "othersCores": 2.5
         }
       },
       "stall": {
         "stallMs": 17,
-        "stallAt": 8,
+        "stallAt": 1,
         "gaps200": 0,
         "beside": {
-          "from": "2026-12-30T02:09:33.923Z",
-          "to": "2026-12-30T02:09:39.149Z",
+          "from": "2026-12-31T09:31:11.641Z",
+          "to": "2026-12-31T09:31:16.860Z",
           "load": [
-            3.7,
-            3.7
+            2.6,
+            2.7
           ],
           "jobs": [
-            "third worker: two rows on three heads",
-            "42131-1 7, step part 0.25, cut-off 0.0003"
+            "solver owner: the guiding contact's new form, nearest tests and 15 rows"
           ],
-          "othersSeconds": 15.7,
-          "othersCores": 3
+          "othersSeconds": 13.3,
+          "othersCores": 2.5
         }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 18.7,
+          "controlMoved": 16.4,
           "moves": [
             [
               106,
-              10
+              8.9
             ],
             [
               104,
@@ -838,37 +936,36 @@
               0.35
             ]
           ],
-          "freezeMs": 44,
-          "load": 3.7,
+          "freezeMs": 84,
+          "load": 2.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 4,
             "stallMs": 17,
-            "stallAt": 8,
+            "stallAt": 1,
             "gaps200": 0,
             "steps": 84,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 3.7,
+            "calib": 1.01,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T02:09:33.923Z",
-              "to": "2026-12-30T02:09:39.149Z",
+              "from": "2026-12-31T09:31:11.641Z",
+              "to": "2026-12-31T09:31:16.860Z",
               "load": [
-                3.7,
-                3.7
+                2.6,
+                2.7
               ],
               "jobs": [
-                "third worker: two rows on three heads",
-                "42131-1 7, step part 0.25, cut-off 0.0003"
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
               ],
-              "othersSeconds": 15.7,
-              "othersCores": 3
+              "othersSeconds": 13.3,
+              "othersCores": 2.5
             }
           },
           "reason": null
@@ -882,7 +979,7 @@
             ],
             [
               104,
-              7.3
+              6.8
             ]
           ],
           "stays": [],
@@ -896,42 +993,91 @@
               0.35
             ]
           ],
-          "freezeMs": 31,
-          "load": 3.6,
+          "freezeMs": 40,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 14,
             "stallMs": 17,
-            "stallAt": 10,
+            "stallAt": 12,
             "gaps200": 0,
             "steps": 84,
-            "frames": 312,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 3.6,
+            "calib": 1.01,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false,
             "beside": {
-              "from": "2026-12-30T02:09:41.121Z",
-              "to": "2026-12-30T02:09:46.355Z",
+              "from": "2026-12-31T09:31:18.847Z",
+              "to": "2026-12-31T09:31:24.062Z",
               "load": [
-                3.7,
-                3.6
+                2.7,
+                2.7
               ],
               "jobs": [
-                "third worker: two rows on three heads",
-                "42131-1 7, step part 0.25, cut-off 0.0003"
+                "solver owner: the guiding contact's new form, nearest tests and 15 rows"
               ],
-              "othersSeconds": 16,
-              "othersCores": 3.1
+              "othersSeconds": 13.8,
+              "othersCores": 2.7
             }
           },
           "reason": null
         }
-      ]
+      ],
+      "from": {
+        "commit": "ba5b7a317",
+        "date": "2026-12-31T09:31:25.698Z",
+        "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 4,
+        "stallMs": 17,
+        "stallAt": 2,
+        "gaps200": 0,
+        "steps": 84,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:11:03.421Z",
+          "to": "2027-01-01T08:11:08.664Z",
+          "load": [
+            2,
+            2
+          ],
+          "jobs": [],
+          "othersSeconds": 4.3,
+          "othersCores": 0.8
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:11:10.312Z",
+          "each": [
+            {
+              "worst": 60,
+              "median": 60,
+              "longestMs": 17,
+              "pressMs": 4,
+              "load": 2
+            }
+          ]
+        }
+      }
     },
     {
       "function": 4,
@@ -1252,7 +1398,57 @@
           "reason": null,
           "after": 2
         }
-      ]
+      ],
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-30T02:10:11.823Z",
+        "machine": "darwin arm64"
+      },
+      "firstPlay": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "stallMs": 17,
+        "stallAt": 8,
+        "gaps200": 0,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2027-01-01T08:11:11.059Z",
+          "to": "2027-01-01T08:11:16.343Z",
+          "load": [
+            1.9,
+            2
+          ],
+          "jobs": [],
+          "othersSeconds": 5.8,
+          "othersCores": 1.1
+        },
+        "plays": {
+          "of": 1,
+          "under": 0
+        },
+        "opened": {
+          "commit": "83611e9aa",
+          "date": "2027-01-01T08:11:17.975Z",
+          "each": [
+            {
+              "worst": 60,
+              "median": 60,
+              "longestMs": 17,
+              "pressMs": 11,
+              "load": 2
+            }
+          ]
+        }
+      }
     }
   ]
 }
