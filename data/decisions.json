@@ -28,14 +28,6 @@
   },
   "waiting": [
     {
-      "id": "github-sign-in-new-disk",
-      "kind": "For your action",
-      "title": "GitHub's sign-in on the Mac mini is no longer valid on the new disk: sign in again",
-      "what": "Since the disk upgrade of 1 January the Mac mini's stored sign-in to GitHub is refused (\"The token in default is invalid\", for the account erik-larsen), as on 28 December. Reading public pages still works, but no session can push a branch, and Claude cannot read pull requests. Everything else runs: the sessions commit on this Mac and push when the sign-in is back. Claude does not sign in to accounts, so this is yours: in a terminal on the Mac mini run the command gh auth login -h github.com, choose HTTPS, answer yes to \"Authenticate Git with your GitHub credentials\", and sign in as erik-larsen in the browser.",
-      "reply": "Say \"gh auth login done\" in the chat",
-      "since": "2027-01-01"
-    },
-    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
