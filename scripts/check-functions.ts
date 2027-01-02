@@ -59,6 +59,9 @@
 //   npm run functions -- 855 --alone  every function that shares its set's process checked in one of its
 //                                     own too, and compared (see alsoAlone), not one in twenty;
 //                                     KINEBRICK_ALONE=1 asks the same, for a test runner
+//   npm run functions -- --whole-way  the functions marked as moving little (`movesLittle`, signed) turned on
+//                                     as far as the others too (see moved-little.ts): for a gate, and before
+//                                     a mark is signed or looked at again
 //   npm run functions -- --quick      only the quick sets (QUICK): a couple of minutes, for every
 //                                     change; the whole check takes about an hour
 //
@@ -264,6 +267,8 @@ type Stop = 'meets' | 'limit' | 'stuck' | 'free';
 type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck' | 'push ran out';
 // With --causes, nothing is dragged: each failing function's cause is worked out afresh.
 const causesOnly = process.env.KINEBRICK_CAUSES === '1';
+// Whether a function signed as moving little is turned on like the others (--whole-way).
+const wholeWay = process.env.KINEBRICK_WHOLE_WAY === '1' || process.argv.includes('--whole-way');
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
 // 104, 106 and 115). On; off with KINEBRICK_DEAD_POINT_TRAVEL=0, for measuring.
 const DEAD_POINT_TRAVEL = process.env.KINEBRICK_DEAD_POINT_TRAVEL !== '0';
@@ -296,6 +301,7 @@ interface Checked {
   wrong?: string[];
   went?: Record<string, Went>; // the farthest each part in `moves` got from where it started, where the function works and one of them stayed under FAR (see moved-little.ts)
   movedLittle?: true; // none of them went FAR, and some way of a control met no end. It doesn't decide the result
+  shortByMark?: true; // its controls were not turned on, as its list is signed as moving little (`movesLittle`); --whole-way does
   wrongMark?: string; // the list says that it is worked by its motor (`byMotor`), and its control sits in none
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
@@ -3242,7 +3248,8 @@ interface WayShare {
 
 // Whether to turn a function's controls on: it works, no part went FAR, and a control that can turn on has a way
 // that nothing stopped (see LONG_REACH).
-const goesOn = (c: Checked | null, ways: WayShare[]) => c?.movedLittle === true && ways.some((w) => w.turnsOn && w.stop.includes(null));
+const canGoOn = (ways: WayShare[]) => ways.some((w) => w.turnsOn && w.stop.includes(null));
+const goesOn = (c: Checked | null, ways: WayShare[]) => c?.movedLittle === true && !c.shortByMark && canGoOn(ways);
 
 // A function's result from its controls' shares, in order, with the notes (`why`) they left and
 // the most friction pins any freed. `explainStill` says why parts no control moved are still,
@@ -3280,13 +3287,15 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
   const went = Object.fromEntries((fn.moves ?? []).map((m) => [m, [0, 1].map((k) => Math.max(...ways.map((w) => w.far[m]?.[k] ?? 0))) as Went]));
   const near = Object.values(went).filter((w) => !wentFar(w)).length;
   const ended = ways.every((w) => w.stop.every((h) => h === 'limit' || h === 'end of travel'));
+  const movedLittle = near > 0 && near === Object.keys(went).length && !ended;
+  const shortByMark = movedLittle && !!fn.movesLittle?.signedOff && !wholeWay && canGoOn(ways);
   return {
     result,
     turned: ways.map((w) => w.turned),
     ...(still.length ? { still } : {}),
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
-    ...(result === 'works' && near ? { went, ...(near === Object.keys(went).length && !ended ? { movedLittle: true as const } : {}) } : {}),
+    ...(result === 'works' && near ? { went, ...(movedLittle ? { movedLittle: true as const } : {}), ...(shortByMark ? { shortByMark: true as const } : {}) } : {}),
     ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
     ...(goes.length ? { goes } : {}),
     ...expected,
@@ -3546,6 +3555,7 @@ async function main() {
   const isNamed = (f: string) => filters.some((x) => (x.includes('-') ? f === `${x}.json` : f.split('-')[0] === x));
   if (args.includes('--lock')) process.env.KINEBRICK_CHECK_LOCK = '1';
   if (args.includes('--stops')) process.env.KINEBRICK_CHECK_STOPS = '1';
+  if (args.includes('--whole-way')) process.env.KINEBRICK_WHOLE_WAY = '1';
   const causes = args.includes('--causes');
   if (causes) process.env.KINEBRICK_CAUSES = '1';
   // With the errata not yet signed off applied too (see src/errata.ts), to show a set before and
@@ -3565,7 +3575,7 @@ async function main() {
   // (see Kept). What it's compared on: the check's code, its options, the set's holds.
   const skipping = args.includes('--skip');
   const code = await codeDigest();
-  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS' && k !== 'KINEBRICK_WHOLE_WAY').sort(([a], [b]) => (a < b ? -1 : 1)));
   const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
@@ -3593,6 +3603,8 @@ async function main() {
   // How many functions have each cause, of the sets checked.
   const caused: Partial<Record<Cause, number>> = {};
   const notBack = { torn: 0, 'free-turned': 0, 'moved whole': 0 };
+  // The functions that kept their shorter turn by a signed mark (see moved-little.ts).
+  const keptShort: string[] = [];
   type Found = Omit<Awaited<ReturnType<typeof check>>, 'readings'> & { readings?: ModelReadings[] } | { timedOut: number } | { failed: string };
   type Process = Processes[number];
   // The sets whose process failed: their files are left as they were.
@@ -3684,7 +3696,8 @@ async function main() {
       found = { ...found, functions: held.functions as Checked[], ...('counts' in found ? { counts: countsOf(held.functions as Checked[]) } : {}) };
       for (const note of held.notes) console.log(`${data.set}: ${note}`);
       if (!causes) {
-        const { little, needless } = littleLines(data.set, data.curated.functions, held.functions as Checked[]);
+        const { little, needless, short } = littleLines(data.set, data.curated.functions, held.functions as Checked[]);
+        keptShort.push(...short);
         for (const line of little) console.log(`moved little: ${line}`);
         for (const line of needless) console.log(`mark not needed: ${line}`);
       }
@@ -3787,6 +3800,8 @@ async function main() {
       if (!kept) return 'no readings kept (its record was made before them, or its check did not finish)';
       if (kept.code !== code) return "the check's code changed";
       if (kept.options !== options) return "the check's options differ";
+      const short = (i: number) => foundOf(s.data.generated.functions[i])?.shortByMark;
+      if (s.data.curated.functions.some((fn: Fn, i: number) => short(i) && (wholeWay || !fn.movesLittle?.signedOff))) return 'a function kept its shorter turn by its mark, and is now to be turned the whole way';
       if (kept.holds !== holdsOf(s.data.set)) return 'its holds changed';
       if (kept.plan !== planOf(s)) return 'it would be shared out among processes otherwise';
       const r = await replayIn(s);
@@ -3799,7 +3814,10 @@ async function main() {
         while (next < files.length) {
           const s = files[next++];
           const why = await whyNot(s);
-          if (why === null) skipped.add(s.data.set);
+          if (why === null) {
+            skipped.add(s.data.set);
+            keptShort.push(...littleLines(s.data.set, s.data.curated.functions, s.data.generated?.functions ?? []).short);
+          }
           console.log(`${s.data.set}: ${why === null ? "skipped, its check can't have changed" : `checked: ${why}`}`);
         }
       }),
@@ -3952,6 +3970,7 @@ async function main() {
   // Of the functions that left a part not back, those that came back torn, and those that came
   // back whole but somewhere else (see notBackAs).
   if (notBack.torn + notBack['free-turned'] + notBack['moved whole']) console.log(`Not back: ${notBack.torn} came back torn, ${notBack['free-turned']} torn only where they move freely with the control held, ${notBack['moved whole']} came back whole but somewhere else`);
+  if (!causes) console.log(`Kept the shorter turn by a signed mark: ${keptShort.length} functions${wholeWay ? ' (--whole-way: those marked are turned the whole way too)' : ''}${keptShort.map((line) => `\n  ${line}`).join('')}`);
   if (byCount.length) console.log('Causes:\n' + byCount.map(([c, n]) => `  ${String(n).padStart(4)}  ${c} (${CAUSES[c].owner}): ${CAUSES[c].says}`).join('\n'));
   if (alike + unlike.length) console.log(`${alike + unlike.length} functions that shared a process checked in one of their own too: ${unlike.length ? `${unlike.length} NOT THE SAME, so something outlives a function (see alsoAlone): ${unlike.join(', ')}` : 'all the same'}`);
   if (unlike.length) process.exitCode = 1;

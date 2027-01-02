@@ -43,6 +43,7 @@ export interface Checked {
   homeOpen?: (number | null)[][]; // for each control, each way: how much further open the loops stood as its springs, let go, came home (LDU)
   wrong?: string[];
   movedLittle?: true; // no part it lists went 5 LDU or 5 degrees, and its control met no end (see moved-little.ts)
+  shortByMark?: true; // its controls were not turned on as far as the others', by a signed mark (see moved-little.ts)
   rates?: Record<string, [number, number]>[]; // for each control, how far each part goes for a radian of it (radians, LDU)
   hookUp?: Record<string, number>[]; // for each control, how far each hook goes up for a radian of it (below 0, down)
 }
@@ -97,6 +98,8 @@ export function lost(before: Checked, now: Checked): string[] {
     const of = b.turned!.length > 1 ? `control ${k + 1}` : 'the control';
     was.forEach((far, w) => {
       if (far < TRAVEL || is[w] >= far / 2) return;
+      // Turned the whole way before, and less far now by its mark: only a way that is gone is lost.
+      if (n.shortByMark && !b.shortByMark && is[w] >= TRAVEL) return;
       lines.push(is[w] === 0 ? `${of} has no travel one way, had ${far}` : `${of} goes ${is[w]} one way, went ${far}`);
     });
   });
