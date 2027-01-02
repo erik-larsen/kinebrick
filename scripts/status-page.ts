@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { shownBy } from '../src/shown-by.ts';
 import { CAUSES } from './causes.ts';
-import { blockedPairs, bucketOf, explainedNow, framesOf, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfTrain, type Swept, takenAt, workingSets } from './green.ts';
+import { blockedPairs, bucketOf, explainedNow, framesOf, localDay, type Locomotion, longWaits, markMisjudged, type Menu, misjudgedNow, noProof, type Pairs, type Played, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfTrain, type Swept, takenAt, workingSets } from './green.ts';
 import type { LoopsRecord } from './loops-record.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
@@ -58,7 +58,7 @@ function byBoth(set: string, kind: string, found: Result): Result {
   const r = found.result !== 'works' && found.why?.length ? { ...found, detail: [found.detail, `the check: ${found.why[0]}`].filter(Boolean).join('; ') } : found;
   const v = trainViewer[set];
   if (!v) return { ...r, detail: [r.detail, 'not yet dragged in the viewer'].filter(Boolean).join('; ') };
-  const when = `${v.date.slice(0, 10)}, ${v.commit}, load ${v.load}`;
+  const when = `${localDay(v.date)}, ${v.commit}, load ${v.load}`;
   if (v.result === 'works') return { ...r, detail: [r.detail, `the viewer's drag passes (${when})`].filter(Boolean).join('; ') };
   // (What the viewer saw, its set's name taken off each line.)
   const seen = v.why.filter((w) => !/dragged, every part in its place$/.test(w)).map((w) => w.replace(/^\S+ /, '')).join('; ');
@@ -181,7 +181,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, no proof (see noProof in green.ts), part, LDU moved], or null.
     roll,
     // When the sweep timed it, and at which commit.
-    swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,
+    swept: sweep ? [localDay(sweep.date), sweep.commit] : null,
   });
 }
 
@@ -204,7 +204,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   if (state) now[state.bucket]++;
 }
 if (!trains && points[points.length - 1].slice(2).join() !== now.join()) points.push([Math.floor(Date.now() / 1000), 'not committed', ...now]);
-const data = { commit, date: new Date().toISOString().slice(0, 10), causes: CAUSES, sets, history: points, ...(trains ? { title: 'Every train set in the OMR, with its track or on an oval laid for it, by how much of it works' } : {}) };
+const data = { commit, date: localDay(new Date().toISOString()), causes: CAUSES, sets, history: points, ...(trains ? { title: 'Every train set in the OMR, with its track or on an oval laid for it, by how much of it works' } : {}) };
 const page = readFileSync(join('scripts', 'status-page.html'), 'utf-8').replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('</', '<\\/'))
 // The train sets' page has its own name, so that it and the Technic page aren't two pages with one name.
 const named = trains ? page.replace('<title>Kinebrick Set Status</title>', '<title>Kinebrick Train Status</title>') : page;
