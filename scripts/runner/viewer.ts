@@ -11,14 +11,14 @@
 // exception is a run that is a report only (REPORT_ONLY), whose records go in as they came (see takeReport). What the
 // runners' pages showed of the loops, and found wrong in silence, is noted beside the records of every run (see noteSeen).
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type SetRecord, type ViewerRecord as Swept } from '../../src/panel-rows.ts';
 import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
 import { type Aside, withOfTheSet } from '../drags/page-errors.ts';
 import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
-import { loopsIn, measuredIn, type PageRecord, readSeen, type Seen, SEEN, seenText, silentIn } from '../seen-on-runners.ts';
+import { loopsIn, measuredIn, type PageRecord, readSeen, SEEN, seenText, silentIn, whyNot } from '../seen-on-runners.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -214,11 +214,24 @@ export function switchesOf(rows: PanelRow[], record: SetRecord, roles: Record<st
   return pairsOf(rows, those((n) => steers(record, n)), those((n) => motorWorks(record, n, roles))).length;
 }
 
-// Whether a run's pages and its script are the same at two commits.
+// A run's script at a commit, and every file of scripts/drags that it reads, by what each of them imports.
+function dragsOf(checkout: string, commit: string, script: string): string[] {
+  const reads = new Map<string, string[]>();
+  const said = spawnSync('git', ['grep', '-oE', `['"]\\.{1,2}/[^'"]+\\.ts['"]`, commit, '--', 'scripts'], { cwd: checkout, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  for (const line of said.stdout.split('\n').filter(Boolean)) {
+    const [, file, path] = line.split(':');
+    reads.set(file, [...(reads.get(file) ?? []), posix.join(posix.dirname(file), path.slice(1, -1))]);
+  }
+  const all = new Set([`scripts/drags/${script}.ts`]);
+  for (const file of all) for (const next of reads.get(file) ?? []) all.add(next); // a set gives what is added to it while it is read
+  return [...all].filter((file) => file.startsWith('scripts/drags/'));
+}
+
+// Whether a run's pages, its script and what that reads of scripts/drags are the same at two commits.
 function sameCodeAt(checkout: string, a: string, b: string, run: string): boolean {
   if (![a, b].every((at) => /^[0-9a-f]{7,40}$/.test(at))) return false;
   try {
-    execFileSync('git', ['diff', '--quiet', a, b, '--', 'src', `scripts/drags/${STAGES[run].script}.ts`], { cwd: checkout, stdio: 'ignore' });
+    execFileSync('git', ['diff', '--quiet', a, b, '--', 'src', ...dragsOf(checkout, b, STAGES[run].script)], { cwd: checkout, stdio: 'ignore' });
     return true;
   } catch {
     return false; // they differ, or there is no such commit here
@@ -340,7 +353,7 @@ export function knownHere(stage: string, sets: string[], stored: ViewerRecords, 
 export interface Found {
   machine: string;
   records: ViewerRecords;
-  before: ViewerRecords; // the same machine's at the gate before
+  before: ViewerRecords | null; // the same machine's at the gate before, none where it is new; null where no gate is named
 }
 
 export interface Compared {
@@ -348,6 +361,7 @@ export interface Compared {
   same: number;
   untold: ViewerDifference[]; // see differences
   once: ViewerDifference[]; // the pairs that failed once and passed when played again, there or in the stored record
+  unmeasured: string[]; // the rows that no page measured there, whatever their verdict
   slowFirst: string[]; // the figures under UNDER that the runner has for the first time, which nothing compares
   fresh: string[]; // sets with no stored record
   missing: string[]; // sets of which no record came back
@@ -358,7 +372,7 @@ export interface Compared {
 export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
-  const result: Compared = { differ: [], same: 0, untold: [], once: [], slowFirst: [], fresh: [], missing: [], then: [] };
+  const result: Compared = { differ: [], same: 0, untold: [], once: [], unmeasured: [], slowFirst: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
     if (REPORT_ONLY.includes(stage)) return;
@@ -392,7 +406,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
       }
       for (const d of differ) add({ set, row: byRow ? d.what : null, why: 'its verdict differs', there: d.there });
       if (untold.length) add({ set, row: null, why: 'a pair is blocked, and the stored record could not tell' });
-      const base = before.get(set) ?? {};
+      const base = before?.get(set) ?? {};
       const [earlier, later] = [framesOf(base, record), framesOf(record, base)];
       const storedFrames = framesOf(was);
       for (const [row, lowest] of byRow ? framesOf(record) : []) {
@@ -404,13 +418,18 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         }
         if (once !== undefined && worst < once && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
       }
-      // A machine without a gate before, a new one or a run without --base, has only the stored figures to be held against.
-      for (const { row, words } of byRow ? firstSlow(record, base, before.size ? undefined : was) : []) {
+      // Only where a gate before is named. A machine that is new has no figure there, and is held against the stored ones.
+      for (const { row, words } of byRow && before ? firstSlow(record, base, before.size ? undefined : was) : []) {
         result.slowFirst.push(`${set} ${row} on ${machine}: ${words}`);
         add({ set, row, why: `its first figure on ${machine} is ${words}` });
       }
-      // A row whose page died there, was too slow, or had its motor cut off, has the stored verdict by chance: nobody has looked at it on this commit.
-      for (const what of measuredIn(record as unknown as PageRecord).no) add({ set, row: byRow ? what.replace(/^fn /, 'function ') : null, why: 'no page measured it there, though its verdict is the stored one' });
+      // A row whose page died there, was too slow, or cut its motor off has the stored verdict by chance: nobody has looked at it on
+      // this commit.
+      const page = record as unknown as PageRecord;
+      for (const what of measuredIn(page).no) {
+        result.unmeasured.push(`${set} ${what}, on ${machine}: ${whyNot(page, what)}`);
+        add({ set, row: byRow ? what.replace(/^fn /, 'function ') : null, why: 'no page measured it there, though its verdict is the stored one' });
+      }
       const differing = new Set(differ.map((d) => d.what));
       if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
       if (!byRow && !differ.length) alike.push({ set, row: null, why: 'audit', audit: true });
@@ -418,7 +437,8 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
   }
   const back = (set: string) => o.found.some((f) => f.records.has(set));
   for (const set of o.sets) {
-    if (back(set) || (o.nothing.includes(set) && !stored.has(set))) continue;
+    // The run of the named functions on the floor has nothing to play in most sets, whose stored record is from the run of all of them.
+    if (back(set) || (o.nothing.includes(set) && (stage === 'floor' || !stored.has(set)))) continue;
     result.missing.push(set);
     add({ set, row: null, why: o.nothing.includes(set) ? 'nothing to do there, though a record is stored' : 'no record came back' });
   }
@@ -458,7 +478,7 @@ export function speedsOf(found: Found[]): Speeds {
       for (const f of record.functions ?? []) {
         const reached = (f.runs ?? []).flatMap((r) => (r.reached === undefined ? [] : [r.reached]));
         if (reached.length) pushed.push(`${set} function ${f.function}: ${reached.join(', ')}`);
-        const earlier = before.get(set)?.functions?.find((g) => g.function === f.function);
+        const earlier = before?.get(set)?.functions?.find((g) => g.function === f.function);
         for (const [now, was, name] of [[f.fps, earlier?.fps, `${f.function}`], [f.afterAnother, earlier?.afterAnother, `${f.function} after another row`]] as const) {
           if (!now) continue;
           if (was) compared++;
@@ -515,6 +535,7 @@ export function viewerReport(stage: string, c: Compared, first: Here[], commands
   table(`**Failed once and passed when played again, there or in the stored record (${c.once.length}):** a report only, for which nothing is played here.`, c.once);
   if (c.fresh.length) lines.push('', `**No stored record to compare with, for ${c.fresh.length} sets:** ${c.fresh.join(', ')}`);
   if (c.missing.length) lines.push('', `**No record came back for ${c.missing.length} sets:** ${c.missing.join(', ')}`);
+  if (c.unmeasured.length) lines.push('', `**Not measured there, as the page died, was too slow, or cut the row's motor off (${c.unmeasured.length}):** its verdict is what that left.`, '', ...c.unmeasured.map((s) => `- ${s}`));
   if (REPORT_ONLY.includes(stage)) {
     lines.push('', '**A report only:** this machine plays none of it. What a runner found is a lead: play it on this machine\'s page before anyone acts on it.');
     lines.push('', `Its records go into data/${STAGES[stage].records}, each with the name of its machine:`, '', '```bash', commands.take, '```');
@@ -559,13 +580,16 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
 }
 
 // The words over the rows that noteSeen gives back.
-const NOT_MEASURED = 'Not measured there (the page died, it was too slow, or its motor was cut off), though the verdict is the stored one, so nobody has looked at them on this commit:';
+const NOT_MEASURED = 'Not measured (the page died, it was too slow, or its motor was cut off), though there is a verdict, so nobody has looked at them on this commit:';
+// What this machine played of a set after a run: its record, without the rows that it was not asked for, and whether it played the whole set.
+type PlayedHere = { record: PageRecord; whole: boolean };
+const HERE = 'the main machine';
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
 // before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands (but of a run
-// that is a report only nothing is). `here`: what
-// this machine played of them, as "1-1 function 2", "1-1 roll" or, for a whole set, "1-1"; such a set of which no runner's record
-// came back is noted from its record here. Gives back the rows that no page measured, there or here.
-export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Set<string>()): string[] {
+// that is a report only nothing is). Where two runners have a record of a set, both are noted. A set of which no runner's record came
+// back, but that this machine played whole, is noted from that. Gives back the rows that no page measured, on a runner or here, and
+// the sets whose record has no row at all.
+export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Map<string, PlayedHere>()): string[] {
   const file = join(checkout, SEEN);
   const all = readSeen(file);
   const run = { ...all[stage] };
@@ -573,29 +597,41 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
   const kept = keptRecords(join(checkout, 'data', STAGES[stage].records));
   for (const set of sets) {
     delete run[set];
-    const found = there.find(({ records }) => records.has(set)) ?? (here.has(set) && kept.has(set) ? { machine: `${process.platform} ${process.arch}`, records: kept } : undefined);
-    if (!found) continue;
-    const record = found.records.get(set)!;
+    const own = here.get(set);
     const verdicts = verdictsOf(stage, kept.get(set) ?? {});
-    const same = { ...record, functions: (record.functions ?? []).filter((f) => REPORT_ONLY.includes(stage) || verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
-    const { yes, no } = measuredIn(same);
+    const stored = (record: ViewerRecord) => ({ ...record, functions: (record.functions ?? []).filter((f) => REPORT_ONLY.includes(stage) || verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) }) as unknown as PageRecord;
+    const found = there.filter(({ records }) => records.has(set)).map(({ machine, records }) => ({ machine, rows: !!records.get(set)!.functions?.length, record: stored(records.get(set)!) }));
+    if (!found.length && own?.whole) found.push({ machine: `${process.platform} ${process.arch}`, rows: !!own.record.functions?.length, record: own.record });
+    if (!found.length) continue;
+    const measured = found.map(({ record }) => measuredIn(record));
+    const machine = found.map((f) => f.machine).join(' and ');
     // A record without a row, a roll or a model says nothing of its set.
-    if (!yes.length && !no.length && !record.functions?.length) continue;
-    const [loops, silent] = [loopsIn(same), silentIn(same)];
-    const notSeen = here.has(set) && found.records !== kept ? [] : no.filter((what) => !here.has(`${set} ${what.replace(/^fn /, 'function ')}`));
-    const entry: Seen = { commit, machine: found.machine, ...(loops.length ? { loops } : {}), ...(silent.length ? { silent } : {}), ...(notSeen.length ? { notSeen } : {}) };
-    run[set] = entry;
-    left.push(...notSeen.map((what) => `${set} ${what}, on ${found.machine}`));
+    if (!found.some(({ rows }, i) => rows || measured[i].yes.length || measured[i].no.length)) {
+      left.push(`${set}: its record has no row at all, on ${machine}`);
+      continue;
+    }
+    // A row that this machine played is measured if it was here, as its record here is the one that is stored.
+    const ofHere = own ? measuredIn(own.record) : { yes: [], no: [] };
+    const seen = new Set([...measured.flatMap(({ yes }) => yes), ...ofHere.yes].filter((what) => !ofHere.no.includes(what)));
+    const notSeen = [...new Set([...measured.flatMap(({ no }) => no), ...ofHere.no])].filter((what) => !seen.has(what)).map((what) => {
+      const where = found.filter((f, i) => f.record !== own?.record && measured[i].no.includes(what)).map((f) => `on ${f.machine}: ${whyNot(f.record, what)}`);
+      return `${what} (${[...where, ...(ofHere.no.includes(what) ? [`on ${HERE}: ${whyNot(own!.record, what)}`] : [])].join('; ')})`;
+    });
+    const records = found.map(({ record }) => record);
+    const [loops, silent] = [loopsIn(...records), silentIn(...records)];
+    run[set] = { commit, machine, ...(loops.length ? { loops } : {}), ...(silent.length ? { silent } : {}), ...(notSeen.length ? { notSeen } : {}) };
+    left.push(...notSeen.map((what) => `${set} ${what}`));
   }
   writeFileSync(file, seenText({ ...all, [stage]: run }));
   return left;
 }
 
-// Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name; `sets`:
-// those asked for, as only their records are taken; `missing`: those of which none came back. A record with fewer functions
+// Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name, one for each
+// runner that has one, of which the one with the most functions is taken; `sets`: those asked for, as only their records are
+// taken; `missing`: those of which none came back. A record with fewer functions
 // than the one there writes over it only where that one is from an earlier gate (from other code). What their pages showed is noted
 // either way, for a fault seen in such a run is still a fault seen.
-export function takeReport(o: { checkout: string; commit: string; stage: string; sets: string[]; missing: string[]; files: Record<string, string> }): { text: string; toLookAt: boolean } {
+export function takeReport(o: { checkout: string; commit: string; stage: string; sets: string[]; missing: string[]; files: Record<string, string | string[]> }): { text: string; toLookAt: boolean } {
   const folder = join(o.checkout, 'data', STAGES[o.stage].records);
   const taken: string[] = [];
   const problems: string[] = [];
@@ -607,17 +643,23 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
       problems.push(`${set}: it was not asked for`);
       continue;
     }
-    const text = existsSync(from) ? readFileSync(from, 'utf-8') : null;
-    const record: ViewerRecord & { madeOn?: string } = text ? JSON.parse(text) : {};
-    if (!text || !record.madeOn) {
-      problems.push(`${set}: ${text ? 'it does not say which machine made it' : `there is no ${from}`}`);
-      continue;
+    let best: { text: string; machine: string; record: ViewerRecord } | undefined;
+    for (const path of [from].flat()) {
+      const text = existsSync(path) ? readFileSync(path, 'utf-8') : null;
+      const record: ViewerRecord & { madeOn?: string } = text ? JSON.parse(text) : {};
+      if (!text || !record.madeOn) {
+        problems.push(`${set}: ${text ? 'it does not say which machine made it' : `there is no ${path}`}`);
+        continue;
+      }
+      const machine = record.madeOn.split(':')[0];
+      there.push({ machine, records: new Map([[set, record]]) });
+      if (!best || (record.functions ?? []).length >= (best.record.functions ?? []).length) best = { text, machine, record };
     }
+    if (!best) continue;
+    const { text, machine, record } = best;
     const file = join(folder, `${set}.json`);
     const before: ViewerRecord = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
     const lost = (before.functions ?? []).map((f) => f.function).filter((n) => !record.functions?.some((f) => f.function === n));
-    const machine = record.madeOn.split(':')[0];
-    there.push({ machine, records: new Map([[set, record]]) });
     if (lost.length && before.commit && record.commit && (before.commit === record.commit || sameCodeAt(o.checkout, before.commit, record.commit, o.stage))) {
       fuller.push(`${set}: function ${lost.join(', ')}`);
       continue;
@@ -627,7 +669,7 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
     writeFileSync(file, text);
     taken.push(machine);
   }
-  const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, there.flatMap(({ records }) => [...records.keys()]), there) : [];
+  const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, [...new Set(there.flatMap(({ records }) => [...records.keys()]))], there) : [];
   const lines = [`${o.stage}: ${taken.length} records put into ${folder}, made on ${[...new Set(taken)].sort().join(' and ') || 'no machine'}.`];
   const list = (words: string, items: string[]) => {
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
@@ -652,6 +694,8 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   const audit: string[] = [];
   const problems: string[] = [];
   const unmeasured: string[] = []; // see noteSeen
+  const died: string[] = []; // played here, and not measured here either
+  const byHere = new Map<string, PlayedHere>();
   let played = 0;
   let audited = 0;
   for (const { rows, folder: own } of o.lists) {
@@ -671,6 +715,13 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
         continue;
       }
       const verdicts = verdictsOf(stage, here);
+      const asked = (row: string) => whole || its.some((h) => h.row === row);
+      const itsRows = { ...here, functions: (here.functions ?? []).filter((f) => asked(`function ${f.function}`)), roll: asked('roll') ? here.roll : undefined } as unknown as PageRecord;
+      for (const what of measuredIn(itsRows).no) died.push(`${set} ${what}: ${whyNot(itsRows, what)}`);
+      // Played in both lists: what the later one played stands.
+      const earlier = byHere.get(set);
+      const again = new Set(itsRows.functions!.map((f) => f.function));
+      byHere.set(set, { whole: whole || !!earlier?.whole, record: { ...itsRows, functions: [...(earlier?.record.functions ?? []).filter((f) => !again.has(f.function)), ...itsRows.functions!], roll: itsRows.roll ?? earlier?.record.roll } });
       for (const h of its) {
         if (h.row === 'roll' ? !here.roll : h.row && !verdicts.has(h.row)) {
           problems.push(`${set} ${h.row}: not played here`);
@@ -702,7 +753,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     const before = held[stage]?.[o.commit]?.split(' ') ?? [];
     if (now.length) held[stage] = Object.fromEntries([...others.filter(([commit, sets]) => sets && commit !== o.commit), [o.commit, [...new Set([...before, ...now])].sort().join(' ')]]);
     if (now.length) writeFileSync(file, `${JSON.stringify(held, null, 2)}\n`);
-    if (now.length && o.there) unmeasured.push(...noteSeen(o.checkout, stage, o.commit, now, o.there, new Set(o.lists.flatMap(({ rows }) => rows.map((h) => (h.row ? `${h.set} ${h.row}` : h.set))))));
+    if (now.length && o.there) unmeasured.push(...noteSeen(o.checkout, stage, o.commit, now, o.there, byHere));
   }
   const lines = [`${stage}: ${played} ${byRow ? 'rows' : 'sets'} played here, ${changed.length} verdicts not as the commit stores them; now in ${folder}.`];
   const list = (words: string, items: string[]) => {
@@ -713,6 +764,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   if (stage === 'sweep' && changed.length) lines.push('', "Play's, the menu's and the pairs' rows hang on the sweep's verdicts: run those with these records committed.");
   lines.push('', `Audit: ${audited} played, ${audit.length} not as on the runner.`);
   list('A finding, which widens the audit (share … --audit 0.3):', audit);
+  list('Played here and not measured here either, as the page died, was too slow, or cut its motor off. What is stored of them now is what that left, and no verdict:', died);
   list(NOT_MEASURED, unmeasured);
   list('Not taken:', problems);
   if (byRow) {
@@ -721,5 +773,5 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     for (const [, record] of keptRecords(folder)) for (const f of record.functions ?? []) from.set(f.from?.commit ?? record.commit ?? '?', (from.get(f.from?.commit ?? record.commit ?? '?') ?? 0) + 1);
     lines.push('', '| Rows | Played at |', '| --- | --- |', ...[...from].sort((a, b) => b[1] - a[1]).map(([commit, n]) => `| ${n} | ${commit} |`));
   }
-  return { text: lines.join('\n'), toLookAt: audit.length + problems.length + unmeasured.length > 0 };
+  return { text: lines.join('\n'), toLookAt: audit.length + problems.length + died.length + unmeasured.length > 0 };
 }

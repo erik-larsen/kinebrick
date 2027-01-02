@@ -14,15 +14,15 @@ export const SEEN = 'data/viewer-seen.json';
 export type SeenLoop = { loop: string; standing: number; widest: number; readings: number; by: string[]; faults?: string[] };
 // What a page found wrong in silence, and whether it did so as the model opened, before anything was worked.
 export type Silent = { words: string; opening?: true };
-// `notSeen`: what was not measured ("fn 3", "roll", or a model of the pairs), though its verdict is the stored one.
+// `notSeen`: what was not measured ("fn 3", "roll", or a model of the pairs), though its verdict is the stored one, each with where and why.
 export type Seen = { commit: string; machine: string; loops?: SeenLoop[]; silent?: Silent[]; notSeen?: string[] };
 export type SeenByRun = Record<string, Record<string, Seen>>; // { play: { '42055-1': … } }
 
 // A record of the sweep, of Play or of the pairs, as far as it is read here.
 type Met = { errors?: Heard[]; loops?: LoopMoved[] };
 type Stroke = { loops?: LoopMoved[]; loopsAgain?: LoopMoved[]; motorGuard?: string };
-type Row = Met & { function: number; fps?: unknown; spring?: unknown; hangs?: unknown; runs?: (Met & { fps?: unknown })[]; further?: Met[]; B?: Stroke[] | unknown; errorsAgain?: Heard[]; loopsAgain?: LoopMoved[] };
-export type PageRecord = { functions?: Row[]; roll?: (Met & { worst?: number }) | null; rollFirst?: Met | null; rollAgain?: Met | null; asides?: Aside[]; models?: { model?: string; error?: string; errors?: Heard[] }[] };
+type Row = Met & { function: number; why?: string; reason?: string; fps?: unknown; spring?: unknown; hangs?: unknown; runs?: (Met & { fps?: unknown })[]; further?: Met[]; B?: Stroke[] | unknown; errorsAgain?: Heard[]; loopsAgain?: LoopMoved[] };
+export type PageRecord = { functions?: Row[]; roll?: (Met & { worst?: number; error?: string }) | null; rollFirst?: Met | null; rollAgain?: Met | null; asides?: Aside[]; models?: { model?: string; error?: string; errors?: Heard[] }[] };
 
 const rolls = (r: PageRecord) => [r.roll, r.rollFirst, r.rollAgain].flatMap((roll) => roll ?? []);
 
@@ -45,8 +45,8 @@ export function silentIn(...records: (PageRecord | null | undefined)[]): Silent[
   return eachOnce(found);
 }
 
-// The loops that the rows and the roll of such a record moved, each once, at its widest.
-export function loopsIn(r: PageRecord): SeenLoop[] {
+// The loops that the rows and the roll of such records moved, each once, at its widest.
+export function loopsIn(...records: PageRecord[]): SeenLoop[] {
   const found = new Map<string, SeenLoop>();
   const add = (by: string, loops: LoopMoved[] = []) => {
     for (const l of loops) {
@@ -55,12 +55,12 @@ export function loopsIn(r: PageRecord): SeenLoop[] {
       found.set(l.loop, { ...was, widest: Math.max(was.widest, l.widest), readings: was.readings + l.readings, by: [...new Set([...was.by, by])], ...(faults.length ? { faults } : {}) });
     }
   };
-  for (const f of r.functions ?? []) {
+  for (const f of records.flatMap((r) => r.functions ?? [])) {
     for (const x of [...(f.runs ?? []), ...(f.further ?? [])]) add(`fn ${f.function}`, x.loops);
     for (const b of (Array.isArray(f.B) ? f.B : []) as Stroke[]) add(`fn ${f.function}`, [...(b.loops ?? []), ...(b.loopsAgain ?? [])]);
     add(`fn ${f.function}`, f.loopsAgain);
   }
-  for (const roll of rolls(r)) add('roll', roll.loops);
+  for (const roll of records.flatMap(rolls)) add('roll', roll.loops);
   return [...found.values()];
 }
 
@@ -74,6 +74,13 @@ export function measuredIn(r: PageRecord): { yes: string[]; no: string[] } {
     ...(r.models ?? []).map((m): [string, boolean] => [m.model ?? 'its model', !m.error]),
   ];
   return { yes: all.filter(([, is]) => is).map(([what]) => what), no: all.filter(([, is]) => !is).map(([what]) => what) };
+}
+
+// Why it was not, in the words of the record.
+export function whyNot(r: PageRecord, what: string): string {
+  const f = r.functions?.find((row) => `fn ${row.function}` === what);
+  const cut = Array.isArray(f?.B) ? (f.B as Stroke[]).find((b) => b.motorGuard)?.motorGuard : undefined;
+  return cut ?? f?.why ?? f?.reason ?? (what === 'roll' ? r.roll?.error : r.models?.find((m) => m.model === what)?.error) ?? 'it does not say why';
 }
 
 // The file of a checkout, empty where there is none.

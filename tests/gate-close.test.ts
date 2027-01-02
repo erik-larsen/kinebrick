@@ -335,6 +335,9 @@ describe('an error between two rows', () => {
     const floor = { ...r, seen: { ...r.seen, 'floor-all': { '4-1': { commit: 'new', machine: 'a-pc', silent: [{ words }] } } } };
     expect(greenSection(floor, floor, isNew, true)).toContain('Green now: 3-1 4-1');
     expect(pageSection(floor, records({}))).toContain(`  4-1: ${words}, on a runner, on the floor`);
+    // A row that no page measured is named with the reason, so that a page that died is not read as a verdict.
+    const died = { ...r, seen: { sweep: { '4-1': { commit: 'new', machine: 'a-pc', notSeen: ['fn 1 (on a-pc: the page closed; on the main machine: the page closed)'] } } } };
+    expect(pageSection(died, records({})).join('\n')).toMatch(/Not measured .*: 1\n\s+4-1, the sweep: fn 1 \(on a-pc: the page closed; on the main machine: the page closed\)/);
     const off = greenSection(r, r, isNew, false);
     expect(off).toContain('Green now: 1-1 2-1 3-1 4-1');
     expect(under(off, 'Found in silence on their pages')).toEqual([`1-1 (green): ${words}`, `2-1 (green): ${words}`]);
