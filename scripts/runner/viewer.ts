@@ -406,7 +406,8 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         result.slowFirst.push(`${set} ${row}: ${words} on ${machine}`);
         add({ set, row, why: `its first figure on ${machine} is ${words}` });
       }
-      // A row whose page died there, was too slow, or had its motor cut off, has the stored verdict by chance: nobody has looked at it on this commit.
+      // A row whose page died there, was too slow, or cut its motor off has the stored verdict by chance: nobody has looked at it on
+      // this commit.
       for (const what of measuredIn(record as unknown as PageRecord).no) add({ set, row: byRow ? what.replace(/^fn /, 'function ') : null, why: 'no page measured it there, though its verdict is the stored one' });
       const differing = new Set(differ.map((d) => d.what));
       if (byRow) for (const [row, v] of verdictsOf(stage, record)) if (!differing.has(row)) alike.push({ set, row, why: 'audit', audit: true, there: v.is });
