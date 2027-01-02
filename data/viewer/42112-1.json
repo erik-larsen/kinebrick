@@ -1611,16 +1611,17 @@
       "function": 3,
       "does": "Rolling the truck turns the small engine under the cab: the rear differentials drive a shaft running forward under the chassis, whose 16 tooth gear at the front drives an idler and then a camshaft that pumps four pistons up and down.",
       "verdict": "shown",
-      "msOneCall": 156,
-      "msNextCall": 23,
-      "msPerStep": 22,
+      "msOneCall": 152,
+      "msNextCall": 21,
+      "msPerStep": 19,
       "time": {
         "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 0
+        "A": 1,
+        "B": 0,
+        "back": 0
       },
       "stop": null,
       "stops": [],
@@ -1630,9 +1631,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 1082,
-          "msOneCall": 156,
-          "msNextCall": 23,
+          "ms": 962,
+          "msOneCall": 152,
+          "msNextCall": 21,
           "stops": [],
           "moved": {
             "p249 62821": [
@@ -1670,9 +1671,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 365,
-          "msOneCall": 22,
-          "msNextCall": 20,
+          "ms": 332,
+          "msOneCall": 16,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p249 62821": [
@@ -1718,8 +1719,8 @@
       ],
       "seconds": 3,
       "from": {
-        "commit": "6845be051",
-        "date": "2026-12-29T18:21:47.005Z",
+        "commit": "0f949c26c",
+        "date": "2027-01-02T12:29:34.547Z",
         "machine": "darwin arm64"
       }
     },
@@ -2071,50 +2072,50 @@
       "verdict": "shown",
       "fps": {
         "window": 2,
-        "median": 22,
-        "worst": 13,
+        "median": 24,
+        "worst": 14,
         "longestMs": 183,
-        "pressMs": 20,
+        "pressMs": 18,
         "stallMs": 183,
-        "stallAt": 2518,
+        "stallAt": 2478,
         "gaps200": 0,
         "steps": 233,
-        "frames": 507,
-        "seconds": 19.8,
-        "calib": 1.06,
-        "load": 4.6,
+        "frames": 509,
+        "seconds": 19,
+        "calib": 0.99,
+        "load": 4.9,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2027-01-01T14:26:12.409Z",
-          "to": "2027-01-01T14:26:37.613Z",
+          "from": "2027-01-02T11:56:28.717Z",
+          "to": "2027-01-02T11:56:53.009Z",
           "load": [
-            4.4,
-            4.6
+            4.8,
+            4.9
           ],
           "jobs": [
-            "sweep 42069-1"
+            "sweep 8880-1"
           ],
-          "othersSeconds": 62,
-          "othersCores": 2.5
+          "othersSeconds": 40.5,
+          "othersCores": 1.7
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 47
+        "ms": 46
       },
-      "msOneCall": 91,
-      "msNextCall": 78,
-      "msPerStep": 75,
+      "msOneCall": 88,
+      "msNextCall": 67,
+      "msPerStep": 64,
       "time": {
         "open": 3,
         "collisions": 0,
         "first": 1,
         "reach": 0,
-        "A": 6,
-        "B": 25,
+        "A": 5,
+        "B": 24,
         "back": 0
       },
       "stop": null,
@@ -2125,9 +2126,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 2751,
-          "msOneCall": 91,
-          "msNextCall": 72,
+          "ms": 2475,
+          "msOneCall": 88,
+          "msNextCall": 67,
           "stops": [],
           "moved": {
             "p347 32270": [
@@ -2169,9 +2170,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 3205,
-          "msOneCall": 72,
-          "msNextCall": 78,
+          "ms": 2742,
+          "msOneCall": 66,
+          "msNextCall": 67,
           "stops": [],
           "moved": {
             "p347 32270": [
@@ -2217,39 +2218,39 @@
           "motor": false,
           "fps": {
             "window": 2,
-            "median": 22,
-            "worst": 13,
+            "median": 24,
+            "worst": 14,
             "longestMs": 183,
-            "pressMs": 20,
+            "pressMs": 18,
             "stallMs": 183,
-            "stallAt": 2518,
+            "stallAt": 2478,
             "gaps200": 0,
             "steps": 233,
-            "frames": 507,
-            "seconds": 19.8,
-            "calib": 1.06,
-            "load": 4.6,
+            "frames": 509,
+            "seconds": 19,
+            "calib": 0.99,
+            "load": 4.9,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2027-01-01T14:26:12.409Z",
-              "to": "2027-01-01T14:26:37.613Z",
+              "from": "2027-01-02T11:56:28.717Z",
+              "to": "2027-01-02T11:56:53.009Z",
               "load": [
-                4.4,
-                4.6
+                4.8,
+                4.9
               ],
               "jobs": [
-                "sweep 42069-1"
+                "sweep 8880-1"
               ],
-              "othersSeconds": 62,
-              "othersCores": 2.5
+              "othersSeconds": 40.5,
+              "othersCores": 1.7
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 47
+            "ms": 46
           },
           "shift": [],
           "drags": [
@@ -2340,10 +2341,10 @@
           "stops": []
         }
       ],
-      "seconds": 35,
+      "seconds": 33,
       "from": {
-        "commit": "63e1bb8c1",
-        "date": "2027-01-01T14:26:02.383Z",
+        "commit": "0f949c26c",
+        "date": "2027-01-02T11:56:19.731Z",
         "machine": "darwin arm64"
       }
     },
