@@ -13,6 +13,8 @@
 //   stop(): no more; gives for each pair the largest figure (LDU or degrees, as motionOf in drag.ts) and in
 //     how many frames it was 1 or more, then the largest of each (LDU, degrees), and in how many frames its place was
 //     no number, which no figure counts; null if no motor started.
+//   lost(): a part of each body, listed or not, whose place was no number in any frame: one of `pairs` where the body has one.
+//     So the output of a motor is asked too, which the page names only once the motor runs.
 // `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
 //   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
 // `watch(pairs, controls, pushed)`: where each pushed control turns back too, for ends() to give at any time, after
@@ -26,7 +28,7 @@ export const EACH_FRAME = `(() => {
   const w = window;
   if (w.kbEach) return;
   const k = w.kinebrick;
-  let frame = -1, inFrame = [], pairs = [], turns = [], waiting = false, watched = null, reading = null, pushed = [], playing = null;
+  let frame = -1, inFrame = [], pairs = [], turns = [], waiting = false, watched = null, reading = null, pushed = [], playing = null, lost = new Set();
   // Each part from its body's pose: the places of all the parts (matrices) take too long for each frame, and
   // are asked for only where the mechanism has been read afresh.
   const needed = () => [...pairs.flat(), ...pushed.flatMap((c) => (c.against ? [c.part, ...c.against.map((a) => a.part)] : []))];
@@ -128,6 +130,11 @@ export const EACH_FRAME = `(() => {
       watched[i].most = Math.max(watched[i].most, went);
       if (went >= 1) watched[i].frames++;
     });
+    k.kin.poses.forEach((pose, body) => {
+      if (pose.elements.every(Number.isFinite)) return;
+      const part = pairs.find(([part]) => k.mech.bodyOf[part] === body)?.[0] ?? k.mech.bodyOf.indexOf(body);
+      if (part >= 0) lost.add(part);
+    });
   };
   const started = () => {
     if (!waiting) return;
@@ -156,7 +163,7 @@ export const EACH_FRAME = `(() => {
       turns = controls.map((part) => ({ part, kin: null, angle: 0, at: 0, most: 0 }));
       frame = k.mech.bodyOf.indexOf(0);
       pairs = list.map(([part, ref]) => [part, ref < 0 ? frame : ref]);
-      [waiting, watched, reading, w.placesAtStart, w.kbFrames.onFrame] = [true, null, null, null, null];
+      [waiting, watched, reading, w.placesAtStart, w.kbFrames.onFrame, lost] = [true, null, null, null, null, new Set()];
     },
     begin: started,
     stop: () => {
@@ -165,6 +172,7 @@ export const EACH_FRAME = `(() => {
       [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtEnds : null];
       return out;
     },
+    lost: () => [...lost],
     ends: () => pushed.map((c) => {
       const a = c.against?.find((a) => a.way || a.ends.length);
       return [c.part, a?.ends ?? [], a?.way ? (a.way > 0 ? a.most : a.least) : 0];

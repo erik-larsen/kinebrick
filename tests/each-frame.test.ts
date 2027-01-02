@@ -102,6 +102,22 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect([most, ldu, noNumber]).toEqual([5, 5, 1]);
   });
 
+  it('names a part of each body that had a frame without a place, listed or not, and forgets them for the next row', () => {
+    const { w, pose, frame } = page();
+    w.kbEach.watch([[1, -1]]);
+    w.kbEach.begin();
+    frame();
+    expect(w.kbEach.lost()).toEqual([]);
+    pose(2, new Matrix4().setPosition(0, NaN, 0)); // on no list, as the output of a motor is
+    frame();
+    pose(2, new Matrix4());
+    frame();
+    expect(w.kbEach.stop()[0][4]).toBe(0);
+    expect(w.kbEach.lost()).toEqual([2]);
+    w.kbEach.watch([[1, -1]]);
+    expect(w.kbEach.lost()).toEqual([]);
+  });
+
   it('measures against the part named, and on through a new reading of the mechanism', () => {
     const { w, pose, readAgain, frame } = page();
     w.kbEach.watch([[1, 2], [1, -1]]);
