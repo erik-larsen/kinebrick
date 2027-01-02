@@ -361,7 +361,8 @@ export function* goesHomeSteps(k: any, part: number, worked: number[], held: num
 // stays there, and turning the motor back (goesHomeSteps) no longer helps. The 42055's function 3 turns a tip, p2253, out of
 // the bucket wheel's way, shifts two levers and runs the motor: with a bucket beside the tip as the next row was played,
 // "p2253 cannot go back to its place from here" (1 January 2027: 6 of 6 plays clicked after 1.1 s, none of 12 after 1.5 s).
-// So while the rings still stand as the row set them, each such step is tried on its way home, unseen; where something that
+// So while the rings still stand as the row set them, each such step's way home is looked along (looksClear), and only
+// where something stands in it is the step tried on its way home, unseen; where something that
 // the row's control moves bars it, the control is turned, on or back, to the nearest place from which the step comes home.
 // That is at most ROOM_TURN each way, half a turn. What comes round past a part bars it for a while and then lets it by:
 // each bucket of the 42055 for 3 to 5 radians of its motor, so that a clear place is never 3 off. Where there is none
@@ -377,6 +378,7 @@ export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean
   // (The step undone first finds the gears as the row left them: goesHomeSteps does for it.)
   for (const { control: part, slide, worked = [], held = [] } of undo.slice(1)) {
     if (slide || k.setup.slideOf?.(part) || isBack(k, part)) continue;
+    if (!worked.length || (yield* unseen(k, looksClear(k, part, slice)))) continue;
     for (const control of worked) {
       const link = k.kin.parentLink(stepBody(k, control));
       if (control === part || !link || k.mech.joints[link.joint].kind !== 'revolute') continue;
@@ -390,6 +392,47 @@ export function* makesRoomSteps(k: any, undo: { control: number; slide?: boolean
     }
   }
   return made;
+}
+
+// Whether nothing stands in a turned step's way home, as it looks from here: what turns with it is put along its turn by
+// its motion as it starts, with no step solved, and only the contacts are asked for. Exact for a part that turns alone or
+// with others at a fixed ratio; where a linkage takes them another way, the step itself is still stopped by what it meets.
+// Asked first, so that a clear way costs next to nothing: of the 17 rows that can need room only two ever do (the 42055's
+// functions 2 and 3), and the trial below, which solves each step, took up to 0.6 s at every click away from the 42082's
+// function 6 (2 January 2027).
+function* looksClear(k: any, part: number, slice: number): Generator<void, boolean> {
+  const body = stepBody(k, part);
+  const link = k.kin.parentLink(body);
+  if (!link) return false;
+  k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+  const motion: number[] | null = withCleanUp(() => k.kin.jointMotion(link.joint), () => k.kin.letGoAfterDrag());
+  const rate = motion && k.kin.jointRate(motion, link.joint);
+  if (!motion || !rate) return false;
+  const stood: Matrix4[] = k.kin.poses.map((pose: Matrix4) => pose.clone());
+  const turn = -turnsOf(k, link.joint) / rate;
+  const goes = stood.map((_, b) => b).filter((b) => motion.slice(6 * b, 6 * b + 6).some((x) => Math.abs(x) > 1e-9));
+  const pieces = Math.ceil(Math.abs(turn * rate) / Math.min(slice, MAX_LOOK));
+  for (let i = 1; i <= pieces; i++) {
+    for (const b of goes) k.kin.poses[b] = screwed(motion.slice(6 * b, 6 * b + 6), (turn * i) / pieces).multiply(stood[b]);
+    if (k.setup.blockedBy() !== null) return false;
+    yield;
+  }
+  return true;
+}
+const MAX_LOOK = 0.035; // radians: the solver's own step, so that nothing thin is passed over
+
+// Where a body that turns and slides at a steady rate (its turning, then how fast the point at the origin goes) has gone
+// after `time`.
+function screwed(motion: number[], time: number): Matrix4 {
+  const turning = new Vector3(motion[0], motion[1], motion[2]);
+  const going = new Vector3(motion[3], motion[4], motion[5]);
+  const rate = turning.length();
+  if (rate < 1e-9) return new Matrix4().makeTranslation(going.multiplyScalar(time));
+  const axis = turning.clone().divideScalar(rate);
+  const on = turning.clone().cross(going).divideScalar(rate * rate); // a point of the axis
+  const turned = new Matrix4().makeRotationAxis(axis, rate * time);
+  const by = on.clone().sub(on.clone().applyMatrix4(turned)).addScaledVector(axis, axis.dot(going) * time);
+  return turned.setPosition(by);
 }
 
 // How far `control` is to turn, from where it stands, for `part` to come home: 0 where it comes home as it is, where

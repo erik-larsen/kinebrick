@@ -185,7 +185,15 @@ describe('what a row slid first, put back for the next row', () => {
       runSteps(k.run(true));
       expect(workFirst(k, 3153, by, null).went).toBeCloseTo(Math.abs(by), 3);
       const undo = [3241, 3250, 2253].map((control) => ({ control, worked: [3153], held: [] }));
+      let solved = 0;
+      const turnJoint = k.kin.turnJoint;
+      k.kin.turnJoint = (...args: unknown[]) => (solved++, turnJoint.apply(k.kin, args));
+      const before = k.matrices().map((m: any) => m.elements.slice());
       const made = runSteps(makesRoomSteps(k, undo, 0.05)) as Map<number, number>;
+      delete k.kin.turnJoint;
+      // A clear way is only looked at: no step is solved for it, and nothing is moved.
+      if (!turns) expect(solved).toBe(0);
+      if (!turns) k.matrices().forEach((m: any, i: number) => expect(moved(before[i], m.elements)).toBeLessThan(1e-9));
       const went = Math.abs(standsAsBuilt(k, 3153) - by);
       expect([...made.keys()]).toEqual(turns ? [3153] : []);
       if (turns) expect(Math.abs(made.get(3153)!)).toBeCloseTo(went, 6);
