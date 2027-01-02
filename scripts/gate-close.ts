@@ -25,7 +25,7 @@ import { foundOf, type Hold } from './holds.ts';
 import { type LoopMoved, loopWords } from './loop-joints.ts';
 import { type LoopRecord, type LoopsRecord, recordFaults } from './loops-record.ts';
 import { errorWords, type Heard } from './drags/page-errors.ts';
-import { eachOnce, type PageRecord, readSeen, type SeenByRun, seenOf, type Silent, silentIn } from './seen-on-runners.ts';
+import { eachOnce, type PageRecord, readSeen, type Seen, type SeenByRun, seenOf, type Silent, silentIn } from './seen-on-runners.ts';
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -75,7 +75,7 @@ export function readRecords(folder: string, at = 'HEAD'): Records {
 function recordsAt(ref: string): Records {
   const folder = mkdtempSync(join(tmpdir(), 'gate-close-'));
   try {
-    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json', 'data/play-misjudged.json', 'data/faults-explained.json', 'data/viewer-seen.json'];
+    const wanted = [...KINDS.map((k) => `data/${k}`), 'data/holds.json', 'data/play-misjudged.json', 'data/faults-explained.json', 'data/viewer-runs.json', 'data/viewer-seen.json'];
     const there = execFileSync('git', ['ls-tree', '--name-only', ref, ...wanted], { encoding: 'utf-8' }).split('\n').filter(Boolean);
     const tar = join(folder, 'records.tar');
     execFileSync('git', ['archive', '-o', tar, ref, ...there]);
@@ -531,16 +531,22 @@ export function lacksOf(r: Records, set: string, silence = SILENCE_COUNTS_AGAINS
 const KEEPS = 'd35795cd3';
 const asked = new Map<string, boolean>();
 const keeps = (commit: string) => asked.get(commit) ?? asked.set(commit, isIn(KEEPS, commit)).get(commit)!;
+// Whether an entry of what the runners' pages showed is of this gate: its commit is none that the ref already had a run or an entry of.
+function ofThisGate(then: Records): (entry: Seen) => boolean {
+  const before = new Set([...Object.values(then.runs ?? {}).flatMap((runs) => Object.keys(runs)), ...Object.values(then.seen ?? {}).flatMap((sets) => Object.values(sets).map(({ commit }) => commit))]);
+  return ({ commit }) => !before.has(commit);
+}
 // The sets that have no record yet that could show such a fault, by the kind of fault and the test that would show it. A record
 // counts by the commit it was made at, or a later one that the runners held its set against and found it the same.
-export function silentOn(r: Records, isNew = keeps, silence = SILENCE_COUNTS_AGAINST_GREEN): { kind: StandingKind; test: string; sets: string[] }[] {
+export function silentOn(r: Records, then: Records, isNew = keeps, silence = SILENCE_COUNTS_AGAINST_GREEN): { kind: StandingKind; test: string; sets: string[] }[] {
   const held = (stage: string, set: string) => Object.entries(r.runs?.[stage] ?? {}).some(([commit, sets]) => sets.split(' ').includes(set) && isNew(commit));
   const tells = (stage: string, records: Map<string, any>, set: string) => records.has(set) && (isNew(records.get(set).commit ?? '') || held(stage, set));
-  // What a page found in silence on a runner is in no stored record: a set that the runners held so needs their entry of that run too,
-  // but for one whose own record is new in all its rows.
-  const silentToo = (stage: string, records: Map<string, any>, set: string) => {
+  // What a page found in silence on a runner is in no stored record: each set needs the entry of this gate's run too, and one in which
+  // every row was measured.
+  const ofGate = ofThisGate(then);
+  const silentToo = (stage: string, set: string) => {
     const entry = r.seen?.[stage]?.[set];
-    return (!!entry && isNew(entry.commit) && !!r.runs?.[stage]?.[entry.commit]?.split(' ').includes(set)) || (isNew(records.get(set)?.commit ?? '') && (records.get(set).functions ?? []).every((f: any) => isNew(f.from?.commit ?? records.get(set).commit)));
+    return !!entry && !entry.notSeen?.length && ofGate(entry) && !!r.runs?.[stage]?.[entry.commit]?.split(' ').includes(set);
   };
   const all = [...r.sets.keys()];
   const listing = all.filter((set) => listOf(r, set).length); // the others have nothing to play
@@ -557,9 +563,9 @@ export function silentOn(r: Records, isNew = keeps, silence = SILENCE_COUNTS_AGA
     { kind: 'without a page', test: 'scripts/loops.ts', sets: all.filter((set) => !r.loops.has(set)) },
     ...(silence
       ? [
-          { kind: 'in silence' as const, test: 'the Play test', sets: listing.filter((set) => !silentToo('play', r.panel, set)) },
-          { kind: 'in silence' as const, test: 'the sweep', sets: listing.filter((set) => !silentToo('sweep', r.viewer, set)) },
-          { kind: 'in silence' as const, test: 'the pairs of rows', sets: [...r.pairs.keys()].filter((set) => !silentToo('pairs', r.pairs, set)) },
+          { kind: 'in silence' as const, test: 'the Play test', sets: listing.filter((set) => !silentToo('play', set)) },
+          { kind: 'in silence' as const, test: 'the sweep', sets: listing.filter((set) => !silentToo('sweep', set)) },
+          { kind: 'in silence' as const, test: 'the pairs of rows', sets: [...r.pairs.keys()].filter((set) => !silentToo('pairs', set)) },
         ]
       : []),
   ];
@@ -605,7 +611,7 @@ export function greenSection(now: Records, then: Records, isNew = keeps, silence
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
   const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, playedOf(now, set), now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null, undefined, undefined, now.explained, now.loops.get(set) ?? null, seenOf(now.seen, set), silence).bucket === 4);
   const differ = [...page.filter((set) => !green.includes(set)).map((set) => `${set}: green on the status page, not here: ${told(set)}`), ...green.filter((set) => !page.includes(set)).map((set) => `${set}: green here, not on the status page`)];
-  const silent = silentOn(now, isNew, silence);
+  const silent = silentOn(now, then, isNew, silence);
   // While what the pages find in silence holds no set, what it would hold.
   const quiet = new Map<string, string[]>();
   for (const { set, s } of silence ? [] : stands) if (s.kind === 'in silence' && !explained.some((e) => isSigned(e) && fits(e, set, s))) quiet.set(set, [...(quiet.get(set) ?? []), s.words]);
@@ -696,13 +702,14 @@ export function loopsSection(now: Records, then: Records): string[] {
   const told = ([where, words]: [string, string]) => `${where}: ${words}`;
   const withLoops = [...now.loops.values()].filter(({ loops }) => loops.length).length;
   const all = [...now.loops].flatMap(([set, { loops }]) => (loops as LoopRecord[]).map((l) => ({ set, l })));
-  // The loops that the page was seen to move, by Play or by hand, here or on a runner.
+  // The loops that the page was seen to move, by Play or by hand, here or on a runner at this gate.
   const seen = new Set<string>();
   const moved = (set: string, loops: { loop: string }[] = []) => loops.forEach((l) => seen.add(`${set} ${l.loop.split(' ').at(-1)}`));
   for (const [set, panel] of now.panel) for (const f of panel.functions) for (const run of f.runs ?? []) moved(set, run.loops);
   for (const [where, loops] of byHand(now)) moved(where.split(' ')[0], loops);
   const here = seen.size;
-  for (const sets of Object.values(now.seen ?? {})) for (const [set, { loops }] of Object.entries(sets)) moved(set, loops);
+  const ofGate = ofThisGate(then);
+  for (const sets of Object.values(now.seen ?? {})) for (const [set, entry] of Object.entries(sets)) if (ofGate(entry)) moved(set, entry.loops);
   return [
     ...(now.loops.size ? [] : ['NO LOOP IS MEASURED: data/loops is empty or missing, scripts/loops.ts has not run on this tree. That is a fault, not a clean sheet.']),
     `${some(all.length, 'loop')} of links in ${some(withLoops, 'set')}, each laid for a whole round${then.loops.size ? '' : '; not measured at the ref'}.`,
@@ -710,7 +717,7 @@ export function loopsSection(now: Records, then: Records): string[] {
     ...listed('The same, as at the ref', [...is].filter(([where]) => was.has(where)).map(told)),
     ...listed('At the ref, and no longer so', [...was].filter(([where]) => !is.has(where)).map(told)),
     ...listed('Held at a figure of their own', all.filter(({ l }) => l.known).map(({ set, l }) => `${set}, the loop of ${l.links} links from ${l.first}: ${l.widest} LDU, ${l.standing} in the model file: ${l.known}`)),
-    `Seen to move on the page: ${here} by the stored records, ${seen.size} with what the runners' pages showed.`,
+    `Seen to move on the page: ${here} by the stored records, ${seen.size} with what the runners' pages showed at this gate.`,
     ...listed('Moved by no row and no hand, here or on a runner, so not seen on the page', all.filter(({ set, l }) => !seen.has(`${set} ${l.first.split(' ')[0]}`)).map(({ set, l }) => `${set}, the loop of ${l.links} links from ${l.first}`)),
   ];
 }
@@ -718,6 +725,7 @@ export function loopsSection(now: Records, then: Records): string[] {
 // 10. What cut a hand's moves short, and what went wrong on the page: the sweep's strokes whose moves met the limit of time
 // (movesLimited), and the errors of every test that keeps them (scripts/drags/page-errors.ts).
 export function pageSection(now: Records, then: Records): string[] {
+  const ofGate = ofThisGate(then);
   const limited = (r: Records) => {
     const out = new Map<string, string>();
     for (const [how, records] of sweeps(r)) for (const [set, swept] of records) for (const f of swept.functions) for (const b of Array.isArray(f.B) ? f.B : []) {
@@ -759,6 +767,7 @@ export function pageSection(now: Records, then: Records): string[] {
   return [
     ...against('Errors thrown on the page (their function or pair does not pass; any other holds its set from green until it is explained)', errors(now), errors(then)),
     ...against(`What the page found wrong in silence (each to be explained before the gate closes${SILENCE_COUNTS_AGAINST_GREEN ? '; until then it holds its set from green' : ', not counted against green'})`, silent(now), silent(then)),
+    ...listed("Not measured on a runner's page (it died, or was too slow), though the verdict is the stored one", Object.entries(now.seen ?? {}).flatMap(([run, sets]) => Object.entries(sets).filter(([, entry]) => ofGate(entry)).flatMap(([set, { machine, notSeen }]) => (notSeen ?? []).map((what) => `${set} ${what} in the ${run}, on ${machine}`)))),
     ...against("Strokes with moves cut short by the limit of a move's time", limited(now), limited(then)),
   ];
 }
@@ -795,7 +804,7 @@ function main(args: string[]) {
   section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
   section('9. CHAINS, TRACKS AND BELTS', loopsSection(now, then));
   section('10. ERRORS ON THE PAGE, AND MOVES CUT SHORT', pageSection(now, then));
-  const unseen = new Set(silentOn(now).flatMap(({ sets }) => sets)).size;
+  const unseen = new Set(silentOn(now, then).flatMap(({ sets }) => sets)).size;
   if (unseen) {
     console.log(`\nTHE GATE FAILS: ${some(unseen, 'set')} with no record yet that could show a fault of the set as a whole (section 7).`);
     process.exitCode = 1;

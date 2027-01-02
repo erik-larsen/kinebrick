@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, seenNow, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { blockedPairs, blockedWords, covers, type Explained, explainedAt, failedOnce, figuresFrom, markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, standingFaults, standingWhy, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -269,7 +269,7 @@ describe('the Working sets menu', () => {
     const named = /"(asides|openedLoops|errors|errorsAgain|loopsAgain|loops|faults|had|unread)":/;
     for (const file of readdirSync('data/sets').filter((f) => /^\d.*\.json$/.test(f))) {
       const set = file.replace('.json', '');
-      if (!['panel', 'viewer', 'pairs', 'loops'].some((kind) => named.test(text(kind, set))) && !seenNow(set).some((s) => s.silent)) expect([set, statusOfSet(set).standing]).toEqual([set, null]);
+      if (!['panel', 'viewer', 'pairs', 'loops'].some((kind) => named.test(text(kind, set)))) expect([set, statusOfSet(set).standing]).toEqual([set, null]);
     }
   });
 

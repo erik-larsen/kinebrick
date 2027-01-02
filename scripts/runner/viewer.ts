@@ -18,7 +18,7 @@ import { type Hold, type Kind, type PanelRecord, type PanelRow, panelsOf, type S
 import { motorWorks, pairsOf, steers } from '../drags/pair-rule.ts';
 import { type Aside, withOfTheSet } from '../drags/page-errors.ts';
 import { blockedBy, blockedWords, modelName, type PairOfRows, type Pairs, type Played, standingFaults, type Swept as SweptSet } from '../green.ts';
-import { loopsIn, type PageRecord, readSeen, SEEN, seenText, silentIn } from '../seen-on-runners.ts';
+import { loopsIn, measuredIn, type PageRecord, readSeen, type Seen, SEEN, seenText, silentIn } from '../seen-on-runners.ts';
 import { STAGES } from './runner.ts';
 
 const UNDER = 20; // frames a second: twice the bar (BAR in scripts/green.ts)
@@ -527,24 +527,36 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
   return withOfTheSet({ ...rest, functions, ...(roll === undefined ? {} : { roll }), ...both }, played);
 }
 
+// The words over the rows that noteSeen gives back.
+const NOT_MEASURED = 'Not measured there (the page died, or it was too slow), though the verdict is the stored one, so nobody has looked at them on this commit:';
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
-// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands.
-export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[]) {
+// before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands. `here`: what
+// this machine played of them, as "1-1 function 2", "1-1 roll" or, for a whole set, "1-1"; such a set of which no runner's record
+// came back is noted from its record here. Gives back the rows that no page measured, there or here.
+export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Set<string>()): string[] {
   const file = join(checkout, SEEN);
   const all = readSeen(file);
   const run = { ...all[stage] };
+  const left: string[] = [];
   const kept = keptRecords(join(checkout, 'data', STAGES[stage].records));
   for (const set of sets) {
     delete run[set];
-    const found = there.find(({ records }) => records.has(set));
+    const found = there.find(({ records }) => records.has(set)) ?? (here.has(set) && kept.has(set) ? { machine: `${process.platform} ${process.arch}`, records: kept } : undefined);
     if (!found) continue;
     const record = found.records.get(set)!;
     const verdicts = verdictsOf(stage, kept.get(set) ?? {});
     const same = { ...record, functions: (record.functions ?? []).filter((f) => verdicts.get(`function ${f.function}`)?.is === (f.verdict ?? 'no verdict')) } as unknown as PageRecord;
+    const { yes, no } = measuredIn(same);
+    // A record without a row, a roll or a model says nothing of its set.
+    if (!yes.length && !no.length && !record.functions?.length) continue;
     const [loops, silent] = [loopsIn(same), silentIn(same)];
-    run[set] = { commit, machine: found.machine, ...(loops.length ? { loops } : {}), ...(silent.length ? { silent } : {}) };
+    const notSeen = here.has(set) && found.records !== kept ? [] : no.filter((what) => !here.has(`${set} ${what.replace(/^fn /, 'function ')}`));
+    const entry: Seen = { commit, machine: found.machine, ...(loops.length ? { loops } : {}), ...(silent.length ? { silent } : {}), ...(notSeen.length ? { notSeen } : {}) };
+    run[set] = entry;
+    left.push(...notSeen.map((what) => `${set} ${what}, on ${found.machine}`));
   }
   writeFileSync(file, seenText({ ...all, [stage]: run }));
+  return left;
 }
 
 // Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name.
@@ -573,14 +585,15 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
     taken.push(machine);
     there.push({ machine, records: new Map([[set, record]]) });
   }
-  if (there.length) noteSeen(o.checkout, o.stage, o.commit, there.flatMap(({ records }) => [...records.keys()]), there);
+  const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, there.flatMap(({ records }) => [...records.keys()]), there) : [];
   const lines = [`${o.stage}: ${taken.length} records put into ${folder}, made on ${[...new Set(taken)].sort().join(' and ') || 'no machine'}.`];
   const list = (words: string, items: string[]) => {
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
   };
   list('In the record before and not in the new one, as this run does not play them:', gone);
+  list(NOT_MEASURED, unmeasured);
   list('Not taken:', problems);
-  return { text: lines.join('\n'), toLookAt: problems.length > 0 };
+  return { text: lines.join('\n'), toLookAt: problems.length + unmeasured.length > 0 };
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against
@@ -594,6 +607,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   const ofSets: string[] = []; // what stands by a whole set, where that is another now
   const audit: string[] = [];
   const problems: string[] = [];
+  const unmeasured: string[] = []; // see noteSeen
   let played = 0;
   let audited = 0;
   for (const { rows, folder: own } of o.lists) {
@@ -644,7 +658,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     const before = held[stage]?.[o.commit]?.split(' ') ?? [];
     if (now.length) held[stage] = Object.fromEntries([...others.filter(([commit, sets]) => sets && commit !== o.commit), [o.commit, [...new Set([...before, ...now])].sort().join(' ')]]);
     if (now.length) writeFileSync(file, `${JSON.stringify(held, null, 2)}\n`);
-    if (now.length && o.there) noteSeen(o.checkout, stage, o.commit, now, o.there);
+    if (now.length && o.there) unmeasured.push(...noteSeen(o.checkout, stage, o.commit, now, o.there, new Set(o.lists.flatMap(({ rows }) => rows.map((h) => (h.row ? `${h.set} ${h.row}` : h.set))))));
   }
   const lines = [`${stage}: ${played} ${byRow ? 'rows' : 'sets'} played here, ${changed.length} verdicts not as the commit stores them; now in ${folder}.`];
   const list = (words: string, items: string[]) => {
@@ -655,6 +669,7 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
   if (stage === 'sweep' && changed.length) lines.push('', "Play's, the menu's and the pairs' rows hang on the sweep's verdicts: run those with these records committed.");
   lines.push('', `Audit: ${audited} played, ${audit.length} not as on the runner.`);
   list('A finding, which widens the audit (share … --audit 0.3):', audit);
+  list(NOT_MEASURED, unmeasured);
   list('Not taken:', problems);
   if (byRow) {
     // Which commit each stored row's figures are from.
@@ -662,5 +677,5 @@ export function take(o: { checkout: string; commit?: string; sets?: string[]; st
     for (const [, record] of keptRecords(folder)) for (const f of record.functions ?? []) from.set(f.from?.commit ?? record.commit ?? '?', (from.get(f.from?.commit ?? record.commit ?? '?') ?? 0) + 1);
     lines.push('', '| Rows | Played at |', '| --- | --- |', ...[...from].sort((a, b) => b[1] - a[1]).map(([commit, n]) => `| ${n} | ${commit} |`));
   }
-  return { text: lines.join('\n'), toLookAt: audit.length > 0 || problems.length > 0 };
+  return { text: lines.join('\n'), toLookAt: audit.length + problems.length + unmeasured.length > 0 };
 }
