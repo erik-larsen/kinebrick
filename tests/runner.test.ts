@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir, uptime } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit, upFor } from '../scripts/runner/dispatch.ts';
+import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, shareAgain, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit, upFor } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
@@ -606,7 +606,8 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(readFileSync(join(w.out, 'second/log.txt'), 'utf-8')).toMatch(/drawn by a card, with vulkan/);
     // The records say where they were made, and nothing was written into either checkout.
     const kept = join(w.runner.folder, '..', 'viewer/second', w.commit, 'play');
-    expect(readdirSync(kept)).toEqual(['1-1.json', '2-1.json']);
+    expect(readdirSync(kept)).toEqual(['1-1.json', '2-1.json', 'nothing.txt']);
+    expect(readFileSync(join(kept, 'nothing.txt'), 'utf-8')).toBe('3-1\n');
     expect(JSON.parse(readFileSync(join(kept, '1-1.json'), 'utf-8'))).toMatchObject({ madeOn: expect.stringMatching(/^second: /), functions: [{ fps: { worst: 12 } }, {}] });
     for (const checkout of [w.checkout, join(w.runner.folder, 'kinebrick')]) expect(git(checkout, 'status', '--porcelain')).toBe('');
     expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
@@ -639,6 +640,59 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     const { play } = JSON.parse(readFileSync(join(w.checkout, 'data/viewer-seen.json'), 'utf-8'));
     for (const set of ['1-1', '2-1']) expect(play[set]).toMatchObject({ commit: w.commit, machine: 'second' });
     expect(play['1-1'].loops).toBeUndefined();
+  });
+
+  it('are reported again from the records kept: of the sets asked for alone, of every runner that has one, and with the sets that had nothing to do', () => {
+    const w = viewerWorld();
+    // Played before by the run of all functions, so a record of it is stored.
+    mkdirSync(join(w.checkout, 'data/viewer-floor'));
+    for (const set of ['1-1', '2-1', '3-1']) writeFileSync(join(w.checkout, 'data/viewer-floor', `${set}.json`), JSON.stringify({ commit: 'before', functions: [{ function: 1, verdict: 'shown', B: [] }, { function: 2, verdict: 'shown', B: [] }] }));
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a floor');
+    const commit = git(w.checkout, 'rev-parse', 'HEAD');
+    const kept = join(w.runner.folder, '..', 'viewer');
+    const loops = (p: string) => [{ loop: `the loop of 40 links from ${p}`, standing: 0, widest: 1, travel: 9, readings: 5 }];
+    for (const [machine, p] of [['one', 'p1'], ['two', 'p2']]) {
+      mkdirSync(join(kept, machine, commit, 'floor'), { recursive: true });
+      for (const set of ['1-1', '2-1']) writeFileSync(join(kept, machine, commit, 'floor', `${set}.json`), JSON.stringify({ madeOn: `${machine}: x`, commit, functions: [{ function: 1, verdict: 'shown', B: [{ loops: loops(p) }] }] }));
+      writeFileSync(join(kept, machine, commit, 'floor/nothing.txt'), '3-1\n');
+    }
+    mkdirSync(w.out, { recursive: true });
+    const { text, toLookAt } = shareAgain({ checkout: w.checkout, commit, stage: 'floor', sets: ['1-1', '3-1'], kept, audit: 0, slow: 'all', out: w.out }, ['one', 'two']);
+    expect(text).toMatch(/floor: 2 verdicts as the commit stores them, 0 differ/); // a function of the 1-1, on each
+    expect(text).not.toContain('2-1');
+    expect(text).not.toContain('No record came back');
+    expect(toLookAt).toBe(false);
+    start(w, 'take', w.out);
+    const { floor } = JSON.parse(readFileSync(join(w.checkout, 'data/viewer-seen.json'), 'utf-8'));
+    expect(Object.keys(floor)).toEqual(['1-1']);
+    expect(floor['1-1']).toMatchObject({ machine: 'one and two', loops: [{ loop: loops('p1')[0].loop }, { loop: loops('p2')[0].loop }] });
+  });
+
+  it('say so where a row was not measured there, and where what was seen cannot be noted', () => {
+    const w = viewerWorld();
+    const kept = join(w.runner.folder, '..', 'viewer');
+    mkdirSync(w.out, { recursive: true });
+    const again = (functions: object[], base?: object[]) => {
+      for (const [commit, those] of [[w.commit, functions], ['b'.repeat(40), base ?? functions]] as const) {
+        mkdirSync(join(kept, 'one', commit, 'play'), { recursive: true });
+        writeFileSync(join(kept, 'one', commit, 'play/1-1.json'), JSON.stringify({ madeOn: 'one: x', commit, functions: those }));
+      }
+      return shareAgain({ checkout: w.checkout, commit: w.commit, stage: 'play', sets: ['1-1'], kept, audit: 0, slow: 'all', out: w.out, base: 'b'.repeat(40) }, ['one']);
+    };
+    const good = [1, 2].map((n) => ({ function: n, verdict: 'plays', fps: { worst: 60 } }));
+    expect(again(good).toLookAt).toBe(false);
+    // A first figure under twice the bar, and a row whose page died, each alone.
+    expect(again([good[0], { ...good[1], afterAnother: { worst: 5 } }], good).toLookAt).toBe(true);
+    const died = again([good[0], { function: 2, verdict: 'plays', reason: 'the page closed' }]);
+    expect(died).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured there[^]*- 1-1 fn 2, on one: the page closed/) });
+    // A run from before here.json named the machines.
+    const { machines, ...here } = JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8'));
+    expect(machines).toEqual({ '1-1': ['one'] });
+    writeFileSync(join(w.out, 'here.json'), JSON.stringify({ ...here, then: [] }));
+    const { stdout, status } = start(w, 'take', w.out);
+    expect(stdout).toMatch(/What the runners' pages showed is not noted in data\/viewer-seen\.json/);
+    expect(status).toBe(1);
   });
 
   it('give the main machine its list of the rows known beforehand when they start, not only when they are done', () => {
@@ -978,6 +1032,10 @@ describe('a run that is a report only', () => {
     const c = compareRecords({ stage: 'floor', sets: ['1-1', '2-1', '3-1'], stored, found: [{ machine: 'a runner', records: there, before: new Map() }], nothing: ['3-1'], first: [], audit: 1 });
     expect(c.then).toEqual([]);
     expect(c).toMatchObject({ same: 1, fresh: ['2-1'], missing: [], differ: [{ set: '1-1', what: 'function 3', stored: 'shown', there: 'not shown', machine: 'a runner' }] });
+    // The run of the named functions has nothing to play in a set of which the run of all of them left a record. That is no record lost.
+    const none = (stage: string) => compareRecords({ stage, sets: ['1-1'], stored, found: [], nothing: ['1-1'], first: [], audit: 0 }).missing;
+    expect(none('floor')).toEqual([]);
+    expect(none('floor-all')).toEqual(['1-1']);
     const report = viewerReport('floor', c, [], { first: '', then: '', take: 'the command that takes them' });
     expect(report).toMatch(/A report only:\*\* this machine plays none of it/);
     expect(report).toContain('```bash\nthe command that takes them\n```');
@@ -1010,8 +1068,8 @@ describe('a run that is a report only', () => {
     takeReport({ checkout: top, commit: 'newer', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': write('kept/all.json', { madeOn, functions: [{ ...row(2), B: [] }] }) } });
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))).toEqual({ floor: { '1-1': seen, '2-1': seen }, 'floor-all': { '1-1': { commit: 'newer', machine: 'a runner' } } });
     const died = takeReport({ checkout: top, commit: 'newest', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': write('kept/all.json', { madeOn, functions: [{ ...row(2), B: [] }, { function: 3, verdict: 'not shown', why: 'the sweep failed: x' }, { ...row(4), B: [{}, { motorGuard: 'the motor did not start' }] }] }) } });
-    expect(died).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured there[^]*- 1-1 fn 3, on a runner/) });
-    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']).toEqual({ '1-1': { commit: 'newest', machine: 'a runner', notSeen: ['fn 3', 'fn 4'] } });
+    expect(died).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured [^]*- 1-1 fn 3 \(on a runner: the sweep failed: x\)/) });
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']).toEqual({ '1-1': { commit: 'newest', machine: 'a runner', notSeen: ['fn 3 (on a runner: the sweep failed: x)', 'fn 4 (on a runner: the motor did not start)'] } });
   });
 
   it('keeps the fuller record of the same code, and names it, the sets that did not come back and those not asked for', () => {
@@ -1087,7 +1145,7 @@ describe('the order of the viewer\'s runs in a gate', () => {
       git(top, 'commit', '-qm', words);
       return git(top, 'rev-parse', 'HEAD');
     };
-    const record = (at: string, verdicts: string[]) => ({ commit: at, functions: verdicts.map((verdict, i) => ({ function: i + 1, model: '1-1 Car.mpd', verdict })) });
+    const record = (at: string, verdicts: string[]) => ({ commit: at, functions: verdicts.map((verdict, i) => ({ function: i + 1, model: '1-1 Car.mpd', verdict, B: [] })) });
     git(top, 'init', '-q');
     git(top, 'config', 'user.name', 'a test');
     git(top, 'config', 'user.email', 'test@example.com');
@@ -1096,7 +1154,9 @@ describe('the order of the viewer\'s runs in a gate', () => {
     write('data/holds.json', []);
     write('data/mechanisms.json', { kinds: [{ kind: 'lever', name: 'Lever' }] });
     write('packed/models.json', { '1-1 Car': {} });
-    for (const file of ['src/solver.ts', 'scripts/drags/sweep.ts', 'scripts/drags/panel.ts']) write(file, 'one');
+    for (const file of ['src/solver.ts', 'scripts/drags/each.ts', 'scripts/drags/other.ts', 'scripts/drags/panel.ts']) write(file, 'one');
+    write('scripts/drags/sweep.ts', "import { pull } from './drag.ts';");
+    write('scripts/drags/drag.ts', "import { eachFrame } from './each.ts';");
     return { top, write, commit, record, said: (at: string, stage: string) => olderRecordsAt(top, at, stage, ['1-1']) };
   };
 
@@ -1108,6 +1168,13 @@ describe('the order of the viewer\'s runs in a gate', () => {
     // The code is still that of the records.
     const same = commit('its records');
     for (const stage of ['locomotion', 'sweep', 'play', 'menu', 'pairs']) expect(said(same, stage)).toBeNull();
+    // What the sweep's script reads counts as its code, also what is read by way of another file; the other scripts do not.
+    write('scripts/drags/other.ts', 'two');
+    expect(said(commit('a script that the sweep does not read'), 'play')).toBeNull();
+    write('scripts/drags/each.ts', 'two');
+    expect(said(commit('a file that the sweep reads'), 'play')).toMatch(/the sweep records of 1 of 1 sets/);
+    write('scripts/drags/each.ts', 'one');
+    expect(said(commit('as it was'), 'play')).toBeNull();
     write('src/solver.ts', 'two');
     const now = commit('other code');
     for (const stage of ['locomotion', 'sweep']) expect(said(now, stage)).toBeNull();
@@ -1159,7 +1226,7 @@ describe('the order of the viewer\'s runs in a gate', () => {
     seenBy([]);
     expect(noted()).toEqual({ sweep: {} });
     // A record without a row tells nothing of its set.
-    seenBy([['1-1', { commit: now, functions: [] }]]);
+    expect(seenBy([['1-1', { commit: now, functions: [] }]])).toMatchObject({ toLookAt: true, text: expect.stringContaining('- 1-1: its record has no row at all, on a-pc') });
     expect(noted()).toEqual({ sweep: {} });
     // A page that died leaves a verdict too. Where that is by chance the stored one the row is named as not seen, with what was met
     // before; not the one that this machine played itself.
@@ -1167,8 +1234,32 @@ describe('the order of the viewer\'s runs in a gate', () => {
     write('here/1-1.json', record(now, ['not shown']));
     const dead = (n: number, errors?: object[]) => ({ function: n, verdict: 'not shown', why: 'the sweep failed: the page is closed', ...(errors ? { errors } : {}) });
     const gone = seenBy([['1-1', { commit: now, functions: [dead(1), dead(3, [band('c')])], roll: { error: 'the page is closed' } }]]);
-    expect(noted()).toEqual({ sweep: { '1-1': { commit: now, machine: 'a-pc', silent: [{ words: 'not drawn "c"' }], notSeen: ['fn 3', 'roll'] } } });
-    expect(gone).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured there[^]*- 1-1 fn 3, on a-pc\n- 1-1 roll, on a-pc/) });
+    expect(noted()).toEqual({ sweep: { '1-1': { commit: now, machine: 'a-pc', silent: [{ words: 'not drawn "c"' }], notSeen: ['fn 3 (on a-pc: the sweep failed: the page is closed)', 'roll (on a-pc: the page is closed)'] } } });
+    expect(gone).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Not measured [^]*- 1-1 fn 3 \(on a-pc: [^]*\n- 1-1 roll \(on a-pc: /) });
+    // A row that died there and here too is not measured, in single rows as in a set played whole; nor is one that died here alone,
+    // as what is stored now is what that left.
+    write('here/1-1.json', { commit: now, functions: [dead(1), { ...dead(2), why: 'not played for this' }, dead(3)] });
+    const both = '(on a-pc: the sweep failed: the page is closed; on the main machine: the sweep failed: the page is closed)';
+    const diedThere = new Map([['1-1', { commit: now, functions: [dead(1)] }]]) as ViewerRecords;
+    for (const row of ['function 1', null]) {
+      write('data/viewer/1-1.json', record(old, ['not shown', 'shown', 'shown']));
+      const died = take({ ...run, lists: [{ rows: [{ set: '1-1', row, why: 'no page measured it there' }], folder: join(top, 'here') }], there: [{ machine: 'a-pc', records: diedThere }] });
+      expect(noted().sweep['1-1'].notSeen[0]).toBe(`fn 1 ${both}`);
+      expect(noted().sweep['1-1'].notSeen).toHaveLength(row ? 1 : 3);
+      expect(died).toMatchObject({ toLookAt: true, text: expect.stringMatching(/Played here and not measured here either[^]*- 1-1 fn 1: the sweep failed: the page is closed/) });
+    }
+    seenBy([['1-1', { commit: now, functions: [{ function: 1, verdict: 'not shown', B: [] }] }]]);
+    expect(noted().sweep['1-1'].notSeen).toEqual(['fn 1 (on the main machine: the sweep failed: the page is closed)']);
+    // Also where nothing is noted of the runners' pages, as in a run from before its here.json named them.
+    expect(take({ ...run, lists: [{ rows: [{ set: '1-1', row: 'function 1', why: 'an audit' }], folder: join(top, 'here') }] }).toLookAt).toBe(true);
+    // Two runners that both have a record of the set: what either saw is noted, and a row that one of them measured is measured.
+    write('data/viewer/1-1.json', record(old, ['shown', 'not shown', 'shown']));
+    write('here/1-1.json', record(now, ['shown']));
+    const moved = (p: string) => ({ function: 1, verdict: 'shown', B: [{ loops: [loop(p, 1)] }] });
+    const two = [['a-pc', { functions: [moved('p1'), dead(2)] }], ['a-mac', { functions: [moved('p2'), { function: 2, verdict: 'not shown', B: [] }] }]].map(([machine, r]) => ({ machine, records: new Map([['1-1', r]]) })) as { machine: string; records: ViewerRecords }[];
+    take({ ...run, lists: [], there: two });
+    expect(noted().sweep['1-1']).toMatchObject({ machine: 'a-pc and a-mac', loops: [{ loop: 'the loop of 40 links from p1' }, { loop: 'the loop of 40 links from p2' }] });
+    expect(noted().sweep['1-1'].notSeen).toBeUndefined();
     // A set of which no record came back, played whole here, is noted from that.
     write('here/1-1.json', { commit: now, functions: [{ function: 1, verdict: 'shown', B: [{ loops: [loop('p1', 1)] }] }] });
     take({ ...run, lists: [{ rows: [{ set: '1-1', row: null, why: 'no record came back' }], folder: join(top, 'here') }], there: [] });

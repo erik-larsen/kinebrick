@@ -740,15 +740,20 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const compared = compareRecords({ stage, sets, stored, nothing, first, audit: o.audit, slow: o.slow, found: withBefore });
   const speeds = stage === 'play' && o.base ? speedsOf(withBefore) : null;
   if (speeds) writeFileSync(join(out, 'speeds.md'), speeds.table);
-  // The machine whose record of each set this is: another may keep an older one of the same commit.
-  const machines: Record<string, string> = Object.fromEntries(found.flatMap(({ machine, records }) => [...records.keys()].map((set) => [set, machine])));
+  // The machines whose records of each set these are: another may keep an older one of the same commit.
+  const machines: Record<string, string[]> = {};
+  for (const { machine, records } of found) for (const set of records.keys()) (machines[set] ??= []).push(machine);
   // Of a run that is a report only, the runners' own records are taken (see takeReport): where each lies.
-  const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(Object.entries(machines).map(([set, machine]) => [set, join(o.kept, machine, commit, stage, `${set}.json`)])) : undefined;
+  const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(Object.entries(machines).map(([set, those]) => [set, those.map((machine) => join(o.kept, machine, commit, stage, `${set}.json`))])) : undefined;
   writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, kept: o.kept, machines, first, then: compared.then, missing: compared.missing, files }, null, 2));
   const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
-  return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
+  return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length + compared.unmeasured.length + compared.slowFirst.length > 0 };
 }
+
+// Beside a runner's kept records: the sets in which the run had nothing to play.
+const NOTHING = 'nothing.txt';
+const nothingIn = (folder: string): string[] => (existsSync(join(folder, NOTHING)) ? readFileSync(join(folder, NOTHING), 'utf-8').trim().split('\n') : []);
 
 // One of the viewer's runs at a commit, its sets split over the machines. With a base, a set goes to the machine that
 // played it then, so that its frames have something to be held against.
@@ -769,10 +774,12 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
   const split = machines.map((_, i) => [...all.filter((set) => machineOf.get(set) === i), ...rest[i]].sort((a, b) => (swept.get(b)?.seconds ?? 60) - (swept.get(a)?.seconds ?? 60)));
   split.forEach((sets, i) => sets.length && say(`${machines[i].name}: ${stage} of ${sets.length} sets, ${machines[i].processes} pages at once`));
   const shares = await Promise.all(split.flatMap((sets, i) => (sets.length ? [runShare(machines[i], { commit, kind: 'viewer', stage, sets, processes: machines[i].processes, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}) }, out, say)] : [])));
-  for (const { machine, viewer } of shares) {
+  for (const { machine, viewer, skipped } of shares) {
     const folder = join(o.kept, machine.name, commit, stage);
     mkdirSync(folder, { recursive: true });
     for (const [set, text] of viewer) writeFileSync(join(folder, `${set}.json`), text);
+    const none = nothingIn(folder).filter((set) => !viewer.has(set));
+    if (none.length + skipped.length) writeFileSync(join(folder, NOTHING), `${[...new Set([...none, ...skipped])].sort().join('\n')}\n`);
   }
   const lines = ['| Machine | Pages at once | Records back | Nothing to do | Time |', '| --- | --- | --- | --- | --- |'];
   for (const s of shares) lines.push(`| ${s.machine.name} | ${s.machine.processes} | ${s.viewer.size} | ${s.skipped.length} | ${minutesOf(s.seconds)} |`);
@@ -788,21 +795,24 @@ export function shareAgain(o: ViewerRun, runners: string[]): Proof {
   const found = runners.map((machine) => ({ machine, records: new Map([...keptRecords(join(o.kept, machine, o.commit, o.stage))].filter(([set]) => sets.includes(set))) })).filter((f) => f.records.size);
   if (!found.length) throw new Error(`no runner's ${o.stage} is kept of ${o.commit.slice(0, 9)}`);
   const stored = storedRecords(o.checkout, o.commit, STAGES[o.stage].records);
-  // Which sets had nothing to do is not kept: those with neither record.
+  // Which sets had nothing to do: as the runners said, and those with neither record, as an older run kept no such list.
+  const nothing = new Set(runners.flatMap((machine) => nothingIn(join(o.kept, machine, o.commit, o.stage))));
   const older = olderRecordsAt(o.checkout, o.commit, o.stage, sets);
-  const proof = shareOut(o, found, sets.filter((set) => !stored.has(set) && !found.some((f) => f.records.has(set))));
+  const proof = shareOut(o, found, sets.filter((set) => (nothing.has(set) || !stored.has(set)) && !found.some((f) => f.records.has(set))));
   return older ? { text: `${older}\n\n${proof.text}`, toLookAt: true } : proof;
 }
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
 function takeRun(checkout: string, run: string): Proof {
-  const { commit, stage, sets, kept, machines, first, then, missing, files }: { commit: string; stage: string; sets?: string[]; kept?: string; machines?: Record<string, string>; first: Here[]; then: Here[]; missing?: string[]; files?: Record<string, string> } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  const { commit, stage, sets, kept, machines, first, then, missing, files }: { commit: string; stage: string; sets?: string[]; kept?: string; machines?: Record<string, string | string[]>; first: Here[]; then: Here[]; missing?: string[]; files?: Record<string, string | string[]> } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
   if (files) return takeReport({ checkout, commit, stage, sets: sets ?? [], missing: missing ?? [], files });
-  // What the runners' pages showed, from their records as they are kept: of each set the one that this run was held against.
+  // What the runners' pages showed, from their records as they are kept: of each set those that this run was held against.
   const there = kept && machines
-    ? [...new Set(Object.values(machines))].map((machine) => ({ machine, records: new Map([...keptRecords(join(kept, machine, commit, stage))].filter(([set]) => machines[set] === machine)) }))
+    ? [...new Set(Object.values(machines).flat())].map((machine) => ({ machine, records: new Map([...keptRecords(join(kept, machine, commit, stage))].filter(([set]) => [machines[set]].flat().includes(machine))) }))
     : undefined;
-  return take({ checkout, commit, sets, stage, there, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
+  const proof = take({ checkout, commit, sets, stage, there, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
+  if (there || !['sweep', 'play', 'pairs'].includes(stage)) return proof;
+  return { text: `${proof.text}\n\n**What the runners' pages showed is not noted in data/viewer-seen.json:** this run is from before its here.json named the machines. Make its report again with share, and take that one.`, toLookAt: true };
 }
 
 // ---------------------------------------------------------------------------
