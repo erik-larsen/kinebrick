@@ -413,13 +413,14 @@ function* looksClear(k: any, part: number, slice: number): Generator<void, boole
   const goes = stood.map((_, b) => b).filter((b) => motion.slice(6 * b, 6 * b + 6).some((x) => Math.abs(x) > 1e-9));
   const pieces = Math.ceil(Math.abs(turn * rate) / Math.min(slice, MAX_LOOK));
   for (let i = 1; i <= pieces; i++) {
+    // Only inside `unseen`: joint angles and poses disagree from here until its restore, and nothing may be solved in between.
     for (const b of goes) k.kin.poses[b] = screwed(motion.slice(6 * b, 6 * b + 6), (turn * i) / pieces).multiply(stood[b]);
     if (k.setup.blockedBy() !== null) return false;
     yield;
   }
   return true;
 }
-const MAX_LOOK = 0.035; // radians: the solver's own step, so that nothing thin is passed over
+const MAX_LOOK = 0.035; // radians of the step's own joint: as finely as the solver's own step looks, and no finer
 
 // Where a body that turns and slides at a steady rate (its turning, then how fast the point at the origin goes) has gone
 // after `time`.
