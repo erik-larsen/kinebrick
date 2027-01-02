@@ -584,6 +584,9 @@ export function nearestShare(aimed: number, came: number): number | null {
   return (aimed * share) / 2 < NEARER_LEAST ? null : share;
 }
 
+// Whether a step that took the point by `moved` ended behind where it began, for the way it was aimed (`aimed`).
+export const endsBehind = (moved: Vector3, aimed: Vector3): boolean => moved.dot(aimed) < 0;
+
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
 // point little (`sized`, see freePushStep) goes straight, and near a linkage's dead point the point's way
 // curves within it: where the point lands off, or the push goes by a coarser cut and may not take the step
@@ -1211,6 +1214,10 @@ export function setUpInteraction(s: InteractionSetup) {
             step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
             const came = gap.length() - target.distanceTo(toScreen(grabPoint(d)));
             if (!step || came > -1e-6) break;
+            // Not where the point ends behind where it began: closing the loops took the model back by more than the
+            // step, and from there the next step goes on. Closing a coupling open by 0.003 LDU rolled the 4565's whole train
+            // back 1 to 2 LDU, and a car dragged along its track stopped for good there.
+            if (endsBehind(grabPoint(d).sub(g), s.kin.pointVelocity(step.motion, d.body, g))) break;
             // Past the place nearest the pointer: undone, and taken as far as that place.
             s.kin.restore(before);
             const share = nearestShare(step.nears, came);
