@@ -30,9 +30,9 @@
     {
       "id": "third-runner-key",
       "kind": "For your action",
-      "title": "The third test runner (the Mac mini with 16 GB): copy the key to it, and four things to check on it",
-      "what": "On 1 January at about 23:50 you said that the third test runner is ready for its setup, with the account claude and Remote Login on. It answers for ssh. Claude does not type passwords, so the key goes over by your hand: in a terminal on this Mac mini run ssh-copy-id -i ~/.ssh/kinebrick_runner.pub claude@192.168.242.86 and type the password of the new machine's account claude when it asks. This copies only the public half of the runners' key. Four things on the new machine, as on the iMac: Node 26.15.1 installed so that /usr/local/bin/node runs it; no sleep of the system; FileVault off; and the account claude logged in at its screen. After your word Claude has the test runners' session make the checkout, copy the parts library and the model files, install Playwright's test browser by the runner's own job (your yes of 30 December), limit the key's line to the runner's program, measure how many pages it takes, and prove it on about 20 rows.",
-      "reply": "Say \"the key is in\" in the chat, and whether Node 26.15.1 is on it",
+      "title": "The third test runner (the second Mac mini): install Node 26.15.1 on it and log in as claude at its screen",
+      "what": "The key is in (1 January, 23:53): the new Mac mini at 192.168.242.86 answers with the runners' key. Claude looked at it: Apple M6, 12 threads, 16 GB, macOS 27.3, 741 GB free; FileVault is off; the system does not sleep; git is there. Two things are missing, and both are yours. (1) Node: nothing is at /usr/local/bin/node. Install Node 26.15.1 with the installer from nodejs.org for macOS on Apple silicon, which puts it there; the version must be 26.15.1 exactly, as on the other machines. (2) The account at its screen is erik: log in as claude at its screen and leave it logged in, as the test browser draws in that account's session. Meanwhile the test runners' session makes the checkout and copies the parts library and the model files. After your word it installs the packages and Playwright's test browser, Claude reads the key's line before it is limited to the runner's program, and the machine is measured and proven on about 20 rows.",
+      "reply": "Say \"Node is in and claude is logged in\" in the chat",
       "since": "2027-01-01"
     },
     {
