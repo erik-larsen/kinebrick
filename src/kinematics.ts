@@ -259,6 +259,8 @@ const STEERING_HOME = 2e-3; // radians: steering this near where it stood is hom
 const LOCKED_CUTS = [1e-5, 1e-4];
 // How many steps running must have been exact for one that would go on play to be tried with those (see motionPastLock).
 const EXACT_BEFORE = 3;
+// How far the rates of two motions' joints may be apart, for each turn of the joint turned, for both to be the same way (see turnJointNearOrigin).
+const SAME_WAY = 0.05;
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -592,6 +594,8 @@ export interface Options {
   // A model that stands on the ground lets a suspension's arm or axle, turned or pushed, swing by sinking or rising on
   // its springs (see standsOnSprings). On by default; KINEBRICK_SPRINGS_GIVE=0 turns it off.
   springsGive: boolean;
+  // ... and there takes the exact motion past a lock where play goes the same way. On by default; KINEBRICK_CUT_ON_SPRINGS=0 turns it off.
+  cutOnSprings: boolean;
   // The model lifted off the ground, as held in the hand: no tyre touches the ground, and the
   // frame (the first body) is kept still instead, as for a model with no tyres (see findGround).
   // Its wheels then turn freely, and a differential worked with its drive held turns one wheel
@@ -686,6 +690,7 @@ export const experiments: Options = {
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
   springsGive: setting('KINEBRICK_SPRINGS_GIVE') !== '0',
+  cutOnSprings: setting('KINEBRICK_CUT_ON_SPRINGS') !== '0',
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
   lifted: false,
   keepAhead: setting('KINEBRICK_KEEP_AHEAD') !== '0',
@@ -9662,6 +9667,13 @@ export class Kinematics {
       // after a turn there and back, and on play 0.
       if (this.played && last && !last.played && last.exact >= EXACT_BEFORE && last.joint === joint && last.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === last.angles[k]))
         motion = this.motionPastLock(joint, (m) => !wild(m) && [...loops].every((k) => Math.abs(this.jointRate(m, k) - last.rates[k]) <= DEAD_POINT * last.ratio)) ?? motion;
+      // Nor asked there, where the model moves on its suspension, unless the exact motion is the one on play, for that goes its
+      // whole way there and is never asked again: the 8880 Super Car's rear arm went on play from its third step on, each at
+      // twice the cost, and stopped at three quarters of its way. Its motions are 0.003 apart; the Sián's, which turn its pushrods another way, 0.67.
+      else if (this.played && last && !last.played && this.options.cutOnSprings && this.drag.suspension && last.joint === joint && this.standsOnSprings()) {
+        const onPlay = motion;
+        motion = this.motionPastLock(joint, (m) => !wild(m) && this.mech.joints.every((j, k) => j.kind !== 'revolute' || Math.abs(this.jointRate(m, k) - this.jointRate(onPlay, k)) <= SAME_WAY)) ?? motion;
+      }
       const why = deadBy(motion);
       // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
       const jump = this.drag.jump;

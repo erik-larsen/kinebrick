@@ -64,6 +64,31 @@ describe('a suspension on the ground', () => {
     }, 120_000);
   }
 
+  // The exact motion past a lock, taken on the suspension only where play goes the same way (see SAME_WAY).
+  const arm = async (model: string, freed: number[], part: number, by: number, cutOnSprings: boolean) => {
+    const { mech } = await standing(model, freed);
+    const kin = new Kinematics(mech, { lifted: false, cutOnSprings });
+    const body = mech.bodyOf[part];
+    const { joint } = kin.parentLink(body)!;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    let went = 0;
+    for (let step = by; Math.abs(went) < 0.6 && Math.abs(step) > Math.abs(by) / 2; went += step) step = kin.turnJoint(joint, by, () => kin.atLimit() === null);
+    return Math.abs(went);
+  };
+  const car = 'omr/8880-1 Super Car.mpd';
+  it.skipIf(!existsSync(car))("the 8880's arm goes on past a lock, in short steps and long", async () => {
+    for (const by of [-0.01, -0.02]) {
+      expect(await arm(car, [], 113, by, true)).toBeGreaterThan(0.38);
+      expect(await arm(car, [], 113, by, false)).toBeLessThan(0.3); // on play, a spring comes to its end
+    }
+  }, 120_000);
+
+  const sian = 'omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd';
+  it.skipIf(!existsSync(sian))("the 42115's pushrod, which the exact motion would turn another way, goes on play", async () => {
+    // With any exact motion taken it stopped at 0.13 radian.
+    expect(await arm(sian, [137, 144, 162, 165, 171, 172, 934, 935, 936, 937], 845, 0.01, true)).toBeGreaterThan(0.25);
+  }, 240_000);
+
   for (const { model, part, freed, is } of pushed) {
     const push = async (way: number, springsGive: boolean) => {
       const { kin, mech, parts } = await standing(model, freed, springsGive);
