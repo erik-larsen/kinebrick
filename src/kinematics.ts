@@ -1108,6 +1108,10 @@ export class Kinematics {
   get lastTurnPlayed(): boolean {
     return this.played;
   }
+  // Whether the drag under way moves a standing model on its suspension (see Drag.suspension and standsOnSprings).
+  get movesOnSprings(): boolean {
+    return this.drag.suspension === true && this.standsOnSprings();
+  }
   private closingFirmOnly = false; // whether only the rows that take no play are being closed (see closeLoops)
   private turningJointsOf: number[][] | null = null; // each body's turning joints (see onAxis), found when first needed
   traceNames: string[] | null = null; // with TRACE, each row's kind of connection, as buildEquations adds it (see traceJam in trace.ts)

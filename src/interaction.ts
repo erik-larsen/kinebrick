@@ -1460,7 +1460,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // to its shock absorber's end of travel, crept back inside it on play, and was taken for
       // jammed: friction pin p2 was freed and the drag put back to its start. Within one drag
       // only, so that a jam met in a later drag is still asked about.
-      if (short && !quiet && !d.pinsAsked && d.endedWay !== Math.sign(step) && s.kin.lastTurnPlayed && !s.blockedBy()) {
+      // Nor where an arm swings as a standing model sinks or rises on its springs: no friction pin held it so far. The
+      // 8466's rear arm, pulled 0.3 radian, used up its links' play; pins were freed and the car put back to where it had stood.
+      if (short && !quiet && !d.pinsAsked && d.endedWay !== Math.sign(step) && s.kin.lastTurnPlayed && !s.kin.movesOnSprings && !s.blockedBy()) {
         d.pinsAsked = true;
         showMessage('Finding the pins that hold it…', d.lastX, d.lastY);
         waitingForPins = d;
