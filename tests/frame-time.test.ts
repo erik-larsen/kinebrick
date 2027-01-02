@@ -122,7 +122,13 @@ describe('a part that is pushed', () => {
   });
 
   it('starts no step that would not fit, a single long one among them', () => {
-    expect(play(12, 8)).toMatchObject({ steps: 1, refreshes: 2 }); // a second would end at 32, past the margin
     expect(play(40, 8)).toMatchObject({ steps: 1, refreshes: 3, account: { more: 0 } });
+    expect(play(31, 1)).toMatchObject({ steps: 1, refreshes: 2, account: { more: 0 } });
+  });
+
+  // The drawing comes with every frame: one step of 12 ms and 20 ms of it show 1 step in two refreshes, three steps 3 in four.
+  it('takes as many steps as its speed needs where a single one misses the first refresh, and no more', () => {
+    expect(play(12, 20)).toMatchObject({ steps: 3, refreshes: 4 });
+    expect(play(9, 14)).toMatchObject({ steps: 2, refreshes: 2 }); // three in three refreshes and four in four go no faster
   });
 });

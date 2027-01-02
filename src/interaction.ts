@@ -188,7 +188,8 @@ const MOTOR_FRAME_BUDGET = 30; // ms
 // speed of a turn (see pushSpeed), many steps a frame, and took them until MOTOR_FRAME_BUDGET was spent: the 42065's body,
 // a light model, went at 27 frames a second for 60 (join 764). So it goes somewhat slower than asked, and smoothly.
 // A frame that has missed its first refresh by then all the same is shown no sooner for stopping here: the push goes on
-// while its next step, as long as the last, fits before the refresh the frame will be shown at anyway (see FrameTime).
+// while its next step, as long as the last, fits before the refresh the frame will be shown at anyway; and where a single
+// step makes it miss the first, up to MOTOR_FRAME_BUDGET for its speed (see FrameTime.more).
 const PUSH_FRAME_BUDGET = 6; // ms
 const MOTOR_LEAST_TURN = (0.5 * Math.PI) / 180;
 // The frame deadline (ruled 2026-12-09): a frame whose turn has taken MOTOR_FRAME_DEADLINE leaves
@@ -2804,23 +2805,23 @@ export function setUpInteraction(s: InteractionSetup) {
     if (motorHeldIn !== s.kin) push.closing = null;
     // Whether there is time for another step (see PUSH_FRAME_BUDGET): `since`, when the last one began.
     let since = started;
+    let steps = 0; // in this frame, an arrival's tries among them
     const time = () => {
       const now = performance.now();
       if (now - started < PUSH_FRAME_BUDGET) return true;
-      return (s.frameTime?.left(now) ?? 0) > now - since;
+      return s.frameTime?.more(now, started, steps, now - since, MOTOR_FRAME_BUDGET) ?? false;
     };
     // A step begins, or a try of one.
     const stepping = () => {
       const now = performance.now();
-      if (now - started >= PUSH_FRAME_BUDGET && moved + tried > 0) pushedFrames.more++;
+      if (now - started >= PUSH_FRAME_BUDGET && steps > 0) pushedFrames.more++;
       pushedFrames.steps++;
+      steps++;
       since = now;
     };
-    let tried = 0; // the tries of an arrival in this frame
     const closing: Arrival = {
       at: push.closing ?? null,
       more: () => {
-        tried++;
         if (!time()) return false;
         stepping();
         return true;
