@@ -86,7 +86,7 @@ import { loopsAfter, BAR_FPS, betterFigures, frameFigures, longestStall, open, S
 import { EACH_FRAME } from './each-frame.ts';
 import { MOST_LOAD, type FirstPlay, type Waited } from '../green.ts';
 import { type Aside, endOfRun, type Heard, putAside, thrownIn, withOfTheSet } from './page-errors.ts';
-import { eachFrameOf, MOVED, noNumberIn, notFinished, reasonOf, ROUNDS_MS, TURNS_MS, verdictOf, type Verdict } from './play-reason.ts';
+import { eachFrameOf, MOVED, noNumberIn, notFinished, reasonOf, ROUNDS_MS, turnClock, TURNS_MS, verdictOf, type Verdict } from './play-reason.ts';
 import { pushedControls, ROUNDS, roundsLeft, turnsBack, whyRoundsFail, type PushedControl } from './push-rounds.ts';
 import { OPENED_MOST, openedPlays, playsNeeded, rowFigure, wasMixed, type RowFigure } from './row-figure.ts';
 import { progress } from '../progress.ts';
@@ -219,15 +219,17 @@ const stored = (set: string) => (existsSync(`data/panel/${set}.json`) ? read(`da
 // How far the check turned each control of a function, from the set's record.
 const turnedByCheck = (set: string, n: number) => read(`data/sets/${set}.json`).generated?.functions?.[n - 1]?.turned as [number, number][] | undefined;
 
-// Lets a pushed row play on till its ROUNDS rounds are done, it stops, or ROUNDS_MS since it `started`.
-async function playRounds(v: Viewer, i: number, first: number, pushed: PushedControl[], started: number): Promise<Rounds> {
+// Lets a pushed row play on till its ROUNDS rounds are done, it stops, or ROUNDS_MS since it `started`. `atTurn`: see turnClock.
+async function playRounds(v: Viewer, i: number, first: number, pushed: PushedControl[], started: number, atTurn: ReturnType<typeof turnClock>): Promise<Rounds> {
   let ends: [number, number[], number][] = [];
   let played: PushedControl[] = [];
   let going = false; // still at its rounds as its time ran out
+  let [playing, atIt] = [first, 0]; // the control at its turn, and for how many seconds
   for (;;) {
     ends = (await timed(v.page.evaluate('window.kbEach.ends()'))) as typeof ends;
     // Null: its first control plays on alone (see `turned` in run); or the row stopped, or has one control.
-    const turn = (await timed(v.page.evaluate(`window.kinebrick.cardTurn()`))) as { played: number[]; rounds: number } | null;
+    const turn = (await timed(v.page.evaluate(`window.kinebrick.cardTurn()`))) as { played: number[]; now: number; rounds: number; home: [number, number][] } | null;
+    [playing, atIt] = [turn?.now ?? first, atTurn(turn)];
     played = pushed.filter((c) => (turn?.played ?? [first]).includes(c.part));
     // After its last round a control of several stands at home: an end, where it has only one way to go.
     if (turn && turn.rounds >= ROUNDS) for (const [, at, last] of ends) at.push(last);
@@ -238,11 +240,11 @@ async function playRounds(v: Viewer, i: number, first: number, pushed: PushedCon
   }
   await timed(v.page.evaluate('window.kbEach.done()'));
   const endsOf = (c: PushedControl) => ends.find(([part]) => part === c.part)?.[1] ?? [];
-  const left = going ? played.map((c) => roundsLeft(c, endsOf(c))).find((what) => what) : undefined;
+  const left = going ? roundsLeft(played.map((c) => [c, endsOf(c)])) : null;
   return {
     seconds: Math.round((Date.now() - started) / 100) / 10,
     ends: played.map((c) => ({ part: c.part, check: c.reach, ends: endsOf(c).map((x) => Math.round(x * 1000) / 1000) })),
-    why: played.map((c) => whyRoundsFail(c, endsOf(c), going)).find((why) => why) ?? null,
+    why: played.map((c) => whyRoundsFail(c, endsOf(c), going, c.part === playing ? atIt : 0)).find((why) => why) ?? null,
     ...(left ? { left } : {}),
   };
 }
@@ -355,6 +357,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   const stayed = row.stays.map(() => 0);
   const airOf = () => timed(v.page.evaluate(`window.kinebrick.interaction.airAccount()`)) as Promise<AirAccount | null>;
   const started = Date.now();
+  const atTurn = turnClock(started);
   let air: AirAccount | null = null;
   for (let t = 0; ; t++) {
     await wait(v, SAMPLE_MS + SAMPLE_GAPS[t % SAMPLE_GAPS.length]);
@@ -372,6 +375,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     if (turns.length) {
       // Null: its first control shows all there is, and plays on as a row of one does; or the row stopped.
       turned = (await timed(v.page.evaluate(`window.kinebrick.cardTurn()`))) as { played: number[]; rounds: number; home: [number, number][] } | null;
+      atTurn(turned);
       const more = turned !== null && turned.rounds < 1 && (await state(v)).on.includes(i);
       if (more && Date.now() - started < TURNS_MS) continue;
     }
@@ -401,7 +405,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   }
   const fps = frameFigures((await v.takeFrames()).map(withoutWaits), v.calibMs, 1);
   const waits = await waitsOf(v);
-  const { rounds, loops } = await loopsAfter(v, panel.set, async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started) : null));
+  const { rounds, loops } = await loopsAfter(v, panel.set, async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started, atTurn) : null));
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
   // A row's group (PanelRow.group) shares its play state: its rows listed are all marked playing.
@@ -612,7 +616,7 @@ for (const [set, model, panel] of models) {
       } finally {
         clearTimeout(timer);
       }
-      const { verdict, reason } = verdictOf(runs);
+      const { verdict, reason } = verdictOf(runs) ?? { verdict: 'does not play' as const, reason: 'no run of it was made' };
       const slowest = runs.reduce((a, b) => ((b.freezeMs ?? 0) > (a.freezeMs ?? 0) ? b : a));
       // The row's frames (see row-figure.ts), with further plays where its second run is not enough.
       const firstPlay = runs[0]?.fps ?? null;

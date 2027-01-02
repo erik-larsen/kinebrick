@@ -29,12 +29,24 @@ describe('the rounds of a pushed row', () => {
     const five = [1.754, 0.007, 1.754, 0.007, 1.754];
     expect(whyRoundsFail(door, five)).toBe('p1902 came to 5 ends of 6'); // it had stopped
     expect(whyRoundsFail(door, five, true)).toBe(null);
-    expect(roundsLeft(door, five)).toBe('p1902 came to 5 ends of 6');
-    expect(roundsLeft(door, [...five, 0.007])).toBe(null);
+    expect(roundsLeft([[door, five]])).toBe('p1902 came to 5 ends of 6');
+    expect(roundsLeft([[door, [...five, 0.007]]])).toBe(null);
+    // Of several controls each is told, the one that is done too.
+    expect(roundsLeft([[{ part: 1816, reach: [0, 1.5] }, [...five, 0.007, 1.754]], [door, [1.754]]])).toBe('p1816 came to 6 ends of 6, p1902 came to 1 ends of 6');
     for (const few of [[], [1.754], [1.754, 0.007]]) expect(whyRoundsFail(door, few, true)).toBe(null);
     // A fault that the ends it came to show already is one, whatever the time.
     expect(whyRoundsFail(door, [0.7, 0.007, 0.7], true)).toBe('p1902 ended 0.8 rad short of the check, of 1.5');
     expect(whyRoundsFail(wing, [1.52, -1.22, 1.51, -0.83], true)).toBe('p2530 came to the same end at -1.22 and at -0.83 rad');
+  });
+
+  it('are a fault of a control that never turned back, though it was at its turn for long enough', () => {
+    const door = { part: 1902, reach: [-1.5, 0] as [number, number] };
+    // It rocks or creeps: no end, or one alone, in the whole time.
+    expect(whyRoundsFail(door, [], true, 120)).toBe('p1902 never turned back in its time (0 ends of 6)');
+    expect(whyRoundsFail(door, [0.02], true, 60)).toBe('p1902 never turned back in its time (1 ends of 6)');
+    // Of several controls, one whose turn began late may still turn back; and two ends are judged as ends.
+    expect(whyRoundsFail(door, [], true, 20)).toBe(null);
+    expect(whyRoundsFail(door, [1.754, 0.007], true, 120)).toBe(null);
   });
 
   it('are asked of pushed controls that have ends alone', () => {
