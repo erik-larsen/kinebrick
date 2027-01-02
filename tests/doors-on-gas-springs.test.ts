@@ -56,10 +56,12 @@ it.skipIf(!has)("a drag of one of the 8466's doors leaves the other still", asyn
 // Steered where it stands, by the knob on its roof (p289) and by its steering wheel (p979), the car
 // stays where it is and all of it comes back. Its track rod's roll was dropped from the parked motions
 // part of the way (see freeMotionsOf), and the whole car then rolled with the steering: 2.2 LDU, with
-// up to 1.9 LDU left once steered back.
+// up to 1.9 LDU left once steered back. And as it is steered the slip passes from one tyre to another, and the car goes sideways
+// 3 to 10 times as fast from there: judged by where each step began, that lay a step further on the way out than on the way back,
+// which left 0.07 LDU in steps of 0.02 (see FORETOLD_ROOT).
 it.skipIf(!has)('the 8466 stays where it stands as it is steered, and comes back', async () => {
   const { mech, kin: loaded } = await offRoader();
-  for (const [part, way] of [[289, 0.32], [979, 0.18]]) {
+  for (const [part, way] of [[289, 0.32], [979, 0.18]]) for (const size of [0.01, 0.005, 0.02]) {
     const kin = new Kinematics(mech, { freeParts: 'wheels' });
     kin.scrub = loaded.scrub;
     const body = mech.bodyOf[part];
@@ -69,8 +71,8 @@ it.skipIf(!has)('the 8466 stays where it stands as it is steered, and comes back
     const before = kin.poses.map((p) => p.clone());
     const off = (b: number) => Math.hypot(...[12, 13, 14].map((k) => kin.poses[b].elements[k] - before[b].elements[k]));
     let car = 0;
-    for (const step of [0.01, -0.01]) {
-      for (let i = 0; i < Math.round(way / 0.01); i++) {
+    for (const step of [size, -size]) {
+      for (let i = 0; i < Math.round(way / size); i++) {
         kin.turnJoint(joint, step);
         car = Math.max(car, off(0));
       }
