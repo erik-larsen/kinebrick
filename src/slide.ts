@@ -7,6 +7,7 @@ import type { Kinematics } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import { runSteps } from './pieces.ts';
 import { leastSquares, pointDirections, pushDirections, pushStep } from './push.ts';
+import { throwOn } from './page-errors.ts';
 
 // The model as it now is, read with the part asked to slide.
 export interface SlideState {
@@ -185,6 +186,8 @@ export function* slideSteps(state: () => SlideState, reread: () => void, part: n
     // Pushes in steps, smaller ones where a step is refused; why the last was refused, if one was.
     let refused: 'stuck' | 'blocked' | null = null;
     let atEnd = false;
+    const over = [() => pull.letGo(), () => kin.letGoAfterDrag(), putBack];
+    let threw = false;
     try {
       const directions = pushDirections(kin, body, now());
       if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
@@ -227,11 +230,12 @@ export function* slideSteps(state: () => SlideState, reread: () => void, part: n
       // Refused for the end of the slide, or for parts meeting: tried again with only the slide's
       // end to say no.
       atEnd = refused === 'blocked' && endOfSlide(kin, body, grab, pull.dir());
+    } catch (err) {
+      threw = true;
+      throwOn(err, ...over);
     } finally {
       // Let go however it ends: a row may be stopped between two steps.
-      pull.letGo();
-      kin.letGoAfterDrag();
-      putBack();
+      if (!threw) for (const back of over) back();
     }
     if (!refused) return { went, halt: '' };
     if (refused === 'stuck') return { went, halt: 'stuck' };
