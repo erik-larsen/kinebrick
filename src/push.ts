@@ -9,6 +9,7 @@ import { Drag, Kinematics, type KinematicsState, LEAST_SLIDE_STEP } from './kine
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 import { carBody } from './track.ts';
+import { withCleanUp } from './page-errors.ts';
 
 // In how many independent directions a point on a body can move. For the frame of a model that
 // stands on a ground body (decision 717), by the motions that leave that body where it is, if any
@@ -92,17 +93,22 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
   Object.assign(kin.drag, { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo });
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
-  try {
-    const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
-    if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock()) return false;
-    return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
-  } catch (err) {
-    if (!(err instanceof NotFinite)) throw err;
-    return false;
-  } finally {
-    kin.restore(before);
-    kin.drag = drag;
-  }
+  return withCleanUp(
+    () => {
+      try {
+        const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
+        if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock()) return false;
+        return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
+      } catch (err) {
+        if (!(err instanceof NotFinite)) throw err;
+        return false;
+      }
+    },
+    () => kin.restore(before),
+    () => {
+      kin.drag = drag;
+    },
+  );
 }
 
 // Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
@@ -160,11 +166,13 @@ function goesForward(kin: Kinematics, body: number, g: Vector3, forward: Vector3
 // kept moving in the viewer, stopped after 190 LDU with nothing said). Returns the number of ways.
 // `sparing`: for a part kept moving, see sparingDirections.
 export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparing = false): number {
+  // One under way on the model's springs, on play, keeps its holds: chosen afresh they'd hold the springs.
+  if (kin.pushedOnSprings(body)) return pointDirections(kin, body, grab.clone().applyMatrix4(kin.poses[body]));
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const directions = sparing ? sparingDirections(kin, body, now()) : pushDirections(kin, body, now());
   if (directions === 0) return 0;
-  kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, now, directions));
   // The holds chosen can still leave the point no way to go, where a rank lies at the cut: a hold that only
   // repeats what is still already, or the model asked about where it stands rather than near the origin, tips
   // it. The 7745's car p188, dragged round a curve, stopped so after 219 LDU, its last way to go cut off by a
@@ -172,6 +180,15 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparin
   // locked does.
   pushDirections(kin, body, now());
   return directions;
+}
+
+// Whether a push still goes with what its drag holds, asked of each hold (see holdForPush): in as many directions as
+// with nothing held. And a part that goes against the frame only on the model's springs still does: counted by
+// its directions alone, those the model rolls in were enough, its springs were held, and the 9392's rear arm,
+// pushed on the ground, stood still or rolled the quad bike.
+export function goesAsBefore(kin: Kinematics, body: number, now: () => Vector3, directions: number): () => boolean {
+  const sprung = onSpringsOnly(kin, body, now());
+  return () => pointDirections(kin, body, now()) === directions && (!sprung || movesOnFrame(kin, body, now()));
 }
 
 // In how many directions a part kept moving is to be free to go: with the slides that springs hold still
@@ -193,6 +210,20 @@ export function sparingDirections(kin: Kinematics, body: number, g: Vector3): nu
     kin.drag.springs = false;
   }
   return sparing > 0 && (onFrame || !movesOnFrame(kin, body, g)) ? sparing : pushDirections(kin, body, g);
+}
+
+// Whether a model that stands on the ground lets the point move against its frame only as its springs give.
+function onSpringsOnly(kin: Kinematics, body: number, g: Vector3): boolean {
+  if (body === 0 || kin.frameOf[body] !== 0 || !kin.standsOnSprings()) return false;
+  const was = kin.drag.springs;
+  try {
+    kin.drag.springs = true;
+    if (movesOnFrame(kin, body, g)) return false;
+    kin.drag.springs = false;
+    return movesOnFrame(kin, body, g);
+  } finally {
+    kin.drag.springs = was;
+  }
 }
 
 // Whether the point can move against the model's frame, not only with it.

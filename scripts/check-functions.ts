@@ -99,7 +99,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesByPushOnly, type Going, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushOn, pushGoes, pushStep, turnRound } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, type Going, holdForPush, goesAsBefore, pushDirections, pushAsFarAs, pushOn, pushGoes, pushStep, turnRound } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -1051,7 +1051,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (!none) {
       const directions = pushDirections(kin, body, g);
       if (directions === 0) return -1;
-      kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, g) === directions);
+      kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, () => g, directions));
       none = kin.jointMotion(link.joint, false) === null;
       kin.letGoAfterDrag();
     }
@@ -1114,7 +1114,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const start = along();
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
@@ -1124,7 +1124,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const before = along();
       const { how, went: far } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
       if (how === 'stuck' && raiseScrub()) {
-        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+        if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
         continue;
       }
       if (how !== 'moved') halt = how === 'blocked' ? 'limit' : 'stuck';
@@ -1194,7 +1194,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       return 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(axis), q.w);
     };
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
     let length = 0;
@@ -1236,7 +1236,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const grab = 'back' in to ? to.back.grab : (start?.grab ?? at[control]);
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
     const directions = pushDirections(kin, body, grabNow());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
+    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, goesAsBefore(kin, body, grabNow, directions));
     // The way it goes: back along the earlier push, or the way its joint carries the point.
     const going: Going = 'back' in to ? { ...to.back.going, dir: to.back.going.dir.clone() } : { dir: start ? start.dir.clone().multiplyScalar(Math.sign(to.reach)) : new Vector3() };
     if ('back' in to) turnRound(going);
