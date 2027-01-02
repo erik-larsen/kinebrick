@@ -214,28 +214,33 @@ export function switchesOf(rows: PanelRow[], record: SetRecord, roles: Record<st
   return pairsOf(rows, those((n) => steers(record, n)), those((n) => motorWorks(record, n, roles))).length;
 }
 
-// A run's script at a commit, and every file of scripts/drags that it reads, by what each of them imports.
-function dragsOf(checkout: string, commit: string, script: string): string[] {
+// Files under scripts/ that a run's script reads and that change no result: who else uses the machine, its memory, and how far a run is.
+const NO_RESULT = ['beside', 'check-pool', 'pool-watch', 'installed', 'progress'].map((name) => `scripts/${name}.ts`);
+// A run's script at a commit, and every file under scripts/ that it reads, by what each of them imports. What it reads of src/ is
+// left out, as all of src/ is compared.
+function readBy(checkout: string, commit: string, script: string): string[] {
+  const git = (...args: string[]) => spawnSync('git', args, { cwd: checkout, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+  const own = `scripts/drags/${script}.ts`;
   const reads = new Map<string, string[]>();
-  const said = spawnSync('git', ['grep', '-oE', `['"]\\.{1,2}/[^'"]+\\.ts['"]`, commit, '--', 'scripts'], { cwd: checkout, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const said = git('grep', '--no-line-number', '--no-column', '--no-color', '-oE', `['"]\\.{1,2}/[^'"]+\\.ts['"]`, commit, '--', 'scripts');
   for (const line of said.stdout.split('\n').filter(Boolean)) {
     const [, file, path] = line.split(':');
     reads.set(file, [...(reads.get(file) ?? []), posix.join(posix.dirname(file), path.slice(1, -1))]);
   }
-  const all = new Set([`scripts/drags/${script}.ts`]);
+  // Its own imports are counted in its text too: where git did not find them all, the comparison would be of less than was asked.
+  const imports = git('show', `${commit}:${own}`).stdout.match(/\bfrom ['"]\.{1,2}\/[^'"]+\.ts['"]/g)?.length ?? 0;
+  if (said.status! > 1 || (reads.get(own)?.length ?? 0) < imports) throw new Error(`what ${own} reads at ${commit.slice(0, 9)} was not found (${said.stderr.trim() || `${reads.get(own)?.length ?? 0} of ${imports} imports`})`);
+  const all = new Set([own]);
   for (const file of all) for (const next of reads.get(file) ?? []) all.add(next); // a set gives what is added to it while it is read
-  return [...all].filter((file) => file.startsWith('scripts/drags/'));
+  return [...all].filter((file) => file.startsWith('scripts/') && !NO_RESULT.includes(file));
 }
 
-// Whether a run's pages, its script and what that reads of scripts/drags are the same at two commits.
+// Whether a run's pages, its script and what that reads under scripts/ are the same at two commits.
 function sameCodeAt(checkout: string, a: string, b: string, run: string): boolean {
-  if (![a, b].every((at) => /^[0-9a-f]{7,40}$/.test(at))) return false;
-  try {
-    execFileSync('git', ['diff', '--quiet', a, b, '--', 'src', ...dragsOf(checkout, b, STAGES[run].script)], { cwd: checkout, stdio: 'ignore' });
-    return true;
-  } catch {
-    return false; // they differ, or there is no such commit here
-  }
+  if (![a, b].every((at) => /^[0-9a-f]{7,40}$/.test(at) && spawnSync('git', ['cat-file', '-e', `${at}^{commit}`], { cwd: checkout, stdio: 'ignore' }).status === 0)) return false;
+  const { status } = spawnSync('git', ['diff', '--quiet', a, b, '--', 'src', ...readBy(checkout, b, STAGES[run].script)], { cwd: checkout, stdio: 'ignore' });
+  if (status! > 1) throw new Error(`git could not compare ${a.slice(0, 9)} with ${b.slice(0, 9)}`);
+  return status === 0;
 }
 
 // The same for a commit in a checkout.
@@ -585,14 +590,26 @@ export function takeRows(stored: ViewerRecord, played: ViewerRecord, rows: strin
 
 // The words over the rows that noteSeen gives back.
 const NOT_MEASURED = 'Not measured (the page died, it was too slow, or its motor was cut off), though there is a verdict, so nobody has looked at them on this commit:';
-// What this machine played of a set after a run: its record, without the rows that it was not asked for, and whether it played the whole set.
-type PlayedHere = { record: PageRecord; whole: boolean };
-const HERE = 'the main machine';
+// The record of a set that is stored after a run, as far as it is of that run: what this machine played of it, without the rows that
+// it was not asked for, and whether that was the whole set; or, of a run on the floor, the runner's record that was taken (`on`).
+type PlayedHere = { record: PageRecord; whole: boolean; on?: string };
+// What a page said as it failed, fit for the repository: its first line, without addresses, paths and the names of computers.
+export const plainly = (words: string) =>
+  words
+    .replace(/\x1b\[[0-9;]*m/g, '')
+    .trim()
+    .split('\n')[0]
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"`)]+/gi, '(an address)')
+    .replace(/(['"`])(~?\/|[a-z]:\\)[^'"`]*\1/gi, '(a path)')
+    .replace(/(^|[\s('"`=:])(~?\/|[a-z]:\\)[^\s'"`)]+/gi, '$1(a path)')
+    .replace(/[^\s'"`()]+[\\/][^\s'"`()]+[\\/][^\s'"`()]*/g, '(a path)')
+    .replace(/\b(\d{1,3}(\.\d{1,3}){3}|localhost|[\w-]+(\.[\w-]+)*\.(local|lan|home|internal))\b(:\d+)?/gi, '(an address)')
+    .slice(0, 200);
 // Notes what the runners' pages showed of these sets in a run (see scripts/seen-on-runners.ts), in place of what was noted of them
 // before. Not of a row whose verdict there is not the stored one: that one was played here, and its record here stands (but of a run
 // that is a report only nothing is). Where two runners have a record of a set, both are noted. A set of which no runner's record came
 // back, but that this machine played whole, is noted from that. Gives back the rows that no page measured, on a runner or here, and
-// the sets whose record has no row at all.
+// the sets whose record has no row at all. Why a row was not measured is kept without what tells of a computer (see plainly).
 export function noteSeen(checkout: string, stage: string, commit: string, sets: string[], there: { machine: string; records: ViewerRecords }[], here = new Map<string, PlayedHere>()): string[] {
   const file = join(checkout, SEEN);
   const all = readSeen(file);
@@ -614,12 +631,13 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
       left.push(`${set}: its record has no row at all, on ${machine}`);
       continue;
     }
-    // A row that this machine played is measured if it was here, as its record here is the one that is stored.
+    // A row is measured if it was in the record that is stored: this machine's, if it played it, or the one taken of two runners'.
+    const on = own?.on ?? 'the main machine';
     const ofHere = own ? measuredIn(own.record) : { yes: [], no: [] };
     const seen = new Set([...measured.flatMap(({ yes }) => yes), ...ofHere.yes].filter((what) => !ofHere.no.includes(what)));
     const notSeen = [...new Set([...measured.flatMap(({ no }) => no), ...ofHere.no])].filter((what) => !seen.has(what)).map((what) => {
-      const where = found.filter((f, i) => f.record !== own?.record && measured[i].no.includes(what)).map((f) => `on ${f.machine}: ${whyNot(f.record, what)}`);
-      return `${what} (${[...where, ...(ofHere.no.includes(what) ? [`on ${HERE}: ${whyNot(own!.record, what)}`] : [])].join('; ')})`;
+      const where = found.filter((f, i) => f.machine !== on && f.record !== own?.record && measured[i].no.includes(what)).map((f) => `on ${f.machine}: ${plainly(whyNot(f.record, what))}`);
+      return `${what} (${[...where, ...(ofHere.no.includes(what) ? [`on ${on}: ${plainly(whyNot(own!.record, what))}`] : [])].join('; ')})`;
     });
     const records = found.map(({ record }) => record);
     const [loops, silent] = [loopsIn(...records), silentIn(...records)];
@@ -631,7 +649,7 @@ export function noteSeen(checkout: string, stage: string, commit: string, sets: 
 }
 
 // Puts the runners' records of a run that is a report only into data/, as they came. `files`: each set's, by its name, one for each
-// runner that has one, of which the one with the most functions is taken; `sets`: those asked for, as only their records are
+// runner that has one, of which the one with the most measured functions is taken; `sets`: those asked for, as only their records are
 // taken; `missing`: those of which none came back. A record with fewer functions
 // than the one there writes over it only where that one is from an earlier gate (from other code). What their pages showed is noted
 // either way, for a fault seen in such a run is still a fault seen.
@@ -642,12 +660,14 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
   const gone: string[] = [];
   const there: { machine: string; records: ViewerRecords }[] = [];
   const fuller: string[] = [];
+  const best = new Map<string, PlayedHere>(); // the record of each set that is taken
+  const crashed: string[] = []; // what another runner's record of it did not measure
   for (const [set, from] of Object.entries(o.files)) {
     if (!o.sets.includes(set)) {
       problems.push(`${set}: it was not asked for`);
       continue;
     }
-    let best: { text: string; machine: string; record: ViewerRecord } | undefined;
+    const came: { text: string; machine: string; record: ViewerRecord; measured: number }[] = [];
     for (const path of [from].flat()) {
       const text = existsSync(path) ? readFileSync(path, 'utf-8') : null;
       const record: ViewerRecord & { madeOn?: string } = text ? JSON.parse(text) : {};
@@ -657,10 +677,13 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
       }
       const machine = record.madeOn.split(':')[0];
       there.push({ machine, records: new Map([[set, record]]) });
-      if (!best || (record.functions ?? []).length >= (best.record.functions ?? []).length) best = { text, machine, record };
+      came.push({ text, machine, record, measured: measuredIn(record as unknown as PageRecord).yes.length });
     }
-    if (!best) continue;
-    const { text, machine, record } = best;
+    if (!came.length) continue;
+    // Of two runners' the one in which the most was measured, then the one with the most functions, then the later.
+    const { text, machine, record } = came.reduce((best, next) => (next.measured - best.measured || (next.record.functions ?? []).length - (best.record.functions ?? []).length) >= 0 ? next : best);
+    best.set(set, { record: record as unknown as PageRecord, whole: false, on: machine });
+    for (const other of came) if (other.machine !== machine) for (const what of measuredIn(other.record as unknown as PageRecord).no) crashed.push(`${set} ${what}, on ${other.machine}: ${whyNot(other.record as unknown as PageRecord, what)}`);
     const file = join(folder, `${set}.json`);
     const before: ViewerRecord = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : {};
     const lost = (before.functions ?? []).map((f) => f.function).filter((n) => !record.functions?.some((f) => f.function === n));
@@ -673,17 +696,18 @@ export function takeReport(o: { checkout: string; commit: string; stage: string;
     writeFileSync(file, text);
     taken.push(machine);
   }
-  const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, [...new Set(there.flatMap(({ records }) => [...records.keys()]))], there) : [];
+  const unmeasured = there.length ? noteSeen(o.checkout, o.stage, o.commit, [...new Set(there.flatMap(({ records }) => [...records.keys()]))], there, best) : [];
   const lines = [`${o.stage}: ${taken.length} records put into ${folder}, made on ${[...new Set(taken)].sort().join(' and ') || 'no machine'}.`];
   const list = (words: string, items: string[]) => {
     if (items.length) lines.push('', `**${words}**`, '', ...items.map((item) => `- ${item}`));
   };
   list('In the record before and not in the new one, as this run does not play them:', gone);
   list(NOT_MEASURED, unmeasured);
+  list('Not measured by one of two runners, whose record is not the one taken:', crashed);
   list('Not taken, as the record there is of the same code and has these functions too:', fuller);
   list('No record came back. What was stored of them before, if anything, still stands:', o.missing);
   list('Not taken:', problems);
-  return { text: lines.join('\n'), toLookAt: problems.length + gone.length + fuller.length + o.missing.length + unmeasured.length > 0 };
+  return { text: lines.join('\n'), toLookAt: problems.length + gone.length + fuller.length + crashed.length + o.missing.length + unmeasured.length > 0 };
 }
 
 // Takes the rows that this machine played after a shared run into data/, and says what it found: what changed against

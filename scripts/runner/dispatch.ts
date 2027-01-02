@@ -730,6 +730,16 @@ function listFor(o: ViewerRun, name: string, rows: Here[]): string {
   return commandHere(o.stage, rows, only, join(o.out, `here-${name}`));
 }
 
+// A base of which no runner has a record would look like a base with new runners only, and no fall would be told.
+function checkBase(o: ViewerRun) {
+  if (!o.base) return;
+  const has = (machine: string, commit: string) => existsSync(join(o.kept, machine, commit, o.stage)) && readdirSync(join(o.kept, machine, commit, o.stage)).some((name) => name.endsWith('.json'));
+  const machines = existsSync(o.kept) ? readdirSync(o.kept, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : [];
+  if (machines.some((machine) => has(machine, o.base!))) return;
+  const those = new Set(machines.flatMap((machine) => readdirSync(join(o.kept, machine)).filter((commit) => has(machine, commit)).map((commit) => commit.slice(0, 9))));
+  throw new Error(`--base ${o.base.slice(0, 9)}: no runner keeps a record of its ${o.stage}, so there is nothing to hold the frames against. Kept of the ${o.stage}: ${[...those].sort().join(', ') || 'none'}`);
+}
+
 // What the main machine is to play after a run on the runners (see viewer.ts): the report, and the lists for it.
 function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords }[], nothing: string[]): Proof {
   const { checkout, commit, stage, out } = o;
@@ -751,14 +761,16 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length + compared.unmeasured.length + compared.slowFirst.length > 0 };
 }
 
-// Beside a runner's kept records: the sets in which the run had nothing to play.
+// Beside a runner's kept records: the sets in which the run had nothing to play. It is there also where there are none, so that
+// share can tell a set with nothing to play from one that got lost; runs from before 2 January 2027 have none.
 const NOTHING = 'nothing.txt';
-const nothingIn = (folder: string): string[] => (existsSync(join(folder, NOTHING)) ? readFileSync(join(folder, NOTHING), 'utf-8').trim().split('\n') : []);
+const nothingIn = (folder: string): string[] => (existsSync(join(folder, NOTHING)) ? readFileSync(join(folder, NOTHING), 'utf-8').split('\n').filter(Boolean) : []);
 
 // One of the viewer's runs at a commit, its sets split over the machines. With a base, a set goes to the machine that
 // played it then, so that its frames have something to be held against.
 export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: number; minutes: number; say: Say }): Promise<Proof> {
   const { checkout, commit, stage, machines, out, say } = o;
+  checkBase(o);
   const all = [...storedAt(checkout, commit, o.sets).keys()];
   const older = olderRecordsAt(checkout, commit, stage, all);
   if (older) say(older); // at once: the run can still be stopped
@@ -779,7 +791,7 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
     mkdirSync(folder, { recursive: true });
     for (const [set, text] of viewer) writeFileSync(join(folder, `${set}.json`), text);
     const none = nothingIn(folder).filter((set) => !viewer.has(set));
-    if (none.length + skipped.length) writeFileSync(join(folder, NOTHING), `${[...new Set([...none, ...skipped])].sort().join('\n')}\n`);
+    writeFileSync(join(folder, NOTHING), [...new Set([...none, ...skipped])].sort().map((set) => `${set}\n`).join(''));
   }
   const lines = ['| Machine | Pages at once | Records back | Nothing to do | Time |', '| --- | --- | --- | --- | --- |'];
   for (const s of shares) lines.push(`| ${s.machine.name} | ${s.machine.processes} | ${s.viewer.size} | ${s.skipped.length} | ${minutesOf(s.seconds)} |`);
@@ -791,15 +803,21 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
 
 // The same report from the records kept, without a run: with another base, or a wider audit.
 export function shareAgain(o: ViewerRun, runners: string[]): Proof {
+  checkBase(o);
   const sets = [...storedAt(o.checkout, o.commit, o.sets).keys()];
   const found = runners.map((machine) => ({ machine, records: new Map([...keptRecords(join(o.kept, machine, o.commit, o.stage))].filter(([set]) => sets.includes(set))) })).filter((f) => f.records.size);
   if (!found.length) throw new Error(`no runner's ${o.stage} is kept of ${o.commit.slice(0, 9)}`);
   const stored = storedRecords(o.checkout, o.commit, STAGES[o.stage].records);
-  // Which sets had nothing to do: as the runners said, and those with neither record, as an older run kept no such list.
-  const nothing = new Set(runners.flatMap((machine) => nothingIn(join(o.kept, machine, o.commit, o.stage))));
+  // Which sets had nothing to do, as the runners said. Where one of them kept no such list, a set without any record may have got lost
+  // or have had nothing to play: it is named, and is none of the run's sets, so that take does not hold it against this commit.
+  const folders = runners.map((machine) => join(o.kept, machine, o.commit, o.stage)).filter((folder) => existsSync(folder));
+  const nothing = new Set(folders.flatMap(nothingIn));
+  const back = (set: string) => found.some((f) => f.records.has(set));
+  const unknown = folders.every((folder) => existsSync(join(folder, NOTHING))) ? [] : sets.filter((set) => !back(set) && !nothing.has(set) && !stored.has(set));
   const older = olderRecordsAt(o.checkout, o.commit, o.stage, sets);
-  const proof = shareOut(o, found, sets.filter((set) => (nothing.has(set) || !stored.has(set)) && !found.some((f) => f.records.has(set))));
-  return older ? { text: `${older}\n\n${proof.text}`, toLookAt: true } : proof;
+  const proof = shareOut({ ...o, sets: sets.filter((set) => !unknown.includes(set)) }, found, [...nothing].filter((set) => !back(set)));
+  const words = unknown.length ? `\n\n**No record there and none stored, for ${unknown.length} sets:** ${unknown.join(', ')}. This run kept no list of the sets with nothing to play, so they may have got lost: play them again.` : '';
+  return { text: `${older ? `${older}\n\n` : ''}${proof.text}${words}`, toLookAt: !!older || unknown.length > 0 || proof.toLookAt };
 }
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
@@ -811,7 +829,12 @@ function takeRun(checkout: string, run: string): Proof {
     ? [...new Set(Object.values(machines).flat())].map((machine) => ({ machine, records: new Map([...keptRecords(join(kept, machine, commit, stage))].filter(([set]) => [machines[set]].flat().includes(machine))) }))
     : undefined;
   const proof = take({ checkout, commit, sets, stage, there, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
-  if (there || !['sweep', 'play', 'pairs'].includes(stage)) return proof;
+  if (!['sweep', 'play', 'pairs'].includes(stage)) return proof;
+  if (there) {
+    // A record that the run was held against, and that is no longer kept.
+    const gone = Object.entries(machines!).flatMap(([set, those]) => [those].flat().filter((machine) => !there.find((t) => t.machine === machine)!.records.has(set)).map((machine) => `${set} on ${machine}`));
+    return gone.length ? { text: `${proof.text}\n\n**No longer among the runners' records in ${kept}, so what their pages showed is not noted:** ${gone.join(', ')}.`, toLookAt: true } : proof;
+  }
   return { text: `${proof.text}\n\n**What the runners' pages showed is not noted in data/viewer-seen.json:** this run is from before its here.json named the machines. Make its report again with share, and take that one.`, toLookAt: true };
 }
 

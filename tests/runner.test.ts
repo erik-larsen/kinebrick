@@ -7,7 +7,7 @@ import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kne
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { pagesIn, readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
-import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, take, takeReport, takeRows, speedsOf, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
+import { commandHere, compareRecords, differences, knownHere, olderRecordsAt, onlyList, plainly, take, takeReport, takeRows, speedsOf, type ViewerRecords, viewerReport } from '../scripts/runner/viewer.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -679,6 +679,52 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(floor['1-1']).toMatchObject({ machine: 'one and two', loops: [{ loop: loops('p1')[0].loop }, { loop: loops('p2')[0].loop }] });
   });
 
+  it('name a set that got lost when they are reported again, and one of which an older run does not tell', () => {
+    const w = viewerWorld();
+    const folder = join(w.runner.folder, '..', 'viewer/one', w.commit, 'play');
+    mkdirSync(folder, { recursive: true });
+    mkdirSync(w.out, { recursive: true });
+    writeFileSync(join(folder, '1-1.json'), JSON.stringify({ madeOn: 'one: x', commit: w.commit, functions: [1, 2].map((n) => ({ function: n, verdict: 'plays', fps: { worst: 60 } })) }));
+    const again = () => shareAgain({ checkout: w.checkout, commit: w.commit, stage: 'play', sets: ['1-1', '3-1'], kept: join(folder, '../../..'), audit: 0, slow: 'all', out: w.out }, ['one']);
+    const here = () => JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8'));
+    // The 3-1 has no record here either, and the run's list does not name it.
+    writeFileSync(join(folder, 'nothing.txt'), '');
+    expect(again()).toMatchObject({ toLookAt: true, text: expect.stringContaining('No record came back for 1 sets:** 3-1') });
+    expect(here()).toMatchObject({ missing: ['3-1'], then: [{ set: '3-1', row: null }] });
+    writeFileSync(join(folder, 'nothing.txt'), '3-1\n');
+    expect(again().toLookAt).toBe(false);
+    // Without a list nobody knows. It is none of the run's sets then, or take would hold it against the commit.
+    rmSync(join(folder, 'nothing.txt'));
+    expect(again()).toMatchObject({ toLookAt: true, text: expect.stringContaining('No record there and none stored, for 1 sets:** 3-1') });
+    expect(here()).toMatchObject({ sets: ['1-1'], missing: [], then: [] });
+    // A record that is no longer kept when its run is taken.
+    rmSync(join(folder, '1-1.json'));
+    const { stdout, status } = start(w, 'take', w.out);
+    expect(stdout).toMatch(/No longer among the runners' records in .*:\*\* 1-1 on one\./);
+    expect(status).toBe(1);
+  });
+
+  it('are refused with a base of which no runner has a record, before anything is played', () => {
+    const w = viewerWorld();
+    const before = git(w.checkout, 'rev-parse', 'HEAD~1');
+    const { stderr, status } = start(w, 'viewer', w.commit, 'play', '1-1', '--base', before);
+    expect(stderr).toMatch(new RegExp(`--base ${before.slice(0, 9)}: no runner keeps a record of its play.* Kept of the play: none`));
+    expect(status).not.toBe(0);
+    expect(existsSync(join(w.out, 'here.json'))).toBe(false);
+    // Another runner's will do: this one is new then.
+    const kept = join(w.runner.folder, '..', 'viewer/another', before, 'play');
+    mkdirSync(kept, { recursive: true });
+    writeFileSync(join(kept, '1-1.json'), JSON.stringify({ functions: [] }));
+    const { stdout } = start(w, 'viewer', w.commit, 'play', '1-1', '--base', before);
+    expect(stdout).toContain(`The frames are held against each runner's own at ${before.slice(0, 9)}.`);
+    // The run had something to play in every set, and its list says so.
+    expect(readFileSync(join(w.runner.folder, '..', 'viewer/second', w.commit, 'play/nothing.txt'), 'utf-8')).toBe('');
+    // The report that is made again refuses it too.
+    const head = git(w.checkout, 'rev-parse', 'HEAD~1');
+    rmSync(join(w.runner.folder, '..', 'viewer/another'), { recursive: true });
+    expect(start(w, 'share', w.commit, 'play', '1-1', '--base', head).stderr).toContain(`Kept of the play: ${w.commit.slice(0, 9)}`);
+  });
+
   it('say so where a row was not measured there, and where what was seen cannot be noted', () => {
     const w = viewerWorld();
     const kept = join(w.runner.folder, '..', 'viewer');
@@ -1102,6 +1148,39 @@ describe('a run that is a report only', () => {
     expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']).toEqual({ '1-1': { commit: 'newest', machine: 'a runner', notSeen: ['fn 3 (on a runner: the sweep failed: x)', 'fn 4 (on a runner: the motor did not start)'] } });
   });
 
+  it('takes of two records of a set the one in which more was measured, and names what the other did not measure', () => {
+    const top = mkdtempSync(join(tmpdir(), 'runners-report-'));
+    folders.push(top);
+    const write = (path: string, what: object) => {
+      mkdirSync(join(top, path, '..'), { recursive: true });
+      writeFileSync(join(top, path), JSON.stringify(what));
+      return join(top, path);
+    };
+    const good = (n: number) => ({ function: n, verdict: 'shown', B: [] });
+    const died = (n: number) => ({ function: n, verdict: 'not shown', why: 'the sweep failed: page.goto: net::ERR at http://10.0.0.7:5174/?m=x\nCall log: /Users/someone/x' });
+    const one = write('one.json', { madeOn: 'one: x', commit: 'now', functions: [good(1), good(2)] });
+    const two = write('two.json', { madeOn: 'two: x', commit: 'now', functions: [died(1), good(2), died(3)] });
+    for (const files of [[one, two], [two, one]]) {
+      const { text, toLookAt } = takeReport({ checkout: top, commit: 'now', stage: 'floor-all', sets: ['1-1'], missing: [], files: { '1-1': files } });
+      expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor/1-1.json'), 'utf-8')).madeOn).toBe('one: x');
+      expect(text).toMatch(/Not measured by one of two runners[^]*- 1-1 fn 1, on two: the sweep failed/);
+      expect(toLookAt).toBe(true);
+      // Function 3 is in no record that was measured, and its error is kept without the address and the path.
+      expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8'))['floor-all']['1-1'].notSeen).toEqual(['fn 3 (on two: the sweep failed: page.goto: net::ERR at (an address))']);
+    }
+    // What the record that is taken did not measure is not measured, though the other runner did.
+    const three = write('three.json', { madeOn: 'three: x', commit: 'now', functions: [died(1), good(2), good(3)] });
+    takeReport({ checkout: top, commit: 'now', stage: 'floor', sets: ['1-1'], missing: [], files: { '1-1': [three, write('four.json', { madeOn: 'four: x', commit: 'now', functions: [good(1)] })] } });
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-seen.json'), 'utf-8')).floor['1-1'].notSeen).toEqual(['fn 1 (on three: the sweep failed: page.goto: net::ERR at (an address))']);
+  });
+
+  it('keeps of an error what tells nothing of a computer', () => {
+    expect(plainly("\u001b[31mcannot read '/Users/some one/My Files/a.ts' or /home/x/b.ts:3:4, C:\\Users\\x\\c.ts, ~/d.ts\nsecond line")).toBe('cannot read (a path) or (a path) (a path) (a path)');
+    expect(plainly('no answer from localhost:5174, 192.168.1.20:22, big-mac.local or file:///tmp/x')).toBe('no answer from (an address), (an address), (an address) or (an address)');
+    expect(plainly('at /Users/x/Library/Application Support/Claude/y.ts')).not.toMatch(/Users|Claude/);
+    for (const words of ['the motor was cut off after 60 s', 'p12 came to 5 ends of 6 within 120 s', 'not every row and/or roll, at 3 LDU/s', 'the page closed']) expect(plainly(words)).toBe(words);
+  });
+
   it('keeps the fuller record of the same code, and names it, the sets that did not come back and those not asked for', () => {
     const top = mkdtempSync(join(tmpdir(), 'runners-report-'));
     folders.push(top);
@@ -1186,7 +1265,8 @@ describe('the order of the viewer\'s runs in a gate', () => {
     write('packed/models.json', { '1-1 Car': {} });
     for (const file of ['src/solver.ts', 'scripts/drags/each.ts', 'scripts/drags/other.ts', 'scripts/drags/panel.ts']) write(file, 'one');
     write('scripts/drags/sweep.ts', "import { pull } from './drag.ts';");
-    write('scripts/drags/drag.ts', "import { eachFrame } from './each.ts';");
+    write('scripts/drags/drag.ts', "import { eachFrame } from './each.ts';\nimport { judge } from '../judge.ts';\nimport { progress } from '../progress.ts';");
+    for (const file of ['scripts/judge.ts', 'scripts/progress.ts']) write(file, 'one');
     return { top, write, commit, record, said: (at: string, stage: string) => olderRecordsAt(top, at, stage, ['1-1']) };
   };
 
@@ -1205,6 +1285,21 @@ describe('the order of the viewer\'s runs in a gate', () => {
     expect(said(commit('a file that the sweep reads'), 'play')).toMatch(/the sweep records of 1 of 1 sets/);
     write('scripts/drags/each.ts', 'one');
     expect(said(commit('as it was'), 'play')).toBeNull();
+    // So does what it reads elsewhere under scripts/, but not what changes no result.
+    write('scripts/progress.ts', 'two');
+    expect(said(commit('how far a run is'), 'play')).toBeNull();
+    write('scripts/judge.ts', 'two');
+    expect(said(commit('what judges a loop'), 'play')).toMatch(/the sweep records of 1 of 1 sets/);
+    write('scripts/judge.ts', 'one');
+    const again = commit('as it was again');
+    // Where git does not find what the script imports, nothing is compared by half.
+    const real = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf-8' }).trim();
+    writeFileSync(join(ssh, 'git'), `#!/bin/sh\n[ "$1" = grep ] && exit 1\nexec "${real}" "$@"\n`, { mode: 0o755 });
+    try {
+      expect(() => said(again, 'play')).toThrow(/what scripts\/drags\/sweep\.ts reads at .* was not found \(0 of 1 imports\)/);
+    } finally {
+      rmSync(join(ssh, 'git'));
+    }
     write('src/solver.ts', 'two');
     const now = commit('other code');
     for (const stage of ['locomotion', 'sweep']) expect(said(now, stage)).toBeNull();
