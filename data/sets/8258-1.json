@@ -269,13 +269,14 @@
     ]
   },
   "generated": {
-    "commit": "a6f7753d1",
+    "commit": "efebe6a81",
     "freeParts": "wheels",
-    "date": "2027-01-01",
-    "seconds": 167,
+    "date": "2027-01-02",
+    "seconds": 83,
     "counts": {
       "not checked": 1,
-      "works": 8,
+      "works": 7,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -459,8 +460,8 @@
             ]
           ]
         ],
-        "seconds": 8.7,
-        "peak": 1192
+        "seconds": 3.9,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -524,8 +525,8 @@
             null
           ]
         ],
-        "seconds": 9.1,
-        "peak": 1192
+        "seconds": 4.4,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -587,8 +588,8 @@
             ]
           ]
         ],
-        "seconds": 11.5,
-        "peak": 1192
+        "seconds": 5.2,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -638,8 +639,8 @@
             ]
           ]
         ],
-        "seconds": 48,
-        "peak": 1192
+        "seconds": 22.7,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -718,8 +719,8 @@
             ]
           ]
         ],
-        "seconds": 4.2,
-        "peak": 1192
+        "seconds": 2,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -791,8 +792,8 @@
             ]
           ]
         ],
-        "seconds": 8.5,
-        "peak": 1192
+        "seconds": 4.2,
+        "peak": 1151
       },
       {
         "result": "works",
@@ -1014,72 +1015,79 @@
           [],
           []
         ],
-        "seconds": 60,
-        "peak": 1192
+        "seconds": 31.6,
+        "peak": 1151
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p3975 70644 against p2123 32526": [
-              0,
-              12.7
-            ],
-            "p3960 32012 against p3963 32526": [
-              1,
-              0.0653
+        "result": "partly",
+        "hold": {
+          "reason": "By Play the winch with its hook now and then stops at an end without turning back, and the page says \"Stopped: it's jammed\". On gate 768's code: in 1 of 5 plays on this Mac mini (one of that play's two runs), in 2 of 2 runs on the second Mac mini and in 1 of 2 on the PC; the gate's own three runs here were good. The middle frame rate is the same where it jams and where it does not (52 to 54), so slow frames are not the cause, which is not known. The check and a single Play test do not see it. Held until it plays 10 of 10 on this machine. Orchestrator (decision 424), 2 January 2027.",
+          "date": "2027-01-02"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "hookUp": [
-          {
-            "p3975 70644 against p2123 32526": -12.7
-          }
-        ],
-        "goes": [
-          12.7
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p3975 70644 against p2123 32526": [
+                0,
+                12.7
+              ],
+              "p3960 32012 against p3963 32526": [
+                1,
+                0.0653
+              ]
+            }
+          ],
+          "hookUp": [
+            {
+              "p3975 70644 against p2123 32526": -12.7
+            }
+          ],
+          "goes": [
+            12.7
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "seconds": 3.8,
-        "peak": 1192
+          ],
+          "seconds": 1.9,
+          "peak": 1151
+        }
       },
       {
         "result": "skipped"
       }
     ],
     "replay": {
-      "code": "4fc22fa1df9ba80b932199c67bbfddb1d8aef90a896a7491d481d3ac1ed0f84b",
+      "code": "297adcdfb5bba7acfc29c15b4f87fc606ff0e8870eb23b184467c289d0fe9ce5",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "246cfc39108522a161ca6fcf91525c0cf6c044ed45b8ad2ae66ab74baa7a23bf",
       "plan": "functions",
       "readings": "031aafe0f8c81a6434cf4e95d7dea2580559c0fa400583004a64b558433bfa03"
     }

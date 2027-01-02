@@ -211,7 +211,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 9
+      "seconds": 9,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:39:07.449Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 2,
@@ -429,7 +434,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 12,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:39:07.449Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 3,
@@ -775,7 +785,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 12,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:39:07.449Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 4,
@@ -1160,7 +1175,12 @@
           "stops": []
         }
       ],
-      "seconds": 23
+      "seconds": 23,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:39:07.449Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 5,
@@ -1379,7 +1399,12 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 12
+      "seconds": 12,
+      "from": {
+        "commit": "6845be051",
+        "date": "2026-12-29T19:39:07.449Z",
+        "machine": "darwin arm64"
+      }
     },
     {
       "function": 6,
@@ -1392,40 +1417,39 @@
       "fps": {
         "window": 2,
         "median": 47,
-        "worst": 42,
+        "worst": 40,
         "longestMs": 67,
         "pressMs": 14,
         "stallMs": 67,
-        "stallAt": 45,
+        "stallAt": 930,
         "gaps200": 0,
-        "steps": 371,
-        "frames": 173,
-        "seconds": 3.5,
-        "calib": 1.08,
-        "load": 4.4,
+        "steps": 377,
+        "frames": 180,
+        "seconds": 3.6,
+        "calib": 1,
+        "load": 3.2,
         "cores": 12,
         "pages": 2,
         "loaded": false,
         "beside": {
-          "from": "2026-12-29T19:40:17.848Z",
-          "to": "2026-12-29T19:40:24.025Z",
+          "from": "2027-01-02T12:38:08.611Z",
+          "to": "2027-01-02T12:38:22.906Z",
           "load": [
-            4.7,
-            4.4
+            2.7,
+            3.2
           ],
           "jobs": [
-            "sweep 42109-1",
-            "turns timed, 42129-1 7, m29-join3",
-            "turns timed, 42129-1 7, m29-new3"
+            "sweep 8859-1",
+            "sweep 42037-1"
           ],
-          "othersSeconds": 14.6,
-          "othersCores": 2.4
+          "othersSeconds": 30.5,
+          "othersCores": 2.1
         }
       },
       "letGo": {
         "worst": 60,
         "longestMs": 17,
-        "ms": 49
+        "ms": 48
       },
       "msOneCall": 0,
       "msNextCall": 0,
@@ -1436,7 +1460,8 @@
         "first": 0,
         "reach": 0,
         "A": 0,
-        "B": 6
+        "B": 6,
+        "back": 8
       },
       "stop": null,
       "stops": [],
@@ -1444,7 +1469,7 @@
         {
           "control": "p197 32310",
           "way": 1,
-          "asked": 0.01,
+          "asked": 0.02,
           "went": 0,
           "ms": 0,
           "msOneCall": 0,
@@ -1483,52 +1508,85 @@
           "fps": {
             "window": 2,
             "median": 47,
-            "worst": 42,
+            "worst": 40,
             "longestMs": 67,
             "pressMs": 14,
             "stallMs": 67,
-            "stallAt": 45,
+            "stallAt": 930,
             "gaps200": 0,
-            "steps": 371,
-            "frames": 173,
-            "seconds": 3.5,
-            "calib": 1.08,
-            "load": 4.4,
+            "steps": 377,
+            "frames": 180,
+            "seconds": 3.6,
+            "calib": 1,
+            "load": 3.2,
             "cores": 12,
             "pages": 2,
             "loaded": false,
             "beside": {
-              "from": "2026-12-29T19:40:17.848Z",
-              "to": "2026-12-29T19:40:24.025Z",
+              "from": "2027-01-02T12:38:08.611Z",
+              "to": "2027-01-02T12:38:22.906Z",
               "load": [
-                4.7,
-                4.4
+                2.7,
+                3.2
               ],
               "jobs": [
-                "sweep 42109-1",
-                "turns timed, 42129-1 7, m29-join3",
-                "turns timed, 42129-1 7, m29-new3"
+                "sweep 8859-1",
+                "sweep 42037-1"
               ],
-              "othersSeconds": 14.6,
-              "othersCores": 2.4
+              "othersSeconds": 30.5,
+              "othersCores": 2.1
             }
           },
           "letGo": {
             "worst": 60,
             "longestMs": 17,
-            "ms": 49
+            "ms": 48
           },
           "shift": [],
           "drags": [
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 0.004
+              "wayOff": 0.004,
+              "follows": {
+                "along": null
+              },
+              "turned": 0.016,
+              "home": {
+                "out": [
+                  2.81,
+                  0.1,
+                  0.015764665658829738
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 49.97
+                  }
+                ]
+              }
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 0.004
+              "wayOff": 0.004,
+              "follows": {
+                "along": 1
+              },
+              "turned": -0.783,
+              "home": {
+                "out": [
+                  85.06,
+                  11.81,
+                  -0.7831728454738422
+                ],
+                "pulls": [
+                  {
+                    "by": "straight",
+                    "home": 1.02
+                  }
+                ]
+              }
             }
           ],
           "controlWent": [
@@ -1573,7 +1631,91 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 8
+      "errors": [
+        {
+          "kind": "not drawn",
+          "words": "rubber band 0: A loop whose circles are not in one plane",
+          "part": 33,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 1: A loop whose circles are not in one plane",
+          "part": 73,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 2: A loop whose circles are not in one plane",
+          "part": 73,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 3: A loop whose circles are not in one plane",
+          "part": 73,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 4: A loop whose circles are not in one plane",
+          "part": 73,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 5: A loop whose circles are not in one plane",
+          "part": 113,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 6: A loop whose circles are not in one plane",
+          "part": 121,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 10: A loop whose circles are not in one plane",
+          "part": 551,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 11: A loop whose circles are not in one plane",
+          "part": 551,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 12: A loop whose circles are not in one plane",
+          "part": 600,
+          "times": 1,
+          "opening": true
+        },
+        {
+          "kind": "not drawn",
+          "words": "rubber band 13: A loop whose circles are not in one plane",
+          "part": 837,
+          "times": 1,
+          "opening": true
+        }
+      ],
+      "seconds": 16,
+      "from": {
+        "commit": "0f949c26c",
+        "date": "2027-01-02T12:38:06.665Z",
+        "machine": "darwin arm64"
+      }
     }
   ],
   "roll": null
