@@ -77,7 +77,7 @@ import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, st
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, STAGES, type Status, type Took } from './runner.ts';
 import { LIST, pagesIn, readList, type Runner, transportOf } from './transport.ts';
-import { AUDIT, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, REPORT_ONLY, type Slow, speedsOf, storedRecords, take, takeReport, type ViewerRecords, viewerReport } from './viewer.ts';
+import { AUDIT, BY_ROW, commandHere, compareRecords, type Here, keptRecords, knownHere, olderRecordsAt, onlyList, REPORT_ONLY, type Slow, speedsOf, storedRecords, take, takeReport, type ViewerRecords, viewerReport } from './viewer.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
 const SILENCE = 3 * 60_000;
@@ -747,7 +747,7 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(Object.entries(machines).map(([set, those]) => [set, those.map((machine) => join(o.kept, machine, commit, stage, `${set}.json`))])) : undefined;
   writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, kept: o.kept, machines, first, then: compared.then, missing: compared.missing, files }, null, 2));
   const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
-  const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
+  const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : `The runners' frames are only kept: with --base <the gate before> they are held against their own there.${BY_ROW.includes(stage) ? ` Rows that had under 20 frames a second there and are not stored so: ${compared.slowUncompared}. They are not played here for it.` : ''}`;
   return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length + compared.unmeasured.length + compared.slowFirst.length > 0 };
 }
 

@@ -591,6 +591,7 @@ createServer((_, answer) => answer.end('the viewer')).listen(Number(process.argv
     expect(stdout).toMatch(/play: 3 verdicts as the commit stores them, 1 differ\./);
     expect(stdout).toContain('| 2-1 | function 1 | plays | does not play (it stopped) | second |');
     expect(stdout).toContain('| second | 2 | 2 | 1 |');
+    expect(stdout).toContain('Rows that had under 20 frames a second there and are not stored so: 2. They are not played here for it.');
     expect(status).toBe(1);
     // The row that differs is to be played here, and one of the three others as an audit.
     const { first, then } = JSON.parse(readFileSync(join(w.out, 'here.json'), 'utf-8'));
@@ -892,7 +893,7 @@ describe("what this machine plays after the runners", () => {
 
   it('holds a machine without a gate before against the stored figures: each row that is slow there and not as stored is played and named', () => {
     const stored = records({ '1-1': [{ ...row(1), afterAnother: { worst: 30 } }, row(2, 'plays', 20), row(3, 'plays', 19), row(4), { function: 5, verdict: 'plays' }] });
-    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 5 } }, row(2, 'plays', 19), row(3, 'plays', 3), row(4, 'plays', 20), row(5, 'plays', 12)] });
+    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 5 } }, { ...row(2, 'plays', 19), afterAnother: { worst: 18 } }, row(3, 'plays', 3), row(4, 'plays', 20), row(5, 'plays', 12)] });
     const o = { stage: 'play', sets: ['1-1'], stored, nothing: [], first: [], audit: 0 };
     const c = compareRecords({ ...o, found: [{ machine: 'new', records: there, before: new Map() }] });
     // Function 3 is stored slow: this machine plays it anyhow.
@@ -902,8 +903,8 @@ describe("what this machine plays after the runners", () => {
       ['function 5', 'its first figure on new is 12 frames in its worst second'],
     ]);
     expect(c.slowFirst).toContain('1-1 function 2 on new: 19 frames in its worst second, stored 20');
-    // Where no gate before is named, no frames are compared.
-    expect(compareRecords({ ...o, found: [{ machine: 'new', records: there, before: null }] })).toMatchObject({ slowFirst: [], then: [] });
+    // Where no gate before is named, no frames are compared. Such rows are counted, and that is all.
+    expect(compareRecords({ ...o, found: [{ machine: 'new', records: there, before: null }] })).toMatchObject({ slowFirst: [], then: [], slowUncompared: 3 });
   });
 
   it('plays a row that no page measured there, though its verdict is the stored one', () => {

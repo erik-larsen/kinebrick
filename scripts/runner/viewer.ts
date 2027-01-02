@@ -33,7 +33,7 @@ export const AUDIT = 0.1;
 const CHIP_ROWS = ['8859-1 4', '42000-1 3', '42038-1 1', '42021-1 6', '42105-1 4', '42115-1 4', '8274-1 2', '8245-1 1', '42081-1 1', '854-1 1', '8862-1 1', '42063-1 1'];
 // The runs whose records have a row for each function, so that single rows can be played. In the others a set is
 // played whole.
-const BY_ROW = ['sweep', 'play'];
+export const BY_ROW = ['sweep', 'play'];
 // The runs that are a report only (the orchestrator, 30 December 2026): this machine plays none of them itself, and a
 // runner's records of them may go into data/, each with the name of its machine, as no verdict and no figure is read from
 // them. What they find is a lead, played on this machine's page before anyone acts on it.
@@ -362,6 +362,7 @@ export interface Compared {
   untold: ViewerDifference[]; // see differences
   once: ViewerDifference[]; // the pairs that failed once and passed when played again, there or in the stored record
   unmeasured: string[]; // the rows that no page measured there, whatever their verdict
+  slowUncompared: number; // without a gate before: the rows that have a figure under UNDER there and are not stored so; a count only
   slowFirst: string[]; // the figures under UNDER that the runner has for the first time, which nothing compares
   fresh: string[]; // sets with no stored record
   missing: string[]; // sets of which no record came back
@@ -372,7 +373,7 @@ export interface Compared {
 export function compareRecords(o: { stage: string; sets: string[]; stored: ViewerRecords; found: Found[]; nothing: string[]; first: Here[]; audit: number; slow?: Slow; random?: () => number }): Compared {
   const { stage, stored } = o;
   const byRow = BY_ROW.includes(stage);
-  const result: Compared = { differ: [], same: 0, untold: [], once: [], unmeasured: [], slowFirst: [], fresh: [], missing: [], then: [] };
+  const result: Compared = { differ: [], same: 0, untold: [], once: [], unmeasured: [], slowUncompared: 0, slowFirst: [], fresh: [], missing: [], then: [] };
   const taken = new Set(o.first.map(keyOf));
   const add = (h: Here) => {
     if (REPORT_ONLY.includes(stage)) return;
@@ -381,6 +382,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
     result.then.push(h);
   };
   const alike: Here[] = [];
+  const slow = new Set<string>();
   for (const { machine, records, before } of o.found) {
     for (const [set, record] of records) {
       let was = stored.get(set);
@@ -418,6 +420,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
         }
         if (once !== undefined && worst < once && worst <= once * (1 - FELL)) add({ set, row, why: `its frames on ${machine} fell from ${once} to ${worst}` });
       }
+      if (byRow && !before) firstSlow(record, base, was).forEach(({ row }) => slow.add(`${set} ${row}`));
       // Only where a gate before is named. A machine that is new has no figure there, and is held against the stored ones.
       for (const { row, words } of byRow && before ? firstSlow(record, base, before.size ? undefined : was) : []) {
         result.slowFirst.push(`${set} ${row} on ${machine}: ${words}`);
@@ -435,6 +438,7 @@ export function compareRecords(o: { stage: string; sets: string[]; stored: Viewe
       if (!byRow && !differ.length) alike.push({ set, row: null, why: 'audit', audit: true });
     }
   }
+  result.slowUncompared = slow.size;
   const back = (set: string) => o.found.some((f) => f.records.has(set));
   for (const set of o.sets) {
     // The run of the named functions on the floor has nothing to play in most sets, whose stored record is from the run of all of them.
