@@ -47,13 +47,36 @@ export function throwOn(err: unknown, ...cleanUp: (() => void)[]): never {
     } catch (own) {
       if (own === err) continue;
       console.error(own);
-      if (!isObject(err)) continue;
-      const was = noted.get(err);
-      if (was) noteThrown(own, was);
-      behind.set(err, [...(behind.get(err) ?? []), own]);
+      if (isObject(err)) behind.set(err, [...(behind.get(err) ?? []), own]);
     }
   }
   throw err;
+}
+
+// `work` done, and each of `cleanUp` then run in turn, as in a `finally`; but where `work` throws, what they throw in turn
+// does not hide it (see throwOn).
+export function withCleanUp<T>(work: () => T, ...cleanUp: (() => void)[]): T {
+  let done: T;
+  try {
+    done = work();
+  } catch (err) {
+    throwOn(err, ...cleanUp);
+  }
+  for (const run of cleanUp) run();
+  return done;
+}
+
+// The same for work that pauses. Ended from outside between two steps (a generator's return), it cleans up too.
+export function* stepsWithCleanUp<T>(steps: () => Generator<void, T>, ...cleanUp: (() => void)[]): Generator<void, T> {
+  let threw = false;
+  try {
+    return yield* steps();
+  } catch (err) {
+    threw = true;
+    return throwOn(err, ...cleanUp);
+  } finally {
+    if (!threw) for (const run of cleanUp) run();
+  }
 }
 
 // Where a stack begins: "Kinematics.turnBackOnTrail, src/kinematics.ts:7944", without the host, the port or what follows a
@@ -77,8 +100,12 @@ export class PageErrors {
   heard(err: unknown, words: string, from: { file?: string; line?: number } = {}, now = performance.now()): PageError | null {
     const entry = this.take(err, words, from, now);
     const own = (isObject(err) && behind.get(err)) || [];
+    const was = isObject(err) && noted.get(err); // what was under way as the cause was thrown was so for theirs
     if (isObject(err)) behind.delete(err);
-    for (const e of own) this.heard(e, e instanceof Error ? e.message : String(e), {}, now);
+    for (const e of own) {
+      if (was) noteThrown(e, was);
+      this.heard(e, e instanceof Error ? e.message : String(e), {}, now);
+    }
     return entry;
   }
 

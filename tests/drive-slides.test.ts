@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { airDriveByLever } from '../src/airDrive.ts';
+import { AirPlay } from '../src/airPlay.ts';
 import { pairTraces } from '../src/inference/air.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { valveLevers } from '../src/valves.ts';
@@ -321,4 +322,44 @@ describe.skipIf(!ready('models/8862-Backhoe.mpd'))("the 8862's dipper arm driven
     const slew = kin.parentLink(mech.bodyOf[224])!.joint;
     expect(Math.abs(kin.jointAngles[slew])).toBeLessThan(1e-5);
   }, 60_000);
+});
+
+// Holding a joint leaves another motion, which may move one that stood next to still before (see
+// slideDriveMotion): the 8868's loose claw finger turned 10 degrees in place on the page, where the claw was
+// switched off 2.3 to 2.7 or 10.5 to 11 LDU from closed and the crane slewed next (found 1 January 2027).
+describe.skipIf(!ready('omr/8868-1 Air Tech Claw Rig.mpd'))("the 8868's loose claw finger, the crane slewed", async () => {
+  const { parts, mech } = ready('omr/8868-1 Air Tech Claw Rig.mpd') ? await load('8868-1') : ({} as Awaited<ReturnType<typeof load>>);
+  it('stays still wherever the claw was switched off, while the slew lever is still turning', () => {
+    const d = JSON.parse(readFileSync('data/sets/8868-1.json', 'utf-8'));
+    let kin = new Kinematics(mech);
+    const joint = (part: number) => kin.parentLink(mech.bodyOf[part])!.joint;
+    const [finger, claw, slew] = [joint(3240), joint(3361), joint(3364)];
+    const turn = (lever: number, by: number) => {
+      kin.holdWhatTheDragDoesntNeed(mech.bodyOf[lever === claw ? 3361 : 3364], () => kin.jointMotion(lever) !== null, lever);
+      kin.turnJoint(lever, by);
+    };
+    const angle = () => kin.revoluteTurn(finger);
+    const turned: string[] = [];
+    // The claw opened by air, a third of an LDU a frame: 9 to 12 LDU out.
+    for (let n = 27; n <= 36; n++) {
+      // A new solver each time: what it held in the slew before, it holds again.
+      kin = new Kinematics(mech);
+      const air = new AirPlay(mech, parts, d.curated.airPairings);
+      air.set(kin);
+      turn(claw, 0.5236);
+      kin.letGoAfterDrag();
+      for (let i = 0; i < n; i++) air.frame(kin, 1 / 60);
+      turn(claw, -0.5236);
+      kin.letGoAfterDrag();
+      air.set(kin);
+      turn(slew, 0.35);
+      const from = angle();
+      let went = 0;
+      for (let i = 0; i < 10; i++) went += air.frame(kin, 1 / 60);
+      kin.letGoAfterDrag();
+      expect(went).toBeGreaterThan(1);
+      if (Math.abs(angle() - from) > 0.005) turned.push(`${n}: ${(angle() - from).toFixed(3)}`);
+    }
+    expect(turned).toEqual([]);
+  });
 });

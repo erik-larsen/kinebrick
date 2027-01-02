@@ -209,8 +209,10 @@ describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a 
     // turn with the wheels (see rolledBodies), so only the steering is held, its input (p1080) and what hangs on
     // it, and the roll goes at the second search. (Before the loose pins were held in a drag only the input stayed
     // held, and one more answer was used again.)
+    // Two answers are used again: the second where a model that stands on its springs looks whether the way left with
+    // their slides held turns anything wildly (see holdWhatTheDragDoesntNeed): it is the way just found, not searched afresh.
     expect(kin.searchStats.worked - before.worked).toBe(2);
-    expect(kin.searchStats.reused - before.reused).toBe(1);
+    expect(kin.searchStats.reused - before.reused).toBe(2);
     expect(kin.turnJoint(joint, 0.035)).toBeCloseTo(0.035, 9);
     // Of the joints held, four let go for the scrub (470 to 473: see letGoForScrub), each tried without a motion on
     // play, and nine more so that the loops close (see closeLoops): held, they left them 0.015 LDU open.
