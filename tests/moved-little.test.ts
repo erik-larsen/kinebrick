@@ -11,7 +11,7 @@ const words = { by: 'the test', date: '2026-12-31', words: 'the lever slides the
 const record = (went: Record<string, Went>, more: object = {}) => ({ result: 'works', went, turned: [[18.85, -18.85]] as [number, number][], ...more });
 
 describe('the functions that move their parts little', () => {
-  const small = record({ 'p1 3001': [1.2, 0.4], 'p2 3002': [0, 3.1] }, { movedLittle: true as const });
+  const small = { ...record({ 'p1 3001': [1.2, 0.4], 'p2 3002': [0, 3.1] }), movedLittle: true as const };
   it('are named with the part that went farthest, unless the list is marked and signed', () => {
     const line = '1-1 function 1 (Lifts the blade): p2 3002 went farthest, 0 LDU, 3.1 degrees; the control turned 18.85 and -18.85';
     expect(littleLines('1-1', [{ does: 'Lifts the blade' }], [small])).toEqual({ little: [line], needless: [], under: [], short: [] });
@@ -31,10 +31,17 @@ describe('the functions that move their parts little', () => {
     expect(littleLines('1-1', [{ does: 'Shifts' }], [record({ 'p1 3001': [4, 0] })])).toEqual({ little: [], needless: [], under: [], short: [] });
   });
 
-  it('are worse than one whose parts went far before, by the rates of an older record', () => {
-    const before = { result: 'works', turned: [[1.5, -1.5]] as [number, number][], rates: [{ 'p2 3002': [0, 20] as [number, number] }] };
+  it('are worse than one whose parts went far before, by how far they got and not by the way of a part that swings', () => {
+    const before = record({ 'p1 3001': [0.4, 0], 'p2 3002': [30, 0] });
     expect(lost(before, small)).toEqual(['it moves its parts only a little (under 5 LDU and 5 degrees), and moved one further']);
-    expect(lost({ ...before, rates: [{ 'p2 3002': [0.01, 1] }] }, small)).toEqual([]);
+    // A crank's rod: 2 LDU out and home with each turn is 4 LDU of way for 6.28 radians, 12 in three turns, and never 5 from home.
+    const swings = { ...small, went: { 'p2 3002': [2, 0] as Went }, rates: [{ 'p2 3002': [0, 0.64] }] as Record<string, [number, number]>[] };
+    const { movedLittle: _, ...ended } = swings;
+    for (const was of [swings, ended]) expect(lost(was, swings)).toEqual([]);
+    // A record from before the check measured it says nothing of it; the line "moved little" names the function.
+    const older = { result: 'works', turned: [[18.85, -18.85]] as [number, number][], rates: [{ 'p2 3002': [0, 0.64] as [number, number] }] };
+    expect(lost(older, swings)).toEqual([]);
+    expect(littleLines('1-1', [{ does: 'Lifts the blade' }], [swings]).little).toHaveLength(1);
     expect(lost(small, small)).toEqual([]);
   });
 
@@ -44,8 +51,17 @@ describe('the functions that move their parts little', () => {
     expect(littleLines('1-1', signed, [short])).toEqual({ little: [], needless: [], under: [], short: ['1-1 function 1 (Lifts the blade)'] });
     expect(littleLines('1-1', signed, [{ result: 'partly', found: short }]).short).toHaveLength(1);
     expect(littleLines('1-1', signed, [small]).short).toEqual([]);
+    // Counted too where a stop then lowered its result, and of it nothing else is said.
+    expect(littleLines('1-1', signed, [{ ...short, result: 'partly' }])).toEqual({ little: [], needless: [], under: [], short: ['1-1 function 1 (Lifts the blade)'] });
     expect(lost(small, short)).toEqual([]);
     expect(lost(small, { ...short, turned: [[8, 0]] })).toEqual(['the control has no travel one way, had 18.85']);
+    // Each way is to go half as far as the check turns any control, 1.5 radians, or as it went before, if that was less.
+    expect(lost(small, { ...short, turned: [[1.5, -0.05]] })).toEqual(['the control goes 0.05 one way, went 18.85']);
+    expect(lost(small, { ...short, turned: [[1.5, -0.8]] })).toEqual([]);
+    expect(lost({ ...small, turned: [[18.85, -0.6]] }, { ...short, turned: [[1.5, -0.35]] })).toEqual([]);
+    expect(lost({ ...small, turned: [[18.85, -0.6]] }, { ...short, turned: [[1.5, -0.25]] })).toEqual(['the control goes 0.25 one way, went 0.6']);
+    // A part that went far the whole way is not lost by the shorter turn: that the mark is not needed is the gate's to say.
+    expect(lost(record({ 'p2 3002': [30, 0] }), short)).toEqual([]);
     // Not by the mark: less than half as far is a loss as ever, also between two that kept it.
     expect(lost(small, { ...small, turned: [[8, -8]] })).toHaveLength(2);
     expect(lost(short, { ...short, turned: [[3, -3]] })).toHaveLength(2);
@@ -65,7 +81,7 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a control that
     const f = check('data/sets/42061-1.json');
     expect(f.result).toBe('works');
     expect(f.turned).toEqual([[4, -4]]);
-    expect(f.went).toBeUndefined(); // it did go 5, so there is nothing to tell
+    for (const [ldu] of Object.values<Went>(f.went)) expect(ldu).toBeGreaterThanOrEqual(5); // it did go 5, so there is nothing to tell
     expect(f.movedLittle).toBeUndefined();
   }, 120_000);
 

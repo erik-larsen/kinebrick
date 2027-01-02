@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { blockedSection, checkSection, framesSection, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, pageSection, playSection, readRecords, silentOn, sweepSection, turnAlong } from '../scripts/gate-close.ts';
+import { blockedSection, checkSection, framesSection, gateFails, greenSection, lacksOf, locomotionSection, loopsSection, menuSection, pageSection, playSection, readRecords, silentOn, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -71,6 +71,22 @@ const under = (lines: string[], title: string) => {
   expect(lines[at]).toMatch(new RegExp(`: ${found.length}$`));
   return found;
 };
+
+describe('what fails the gate by itself', () => {
+  it('is a set that could still show a fault unseen, and a function that kept its shorter turn by a signed mark', () => {
+    const words = { by: 'the test', date: '2027-01-02', words: 'slow by its gearing' };
+    const short = { result: 'works', turned: [[1.5, -1.5]], went: { 'p2 3001': [0.3, 0] }, movedLittle: true, shortByMark: true };
+    const of = (...results: object[]) => records({ 'sets/1-1.json': set('1-1', results, results.map(() => list({ movesLittle: { signedOff: words } }))) });
+    const { shortByMark: _, ...whole } = short;
+    expect(gateFails(of(whole), of(whole), 0)).toEqual([]);
+    const line = (n: string) => `THE GATE FAILS: ${n} kept the shorter turn by a signed mark (section 1). A gate's check runs with --whole-way: check these sets again with it.`;
+    expect(gateFails(of(short), of(whole), 0)).toEqual([line('1 function')]);
+    // Also where a stop then lowered its result, and where a ruling holds it.
+    expect(gateFails(of(whole, { ...short, result: 'partly' }, { result: 'partly', hold: 'a reason', found: short }), of(whole), 0)).toEqual([line('2 functions')]);
+    expect(gateFails(of(whole), of(whole), 3)).toEqual(['THE GATE FAILS: 3 sets with no record yet that could show a fault of the set as a whole (section 7).']);
+    expect(checkSection(of(short), of(whole))).toContain("Kept the shorter turn by a signed mark (THE GATE FAILS until there are none: a gate's check runs with --whole-way): 1");
+  });
+});
 
 describe("the gate's report", () => {
   it('counts the check and names what differs', () => {

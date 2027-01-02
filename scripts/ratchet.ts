@@ -44,7 +44,7 @@ export interface Checked {
   wrong?: string[];
   movedLittle?: true; // no part it lists went 5 LDU or 5 degrees, and its control met no end (see moved-little.ts)
   shortByMark?: true; // its controls were not turned on as far as the others', by a signed mark (see moved-little.ts)
-  rates?: Record<string, [number, number]>[]; // for each control, how far each part goes for a radian of it (radians, LDU)
+  went?: Record<string, [number, number]>; // the farthest each part in `moves` got from where it stood (LDU, degrees)
   hookUp?: Record<string, number>[]; // for each control, how far each hook goes up for a radian of it (below 0, down)
 }
 
@@ -67,11 +67,13 @@ export const homeByKeptPoses = (c: Checked) => !!c.ownBack && notBack(c) === 0 &
 // A way that went less far than this before has no travel to lose: figures are kept to 0.01.
 const TRAVEL = 0.02;
 
-// Whether some part went far, by its rate and the turn: a record made before the check measured that says so in no other way.
-const wentFarBefore = (c: Checked) => (c.rates ?? []).some((parts, k) => {
-  const turned = Math.max(...(c.turned?.[k] ?? [0]).map(Math.abs));
-  return Object.values(parts).some(([turns, slides]) => wentFar([slides * turned, (turns * turned * 180) / Math.PI]));
-});
+// What the check turns a control at least, where nothing stops it (REACH in check-functions.ts, radians).
+const REACH = 1.5;
+
+// Whether some part went far, as the check measured it: how far it got from where it stood. Its rate can't say that, as it
+// counts the whole way of a part that swings to and fro. A record made before the check measured it (2 January 2027) says
+// nothing of it, and then the check's own line "moved little" names the function.
+const wentFarBefore = (c: Checked) => Object.values(c.went ?? {}).some(wentFar);
 
 // What a function with the same result as before has lost: a part it lists that moved and now stands
 // still, a way that had travel and now has none, or one that goes less than half as far. A control's
@@ -90,16 +92,16 @@ export function lost(before: Checked, now: Checked): string[] {
       if (had !== undefined && up * had < 0) lines.push(`${ref} goes ${up > 0 ? 'up' : 'down'} for the turn that took it ${up > 0 ? 'down' : 'up'}`);
     }
   });
-  if (n.movedLittle && !b.movedLittle && wentFarBefore(b)) lines.push('it moves its parts only a little (under 5 LDU and 5 degrees), and moved one further');
+  if (n.movedLittle && !n.shortByMark && wentFarBefore(b)) lines.push('it moves its parts only a little (under 5 LDU and 5 degrees), and moved one further');
   if (!b.turned || !n.turned || b.turned.length !== n.turned.length) return lines;
   b.turned.forEach((ways, k) => {
     const size = (w: [number, number]) => w.map(Math.abs).sort((x, y) => y - x);
     const [was, is] = [size(ways), size(n.turned![k])];
     const of = b.turned!.length > 1 ? `control ${k + 1}` : 'the control';
     was.forEach((far, w) => {
-      if (far < TRAVEL || is[w] >= far / 2) return;
-      // Turned the whole way before, and less far now by its mark: only a way that is gone is lost.
-      if (n.shortByMark && !b.shortByMark && is[w] >= TRAVEL) return;
+      // Turned the whole way before, and less far now by its mark: it is to go as far as any control does.
+      const asked = n.shortByMark && !b.shortByMark ? Math.min(far, REACH) : far;
+      if (far < TRAVEL || is[w] >= asked / 2) return;
       lines.push(is[w] === 0 ? `${of} has no travel one way, had ${far}` : `${of} goes ${is[w]} one way, went ${far}`);
     });
   });

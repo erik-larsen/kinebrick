@@ -108,6 +108,18 @@ const verdictOf = (r: Records, set: string, n: number): string => sweptOf(r, set
 // Whether it is shown the way a person works it: by hand, or a motor's by Play (see src/shown-by.ts).
 const isShown = (r: Records, set: string, n: number) => shownBy(listOf(r, set)[n - 1], verdictOf(r, set, n), playedOf(r, set)?.functions.find((f) => f.function === n)?.verdict) !== null;
 
+// The functions that kept their shorter turn by a signed mark (see moved-little.ts).
+const shortByMark = (r: Records) => [...r.sets].flatMap(([set, record]) => littleLines(set, record.curated?.functions ?? [], resultsOf(r, set)).short);
+
+// What fails the gate by itself, whatever else the records say: each a line, none where it may close.
+export function gateFails(now: Records, then: Records, unseen = new Set(silentOn(now, then).flatMap(({ sets }) => sets)).size): string[] {
+  const short = shortByMark(now).length;
+  return [
+    ...(unseen ? [`THE GATE FAILS: ${some(unseen, 'set')} with no record yet that could show a fault of the set as a whole (section 7).`] : []),
+    ...(short ? [`THE GATE FAILS: ${some(short, 'function')} kept the shorter turn by a signed mark (section 1). A gate's check runs with --whole-way: check these sets again with it.`] : []),
+  ];
+}
+
 // 1. The function check.
 export function checkSection(now: Records, then: Records): string[] {
   const count = (r: Records) => {
@@ -117,7 +129,7 @@ export function checkSection(now: Records, then: Records): string[] {
   const results: string[] = [];
   const causes: string[] = [];
   const lists: string[] = [];
-  const [little, needless, under, short]: string[][] = [[], [], [], []];
+  const [little, needless, under]: string[][] = [[], [], []];
   for (const set of new Set([...now.sets.keys(), ...then.sets.keys()])) {
     const [is, was] = [resultsOf(now, set), resultsOf(then, set)];
     if (is.length !== was.length) lists.push(`${set}: ${is.length}, had ${was.length}`);
@@ -125,7 +137,6 @@ export function checkSection(now: Records, then: Records): string[] {
     little.push(...found.little);
     needless.push(...found.needless);
     under.push(...found.under);
-    short.push(...found.short);
     for (let i = 0; i < Math.max(is.length, was.length); i++) {
       const [a, b] = [was[i], is[i]];
       const cause = (a?.cause ?? '') === (b?.cause ?? '') ? '' : ` (cause: ${a?.cause ?? 'none'} -> ${b?.cause ?? 'none'})`;
@@ -139,7 +150,7 @@ export function checkSection(now: Records, then: Records): string[] {
     `Now: ${count(now)}.`, `At the ref: ${count(then)}.`, ...listed('Functions with another result', results), ...listed('The same result by another cause', causes), ...listed('Sets with another number of functions (what is said of them by number, here and below, may be of two different functions)', lists),
     ...listed('Moved little: works, but no listed part went 5 LDU or 5 degrees (each needs a mark in its list, or it is a lead)', little),
     ...listed('Marked in the list as moving little, and does not', needless),
-    ...listed('Kept the shorter turn by a signed mark (at a gate none should: its check runs with --whole-way)', short),
+    ...listed("Kept the shorter turn by a signed mark (THE GATE FAILS until there are none: a gate's check runs with --whole-way)", shortByMark(now)),
     ...listed('Listed parts that stayed under 5 LDU and 5 degrees where another went further (a list to read, no verdict)', under),
   ];
 }
@@ -822,11 +833,9 @@ function main(args: string[]) {
   section('8. PAIRS OF ROWS BLOCKED BY WHAT THE EARLIER ROW LEFT', blockedSection(now, then));
   section('9. CHAINS, TRACKS AND BELTS', loopsSection(now, then));
   section('10. ERRORS ON THE PAGE, AND MOVES CUT SHORT', pageSection(now, then));
-  const unseen = new Set(silentOn(now, then).flatMap(({ sets }) => sets)).size;
-  if (unseen) {
-    console.log(`\nTHE GATE FAILS: ${some(unseen, 'set')} with no record yet that could show a fault of the set as a whole (section 7).`);
-    process.exitCode = 1;
-  }
+  const fails = gateFails(now, then);
+  for (const line of fails) console.log(`\n${line}`);
+  if (fails.length) process.exitCode = 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

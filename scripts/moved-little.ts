@@ -34,12 +34,13 @@ export function littleLines(set: string, functions: Fn[], checked: Checked[]): {
   const lines = { little: [] as string[], needless: [] as string[], under: [] as string[], short: [] as string[] };
   functions.forEach((fn, i) => {
     const c = checked[i]?.found ?? checked[i];
-    if (c?.result !== 'works') return;
     const what = `${set} function ${i + 1} (${(fn.does ?? '').slice(0, 60)})`;
+    // Also where a stop then lowered its result (an endless part's, see withCollisions in check-functions.ts).
+    if (c?.shortByMark) lines.short.push(what);
+    if (c?.result !== 'works') return;
     const marked = !!fn.movesLittle?.signedOff;
     const far = Object.entries(c.went ?? {}).sort((a, b) => size(b[1]) - size(a[1]));
     if (c.movedLittle && !marked) lines.little.push(`${what}: ${far[0][0]} went farthest, ${inWords(far[0][1])}; the control turned ${(c.turned ?? []).map((w) => w.join(' and ')).join(', ')}`);
-    if (c.shortByMark) lines.short.push(what);
     if (marked && !c.movedLittle) lines.needless.push(`${what}: its list says that it moves little, and it does not`);
     if (!c.movedLittle && far.length && wentFar(far[0][1])) for (const [ref, went] of far) if (!wentFar(went)) lines.under.push(`${what}: ${ref} went ${inWords(went)}, where ${far[0][0]} went ${inWords(far[0][1])}`);
   });

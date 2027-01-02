@@ -7,6 +7,7 @@
 //   npx tsx scripts/runner/dispatch.ts functions --all             of every set with functions
 //       --skip         leave out the sets whose check can't have changed (the check's own --skip)
 //       --limit <n>    stop a process of the check after so many minutes (the check's own --limit)
+//       --whole-way    the functions signed as moving little turned the whole way too (the check's own), as at a gate
 //   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
 //       --shard 1/3    only this share of them, on one machine
 //   npx tsx scripts/runner/dispatch.ts tests <branch or commit>    all the tests there, on one runner, nothing here
@@ -371,11 +372,11 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
   return share;
 }
 
-export async function runFunctions(o: { checkout: string; commit: string; sets: Work[]; here: Machine; machines: Machine[]; out: string; readings: string; minutes: number; skip?: boolean; limit?: number; say: Say }): Promise<FunctionsOutcome> {
+export async function runFunctions(o: { checkout: string; commit: string; sets: Work[]; here: Machine; machines: Machine[]; out: string; readings: string; minutes: number; skip?: boolean; limit?: number; wholeWay?: boolean; say: Say }): Promise<FunctionsOutcome> {
   const { checkout, here, out, say } = o;
   // Read before this machine's own share writes over them.
   const stored = new Map(o.sets.map(({ name }) => [name, verdicts(readFileSync(join(checkout, setFile(name)), 'utf-8')) ?? []]));
-  const jobFor = (machine: Machine, sets: string[], skip?: boolean): Job => ({ commit: o.commit, kind: 'functions', sets, processes: machine.processes, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}), ...(skip ? { skip: true } : {}) });
+  const jobFor = (machine: Machine, sets: string[], skip?: boolean): Job => ({ commit: o.commit, kind: 'functions', sets, processes: machine.processes, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}), ...(skip ? { skip: true } : {}), ...(o.wholeWay ? { ways: [{ KINEBRICK_WHOLE_WAY: '1' }] } : {}) });
 
   const split = splitSets(o.sets, o.machines);
   split.forEach((sets, i) => sets.length && say(`${o.machines[i].name}: ${sets.length} sets: ${sets.join(' ')}`));
@@ -1029,10 +1030,10 @@ async function main() {
   const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes', '--audit', '--slow'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-  const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
+  const known = [...valued, '--all', '--skip', '--replace', '--without-models', '--whole-way'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
   if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'viewer', 'share', 'take', 'browser', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare', 'take', 'browser'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (['viewer', 'share'].includes(what) && !Object.hasOwn(STAGES, named[1] ?? '')) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | viewer <branch or commit> ${Object.keys(STAGES).join('|')} [set …] [--processes n] [--limit n] [--base commit] [--audit share] [--slow moved] | share <branch or commit> <run> [set …] [--base commit] [--audit share] [--slow moved] | take <folder of a run> | browser <branch or commit> | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] [--whole-way] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--limit n] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | viewer <branch or commit> ${Object.keys(STAGES).join('|')} [set …] [--processes n] [--limit n] [--base commit] [--audit share] [--slow moved] | share <branch or commit> <run> [set …] [--base commit] [--audit share] [--slow moved] | take <folder of a run> | browser <branch or commit> | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const bare = args.includes('--without-models');
@@ -1173,7 +1174,7 @@ async function main() {
   let failed: boolean;
   if (what === 'functions') {
     const limit = value('--limit');
-    const outcome = await runFunctions({ checkout, commit, sets: setsOf(checkout, args.includes('--all') ? [] : named), here, machines, out, readings: join(homedir(), '.cache', 'kinebrick', 'readings'), minutes, skip: args.includes('--skip'), ...(limit ? { limit: Number(limit) } : {}), say });
+    const outcome = await runFunctions({ checkout, commit, sets: setsOf(checkout, args.includes('--all') ? [] : named), here, machines, out, readings: join(homedir(), '.cache', 'kinebrick', 'readings'), minutes, skip: args.includes('--skip'), wholeWay: args.includes('--whole-way'), ...(limit ? { limit: Number(limit) } : {}), say });
     report = functionsReport(outcome, here);
     failed = outcome.missing.length > 0 || differAlone(aloneOf(outcome));
   } else {

@@ -50,6 +50,7 @@ if (at > 0) {
 }
 const sets = process.argv.slice(2).filter((a) => /^\\w+-\\w+$/.test(a));
 if (process.env.KINEBRICK_OLD) console.error('a count, with ' + process.env.KINEBRICK_OLD);
+if (process.env.KINEBRICK_WHOLE_WAY) console.error('the whole way: ' + process.env.KINEBRICK_WHOLE_WAY);
 if (process.argv.includes('--limit')) console.error('stopped after ' + process.argv[process.argv.indexOf('--limit') + 1]);
 for (const set of sets) {
   const file = 'data/sets/' + set + '.json';
@@ -140,10 +141,11 @@ function world(): World {
   return { checkout, commit, runner, say, run };
 }
 // The command itself, started in the made-up project.
-const start = (w: World, ...args: string[]) => {
+const start = (w: World, ...args: string[]) => startIn(process.env, w, ...args);
+const startIn = (env: NodeJS.ProcessEnv, w: World, ...args: string[]) => {
   const list = join(w.runner.folder, '..', 'runners.json');
   writeFileSync(list, JSON.stringify({ runners: [w.runner] }));
-  return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8' });
+  return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8', env });
 };
 const recordOf = (checkout: string, set: string) => JSON.parse(readFileSync(join(checkout, 'data/sets', `${set}.json`), 'utf-8')).generated;
 
@@ -204,6 +206,19 @@ describe('the function check over two machines', () => {
     expect(recordOf(w.checkout, '2-1').by).toBe(w.checkout);
     expect(existsSync(join(w.checkout, 'pages.txt'))).toBe(true);
     expect([o.takenBack, o.missing, o.again]).toEqual([[], [], null]);
+  });
+
+  it.concurrent('turns the functions signed as moving little the whole way too, where --whole-way asks it', () => {
+    const w = world();
+    const log = () => readFileSync(join(w.runner.folder, '..', 'out/second/log.txt'), 'utf-8');
+    // The command takes no KINEBRICK_ variable from here (the made-up check asks the pool for nothing).
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('KINEBRICK_')));
+    expect(startIn(env, w, 'functions', '1-1').status).toBe(0);
+    expect(log()).not.toContain('the whole way');
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'its record');
+    expect(startIn(env, w, 'functions', '1-1', '--whole-way').status).toBe(0);
+    expect(log()).toContain('the whole way: 1');
   });
 
   it.concurrent('takes back what a runner lost in the middle had not finished, and keeps what it had', async () => {

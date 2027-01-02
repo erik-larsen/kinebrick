@@ -299,7 +299,7 @@ interface Checked {
   goes?: (number | null)[]; // for each way the row states (see Fn.goes), how far its part goes that way for each radian the control turns as stated (LDU; below 0, it goes the wrong way); null where the control didn't turn
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
-  went?: Record<string, Went>; // the farthest each part in `moves` got from where it started, where the function works and one of them stayed under FAR (see moved-little.ts)
+  went?: Record<string, Went>; // the farthest each part in `moves` got from where it started, where the function works (see moved-little.ts)
   movedLittle?: true; // none of them went FAR, and some way of a control met no end. It doesn't decide the result
   shortByMark?: true; // its controls were not turned on, as its list is signed as moving little (`movesLittle`); --whole-way does
   wrongMark?: string; // the list says that it is worked by its motor (`byMotor`), and its control sits in none
@@ -3295,7 +3295,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(still.length ? { still } : {}),
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
-    ...(result === 'works' && near ? { went, ...(movedLittle ? { movedLittle: true as const } : {}), ...(shortByMark ? { shortByMark: true as const } : {}) } : {}),
+    ...(result === 'works' && Object.keys(went).length ? { went, ...(movedLittle ? { movedLittle: true as const } : {}), ...(shortByMark ? { shortByMark: true as const } : {}) } : {}),
     ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
     ...(goes.length ? { goes } : {}),
     ...expected,
