@@ -201,11 +201,13 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `unfinished`: that, or the like of a row of several controls, for a run that shows no fault (see notFinished).
 type Rounds = { seconds: number; ends: { part: number; check: [number, number]; ends: number[] }[]; why: string | null; left?: string };
 // `noNumber`: the parts whose place was no number in any reading or frame; the run does not pass then.
+// `reached`: for a row whose control is pushed, how far its push went for each LDU it was asked to go, 1 for the full
+// speed, over the frames that no end cut short: what the push's budget leaves of its speed, see PUSH_FRAME_BUDGET.
 // `waits`: each time its motor or a first step waited for the page's helper to read the mechanism afresh, in seconds.
 // `errors`: what went wrong on the page from the row's click to its pause (page-errors.ts). What went wrong before that and after it
 // is no doing of the row: it stands by the set, as `asides`.
 // `loops`: the chains, tracks and belts it moved, with what is wrong with them (scripts/loop-joints.ts).
-type RunResult = { noNumber?: number[]; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null; unfinished?: string };
+type RunResult = { noNumber?: number[]; waits?: number[]; errors?: Heard[]; loops?: LoopMoved[]; rounds?: Rounds; reached?: number; putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; after?: number; reason: string | null; unfinished?: string };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; verdict: Verdict; reason: string | null; freezeMs: number; load: number; fps: RowFigure | null; firstPlay: FrameFigures | null; further: RunResult[]; afterAnother: (FrameFigures & { after: number; twice?: true }) | null; stall: Stall | null; seconds: number };
 const results: RowResult[] = [];
 // By set: what went wrong on its pages between its rows' runs, and the loops of links at fault as its models opened.
@@ -319,6 +321,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : Math.max(RPM, row.rpm ?? 0)})`));
   let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
+  const pushAccount = () => timed(v.page.evaluate(`window.kinebrick.interaction.pushAccount?.() ?? null`)) as Promise<{ asked: number; went: number } | null>;
+  await pushAccount();
   await v.framesOpen(true);
   await timed(v.loopsOpen());
   // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
@@ -399,6 +403,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
   }
   const fps = frameFigures((await v.takeFrames()).map(withoutWaits), v.calibMs, 1);
   const waits = await waitsOf(v);
+  const account = await pushAccount();
+  const reached = account && account.asked > 0 ? Math.round((1000 * account.went) / account.asked) / 1000 : undefined;
   const { rounds, loops } = await loopsAfter(v, panel.set, async () => (pushed.length ? await playRounds(v, i, row.control, pushed, started) : null));
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -451,6 +457,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number, framesOn
     freezeMs: freeze,
     load: Math.round(loadavg()[0] * 10) / 10,
     fps,
+    ...(reached === undefined ? {} : { reached }),
   };
   const reason = reasonOf(r);
   const unfinished = reason ? null : notFinished(r);

@@ -7,7 +7,7 @@ export const MOVED = 1; // LDU or degrees, as the check's MOVED
 // once round, there and back: about 100 radians in all, 65 s at TURNS_RPM (panel.ts).
 export const TURNS_MS = 120_000;
 // The most a pushed row plays for its ROUNDS rounds (push-rounds.ts): the slowest, the 42065's function 5, takes 65 s.
-export const ROUNDS_MS = 120_000;
+export const ROUNDS_MS = 90_000; // TRIAL: 120_000 on claude/play-clock-769
 
 // What the reason is read from: a run's record, without the rest of it.
 export interface Played {
