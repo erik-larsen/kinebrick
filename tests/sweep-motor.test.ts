@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { judgedByHand } from '../scripts/drags/by-hand.ts';
 import { turnsFromHere, watchMotor } from '../scripts/drags/drag.ts';
+import { Furthest, motorGuardOf, noNumberWords } from '../scripts/drags/motor-run.ts';
 
 // The viewer's motor as the sweep's motor run sees it: one joint, its angle after each frame's
 // turn, setup.onMoved called once a frame, pauseMotor, and setup.onMotorChanged called where it
@@ -113,6 +115,37 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     expect((globalThis as any).window.sweepFurthest).toBe(0.3);
   });
 
+  it('does not count the turns in which the motor waits for a reading made beside the page', () => {
+    const { page, k, run } = viewer();
+    watchMotor({ asked: 0.41, stands: 5 });
+    run([0.1, 0.2]);
+    Object.assign(k.setup, { readingAhead: () => true });
+    run(Array.from({ length: 50 }, () => 0.2));
+    expect((globalThis as any).window.sweepEnded).toBe(false);
+    Object.assign(k.setup, { readingAhead: () => false });
+    run([0.3, ...Array.from({ length: 9 }, () => 0.3)]);
+    expect(page.frames).toBe(2 + 50 + 1 + 5);
+    expect((globalThis as any).window.sweepEnded).toBe(true);
+  });
+
+  it('keeps an angle that is no number out of how far it came, and counts it', () => {
+    const { run } = viewer();
+    watchMotor({ asked: 0.41, stands: 5 });
+    run([0.1, NaN, 0.3]);
+    expect((globalThis as any).window.sweepFurthest).toBe(0.3);
+    expect((globalThis as any).window.sweepNoNumber).toBe(1);
+  });
+
+  it('says whether the motor ever ran', () => {
+    const { page, run } = viewer();
+    page.running = false;
+    watchMotor({ asked: 0.41 });
+    expect((globalThis as any).window.sweepRan).toBe(false);
+    page.running = true;
+    run([0.1]);
+    expect((globalThis as any).window.sweepRan).toBe(true);
+  });
+
   it('goes on the other way from a first end, up to the turn asked, where two ends are asked for', () => {
     // The 8258's function 3: an end after 5 degrees, and far the other way.
     const { page, run } = viewer();
@@ -185,5 +218,37 @@ describe('watchMotor, the sweep stopping a motor as it comes far enough', () => 
     k.setup.onMoved();
     expect(page.paused).toBe(true);
     expect((globalThis as any).window.sweepTurned(0)).toBeCloseTo(0.42, 12);
+  });
+});
+
+describe("what a run of the sweep's motor is worth", () => {
+  const run = { over: false, ran: true, furthest: 1, asked: Math.PI, seconds: 60, said: '' };
+
+  it('counts where it came to an end, or as far as the check', () => {
+    expect(motorGuardOf({ ...run, over: true })).toBe(null);
+    expect(motorGuardOf({ ...run, furthest: 3.2 })).toBe(null);
+  });
+
+  it('says where the last guard cut it off, and where it never started', () => {
+    expect(motorGuardOf(run)).toBe('cut off still turning after 60 s, at 57 of 180 degrees');
+    expect(motorGuardOf({ ...run, ran: false, furthest: 0 })).toBe('the motor did not start');
+    expect(motorGuardOf({ ...run, ran: false, furthest: 0, said: "The motor can't turn: it's jammed" })).toBe('the motor did not start: "The motor can\'t turn: it\'s jammed"');
+  });
+
+  it('shows nothing by hand where it was cut off', () => {
+    const fn = { control: 'p1 motor', moves: ['p2 gear'] };
+    const record = (more: object) => ({ verdict: 'not shown', why: 'A: p2 gear not moved', A: [{ control: 'p1 motor', went: 0, stops: [] }], B: [{ control: 'p1 motor', seen: true, moved: ['p2 gear'], controlWent: [0, 57], went: { 'p2 gear': [0, 57] }, staysWent: {}, staysMoved: [], ...more }] });
+    expect(judgedByHand(fn, record({}), undefined as any).verdict).toBe('shown');
+    expect(judgedByHand(fn, record({ motorGuard: 'cut off still turning after 60 s, at 57 of 180 degrees' }), undefined as any).verdict).toBe('not shown');
+  });
+
+  it('keeps a place that is no number out of the furthest, and names its part', () => {
+    const furthest = new Furthest();
+    furthest.note('p2 gear', 1.234, 5);
+    furthest.note('p2 gear', NaN, 9);
+    furthest.note('p2 gear', 1, 7);
+    expect(furthest.most.get('p2 gear')).toEqual([1.23, 7]);
+    expect(noNumberWords([...furthest.noNumber])).toEqual(['not decided: the place of p2 gear was no number']);
+    expect(noNumberWords([])).toEqual([]);
   });
 });

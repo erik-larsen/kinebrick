@@ -784,8 +784,8 @@ describe("what this machine plays after the runners", () => {
   it('compares only the frames that both records measured', () => {
     const stored = records({ '1-1': [row(1), row(2), row(3)] });
     const before = records({ '1-1': [row(1), { ...row(2), afterAnother: { worst: 50 } }, row(3)] });
-    // Row 1 has a figure after another row for the first time; row 2 fell there; row 3 has a new one and fell in the other.
-    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 16 } }, { ...row(2), afterAnother: { worst: 30 } }, { ...row(3, 'plays', 35), afterAnother: { worst: 10 } }] });
+    // Row 1 has a figure after another row for the first time, a good one; row 2 fell there; row 3 has a new one and fell in the other.
+    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 20 } }, { ...row(2), afterAnother: { worst: 30 } }, { ...row(3, 'plays', 35), afterAnother: { worst: 25 } }] });
     const o = { stage: 'play', sets: ['1-1'], stored, nothing: [], first: [], audit: 0 };
     const c = compareRecords({ ...o, found: [{ machine: 'm', records: there, before }], random: () => 0.99 });
     expect(c.then.map((h) => [h.row, h.why])).toEqual([
@@ -794,23 +794,42 @@ describe("what this machine plays after the runners", () => {
     ]);
   });
 
+  it('plays and names a row that has a figure under twice the bar for the first time', () => {
+    const stored = records({ '1-1': [row(1), row(2), row(3)], '2-1': [row(1)] });
+    const before = records({ '1-1': [row(1), { function: 2, verdict: 'plays' }, row(3)] });
+    const there = records({ '1-1': [{ ...row(1), afterAnother: { worst: 5 } }, row(2, 'plays', 19), row(3)], '2-1': [row(1, 'plays', 12)] });
+    const o = { stage: 'play', sets: ['1-1', '2-1'], stored, nothing: [], first: [], audit: 0 };
+    const c = compareRecords({ ...o, found: [{ machine: 'm', records: there, before }] });
+    expect(c.then.map((h) => [h.set, h.row, h.why])).toEqual([
+      ['1-1', 'function 1', 'its first figure on m is 5 frames in its worst second after another row'],
+      ['1-1', 'function 2', 'its first figure on m is 19 frames in its worst second'],
+      ['2-1', 'function 1', 'its first figure on m is 12 frames in its worst second'],
+    ]);
+    const report = viewerReport('play', c, [], { first: '', then: '', take: '' });
+    expect(report).toContain('- 1-1 function 1: 5 frames in its worst second after another row on m');
+    expect(report).toContain('3 a first figure on a runner under 20 frames a second');
+    // Without a gate before, no frames are compared.
+    expect(compareRecords({ ...o, found: [{ machine: 'm', records: there, before: new Map() }] }).then).toEqual([]);
+  });
+
   it("names the rows of Play that are slower than in the machine's last round, and how far each push went", () => {
     const fps = (n: number, median: number, worst: number, gaps200: number, more = {}) => ({ function: n, verdict: 'plays', fps: { median, worst, gaps200 }, ...more });
-    const before = records({ '1-1': [fps(1, 40, 20, 0), fps(2, 40, 20, 0), fps(3, 40, 20, 1), fps(4, 40, 10, 0), fps(5, 12, 8, 0)] });
-    const now = records({ '1-1': [fps(1, 31, 10, 2), fps(2, 30, 20, 0), fps(3, 40, 20, 4), fps(4, 40, 9, 0), fps(5, 12, 7, 0), fps(6, 5, 1, 9, { runs: [{ reached: 1 }, { reached: 0.8 }] })] });
+    const before = records({ '1-1': [fps(1, 40, 20, 0), fps(2, 40, 20, 0), fps(3, 40, 20, 1), fps(4, 40, 10, 0), { ...fps(5, 12, 8, 0), afterAnother: { median: 30, worst: 20, gaps200: 0 } }] });
+    const now = records({ '1-1': [fps(1, 31, 10, 2), fps(2, 30, 20, 0), fps(3, 40, 20, 4), fps(4, 40, 9, 0), { ...fps(5, 12, 7, 0), afterAnother: { median: 30, worst: 9, gaps200: 0 } }, fps(6, 5, 1, 9, { runs: [{ reached: 1 }, { reached: 0.8 }] })] });
     const { lines, table } = speedsOf([{ machine: 'm', records: now, before }]);
     expect(lines).toEqual([
-      '**Speed against the last round on the same machine:** 5 rows compared, 3 slower; 1 rows have no figures of that machine to compare with. Every row is in speeds.md.',
+      '**Speed against the last round on the same machine:** 6 figures compared, 4 slower; 1 have none of that machine to be compared with. Every one is in speeds.md.',
       '',
       '- 1-1 function 2 (m): middle value from 40 to 30',
       '- 1-1 function 3 (m): gaps from 1 to 4',
       '- 1-1 function 4 (m): worst second from 10 to 9',
+      '- 1-1 function 5 after another row (m): worst second from 20 to 9',
       '',
       "**How far each pushed row's push went, by run (1: as far as asked), 1 rows:**",
       '',
       '- 1-1 function 6: 1, 0.8',
     ]);
-    expect(table.trim().split('\n')).toHaveLength(2 + 6);
+    expect(table.trim().split('\n')).toHaveLength(2 + 7);
     // A machine that was busier in one round than in the other tells nothing of the code.
     const at = (load: number) => records({ '1-1': [{ function: 1, verdict: 'plays', fps: { median: 40, worst: 20, gaps200: 0, load } }] });
     expect(speedsOf([{ machine: 'm', records: at(8.7), before: at(2.9) }]).lines[2]).toBe('- m: load 2.9 then, 8.7 now. **Not alike: these rows say nothing about the code**');
@@ -951,7 +970,7 @@ describe('a run that is a report only', () => {
     const now = { madeOn, commit: 'new', functions: [row(1)] };
     write('data/viewer-floor/1-1.json', { madeOn, commit: 'old', functions: [row(1), row(2), row(3)] });
     const files = { '1-1': write('kept/1-1.json', now), '2-1': write('kept/2-1.json', now), '3-1': write('kept/3-1.json', { functions: [row(1)] }), '4-1': join(top, 'kept/4-1.json') };
-    const { text, toLookAt } = takeReport({ checkout: top, stage: 'floor', files });
+    const { text, toLookAt } = takeReport({ checkout: top, stage: 'floor', sets: Object.keys(files), missing: [], files });
     expect(text).toMatch(/floor: 2 records put into .*data\/viewer-floor, made on a runner\./);
     expect(text).toContain('- 1-1: function 2, 3');
     expect(text).toContain('- 3-1: it does not say which machine made it');
@@ -959,6 +978,38 @@ describe('a run that is a report only', () => {
     expect(toLookAt).toBe(true);
     expect(readdirSync(join(top, 'data/viewer-floor')).sort()).toEqual(['1-1.json', '2-1.json']);
     for (const set of ['1-1', '2-1']) expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor', `${set}.json`), 'utf-8'))).toEqual(now);
+  });
+
+  it('keeps the fuller record of the same code, and names it, the sets that did not come back and those not asked for', () => {
+    const top = mkdtempSync(join(tmpdir(), 'runners-report-'));
+    folders.push(top);
+    const write = (path: string, what: object) => {
+      mkdirSync(join(top, path, '..'), { recursive: true });
+      writeFileSync(join(top, path), JSON.stringify(what));
+      return join(top, path);
+    };
+    // floor-all played both functions at this commit; floor now brings one of them.
+    const fuller = { madeOn, commit: 'now', functions: [row(1), row(2)] };
+    for (const set of ['1-1', '2-1']) write(`data/viewer-floor/${set}.json`, fuller);
+    const small = { madeOn, commit: 'now', functions: [row(1)] };
+    const take = (sets: string[], missing: string[], names: string[]) => takeReport({ checkout: top, stage: 'floor', sets, missing, files: Object.fromEntries(names.map((set) => [set, write(`kept/${set}.json`, small)])) });
+    const first = take(['1-1'], [], ['1-1']);
+    expect(first.text).toContain('- 1-1: function 2');
+    expect(first.toLookAt).toBe(true);
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor/1-1.json'), 'utf-8'))).toEqual(fuller);
+    const second = take(['2-1'], ['2-1'], []);
+    expect(second.text).toMatch(/No record came back.*\n\n- 2-1/);
+    expect(second.toLookAt).toBe(true);
+    const third = take(['3-1'], [], ['3-1', '4-1']);
+    expect(third.text).toContain('- 4-1: it was not asked for');
+    expect(third.toLookAt).toBe(true);
+    expect(readdirSync(join(top, 'data/viewer-floor')).sort()).toEqual(['1-1.json', '2-1.json', '3-1.json']);
+    // One from an earlier gate is written over, and named too.
+    write('data/viewer-floor/1-1.json', { ...fuller, commit: 'old' });
+    const last = take(['1-1'], [], ['1-1']);
+    expect(last.text).toContain('- 1-1: function 2');
+    expect(last.toLookAt).toBe(true);
+    expect(JSON.parse(readFileSync(join(top, 'data/viewer-floor/1-1.json'), 'utf-8'))).toEqual(small);
   });
 
   it.concurrent('is played, reported and taken by the commands', () => {

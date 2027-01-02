@@ -207,10 +207,14 @@ export function sweepSection(now: Records, then: Records): string[] {
   const removed = then.holds
     .filter((h) => !holdOf(now, h.set, h.function) && !isShown(now, h.set, h.function))
     .map((h) => `${h.set} fn ${h.function}: ${verdictOf(now, h.set, h.function)}, ${found(h)}${why(h.set, h.function)}`);
+  // The sweep's motors whose run the last guard ended, or that did not start: what they moved counts for nothing.
+  const cutOff = [now.viewer, now.floor].flatMap((records, floor) => [...records].flatMap(([set, record]) => record.functions.flatMap((f: any) =>
+    (Array.isArray(f.B) ? f.B : []).flatMap((b: any) => (b.motorGuard ? [`${set} fn ${f.function}, the motor ${b.control}${floor ? ' on the floor' : ''}: ${b.motorGuard}`] : [])))));
   return [
     `Now: ${count(now)}.`,
     `At the ref: ${count(then)}.`,
     ...listed('Verdicts that differ', differ),
+    ...listed('Motors that the sweep cut off or could not start, which show nothing', cutOff),
     ...listed('Works by the check, not shown, no hold (each needs a hold or a mend)', unheld),
     ...listed(`Holds whose function is now shown (to lift; ${some(now.holds.length, 'hold')} in all)`, lift),
     ...listed('Holds of the ref that are gone here, their function still not shown', removed),

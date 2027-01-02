@@ -742,7 +742,7 @@ function shareOut(o: ViewerRun, found: { machine: string; records: ViewerRecords
   if (speeds) writeFileSync(join(out, 'speeds.md'), speeds.table);
   // Of a run that is a report only, the runners' own records are taken (see takeReport): where each lies.
   const files = REPORT_ONLY.includes(stage) ? Object.fromEntries(found.flatMap(({ machine, records }) => [...records.keys()].map((set) => [set, join(o.kept, machine, commit, stage, `${set}.json`)]))) : undefined;
-  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then, files }, null, 2));
+  writeFileSync(join(out, 'here.json'), JSON.stringify({ commit, stage, sets, first, then: compared.then, missing: compared.missing, files }, null, 2));
   const commands = { first: files ? '' : listFor(o, 'first', first), then: files ? '' : listFor(o, 'then', compared.then), take: `npx tsx scripts/runner/dispatch.ts take "${out}"` };
   const base = o.base ? `The frames are held against each runner's own at ${o.base.slice(0, 9)}.` : 'The runners\' frames are only kept: with --base <the gate before> they are held against their own there.';
   return { text: `${viewerReport(stage, compared, first, commands)}${files ? '' : `\n\n${base}`}${speeds ? `\n\n${speeds.lines.join('\n')}` : ''}`, toLookAt: compared.differ.length + compared.fresh.length + compared.missing.length > 0 };
@@ -782,9 +782,9 @@ export async function runInViewer(o: ViewerRun & { machines: Machine[]; limit?: 
 
 // The same report from the records kept, without a run: with another base, or a wider audit.
 export function shareAgain(o: ViewerRun, runners: string[]): Proof {
-  const found = runners.map((machine) => ({ machine, records: keptRecords(join(o.kept, machine, o.commit, o.stage)) })).filter((f) => f.records.size);
-  if (!found.length) throw new Error(`no runner's ${o.stage} is kept of ${o.commit.slice(0, 9)}`);
   const sets = [...storedAt(o.checkout, o.commit, o.sets).keys()];
+  const found = runners.map((machine) => ({ machine, records: new Map([...keptRecords(join(o.kept, machine, o.commit, o.stage))].filter(([set]) => sets.includes(set))) })).filter((f) => f.records.size);
+  if (!found.length) throw new Error(`no runner's ${o.stage} is kept of ${o.commit.slice(0, 9)}`);
   const stored = storedRecords(o.checkout, o.commit, STAGES[o.stage].records);
   // Which sets had nothing to do is not kept: those with neither record.
   const older = olderRecordsAt(o.checkout, o.commit, o.stage, sets);
@@ -794,8 +794,8 @@ export function shareAgain(o: ViewerRun, runners: string[]): Proof {
 
 // Puts what this machine played of a shared run into data/ (see take in viewer.ts). `run` is the run's folder.
 function takeRun(checkout: string, run: string): Proof {
-  const { commit, stage, sets, first, then, files }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[]; files?: Record<string, string> } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
-  if (files) return takeReport({ checkout, stage, files });
+  const { commit, stage, sets, first, then, missing, files }: { commit: string; stage: string; sets?: string[]; first: Here[]; then: Here[]; missing?: string[]; files?: Record<string, string> } = JSON.parse(readFileSync(join(run, 'here.json'), 'utf-8'));
+  if (files) return takeReport({ checkout, stage, sets: sets ?? [], missing: missing ?? [], files });
   return take({ checkout, commit, sets, stage, stored: storedRecords(checkout, commit, STAGES[stage].records), lists: [{ rows: first, folder: join(run, 'here-first') }, { rows: then, folder: join(run, 'here-then') }] });
 }
 

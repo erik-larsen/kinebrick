@@ -11,7 +11,8 @@
 //     frame of the model if -1). Where every part stood is kept in window.placesAtStart.
 //   begin(): starts now, for a motor started otherwise than by the page's own Play (the sweep's Ctrl-click).
 //   stop(): no more; gives for each pair the largest figure (LDU or degrees, as motionOf in drag.ts) and in
-//     how many frames it was 1 or more, then the largest of each (LDU, degrees); null if no motor started.
+//     how many frames it was 1 or more, then the largest of each (LDU, degrees), and in how many frames its place was
+//     no number, which no figure counts; null if no motor started.
 // `watch(pairs, controls)`: how far each of these parts turns on its own joint too, for turned() to give after
 //   stop(): [part, the furthest from where it began, in radians], whole turns and all, which a pose can't tell.
 // `watch(pairs, controls, pushed)`: where each pushed control turns back too, for ends() to give at any time, after
@@ -25,7 +26,7 @@ export const EACH_FRAME = `(() => {
   const w = window;
   if (w.kbEach) return;
   const k = w.kinebrick;
-  let frame = -1, pairs = [], turns = [], waiting = false, watched = null, reading = null, pushed = [], playing = null;
+  let frame = -1, inFrame = [], pairs = [], turns = [], waiting = false, watched = null, reading = null, pushed = [], playing = null;
   // Each part from its body's pose: the places of all the parts (matrices) take too long for each frame, and
   // are asked for only where the mechanism has been read afresh.
   const needed = () => [...pairs.flat(), ...pushed.flatMap((c) => (c.against ? [c.part, ...c.against.map((a) => a.part)] : []))];
@@ -96,7 +97,22 @@ export const EACH_FRAME = `(() => {
       [a.way, a.most, a.least] = [turnedBack, a.at, a.at];
     }
   };
+  // Pins freed after the start may take the part measured against out of the frame: a part that is still in it goes on for
+  // it, from where that one stood then.
+  const keepToFrame = () => {
+    if (!inFrame.length || k.mech.bodyOf[inFrame[0]] === 0) return;
+    const left = inFrame[0];
+    inFrame = inFrame.filter((part) => k.mech.bodyOf[part] === 0);
+    if (!inFrame.length) return;
+    reading = null;
+    pairs.forEach(([part, ref], i) => {
+      if (ref !== left || !watched[i].ofFrame) return;
+      pairs[i] = [part, inFrame[0]];
+      watched[i].before = w.placesAtStart[inFrame[0]].clone().invert().multiply(w.placesAtStart[part]);
+    });
+  };
   const look = () => {
+    keepToFrame();
     lookAtTurns();
     lookAtEnds();
     const at = places();
@@ -107,6 +123,7 @@ export const EACH_FRAME = `(() => {
       const [now, kept] = [at.get(part).elements, at.get(ref).clone().multiply(before).elements];
       const ldu = Math.hypot(now[12] - kept[12], now[13] - kept[13], now[14] - kept[14]);
       const went = Math.max(degrees, ldu);
+      if (!Number.isFinite(went)) return void watched[i].noNumber++;
       [watched[i].ldu, watched[i].degrees] = [Math.max(watched[i].ldu, ldu), Math.max(watched[i].degrees, degrees)];
       watched[i].most = Math.max(watched[i].most, went);
       if (went >= 1) watched[i].frames++;
@@ -116,11 +133,12 @@ export const EACH_FRAME = `(() => {
     if (!waiting) return;
     waiting = false;
     // Freed pins may have left the part measured against in another body than the frame (see kbFrame in drag.ts).
-    const first = k.mech.bodyOf.indexOf(0);
-    pairs = pairs.map(([part, ref]) => [part, ref === frame && k.mech.bodyOf[ref] !== 0 ? first : ref]);
+    inFrame = k.mech.bodyOf.flatMap((body, part) => (body === 0 ? [part] : []));
+    const ofFrame = pairs.map(([, ref]) => ref === frame);
+    pairs = pairs.map(([part, ref], i) => [part, ofFrame[i] ? inFrame[0] : ref]);
     w.placesAtStart = k.matrices();
     const at = places(w.placesAtStart);
-    watched = pairs.map(([part, ref]) => ({ before: against(at, part, ref), most: 0, ldu: 0, degrees: 0, frames: 0 }));
+    watched = pairs.map(([part, ref], i) => ({ before: against(at, part, ref), ofFrame: ofFrame[i], most: 0, ldu: 0, degrees: 0, frames: 0, noNumber: 0 }));
     lookAtTurns();
     w.kbFrames.onFrame = look;
   };
@@ -143,7 +161,7 @@ export const EACH_FRAME = `(() => {
     begin: started,
     stop: () => {
       if (watched) look();
-      const out = watched && watched.map((x) => [x.most, x.frames, x.ldu, x.degrees]);
+      const out = watched && watched.map((x) => [x.most, x.frames, x.ldu, x.degrees, x.noNumber]);
       [waiting, watched, w.kbFrames.onFrame] = [false, null, pushed.length ? lookAtEnds : null];
       return out;
     },

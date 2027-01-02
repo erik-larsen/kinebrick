@@ -130,6 +130,8 @@ npx tsx scripts/runner/dispatch.ts viewer claude/some-join sweep 8275-1 42083-1 
 - **Verdicts only.** The report names every verdict that is not the one the commit stores. A difference in the reason alone is left out.
 - **Two more tables for the pairs.** A pair that is blocked by what the earlier row left has a verdict of its own, "blocked", and it differs too where something else blocks it now. Records from before 31 December 2026 may not list such pairs. Where the stored record could not tell, the pair stands in a table of its own and does not count as a difference. A pair that failed once and passed when played again is only reported: it passes.
 - **Chains, tracks and belts.** The sweep and Play read every loop four times a second while a row moves it, and keep in the record how wide its joints came open. A row whose loop comes apart, whose wheel turns under links that stand, whose links open off their place, or that leaves behind a part its links carry does not pass, and its reason names the loop. What counts is in `scripts/loop-joints.ts`, with the one set that is held at a figure of its own.
+- **Motors in the sweep.** Part B leaves a motor running until its output has turned as far as the check turned it, or has been at both its ends, or has stopped, or came no further in 60 of its turns. Turns in which it waits for a reading made beside the page do not count. The clock is only a last guard: after 60 seconds it ends the run, and the record says so in `motorGuard`, with how far the motor came and how far it should have. What such a motor moved shows nothing: the reason of the function names it, and so does the gate's close. A motor that never started is named as one, with what the page said. Each part's figure is the furthest it was in any frame, against the frame as it is after the motor has freed its pins.
+- **No number.** Where the place of a listed part or of a control is no number in any reading, the sweep's verdict is "not decided", and its reason names the part.
 - **Errors on the page.** The sweep, Play and the pairs keep every error that the page threw and nobody caught, with its function and file. A row or a pair during which one was thrown does not pass. Some errors come only once the sweep has pulled a part back home, so a sweep with `--no-pull` proves nothing about them. A set where one comes at every move takes long: the 42039's function 5 took 22 minutes instead of 35 seconds.
 - **Nothing is stored** in `data/`, there or here. The records are kept in `~/.cache/kinebrick/viewer/<runner>/<commit>/<run>/`, each with a line `madeOn` that names the machine. Their frame figures are that machine's. The [two runs on the floor](#the-runs-on-the-floor) are the one exception.
 - **The order** is fixed, with a commit between the steps: see [the order in a gate](#the-order-in-a-gate).
@@ -151,7 +153,7 @@ This puts them into `data/viewer-floor/` as they came. Three things hold for the
 - No verdict, no frame figure and no green set is read from that folder.
 - The report of a gate's close says on which machine each finding was made. A finding is a lead: it is played on the main machine's page before anyone acts on it.
 
-Both runs write to the same folder. Where a record has fewer functions than the one it replaces, `take` names those that are gone.
+Both runs write to the same folder. Where a record has fewer functions than the one that is there, `take` names the functions. It writes over that one only if it was made with other code: after a `floor-all` at a gate, the smaller record of the same gate's `floor` is not taken. `take` also names the sets for which no record came back, whose older record still stands, and refuses a record of a set that was not asked for. In each of these cases it ends as a run to look at.
 
 ### The order in a gate
 
@@ -180,7 +182,7 @@ The records in `data/` come from the main machine alone. So after a run the repo
 - every row whose verdict differs, a row that newly works too, and every set for which nothing came back;
 - in the pairs, every set with a blocked pair of which the stored record could not tell, so that its record says it from then on;
 - every row whose stored frames are under 20 a second in their worst second;
-- every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names. A row may have two figures, played first and played after another row; only a figure that both records have is compared;
+- every row whose frames on a runner fell by a third or more against the same runner's at the gate before, which `--base` names. A row may have two figures, played first and played after another row; only a figure that both records have is compared. One under 20 that the runner's earlier record lacks is played here too and named in the report, as nothing else would show it;
 - every row of the twelve functions whose figures differ by chip;
 - a tenth of the rows that the runners found the same, drawn by chance each time, as an audit. `--audit 0.3` draws three tenths.
 

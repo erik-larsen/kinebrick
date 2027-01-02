@@ -55,6 +55,7 @@ export function slowlyMoved(ref: string, rate: Figures | undefined, control: num
 // turn takes every control, A judges, as before. Records swept before B measured the parts listed to
 // stay (staysMoved) can't be judged so where the list has stays: they keep their verdict and say why
 // (byHandOpen), for a new sweep.
+// A motor that the last guard cut off shows nothing by what it moved (motorGuard, see motor-run.ts).
 // `functions`: the set's list, for the function that `otherWay` names.
 export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates, functions: any[] = []): Record<string, any> {
   const refs = (list: string[] | undefined): string[] => list ?? [];
@@ -63,7 +64,7 @@ export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates, 
   if (given.verdict !== 'not shown' || !Array.isArray(given.A) || !Array.isArray(given.B) || fn.together) return given;
   // A first step stopped short: whatever the hand moves after it, the model was not set up as the function asks.
   if (given.firstShort) return given;
-  const Bs = controls.map((ref) => (given.B as any[]).find((b) => b.control === ref && b.seen));
+  const Bs = controls.map((ref) => (given.B as any[]).find((b) => b.control === ref && b.seen && !b.motorGuard));
   // The listed parts the hand moved on control k, with RATE_RULE: only where the hand turned the control
   // itself by MOVED degrees, or every part of a control that sticks at once would pass for a slow one (the 8855's stick,
   // which went 0.3 degrees).

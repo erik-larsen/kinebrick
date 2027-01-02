@@ -76,6 +76,32 @@ describe('how far the parts that should stay go in any one frame', () => {
     expect(most).toBe(Math.max(ldu, degrees));
   });
 
+  it('goes on with another part of the frame where freed pins take the first one out of it', () => {
+    const { w, pose, readAgain, frame } = page();
+    readAgain([0, 0, 1]);
+    w.kbEach.watch([[2, -1]]);
+    w.kbEach.begin();
+    readAgain([2, 0, 1]); // the pins freed: part 0 swings off, part 2 stands
+    pose(2, new Matrix4().setPosition(0, 30, 0));
+    frame();
+    pose(1, new Matrix4().setPosition(0, 0, 4));
+    frame();
+    const [[most]] = w.kbEach.stop();
+    expect(most).toBeCloseTo(4, 6);
+  });
+
+  it('keeps a place that is no number out of its figures, and counts the frames that had one', () => {
+    const { w, pose, frame } = page();
+    w.kbEach.watch([[1, -1]]);
+    w.kbEach.begin();
+    for (const at of [3, NaN, 5]) {
+      pose(1, new Matrix4().setPosition(0, 0, at));
+      frame();
+    }
+    const [[most, , ldu, , noNumber]] = w.kbEach.stop();
+    expect([most, ldu, noNumber]).toEqual([5, 5, 1]);
+  });
+
   it('measures against the part named, and on through a new reading of the mechanism', () => {
     const { w, pose, readAgain, frame } = page();
     w.kbEach.watch([[1, 2], [1, -1]]);

@@ -1116,7 +1116,9 @@ export function turnsFromHere() {
 // `stands`: a motor whose output came no further in its present way, in this many of its turns, is at an end for good,
 // whatever the viewer says of it. window.sweepFurthest is how far the output came at the most, either way (radians).
 // Counted in turns and not by a clock: a slower machine makes fewer of them in a second (the 42113's motor came 265
-// degrees on the main machine in 10 s, 191 on a runner).
+// degrees on the main machine in 10 s, 191 on a runner). Turns in which the motor waits for a reading made beside the page
+// (setup.readingAhead) count for nothing: a faster machine makes more of them in the same wait.
+// window.sweepRan: whether the motor ever ran. window.sweepNoNumber: in how many turns its output's angle was no number.
 export function watchMotor({ asked, ends = 1, stands = Infinity }: { asked: number; ends?: number; stands?: number }) {
   const w = window as any;
   const k = w.kinebrick;
@@ -1136,14 +1138,17 @@ export function watchMotor({ asked, ends = 1, stands = Infinity }: { asked: numb
   };
   const turned = () => Math.abs(at());
   w.sweepFurthest = 0;
+  w.sweepRan = false;
+  w.sweepNoNumber = 0;
   let [still, begun, far] = [0, 0, 0]; // turns without a gain; where its present way began; how far it has come in it
   let met = 0; // the ends it has been at
-  let ran = false;
   k.setup.onMoved = () => {
     onMoved();
+    w.sweepRan ||= k.interaction.motorRunning();
     const now = turned();
+    if (!Number.isFinite(now)) return void w.sweepNoNumber++;
     const on = Math.abs(at() - begun);
-    still = on > far + 1e-4 ? 0 : still + 1;
+    still = on > far + 1e-4 ? 0 : k.setup.readingAhead?.() ? still : still + 1;
     far = Math.max(far, on);
     w.sweepFurthest = Math.max(w.sweepFurthest, now);
     if (still >= stands) w.sweepEnded = true;
@@ -1152,10 +1157,10 @@ export function watchMotor({ asked, ends = 1, stands = Infinity }: { asked: numb
   k.setup.onMotorChanged = () => {
     onMotorChanged();
     const running = k.interaction.motorRunning();
-    ran ||= running;
+    w.sweepRan ||= running;
     // Not the motor's start (nothing turned yet), nor the pause above. One that ran and stopped without a turn is at an
     // end, too: jammed.
-    if (w.sweepEnded || k.interaction.motorPaused() || (turned() === 0 && (running || !ran))) return;
+    if (w.sweepEnded || k.interaction.motorPaused() || (turned() === 0 && (running || !w.sweepRan))) return;
     met++;
     [still, begun, far] = [0, at(), 0];
     if (running && met < ends) return;
